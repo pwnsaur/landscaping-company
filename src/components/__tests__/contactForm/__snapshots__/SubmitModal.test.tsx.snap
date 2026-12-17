@@ -61,6 +61,7 @@ exports[`SubmitModal component matches the snapshot on success 1`] = `
   --color-action-on-primary: #1d3c27;
   --color-action-ghost-hover: color-mix(in srgb, #ffffff 10%, transparent);
   --color-action-selected: color-mix(in srgb, #ffffff 14%, transparent);
+  --color-accent-default: #e8d6c3;
   --color-focus-ring: #fcfbf7;
   --color-focus-halo: color-mix(in srgb, #ffffff 24%, transparent);
   color: var(--color-text-primary);
@@ -186,6 +187,7 @@ exports[`SubmitModal component matches the snapshot snapshot on error 1`] = `
   --color-action-on-primary: #1d3c27;
   --color-action-ghost-hover: color-mix(in srgb, #ffffff 10%, transparent);
   --color-action-selected: color-mix(in srgb, #ffffff 14%, transparent);
+  --color-accent-default: #e8d6c3;
   --color-focus-ring: #fcfbf7;
   --color-focus-halo: color-mix(in srgb, #ffffff 24%, transparent);
   color: var(--color-text-primary);

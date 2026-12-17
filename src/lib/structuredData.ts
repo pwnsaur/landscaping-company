@@ -8,6 +8,7 @@ export const businessSchema = () => ({
   name: SITE_NAME,
   description: SITE_DESCRIPTION,
   url: getSiteUrl(),
+  logo: absoluteUrl('/apple-icon.png'),
   areaServed: { '@type': 'Country', name: 'Latvija' },
   knowsLanguage: 'lv',
 });

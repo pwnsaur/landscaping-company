@@ -128,6 +128,7 @@ All visual decisions live in `src/design-system/` — see [src/design-system/REA
 - type and page rhythm are fluid via `fluid(min, max)` (rem + vw, interpolated 360 → 1280px, zoom-safe); four breakpoints (`sm` 640, `md` 768, `lg` 1024, `xl` 1280) written as non-overlapping range queries
 - hover styles apply only on hover-capable devices (`hover` mixin); one global `:focus-visible` ring follows the theme
 - ESLint (`no-restricted-syntax` in `eslint.config.mjs`) rejects raw colours, font sizes/families, spacing, z-indexes and durations outside `src/design-system`
+- brand: `src/components/brand/Logo.tsx` is the wordmark (live text in the display serif, with a clay leaf as the dot of the "i"; follows themes). The favicon `src/app/icon.svg` is the same "i" and leaf on a pine tile; `npm run icons` regenerates `src/app/apple-icon.png` and `public/favicon.ico` from it
 - page templates live in `src/components/page/` (`PageIntro`, `ListingPageTemplate`, `DetailPageTemplate`, `ClosingCta`)
 - agent/contributor guide: `AGENTS.md` (imported by `CLAUDE.md`)
 
@@ -238,7 +239,8 @@ Required for on-demand ISR:
 - Accessibility: skip link, focus-trapped dialogs, keyboard-operable gallery, Latvian labels throughout.
 - Lightbox works on desktop and touch (swipe), always fills the viewport.
 - Monitoring: Vercel Analytics + Speed Insights wired in (need enabling in the dashboard); GitHub Actions check on push.
-- Open items that need owner input: production domain (`NEXT_PUBLIC_SITE_URL`), business contact details for structured data, logo/icons, Contentful fields for project categories, before/after images and testimonials.
+- Brand: leaf wordmark logo, matching favicon and Apple touch icon (also used as the logo in structured data).
+- Open items that need owner input: production domain (`NEXT_PUBLIC_SITE_URL`), business contact details for structured data, Contentful fields for project categories, before/after images and testimonials.
 
 ## Living document protocol
 

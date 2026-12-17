@@ -12,8 +12,8 @@ import {
   z,
 } from '@/design-system';
 import useFocusTrap from '@/utils/hooks/useFocusTrap';
+import Logo from '@components/brand/Logo';
 import NavItems from '@components/navigation/NavItems';
-import Wordmark from '@components/navigation/Wordmark';
 
 const slideIn = keyframes`
   0% {
@@ -79,7 +79,7 @@ const MobileNav = ({
           data-testid='mobile-nav'
         >
           <PanelHeader>
-            <Wordmark>Brasika</Wordmark>
+            <Logo />
             <IconButton ref={closeButtonRef} onClick={onClose} aria-label='Aizvērt navigāciju'>
               <Icon name='close' />
             </IconButton>

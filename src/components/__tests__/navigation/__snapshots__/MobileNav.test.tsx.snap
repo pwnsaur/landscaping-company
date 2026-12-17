@@ -1,13 +1,13 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`MobileNav component matches the snapshot 1`] = `
-.c6 {
+.c8 {
   width: 1em;
   height: 1em;
   flex-shrink: 0;
 }
 
-.c5 {
+.c7 {
   position: relative;
   display: inline-flex;
   flex-shrink: 0;
@@ -25,24 +25,50 @@ exports[`MobileNav component matches the snapshot 1`] = `
   background: var(--color-bg-surface);
 }
 
-.c5:disabled {
+.c7:disabled {
   opacity: 0.35;
   cursor: default;
   box-shadow: none;
 }
 
-.c7 {
+.c4 {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-medium);
+  font-size: 1.875rem;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  color: var(--color-text-strong);
+  white-space: nowrap;
+}
+
+.c5 {
+  position: relative;
+}
+
+.c6 {
+  position: absolute;
+  left: 50%;
+  bottom: 0.8em;
+  width: 0.32em;
+  height: 0.32em;
+  max-width: none;
+  translate: -0.07em 0;
+  fill: var(--color-accent-default);
+}
+
+.c9 {
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: var(--space-0);
 }
 
-.c8 {
+.c10 {
   display: flex;
 }
 
-.c9 {
+.c11 {
   display: flex;
   align-items: center;
   white-space: nowrap;
@@ -58,7 +84,7 @@ exports[`MobileNav component matches the snapshot 1`] = `
   border-bottom: 1px solid var(--color-border-subtle);
 }
 
-.c9::after {
+.c11::after {
   content: '';
   width: 0.45rem;
   height: 0.45rem;
@@ -67,7 +93,7 @@ exports[`MobileNav component matches the snapshot 1`] = `
   background: var(--color-accent-default);
 }
 
-.c10 {
+.c12 {
   display: flex;
   align-items: center;
   white-space: nowrap;
@@ -83,25 +109,13 @@ exports[`MobileNav component matches the snapshot 1`] = `
   border-bottom: 1px solid var(--color-border-subtle);
 }
 
-.c10::after {
+.c12::after {
   content: '';
   width: 0.45rem;
   height: 0.45rem;
   margin-left: auto;
   border-radius: var(--radius-pill);
   background: transparent;
-}
-
-.c4 {
-  font-family: var(--text-eyebrow-family);
-  font-size: var(--text-eyebrow-size);
-  line-height: var(--text-eyebrow-line-height);
-  font-weight: var(--text-eyebrow-weight);
-  letter-spacing: var(--text-eyebrow-tracking);
-  text-transform: uppercase;
-  letter-spacing: 0.5em;
-  color: var(--color-text-muted);
-  white-space: nowrap;
 }
 
 .c0 {
@@ -142,20 +156,20 @@ exports[`MobileNav component matches the snapshot 1`] = `
 }
 
 @media (hover:hover) {
-  .c5:hover:not(:disabled) {
+  .c7:hover:not(:disabled) {
     border-color: var(--color-border-strong);
     background: var(--color-action-ghost-hover);
   }
 }
 
 @media (hover:hover) {
-  .c9:hover:not(:disabled) {
+  .c11:hover:not(:disabled) {
     color: var(--color-text-link);
   }
 }
 
 @media (hover:hover) {
-  .c10:hover:not(:disabled) {
+  .c12:hover:not(:disabled) {
     color: var(--color-text-link);
   }
 }
@@ -190,17 +204,37 @@ exports[`MobileNav component matches the snapshot 1`] = `
         class="c3"
       >
         <span
+          aria-label="Brasika"
           class="c4"
+          role="img"
         >
-          Brasika
+          <span
+            aria-hidden="true"
+          >
+            Bras
+            <span
+              class="c5"
+            >
+              ı
+              <svg
+                class="c6"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  d="M3.5 20.5C3 11 9.5 3.5 20.5 3.5C21 13.5 13.5 21 3.5 20.5Z"
+                />
+              </svg>
+            </span>
+            ka
+          </span>
         </span>
         <button
           aria-label="Aizvērt navigāciju"
-          class="c5"
+          class="c7"
         >
           <svg
             aria-hidden="true"
-            class="c6"
+            class="c8"
             fill="none"
             focusable="false"
             stroke="currentColor"
@@ -216,54 +250,54 @@ exports[`MobileNav component matches the snapshot 1`] = `
         </button>
       </div>
       <ul
-        class="c7"
+        class="c9"
       >
         <li
-          class="c8"
+          class="c10"
         >
           <a
             aria-current="page"
-            class="c9"
+            class="c11"
             href="/"
           >
             Sākums
           </a>
         </li>
         <li
-          class="c8"
+          class="c10"
         >
           <a
-            class="c10"
+            class="c12"
             href="/services"
           >
             Pakalpojumi
           </a>
         </li>
         <li
-          class="c8"
+          class="c10"
         >
           <a
-            class="c10"
+            class="c12"
             href="/projects"
           >
             Projekti
           </a>
         </li>
         <li
-          class="c8"
+          class="c10"
         >
           <a
-            class="c10"
+            class="c12"
             href="/about"
           >
             Par mums
           </a>
         </li>
         <li
-          class="c8"
+          class="c10"
         >
           <a
-            class="c10"
+            class="c12"
             href="/contacts"
           >
             Kontakti

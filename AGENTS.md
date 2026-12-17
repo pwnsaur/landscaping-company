@@ -37,6 +37,7 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 |---|---|
 | `src/design-system/` | **All visual decisions.** Tokens, primitives, mixins. Read its README before styling anything. |
 | `src/app/` | Routes. Pages compose templates + design-system primitives. |
+| `src/components/brand/` | `Logo` wordmark and the leaf path. Favicon source: `src/app/icon.svg` (`npm run icons` rebuilds the PNG/ICO). |
 | `src/components/page/` | Page templates: `PageIntro`, `ListingPageTemplate`, `DetailPageTemplate`, `ClosingCta`. |
 | `src/components/` | Feature components (navigation, cards, contact form, gallery, lightbox). |
 | `src/lib/contentfulData.ts` | CMS queries (wrapped in React `cache`). |

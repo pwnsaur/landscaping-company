@@ -13,11 +13,10 @@ import {
   transition,
   z,
 } from '@/design-system';
-import logoImage from '@assets/logo.png';
+import Logo from '@components/brand/Logo';
 import DesktopNav from '@components/navigation/DesktopNav';
 import HamburgerIcon from '@components/navigation/HamburgerIcon';
 import MobileNav from '@components/navigation/MobileNav';
-import Wordmark from '@components/navigation/Wordmark';
 import useBodyScrollLock from '@utils/hooks/useBodyScrollLock';
 import useIsMobile from '@utils/hooks/useIsMobile';
 
@@ -119,16 +118,9 @@ const Navigation = () => {
             <HamburgerWrapper>
               <HamburgerIcon isOpen={isOpen} onClick={toggleMenu} />
             </HamburgerWrapper>
-            <LinkLogo href='/'>
-              <Logo
-                src={logoImage.src}
-                alt='logo'
-                width={120}
-                height={70}
-                decoding='async'
-              />
-              <BrandText>Brasika</BrandText>
-            </LinkLogo>
+            <HomeLink href='/'>
+              <Logo />
+            </HomeLink>
           </BrandRow>
           <DesktopNav currentPath={currentPath} />
         </Header>
@@ -179,21 +171,8 @@ const HamburgerWrapper = styled.div`
   `}
 `;
 
-const Logo = styled.img`
-  width: 120px;
-  height: auto;
-  flex-shrink: 0;
-`;
-
-const LinkLogo = styled(Link)`
+const HomeLink = styled(Link)`
   display: flex;
   align-items: center;
-  gap: ${space[2]};
   border-radius: ${radius.sm};
-`;
-
-const BrandText = styled(Wordmark)`
-  ${media.down('sm')`
-    display: none;
-  `}
 `;

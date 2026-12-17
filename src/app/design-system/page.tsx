@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import styled from 'styled-components';
 
+import Logo from '@/components/brand/Logo';
 import {
   Button,
   ButtonLink,
@@ -162,6 +163,26 @@ const DesignSystemPage = () => {
               redzamas šeit un visā vietnē.
             </Text>
           </Stack>
+
+          <Section
+            title='Zīmols'
+            note='Logo ir dzīvs teksts displeja fontā ar lapu “i” punkta vietā (src/components/brand). Favikona: src/app/icon.svg, rastra versijas ģenerē npm run icons.'
+          >
+            <Split gap={8} stackBelow='md'>
+              <Panel>
+                <Inline gap={8} align='end'>
+                  <Logo size='lg' />
+                  <Logo />
+                </Inline>
+              </Panel>
+              <InversePanel>
+                <Inline gap={8} align='end'>
+                  <Logo size='lg' />
+                  <Logo />
+                </Inline>
+              </InversePanel>
+            </Split>
+          </Section>
 
           <Section
             title='Tēmas'

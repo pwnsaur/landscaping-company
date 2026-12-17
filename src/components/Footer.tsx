@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import styled from 'styled-components';
 
+import Logo from '@/components/brand/Logo';
 import {
   color,
   Container,
@@ -31,9 +32,7 @@ const Footer = () => {
         <Stack gap={10}>
           <Inline justify='between' align='start' gap={10}>
             <Stack gap={3}>
-              <Text variant='title' as='p'>
-                Brasika
-              </Text>
+              <Logo size='lg' />
               <Text tone='muted' measure>
                 Ainavu darbi, kur funkcionalitāte un estētika strādā kopā
                 ilgtermiņā.

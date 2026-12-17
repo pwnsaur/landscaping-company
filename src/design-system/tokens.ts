@@ -405,6 +405,9 @@ export const themes = {
       ghostHover: alpha(palette.white, 0.1),
       selected: alpha(palette.white, 0.14),
     },
+    accent: {
+      default: palette.clay[200],
+    },
     focus: {
       ring: palette.sand[50],
       halo: alpha(palette.white, 0.24),

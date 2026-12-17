@@ -39,6 +39,32 @@ exports[`Navigation component matches the snapshot 1`] = `
   padding-inline: var(--layout-gutter);
 }
 
+.c8 {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-medium);
+  font-size: 1.875rem;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  color: var(--color-text-strong);
+  white-space: nowrap;
+}
+
+.c9 {
+  position: relative;
+}
+
+.c10 {
+  position: absolute;
+  left: 50%;
+  bottom: 0.8em;
+  width: 0.32em;
+  height: 0.32em;
+  max-width: none;
+  translate: -0.07em 0;
+  fill: var(--color-accent-default);
+}
+
 .c12 {
   display: flex;
   flex-direction: row;
@@ -92,18 +118,6 @@ exports[`Navigation component matches the snapshot 1`] = `
   background: transparent;
 }
 
-.c9 {
-  font-family: var(--text-eyebrow-family);
-  font-size: var(--text-eyebrow-size);
-  line-height: var(--text-eyebrow-line-height);
-  font-weight: var(--text-eyebrow-weight);
-  letter-spacing: var(--text-eyebrow-tracking);
-  text-transform: uppercase;
-  letter-spacing: 0.5em;
-  color: var(--color-text-muted);
-  white-space: nowrap;
-}
-
 .c11 {
   display: flex;
   align-items: center;
@@ -141,16 +155,9 @@ exports[`Navigation component matches the snapshot 1`] = `
   display: none;
 }
 
-.c8 {
-  width: 120px;
-  height: auto;
-  flex-shrink: 0;
-}
-
 .c7 {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
   border-radius: var(--radius-sm);
 }
 
@@ -199,12 +206,6 @@ exports[`Navigation component matches the snapshot 1`] = `
   }
 }
 
-@media (width < 640px) {
-  .c10 {
-    display: none;
-  }
-}
-
 <div
     class="c0"
   >
@@ -244,18 +245,30 @@ exports[`Navigation component matches the snapshot 1`] = `
           class="c7"
           href="/"
         >
-          <img
-            alt="logo"
-            class="c8"
-            decoding="async"
-            height="70"
-            src="/img.jpg"
-            width="120"
-          />
           <span
-            class="c9 c10"
+            aria-label="Brasika"
+            class="c8"
+            role="img"
           >
-            Brasika
+            <span
+              aria-hidden="true"
+            >
+              Bras
+              <span
+                class="c9"
+              >
+                ı
+                <svg
+                  class="c10"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    d="M3.5 20.5C3 11 9.5 3.5 20.5 3.5C21 13.5 13.5 21 3.5 20.5Z"
+                  />
+                </svg>
+              </span>
+              ka
+            </span>
           </span>
         </a>
       </div>
