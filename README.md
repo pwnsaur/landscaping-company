@@ -166,9 +166,9 @@ All visual decisions live in `src/design-system/` — see [src/design-system/REA
 - Defensive content rendering: null-safe fetch + `notFound()` for missing slugs
 - Shared card/template abstractions for listings/details to reduce duplication
 - Home parallax loop is `requestAnimationFrame` + `IntersectionObserver` throttled to reduce unnecessary scroll work
-- Home hero keeps content higher in viewport and uses safe-area-aware bottom offsets for better device fit
-- Home scroll hint is viewport-anchored and auto-fades once user starts scrolling
-- Contact form action row now reflows responsively and form field row collapses earlier on tablet widths
+- Home hero anchors the headline bottom-left over the photo, with safe-area-aware bottom padding; the scroll hint is an animated line that fades once the user scrolls
+- Fixed overlays (lightbox, mobile menu, form toast) render through the `Portal` primitive, so transformed ancestors (e.g. `Reveal`) can't re-anchor them
+- Contact form loads reCAPTCHA on first interaction; its action row reflows on small screens
 
 ## Testing
 
@@ -181,10 +181,12 @@ Setup:
 
 - `jest.setup.js` loads `.env.local` in quiet mode for tests
 - `next/image` is mocked in tests for stable snapshots and cleaner output
+- components that render through `Portal` snapshot `baseElement` (the whole `<body>`), since their output is not inside the render container
 
 Current suite:
 
-- component/snapshot-heavy tests for layout, navigation, cards, form, image components
+- 42 tests: component snapshots (layout, navigation, cards, form, gallery, lightbox), contact form behaviour, validation, contacts page, media-query hook
+- `npm run check` runs type-check + lint + tests; CI runs the same on every push
 
 ## Environment variables
 
@@ -224,17 +226,15 @@ Required for on-demand ISR:
 
 ## Current status (high level)
 
-- App Router migration completed.
-- Next.js 16 + React 19 migration completed.
-- Static-first rendering with ISR is in place.
-- Styling system foundations are in place and broadly adopted across pages/components.
-- Landing page hero/panels received a stability pass (softer parallax, simpler vertical flow, mobile-safe defaults).
-- Landing page shell/spacing now avoids blank zones before footer and keeps hero callouts visible on small displays.
-- Contacts page card/form sizing and responsive layout were tightened for more consistent structure across breakpoints.
-- Contact form validation/submission pipeline was hardened (shared validation, anti-spam checks, safer mail handling, clearer user feedback).
-- Design-system consistency pass completed across shared primitives and major shared components (nav/footer/cards/templates/forms).
-- Tests/build are green after style-system refactors and test harness cleanup.
-- Codebase cleanup pass completed: real bugs fixed in `ZoomedImage` (derived state, aspect ratio, disabled-on-div), responsiveness unified through `media.ts` helpers with no remaining inline breakpoints, JS-based hydration-sensitive layout detection replaced with CSS and capability queries, dead utility files removed, code quality improvements across `ErrorBoundary`, `theme`, `ContactForm`, `useOnScreen`, and `submitEmail`.
+- Next.js 16.5 App Router, React 19.3, TypeScript 7, Node 26 LTS; all dependencies current.
+- Every route is statically prerendered with ISR; webhook revalidation is available.
+- "Editorial calm" visual direction implemented on a token-based design system (`src/design-system/`) with ESLint guardrails and a dev-only `/design-system` reference page.
+- Performance: self-hosted preloaded fonts, inlined CSS, preloaded hero images, route prefetching, idle-time image warm-up, on-demand reCAPTCHA.
+- SEO: per-page metadata and link previews, sitemap, robots, JSON-LD for the business and detail pages.
+- Accessibility: skip link, focus-trapped dialogs, keyboard-operable gallery, Latvian labels throughout.
+- Lightbox works on desktop and touch (swipe), always fills the viewport.
+- Monitoring: Vercel Analytics + Speed Insights wired in (need enabling in the dashboard); GitHub Actions check on push.
+- Open items that need owner input: production domain (`NEXT_PUBLIC_SITE_URL`), business contact details for structured data, logo/icons, Contentful fields for project categories, before/after images and testimonials.
 
 ## Living document protocol
 
