@@ -5,11 +5,24 @@ import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import styled, { keyframes } from 'styled-components';
 
-import { ActionLink, TextLink } from '@/components/ui/actions/primitives';
-import { DisplayTitle, LeadText } from '@/components/ui/typography/primitives';
+import {
+  ButtonLink,
+  color,
+  Container,
+  Inline,
+  layout,
+  media,
+  motion,
+  Page,
+  shadow,
+  space,
+  Stack,
+  Text,
+  TextLink,
+  transition,
+  z,
+} from '@/design-system';
 import { IMAGE_PRESETS } from '@/lib/imagePresets';
-import { media } from '@/styles/media';
-import { theme } from '@/styles/theme';
 import useMediaQuery from '@/utils/hooks/useMediaQuery';
 import bacgroundImageThree from '@assets/bacgroundImageThree.jpg';
 
@@ -23,8 +36,8 @@ const HomePageClient = ({ children }: HomePageClientProps) => {
   const heroRef = useRef<HTMLElement>(null);
   const parallaxLayerRef = useRef<HTMLDivElement>(null);
   const [isScrollHintVisible, setIsScrollHintVisible] = useState(true);
-  const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
-  const isCompactViewport = useMediaQuery(`(max-width: ${theme.breakpoints.md})`);
+  const prefersReducedMotion = useMediaQuery(media.query.reducedMotion);
+  const isCompactViewport = useMediaQuery(media.query.down('md'));
   const canUseParallax = !prefersReducedMotion && !isCompactViewport;
 
   useEffect(() => {
@@ -124,7 +137,7 @@ const HomePageClient = ({ children }: HomePageClientProps) => {
   }, []);
 
   return (
-    <Page>
+    <HomePage $flush>
       <Hero ref={heroRef}>
         <ParallaxLayer ref={parallaxLayerRef}>
           <StyledImage
@@ -140,21 +153,27 @@ const HomePageClient = ({ children }: HomePageClientProps) => {
         <HeroShade />
 
         <HeroContent>
-          <Eyebrow>Brasika · ainavu darbi</Eyebrow>
-          <Title>Ainavas, kas izskatās dabiski un kalpo ilgi</Title>
+          <Stack $gap={5}>
+            <Text variant='eyebrow' tone='inverseMuted'>
+              Brasika · ainavu darbi
+            </Text>
+            <Title variant='display' tone='inverse'>
+              Ainavas, kas izskatās dabiski un kalpo ilgi
+            </Title>
+          </Stack>
           <HeroFooter>
-            <Lead>
-              Projektējam, veidojam un kopjam teritorijas ar skaidru plānu,
-              tīru izpildi un minimālu troksni klienta ikdienā.
-            </Lead>
-            <HeroActions>
-              <ActionLink href='/projects' $variant='light'>
+            <Text variant='lead' tone='inverse' measure>
+              Projektējam, veidojam un kopjam teritorijas ar skaidru plānu, tīru
+              izpildi un minimālu troksni klienta ikdienā.
+            </Text>
+            <Inline $gap={7} $wrap={false}>
+              <ButtonLink href='/projects' $variant='light'>
                 Skatīt projektus
-              </ActionLink>
-              <TextLink href='/services' $inverse>
+              </ButtonLink>
+              <TextLink href='/services' $tone='inverse'>
                 Pakalpojumi
               </TextLink>
-            </HeroActions>
+            </Inline>
           </HeroFooter>
         </HeroContent>
 
@@ -162,37 +181,31 @@ const HomePageClient = ({ children }: HomePageClientProps) => {
       </Hero>
 
       {children}
-    </Page>
+    </HomePage>
   );
 };
 
 export default HomePageClient;
 
-const Page = styled.main`
-  position: relative;
-  width: 100%;
-  margin-top: calc(${theme.layout.nav.heightDesktop} * -1);
-  background: ${theme.gradients.page};
-
-  ${media.down('md')`
-    margin-top: calc(${theme.layout.nav.heightMobile} * -1);
-  `}
+/** The hero sits under the sticky nav bar, so the page starts one nav height higher. */
+const HomePage = styled(Page)`
+  gap: 0;
+  margin-top: calc(${layout.navHeight} * -1);
 `;
 
 const Hero = styled.section`
   position: relative;
-  min-height: 100svh;
   display: flex;
   align-items: flex-end;
+  min-height: 100svh;
   overflow: clip;
-  background: ${theme.palette.pine950};
-  padding: calc(${theme.layout.nav.heightDesktop} + 4rem) 0
-    calc(4.5rem + env(safe-area-inset-bottom));
+  background: ${color.bg.inverseDeep};
+  padding: calc(${layout.navHeight} + ${space[16]}) 0
+    calc(${space[16]} + env(safe-area-inset-bottom));
 
   ${media.down('md')`
     min-height: 92svh;
-    padding: calc(${theme.layout.nav.heightMobile} + 3rem) 0
-      calc(3.5rem + env(safe-area-inset-bottom));
+    padding-bottom: calc(${space[14]} + env(safe-area-inset-bottom));
   `}
 `;
 
@@ -211,62 +224,35 @@ const StyledImage = styled(Image)`
 const HeroShade = styled.div`
   position: absolute;
   inset: 0;
-  background: ${theme.gradients.heroShade};
+  background: ${color.overlay.heroShade};
   pointer-events: none;
 `;
 
-const HeroContent = styled.div`
+const HeroContent = styled(Container)`
   position: relative;
-  z-index: 1;
-  width: min(${theme.layout.container.wide}, ${theme.layout.container.compactViewport});
-  margin: 0 auto;
-  color: ${theme.colors.white};
+  z-index: ${z.raised};
 `;
 
-const Eyebrow = styled.p`
-  text-transform: uppercase;
-  letter-spacing: ${theme.typography.eyebrowTracking};
-  font-size: ${theme.typography.label};
-  font-weight: ${theme.fontWeights.bold};
-  color: ${theme.colors.textInverseSoft};
-  margin-bottom: 1.25rem;
-`;
-
-const Title = styled(DisplayTitle)`
+const Title = styled(Text)`
   max-width: 14ch;
-  font-size: clamp(2.6rem, 7vw, 6rem);
-  line-height: 1.02;
-  color: ${theme.colors.white};
-  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.18);
+  text-shadow: ${shadow.textOnImage};
 `;
 
 const HeroFooter = styled.div`
-  margin-top: 2.5rem;
-  padding-top: 1.75rem;
-  border-top: 1px solid ${theme.colors.lineOnDarkSoft};
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 2rem;
+  gap: ${space[8]};
+  margin-top: ${space[10]};
+  padding-top: ${space[7]};
+  border-top: 1px solid ${color.border.inverse};
 
   ${media.down('md')`
     flex-direction: column;
     align-items: flex-start;
-    margin-top: 1.75rem;
-    padding-top: 1.25rem;
+    margin-top: ${space[7]};
+    padding-top: ${space[5]};
   `}
-`;
-
-const Lead = styled(LeadText)`
-  max-width: 38rem;
-  color: ${theme.colors.textInverse};
-`;
-
-const HeroActions = styled.div`
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  gap: 1.75rem;
 `;
 
 const drift = keyframes`
@@ -281,11 +267,11 @@ const ScrollHint = styled.span<{ $visible: boolean }>`
   left: 50%;
   bottom: 0;
   width: 1px;
-  height: 3rem;
-  background: ${theme.colors.lineOnDarkStrong};
+  height: ${space[12]};
+  background: ${color.border.inverseStrong};
   opacity: ${({ $visible }) => ($visible ? 1 : 0)};
-  transition: opacity ${theme.motion.slow} ${theme.motion.easing};
-  animation: ${drift} 2.4s ${theme.motion.easingEmphasized} infinite;
+  ${transition(['opacity'], 'slow')}
+  animation: ${drift} 2.4s ${motion.easing.emphasized} infinite;
   pointer-events: none;
 
   ${media.down('md')`

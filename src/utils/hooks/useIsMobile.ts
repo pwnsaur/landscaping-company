@@ -1,7 +1,7 @@
-import { theme } from '@/styles/theme';
+import { media } from '@/design-system';
 import useMediaQuery from '@/utils/hooks/useMediaQuery';
 
-const MOBILE_QUERY = `(max-width: ${theme.breakpoints.tablet})`;
+const MOBILE_QUERY = media.query.down('lg');
 
 const useIsMobile = (): boolean => useMediaQuery(MOBILE_QUERY);
 

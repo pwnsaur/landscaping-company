@@ -1,4 +1,4 @@
-import { theme } from '@/styles/theme';
+import { media } from '@/design-system';
 import useIsMobile from '@/utils/hooks/useIsMobile';
 import useMediaQuery from '@/utils/hooks/useMediaQuery';
 import { act, renderHook } from '@/utils/test-utils';
@@ -87,7 +87,7 @@ describe('useIsMobile', () => {
   });
 
   test('tracks the shared tablet breakpoint query', () => {
-    const mobileQuery = `(max-width: ${theme.breakpoints.tablet})`;
+    const mobileQuery = media.query.down('lg');
     mediaQueryMatches.set(mobileQuery, false);
 
     const { result } = renderHook(() => useIsMobile());

@@ -1,7 +1,15 @@
 import { MouseEvent } from 'react';
 import styled, { keyframes } from 'styled-components';
 
-import { theme } from '@/styles/theme';
+import {
+  color,
+  IconButton,
+  motion,
+  shadow,
+  space,
+  text,
+  z,
+} from '@/design-system';
 import NavItems from '@components/navigation/NavItems';
 
 const slideIn = keyframes`
@@ -45,7 +53,11 @@ const MobileNav = ({
       <StyledMobileNav id='mobile-nav' $isOpen={isOpen} data-testid='mobile-nav'>
         <PanelHeader>
           <BrandText>Brasika</BrandText>
-          <CloseButton onClick={onClose} aria-label='Aizvērt navigāciju' />
+          <CloseButton
+            $variant='outline'
+            onClick={onClose}
+            aria-label='Aizvērt navigāciju'
+          />
         </PanelHeader>
         <NavItems currentPath={currentPath} isMobile onItemClick={onClose} />
       </StyledMobileNav>
@@ -56,78 +68,58 @@ const MobileNav = ({
 export default MobileNav;
 
 const Container = styled.div`
-  display: flex;
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: ${theme.zIndex.overlay};
+  inset: 0;
+  display: flex;
+  z-index: ${z.overlay};
 `;
 
 const Backdrop = styled.div`
   flex-grow: 1;
   height: 100%;
-  background-color: ${theme.colors.overlayBackdrop};
+  background: ${color.overlay.scrim};
   backdrop-filter: blur(2px);
 `;
 
 const StyledMobileNav = styled.nav<{ $isOpen: boolean }>`
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  justify-content: flex-start;
-  width: min(23.5rem, 82vw);
-  position: fixed;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  padding: ${theme.spacing.md} ${theme.spacing.md} ${theme.spacing.xl};
-  background: ${theme.gradients.nav};
-  border-left: 1px solid ${theme.colors.lineSoft};
-  box-shadow: ${theme.shadows.sidePanel};
-  animation: ${({ $isOpen }) => ($isOpen ? slideIn : slideOut)}
-    ${theme.motion.slow} ease-out forwards;
+  width: min(24rem, 86vw);
+  padding: ${space[4]} ${space[6]} ${space[8]};
+  background: ${color.bg.surface};
+  border-left: 1px solid ${color.border.subtle};
+  box-shadow: ${shadow.drawer};
+  animation: ${({ $isOpen }) => ($isOpen ? slideIn : slideOut)} ${motion.duration.slow}
+    ${motion.easing.out} forwards;
 `;
 
 const PanelHeader = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: ${theme.spacing.md};
-  margin-bottom: ${theme.spacing.sm};
-  border-bottom: 1px solid ${theme.colors.lineSoft};
+  padding-bottom: ${space[4]};
+  margin-bottom: ${space[4]};
 `;
 
 const BrandText = styled.span`
-  font-size: ${theme.typography.label};
+  ${text.eyebrow}
   letter-spacing: 0.5em;
-  color: ${theme.semantic.text.muted};
-  text-transform: uppercase;
+  color: ${color.text.muted};
 `;
 
-const CloseButton = styled.button`
-  width: 2.7rem;
-  height: 2.7rem;
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid ${theme.semantic.border.strong};
-  background: ${theme.colors.glowSoft};
-  border-radius: ${theme.radii.sm};
-  cursor: pointer;
-  flex-shrink: 0;
-  padding: 0;
-
+const CloseButton = styled(IconButton)`
   &::before,
   &::after {
     content: '';
     position: absolute;
-    width: 1.3rem;
+    width: 1.25rem;
     height: 2px;
-    background: ${theme.colors.black};
-    border-radius: ${theme.radii.sm};
+    border-radius: 2px;
+    background: currentColor;
   }
 
   &::before {
@@ -136,10 +128,5 @@ const CloseButton = styled.button`
 
   &::after {
     transform: rotate(-45deg);
-  }
-
-  &:focus-visible {
-    outline: 2px solid ${theme.semantic.border.strong};
-    outline-offset: 2px;
   }
 `;

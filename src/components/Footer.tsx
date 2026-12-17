@@ -1,119 +1,85 @@
 import Link from 'next/link';
 import styled from 'styled-components';
 
-import { ContentContainer } from '@/components/ui/layout/primitives';
-import { media } from '@/styles/media';
-import { theme } from '@/styles/theme';
+import {
+  color,
+  Container,
+  Divider,
+  focusRing,
+  Inline,
+  space,
+  Stack,
+  Text,
+  text,
+  transition,
+} from '@/design-system';
+
+const FOOTER_LINKS = [
+  { href: '/services', label: 'Pakalpojumi' },
+  { href: '/projects', label: 'Projekti' },
+  { href: '/about', label: 'Par mums' },
+  { href: '/contacts', label: 'Kontakti' },
+];
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
 
   return (
-    <FooterContainer>
-      <FooterInner $size='wide'>
-        <BrandBlock>
-          <BrandTitle>Brasika</BrandTitle>
-          <BrandText>
-            Ainavu darbi, kur funkcionalitāte un estētika strādā kopā
-            ilgtermiņā.
-          </BrandText>
-        </BrandBlock>
+    <FooterShell>
+      <Container>
+        <Stack $gap={10}>
+          <Inline $justify='between' $align='start' $gap={10}>
+            <Stack $gap={3}>
+              <Text variant='title' as='p' tone='inverse'>
+                Brasika
+              </Text>
+              <Text tone='inverseMuted' measure>
+                Ainavu darbi, kur funkcionalitāte un estētika strādā kopā
+                ilgtermiņā.
+              </Text>
+            </Stack>
 
-        <LinksColumn aria-label='Kājene'>
-          <FooterLink href='/services'>Pakalpojumi</FooterLink>
-          <FooterLink href='/projects'>Projekti</FooterLink>
-          <FooterLink href='/about'>Par mums</FooterLink>
-          <FooterLink href='/contacts'>Kontakti</FooterLink>
-        </LinksColumn>
-      </FooterInner>
+            <nav aria-label='Kājene'>
+              <Inline as='ul' $gap={8}>
+                {FOOTER_LINKS.map((link) => (
+                  <li key={link.href}>
+                    <FooterLink href={link.href}>{link.label}</FooterLink>
+                  </li>
+                ))}
+              </Inline>
+            </nav>
+          </Inline>
 
-      <BottomBar>
-        <FooterBottom $size='wide'>
-          <FooterText>© {currentYear} Brasika</FooterText>
-        </FooterBottom>
-      </BottomBar>
-    </FooterContainer>
+          <Stack $gap={5}>
+            <Divider $tone='inverse' />
+            <Text variant='small' tone='inverseMuted'>
+              © {currentYear} Brasika
+            </Text>
+          </Stack>
+        </Stack>
+      </Container>
+    </FooterShell>
   );
 };
 
 export default Footer;
 
-const FooterContainer = styled.footer`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+const FooterShell = styled.footer`
   width: 100%;
-  margin: 0;
-  padding-top: 4rem;
-  background: ${theme.gradients.footer};
-  z-index: ${theme.zIndex.nav};
-
-  ${media.down('md')`
-    padding-top: 3rem;
-  `}
-`;
-
-const FooterInner = styled(ContentContainer)`
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 2.5rem;
-  padding-bottom: 3.5rem;
-
-  ${media.down('md')`
-    flex-direction: column;
-    padding-bottom: 2.5rem;
-  `}
-`;
-
-const BrandBlock = styled.section``;
-
-const BrandTitle = styled.p`
-  font-family: ${theme.fonts.display};
-  font-size: 2rem;
-  font-weight: ${theme.fontWeights.medium};
-  letter-spacing: -0.01em;
-  color: ${theme.semantic.text.onAccent};
-`;
-
-const BrandText = styled.p`
-  margin-top: 0.75rem;
-  max-width: 34ch;
-  line-height: 1.7;
-  color: ${theme.colors.textInverseSoft};
-`;
-
-const LinksColumn = styled.nav`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 2rem;
-  padding-top: 0.75rem;
+  padding: ${space[16]} 0 ${space[8]};
+  background: ${color.gradient.inverse};
 `;
 
 const FooterLink = styled(Link)`
-  font-size: 0.95rem;
-  font-weight: ${theme.fontWeights.bold};
-  color: ${theme.colors.textInverse};
+  ${text.label}
+  color: ${color.text.inverse};
   text-decoration: underline;
   text-decoration-color: transparent;
   text-underline-offset: 0.3em;
-  transition: text-decoration-color ${theme.motion.normal} ${theme.motion.easing};
+  ${transition(['text-decoration-color'])}
+  ${focusRing}
 
   &:hover {
-    text-decoration-color: ${theme.colors.lineOnDarkStrong};
+    text-decoration-color: ${color.border.inverseStrong};
   }
-`;
-
-const BottomBar = styled.div`
-  width: 100%;
-  border-top: 1px solid ${theme.colors.lineOnDarkMuted};
-  padding: 1.25rem ${theme.spacing.md} 1.5rem;
-`;
-
-const FooterBottom = styled(ContentContainer)``;
-
-const FooterText = styled.p`
-  width: 100%;
-  color: ${theme.colors.textInverseMuted};
-  font-size: 0.85rem;
 `;

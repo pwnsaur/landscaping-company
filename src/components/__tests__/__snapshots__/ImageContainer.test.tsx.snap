@@ -2,34 +2,39 @@
 
 exports[`ImageContainer component matches the snapshot 1`] = `
 <DocumentFragment>
-  .c0 {
-  display: grid;
-  grid-template-columns: repeat(auto-fill,minmax(min(100%,18rem),1fr));
-  width: 100%;
-  gap: 1.25rem;
-}
-
-.c3 {
-  object-fit: cover;
-  transition: transform 0.7s cubic-bezier(0.2, 0, 0, 1);
-}
-
-.c1 {
+  .c1 {
   position: relative;
-  width: 100%;
-  aspect-ratio: 3/2;
-  border-radius: 0.5rem;
   overflow: hidden;
-  background: #e7e1d4;
+  width: 100%;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-sunken);
+  aspect-ratio: 3/2;
+}
+
+.c1 img {
+  object-fit: cover;
+}
+
+.c0 {
+  display: grid;
+  grid-template-columns: repeat(auto-fill,minmax(min(100%,20rem),1fr));
+  gap: var(--space-5);
+}
+
+.c4 {
+  transition: transform var(--motion-duration-slower) var(--motion-easing-emphasized);
+}
+
+.c2 {
   cursor: default;
 }
 
 @media (hover:hover) {
-  .c1 {
+  .c2 {
     cursor: zoom-in;
   }
 
-  .c1:hover .c2 {
+  .c2:hover .c3 {
     transform: scale(1.04);
   }
 }
@@ -38,21 +43,21 @@ exports[`ImageContainer component matches the snapshot 1`] = `
     class="c0"
   >
     <div
-      class="c1"
+      class="c1 c2"
     >
       <img
         alt="project image"
-        class="c2 c3"
+        class="c3 c4"
         sizes="(max-width: 640px) 94vw, (max-width: 920px) 46vw, (max-width: 1240px) 31vw, 24rem"
         src="https://images.ctfassets.net/sandie-clarke-q13Zq1Jufks-unsplash.jpg"
       />
     </div>
     <div
-      class="c1"
+      class="c1 c2"
     >
       <img
         alt="project image"
-        class="c2 c3"
+        class="c3 c4"
         sizes="(max-width: 640px) 94vw, (max-width: 920px) 46vw, (max-width: 1240px) 31vw, 24rem"
         src="https://images.ctfassets.net/sandie-clarke-q13Zq1Jufks-unsplash.jpg"
       />

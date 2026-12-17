@@ -1,23 +1,9 @@
 import { render, RenderOptions } from '@testing-library/react';
-import { ReactElement, ReactNode } from 'react';
-import { ThemeProvider } from 'styled-components';
+import { ReactElement } from 'react';
 
-import { theme } from '@/styles/theme';
-
-interface TestWrapperProps {
-  children: ReactNode;
-}
-
-const TestWrapper = ({ children }: TestWrapperProps) => {
-  return <ThemeProvider theme={theme}>{children}</ThemeProvider>;
-};
-
-const customRender = (
-  ui: ReactElement,
-  options?: Omit<RenderOptions, 'queries'>
-) => {
-  return render(ui, { wrapper: TestWrapper, ...options });
-};
+// Design tokens are CSS variables, so components need no provider in tests.
+const customRender = (ui: ReactElement, options?: Omit<RenderOptions, 'queries'>) =>
+  render(ui, options);
 
 export * from '@testing-library/react';
 

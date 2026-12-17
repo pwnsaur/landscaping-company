@@ -67,7 +67,7 @@ describe('ImageContainer component', () => {
     mockMatchMedia(true);
     render(<ImageContainer images={[mockImage]} />);
     fireEvent.click(screen.getByAltText('project image'));
-    fireEvent.click(screen.getByRole('button', { name: 'Close zoomed image' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Aizvērt attēlu' }));
     expect(screen.queryByAltText('zoomed image')).not.toBeInTheDocument();
     expect(document.body.style.overflow).toBe('');
   });

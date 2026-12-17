@@ -2,261 +2,318 @@
 
 exports[`Layout component matches the snapshot 1`] = `
 <DocumentFragment>
-  .c16 {
-  width: 100%;
-  max-width: min(75rem, 96vw);
-  margin-inline: auto;
+  .c21 {
+  font-family: var(--text-title-family);
+  font-size: var(--text-title-size);
+  line-height: var(--text-title-line-height);
+  font-weight: var(--text-title-weight);
+  letter-spacing: var(--text-title-tracking);
+  color: var(--color-text-inverse);
 }
 
-.c15 {
-  display: flex;
-  flex-direction: column;
+.c22 {
+  font-family: var(--text-body-family);
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-line-height);
+  font-weight: var(--text-body-weight);
+  letter-spacing: var(--text-body-tracking);
+  color: var(--color-text-inverse-muted);
+  max-width: var(--layout-measure);
+}
+
+.c27 {
+  font-family: var(--text-small-family);
+  font-size: var(--text-small-size);
+  line-height: var(--text-small-line-height);
+  font-weight: var(--text-small-weight);
+  letter-spacing: var(--text-small-tracking);
+  color: var(--color-text-inverse-muted);
+}
+
+.c6 {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
-  width: 100%;
-  margin: 0;
-  padding-top: 4rem;
-  background: linear-gradient(160deg, #1b3a26 0%, #132b1e 100%);
-  z-index: 6;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  color: var(--color-text-strong);
+  cursor: pointer;
+  transition: background-color var(--motion-duration-base) var(--motion-easing-standard),border-color var(--motion-duration-base) var(--motion-easing-standard),box-shadow var(--motion-duration-base) var(--motion-easing-standard),transform var(--motion-duration-base) var(--motion-easing-standard),opacity var(--motion-duration-base) var(--motion-easing-standard);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
 }
 
-.c17 {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 2.5rem;
-  padding-bottom: 3.5rem;
+.c6:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+
+.c6:hover:not(:disabled) {
+  border-color: var(--color-border-strong);
+  background: var(--color-action-ghost-hover);
+}
+
+.c6:disabled {
+  opacity: 0.35;
+  cursor: default;
+  box-shadow: none;
+}
+
+.c2 {
+  width: 100%;
+  max-width: calc(var(--layout-container-wide) + 2 * var(--layout-gutter));
+  margin-inline: auto;
+  padding-inline: var(--layout-gutter);
 }
 
 .c18 {
-  font-family: var(--font-display),Georgia,serif;
-  font-size: 2rem;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  color: #fff;
-}
-
-.c19 {
-  margin-top: 0.75rem;
-  max-width: 34ch;
-  line-height: 1.7;
-  color: rgba(255, 255, 255, 0.86);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-10);
 }
 
 .c20 {
   display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
+}
+
+.c25 {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-5);
+}
+
+.c19 {
+  display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem 2rem;
-  padding-top: 0.75rem;
-}
-
-.c21 {
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.94);
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-underline-offset: 0.3em;
-  transition: text-decoration-color 0.2s ease;
-}
-
-.c21:hover {
-  text-decoration-color: rgba(255, 255, 255, 0.6);
-}
-
-.c22 {
-  width: 100%;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  padding: 1.25rem 1rem 1.5rem;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-10);
 }
 
 .c23 {
-  width: 100%;
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 0.85rem;
-}
-
-.c10 {
   display: flex;
-  flex-direction: row;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem;
-  list-style: none;
-  margin: 0;
-  padding: 0;
+  justify-content: flex-start;
+  gap: var(--space-8);
 }
 
-.c11 {
-  display: flex;
+.c26 {
+  width: 100%;
+  height: 0;
+  border: none;
+  border-top: 1px solid var(--color-border-inverse);
+}
+
+.c17 {
+  width: 100%;
+  padding: var(--space-16) 0 var(--space-8);
+  background: var(--color-gradient-inverse);
+}
+
+.c24 {
+  font-family: var(--text-label-family);
+  font-size: var(--text-label-size);
+  line-height: var(--text-label-line-height);
+  font-weight: var(--text-label-weight);
+  letter-spacing: var(--text-label-tracking);
+  color: var(--color-text-inverse);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color var(--motion-duration-base) var(--motion-easing-standard);
+}
+
+.c24:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+
+.c24:hover {
+  text-decoration-color: var(--color-border-inverse-strong);
 }
 
 .c12 {
   display: flex;
+  flex-direction: row;
   align-items: center;
-  justify-content: center;
-  width: auto;
-  font-size: 0.92rem;
-  letter-spacing: 0.04rem;
-  color: #2b5437;
-  text-transform: uppercase;
-  min-height: 2.35rem;
-  padding: 0.5rem 0.75rem;
-  white-space: nowrap;
-  border-radius: 999px;
-  border: 1px solid rgba(43, 84, 55, 0.22);
-  background: rgba(43, 84, 55, 0.1);
-  transition: color 0.2s ease,background-color 0.2s ease,border-color 0.2s ease,transform 0.2s ease;
-}
-
-.c12:hover {
-  color: #2b5437;
-  border-color: rgba(43, 84, 55, 0.22);
-  background: rgba(43, 84, 55, 0.07);
-  transform: translateY(-1px);
-}
-
-.c12:focus-visible {
-  outline: 2px solid rgba(43, 84, 55, 0.22);
-  outline-offset: 2px;
+  gap: var(--space-1);
 }
 
 .c13 {
   display: flex;
+}
+
+.c14 {
+  display: flex;
   align-items: center;
-  justify-content: center;
-  width: auto;
-  font-size: 0.92rem;
-  letter-spacing: 0.04rem;
-  color: #1b241d;
-  text-transform: uppercase;
-  min-height: 2.35rem;
-  padding: 0.5rem 0.75rem;
   white-space: nowrap;
-  border-radius: 999px;
+  color: var(--color-text-link);
+  transition: color var(--motion-duration-base) var(--motion-easing-standard),background-color var(--motion-duration-base) var(--motion-easing-standard),border-color var(--motion-duration-base) var(--motion-easing-standard);
+  font-family: var(--text-label-family);
+  font-size: var(--text-label-size);
+  line-height: var(--text-label-line-height);
+  font-weight: var(--text-label-weight);
+  letter-spacing: var(--text-label-tracking);
+  justify-content: center;
+  min-height: 2.5rem;
+  padding: var(--space-2) var(--space-3);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border-default);
+  background: var(--color-action-selected);
+}
+
+.c14:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+
+.c14:hover {
+  border-color: var(--color-border-default);
+  background: var(--color-action-ghost-hover);
+}
+
+.c14:hover {
+  color: var(--color-text-link);
+}
+
+.c15 {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  color: var(--color-text-strong);
+  transition: color var(--motion-duration-base) var(--motion-easing-standard),background-color var(--motion-duration-base) var(--motion-easing-standard),border-color var(--motion-duration-base) var(--motion-easing-standard);
+  font-family: var(--text-label-family);
+  font-size: var(--text-label-size);
+  line-height: var(--text-label-line-height);
+  font-weight: var(--text-label-weight);
+  letter-spacing: var(--text-label-tracking);
+  justify-content: center;
+  min-height: 2.5rem;
+  padding: var(--space-2) var(--space-3);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-radius: var(--radius-pill);
   border: 1px solid transparent;
   background: transparent;
-  transition: color 0.2s ease,background-color 0.2s ease,border-color 0.2s ease,transform 0.2s ease;
 }
 
-.c13:hover {
-  color: #2b5437;
-  border-color: rgba(43, 84, 55, 0.22);
-  background: rgba(43, 84, 55, 0.07);
-  transform: translateY(-1px);
+.c15:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 3px;
 }
 
-.c13:focus-visible {
-  outline: 2px solid rgba(43, 84, 55, 0.22);
-  outline-offset: 2px;
+.c15:hover {
+  border-color: var(--color-border-default);
+  background: var(--color-action-ghost-hover);
 }
 
-.c9 {
+.c15:hover {
+  color: var(--color-text-link);
+}
+
+.c11 {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   flex: 1;
 }
 
-.c5 {
-  width: 2.7rem;
-  height: 2.7rem;
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: 1px solid rgba(43, 84, 55, 0.22);
-  background: rgba(255, 255, 255, 0.55);
-  border-radius: 0.25rem;
-  transform: rotate(0deg);
-  transition: transform 0.3s cubic-bezier(0.2, 0, 0, 1);
-  cursor: pointer;
-  margin: 0;
+.c7 {
   visibility: visible;
 }
 
-.c5:focus-visible {
-  outline: 2px solid rgba(43, 84, 55, 0.22);
-  outline-offset: 2px;
-}
-
-.c5 span {
-  display: block;
+.c7 span {
   position: absolute;
+  left: calc(50% - 0.625rem);
+  width: 1.25rem;
   height: 2px;
-  width: 1.3rem;
-  background: #1b221c;
-  border-radius: 0.25rem;
-  opacity: 1;
-  transform: rotate(0deg);
-  transition: transform 0.2s ease,top 0.2s ease,width 0.2s ease;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform var(--motion-duration-base) var(--motion-easing-standard),top var(--motion-duration-base) var(--motion-easing-standard),width var(--motion-duration-base) var(--motion-easing-standard);
 }
 
-.c5 span:nth-child(1) {
-  top: 0.86rem;
+.c7 span:nth-child(1) {
+  top: calc(50% - 0.4rem - 1px);
 }
 
-.c5 span:nth-child(2),
-.c5 span:nth-child(3) {
-  top: 1.28rem;
+.c7 span:nth-child(2),
+.c7 span:nth-child(3) {
+  top: calc(50% - 1px);
 }
 
-.c5 span:nth-child(4) {
-  top: 1.7rem;
+.c7 span:nth-child(4) {
+  top: calc(50% + 0.4rem - 1px);
 }
 
 .c1 {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  background: linear-gradient(180deg, rgba(252, 251, 247, 0.96) 0%, rgba(248, 245, 238, 0.94) 100%);
-  backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(57, 55, 40, 0.12);
-  z-index: 6;
   position: sticky;
   top: 0;
-  transform: translateY(0);
-  transition: transform 0.3s cubic-bezier(0.2, 0, 0, 1);
-}
-
-.c2 {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+  z-index: var(--z-nav);
   width: 100%;
-  max-width: 75rem;
-  padding: 0.75rem 1rem;
+  background: var(--color-bg-glass);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--color-border-subtle);
+  transform: translateY(0);
+  transition: transform var(--motion-duration-slow) var(--motion-easing-emphasized);
 }
 
 .c3 {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: var(--layout-nav-height);
 }
 
 .c4 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.c5 {
   display: none;
 }
 
-.c7 {
+.c9 {
   width: 120px;
   height: auto;
   flex-shrink: 0;
 }
 
-.c6 {
+.c8 {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  height: 100%;
+  gap: var(--space-2);
+  border-radius: var(--radius-sm);
 }
 
-.c8 {
-  font-size: 0.74rem;
-  letter-spacing: 0.5em;
-  color: #4f5848;
+.c8:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+
+.c10 {
+  font-family: var(--text-eyebrow-family);
+  font-size: var(--text-eyebrow-size);
+  line-height: var(--text-eyebrow-line-height);
+  font-weight: var(--text-eyebrow-weight);
+  letter-spacing: var(--text-eyebrow-tracking);
   text-transform: uppercase;
+  letter-spacing: 0.5em;
+  color: var(--color-text-muted);
   white-space: nowrap;
 }
 
@@ -264,46 +321,29 @@ exports[`Layout component matches the snapshot 1`] = `
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  width: 100%;
-  align-items: center;
-  justify-content: flex-start;
-  background-color: #f2eee5;
+  background: var(--color-bg-canvas);
 }
 
-.c14 {
+.c16 {
   display: flex;
   flex: 1;
   width: 100%;
-  justify-content: center;
 }
 
-@media (max-width:768px) {
-  .c15 {
-    padding-top: 3rem;
-  }
-}
-
-@media (max-width:768px) {
-  .c17 {
-    flex-direction: column;
-    padding-bottom: 2.5rem;
-  }
-}
-
-@media (max-width:980px) {
-  .c9 {
+@media (max-width:1024px) {
+  .c11 {
     display: none;
   }
 }
 
-@media (max-width:980px) {
-  .c4 {
+@media (max-width:1024px) {
+  .c5 {
     display: flex;
   }
 }
 
-@media (max-width:480px) {
-  .c8 {
+@media (max-width:640px) {
+  .c10 {
     display: none;
   }
 }
@@ -315,19 +355,19 @@ exports[`Layout component matches the snapshot 1`] = `
       class="c1"
     >
       <header
-        class="c2"
+        class="c2 c3"
       >
         <div
-          class="c3"
+          class="c4"
         >
           <div
-            class="c4"
+            class="c5"
           >
             <button
               aria-controls="mobile-nav"
               aria-expanded="false"
               aria-label="Atvērt navigāciju"
-              class="c5"
+              class="c6 c7"
             >
               <span />
               <span />
@@ -336,76 +376,76 @@ exports[`Layout component matches the snapshot 1`] = `
             </button>
           </div>
           <a
-            class="c6"
+            class="c8"
             href="/"
           >
             <img
               alt="logo"
-              class="c7"
+              class="c9"
               decoding="async"
               height="70"
               src="/img.jpg"
               width="120"
             />
             <span
-              class="c8"
+              class="c10"
             >
               Brasika
             </span>
           </a>
         </div>
         <nav
-          class="c9"
+          class="c11"
         >
           <ul
-            class="c10"
+            class="c12"
           >
             <li
-              class="c11"
+              class="c13"
             >
               <a
                 aria-current="page"
-                class="c12"
+                class="c14"
                 href="/"
               >
                 Sākums
               </a>
             </li>
             <li
-              class="c11"
+              class="c13"
             >
               <a
-                class="c13"
+                class="c15"
                 href="/services"
               >
                 Pakalpojumi
               </a>
             </li>
             <li
-              class="c11"
+              class="c13"
             >
               <a
-                class="c13"
+                class="c15"
                 href="/projects"
               >
                 Projekti
               </a>
             </li>
             <li
-              class="c11"
+              class="c13"
             >
               <a
-                class="c13"
+                class="c15"
                 href="/about"
               >
                 Par mums
               </a>
             </li>
             <li
-              class="c11"
+              class="c13"
             >
               <a
-                class="c13"
+                class="c15"
                 href="/contacts"
               >
                 Kontakti
@@ -416,74 +456,92 @@ exports[`Layout component matches the snapshot 1`] = `
       </header>
     </div>
     <div
-      class="c14"
+      class="c16"
     >
       <div>
         Would you test me? Id test me.
       </div>
     </div>
     <footer
-      class="c15"
+      class="c17"
     >
-      <section
-        class="c16 c17"
+      <div
+        class="c2"
       >
-        <section
-          class=""
+        <div
+          class="c18"
         >
-          <p
-            class="c18"
-          >
-            Brasika
-          </p>
-          <p
+          <div
             class="c19"
           >
-            Ainavu darbi, kur funkcionalitāte un estētika strādā kopā ilgtermiņā.
-          </p>
-        </section>
-        <nav
-          aria-label="Kājene"
-          class="c20"
-        >
-          <a
-            class="c21"
-            href="/services"
+            <div
+              class="c20"
+            >
+              <p
+                class="c21"
+              >
+                Brasika
+              </p>
+              <p
+                class="c22"
+              >
+                Ainavu darbi, kur funkcionalitāte un estētika strādā kopā ilgtermiņā.
+              </p>
+            </div>
+            <nav
+              aria-label="Kājene"
+            >
+              <ul
+                class="c23"
+              >
+                <li>
+                  <a
+                    class="c24"
+                    href="/services"
+                  >
+                    Pakalpojumi
+                  </a>
+                </li>
+                <li>
+                  <a
+                    class="c24"
+                    href="/projects"
+                  >
+                    Projekti
+                  </a>
+                </li>
+                <li>
+                  <a
+                    class="c24"
+                    href="/about"
+                  >
+                    Par mums
+                  </a>
+                </li>
+                <li>
+                  <a
+                    class="c24"
+                    href="/contacts"
+                  >
+                    Kontakti
+                  </a>
+                </li>
+              </ul>
+            </nav>
+          </div>
+          <div
+            class="c25"
           >
-            Pakalpojumi
-          </a>
-          <a
-            class="c21"
-            href="/projects"
-          >
-            Projekti
-          </a>
-          <a
-            class="c21"
-            href="/about"
-          >
-            Par mums
-          </a>
-          <a
-            class="c21"
-            href="/contacts"
-          >
-            Kontakti
-          </a>
-        </nav>
-      </section>
-      <div
-        class="c22"
-      >
-        <section
-          class="c16"
-        >
-          <p
-            class="c23"
-          >
-            © 2026 Brasika
-          </p>
-        </section>
+            <hr
+              class="c26"
+            />
+            <p
+              class="c27"
+            >
+              © 2026 Brasika
+            </p>
+          </div>
+        </div>
       </div>
     </footer>
   </div>

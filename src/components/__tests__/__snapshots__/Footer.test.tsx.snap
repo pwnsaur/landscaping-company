@@ -2,154 +2,193 @@
 
 exports[`Footer Component matches the snapshot 1`] = `
 <DocumentFragment>
-  .c1 {
-  width: 100%;
-  max-width: min(75rem, 96vw);
-  margin-inline: auto;
+  .c5 {
+  font-family: var(--text-title-family);
+  font-size: var(--text-title-size);
+  line-height: var(--text-title-line-height);
+  font-weight: var(--text-title-weight);
+  letter-spacing: var(--text-title-tracking);
+  color: var(--color-text-inverse);
 }
 
-.c0 {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+.c6 {
+  font-family: var(--text-body-family);
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-line-height);
+  font-weight: var(--text-body-weight);
+  letter-spacing: var(--text-body-tracking);
+  color: var(--color-text-inverse-muted);
+  max-width: var(--layout-measure);
+}
+
+.c11 {
+  font-family: var(--text-small-family);
+  font-size: var(--text-small-size);
+  line-height: var(--text-small-line-height);
+  font-weight: var(--text-small-weight);
+  letter-spacing: var(--text-small-tracking);
+  color: var(--color-text-inverse-muted);
+}
+
+.c1 {
   width: 100%;
-  margin: 0;
-  padding-top: 4rem;
-  background: linear-gradient(160deg, #1b3a26 0%, #132b1e 100%);
-  z-index: 6;
+  max-width: calc(var(--layout-container-wide) + 2 * var(--layout-gutter));
+  margin-inline: auto;
+  padding-inline: var(--layout-gutter);
 }
 
 .c2 {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 2.5rem;
-  padding-bottom: 3.5rem;
-}
-
-.c3 {
-  font-family: var(--font-display),Georgia,serif;
-  font-size: 2rem;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  color: #fff;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-10);
 }
 
 .c4 {
-  margin-top: 0.75rem;
-  max-width: 34ch;
-  line-height: 1.7;
-  color: rgba(255, 255, 255, 0.86);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
 }
 
-.c5 {
+.c9 {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-5);
+}
+
+.c3 {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem 2rem;
-  padding-top: 0.75rem;
-}
-
-.c6 {
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.94);
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-underline-offset: 0.3em;
-  transition: text-decoration-color 0.2s ease;
-}
-
-.c6:hover {
-  text-decoration-color: rgba(255, 255, 255, 0.6);
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-10);
 }
 
 .c7 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-8);
+}
+
+.c10 {
   width: 100%;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  padding: 1.25rem 1rem 1.5rem;
+  height: 0;
+  border: none;
+  border-top: 1px solid var(--color-border-inverse);
+}
+
+.c0 {
+  width: 100%;
+  padding: var(--space-16) 0 var(--space-8);
+  background: var(--color-gradient-inverse);
 }
 
 .c8 {
-  width: 100%;
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 0.85rem;
+  font-family: var(--text-label-family);
+  font-size: var(--text-label-size);
+  line-height: var(--text-label-line-height);
+  font-weight: var(--text-label-weight);
+  letter-spacing: var(--text-label-tracking);
+  color: var(--color-text-inverse);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color var(--motion-duration-base) var(--motion-easing-standard);
 }
 
-@media (max-width:768px) {
-  .c0 {
-    padding-top: 3rem;
-  }
+.c8:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 3px;
 }
 
-@media (max-width:768px) {
-  .c2 {
-    flex-direction: column;
-    padding-bottom: 2.5rem;
-  }
+.c8:hover {
+  text-decoration-color: var(--color-border-inverse-strong);
 }
 
 <footer
     class="c0"
   >
-    <section
-      class="c1 c2"
+    <div
+      class="c1"
     >
-      <section
-        class=""
+      <div
+        class="c2"
       >
-        <p
+        <div
           class="c3"
         >
-          Brasika
-        </p>
-        <p
-          class="c4"
+          <div
+            class="c4"
+          >
+            <p
+              class="c5"
+            >
+              Brasika
+            </p>
+            <p
+              class="c6"
+            >
+              Ainavu darbi, kur funkcionalitāte un estētika strādā kopā ilgtermiņā.
+            </p>
+          </div>
+          <nav
+            aria-label="Kājene"
+          >
+            <ul
+              class="c7"
+            >
+              <li>
+                <a
+                  class="c8"
+                  href="/services"
+                >
+                  Pakalpojumi
+                </a>
+              </li>
+              <li>
+                <a
+                  class="c8"
+                  href="/projects"
+                >
+                  Projekti
+                </a>
+              </li>
+              <li>
+                <a
+                  class="c8"
+                  href="/about"
+                >
+                  Par mums
+                </a>
+              </li>
+              <li>
+                <a
+                  class="c8"
+                  href="/contacts"
+                >
+                  Kontakti
+                </a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+        <div
+          class="c9"
         >
-          Ainavu darbi, kur funkcionalitāte un estētika strādā kopā ilgtermiņā.
-        </p>
-      </section>
-      <nav
-        aria-label="Kājene"
-        class="c5"
-      >
-        <a
-          class="c6"
-          href="/services"
-        >
-          Pakalpojumi
-        </a>
-        <a
-          class="c6"
-          href="/projects"
-        >
-          Projekti
-        </a>
-        <a
-          class="c6"
-          href="/about"
-        >
-          Par mums
-        </a>
-        <a
-          class="c6"
-          href="/contacts"
-        >
-          Kontakti
-        </a>
-      </nav>
-    </section>
-    <div
-      class="c7"
-    >
-      <section
-        class="c1"
-      >
-        <p
-          class="c8"
-        >
-          © 2026 Brasika
-        </p>
-      </section>
+          <hr
+            class="c10"
+          />
+          <p
+            class="c11"
+          >
+            © 2026 Brasika
+          </p>
+        </div>
+      </div>
     </div>
   </footer>
 </DocumentFragment>

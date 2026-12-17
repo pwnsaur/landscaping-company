@@ -5,9 +5,9 @@ import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 import ImageContainer from '@/components/ImageContainer';
+import DetailPageTemplate from '@/components/page/DetailPageTemplate';
 import ProjectCard from '@/components/ProjectCard';
-import { CardGrid } from '@/components/ui/layout/primitives';
-import DetailPageTemplate from '@/components/ui/page/DetailPageTemplate';
+import { Grid } from '@/design-system';
 import { getProjectBySlug, getProjects } from '@/lib/contentfulData';
 import { getAssetImageData, getResolvedAssets } from '@/utils/contentfulAsset';
 
@@ -67,7 +67,7 @@ const ProjectPage = async ({ params }: Props) => {
     sections.push({
       title: 'Citi projekti',
       content: (
-        <CardGrid>
+        <Grid>
           {relatedProjects.map((relatedProject) => (
             <ProjectCard
               key={relatedProject.sys.id}
@@ -75,7 +75,7 @@ const ProjectPage = async ({ params }: Props) => {
               priority={false}
             />
           ))}
-        </CardGrid>
+        </Grid>
       ),
     });
   }

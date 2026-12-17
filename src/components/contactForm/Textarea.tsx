@@ -1,11 +1,11 @@
 import {
-  FieldCounterText,
-  FieldErrorText,
+  Field,
+  FieldError,
+  FieldHint,
   FieldLabel,
-  FieldMetaRow,
-  FieldStack,
+  FieldMeta,
   FieldTextarea,
-} from '@/components/ui/form/primitives';
+} from '@/design-system';
 
 type TextareaProps = {
   id: string;
@@ -34,7 +34,7 @@ const Textarea = ({
   const charCount = value.length;
 
   return (
-    <FieldStack>
+    <Field>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <FieldTextarea
         id={id}
@@ -48,11 +48,11 @@ const Textarea = ({
         aria-invalid={Boolean(error)}
         aria-describedby={errorId}
       />
-      <FieldMetaRow>
-        <FieldErrorText id={errorId}>{error}</FieldErrorText>
-        {maxLength && <FieldCounterText>{`${charCount}/${maxLength}`}</FieldCounterText>}
-      </FieldMetaRow>
-    </FieldStack>
+      <FieldMeta>
+        <FieldError id={errorId}>{error}</FieldError>
+        {maxLength && <FieldHint>{`${charCount}/${maxLength}`}</FieldHint>}
+      </FieldMeta>
+    </Field>
   );
 };
 

@@ -15,3 +15,51 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+# Brasika site — working guide
+
+Marketing site for a Latvian landscaping company. Next.js 16 App Router, React 19, styled-components 6, Contentful CMS, TypeScript 7. All user-facing copy is **Latvian with correct diacritics** (ā, ē, ī, ū, č, ģ, ķ, ļ, ņ, š, ž).
+
+## Commands
+
+```bash
+npm run dev        # dev server, http://localhost:4000
+npm run check      # tsc + eslint + jest — run before every commit
+npm run start      # production build + server, http://localhost:4001
+npx jest -u        # update snapshots after intended visual changes
+```
+
+If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volta wrapper is broken: prefix commands with `PATH="$HOME/.volta/bin:$PATH"` and call them via `command npm …`.
+
+## Map
+
+| Path | What |
+|---|---|
+| `src/design-system/` | **All visual decisions.** Tokens, primitives, mixins. Read its README before styling anything. |
+| `src/app/` | Routes. Pages compose templates + design-system primitives. |
+| `src/components/page/` | Page templates: `PageIntro`, `ListingPageTemplate`, `DetailPageTemplate`, `ClosingCta`. |
+| `src/components/` | Feature components (navigation, cards, contact form, gallery, lightbox). |
+| `src/lib/contentfulData.ts` | CMS queries (wrapped in React `cache`). |
+| `src/lib/imagePresets.ts` | `sizes`/`quality` per image slot. Components and image warm-up must use the same preset. |
+| `src/utils/` | Validation, reCAPTCHA loader, image warm-up, hooks. |
+
+## Styling rules (enforced by ESLint)
+
+1. Import visual building blocks from `@/design-system` only.
+2. No raw colours, font sizes/families, spacing, z-indexes or durations in components — use tokens (`color.*`, `text.*`, `space[n]`, `layout.*`, `z.*`, `transition()`). The lint error names the replacement.
+3. Text goes through `<Text variant>`; buttons through `ButtonLink`/`Button`/`TextLink`; layout through `Page`, `Container`, `Stack`, `Inline`, `Grid`, `Split`.
+4. Need a value that doesn't exist? Add a semantic token in `src/design-system/tokens.ts` (with a comment saying what it's for), then use it. Don't inline it.
+5. Text content sits on the page; `Surface` (a boxed panel) is only for interactive groups like the form.
+
+## Verifying changes
+
+- Visual: open `http://localhost:4000/design-system` (dev only) for tokens/components, then the affected pages at desktop (1280px) and mobile (375px).
+- `.claude/launch.json` has `brasika-dev` (port 4000) and `brasika-prod` (production build) preview configs.
+- Pages are statically prerendered with ISR (15 min); `npx next build` shows which routes are static.
+
+## Gotchas
+
+- `styled(Text)` and `as` work normally (Text is a styled component). When wrapping a plain React component with `styled()`, use `forwardedAs` instead of `as`.
+- Transient props (`$variant`, `$gap`) are styled-component props; `Text` uses plain `variant`/`tone` and filters them from the DOM.
+- next/font exposes `--font-nunito` / `--font-newsreader`; tokens reference them. Don't name tokens `--font-*` after those.
+- TypeScript 7 is installed side by side with the TS 6 API (`typescript` → `@typescript/typescript6`) because typescript-eslint needs it.

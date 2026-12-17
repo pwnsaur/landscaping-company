@@ -2,102 +2,33 @@
 
 exports[`ZoomedImage component matches the snapshot 1`] = `
 <DocumentFragment>
-  .c9 {
-  object-fit: contain;
-  width: 100%;
-  height: 100%;
-}
-
-.c0 {
-  position: fixed;
-  inset: 0;
-  background: linear-gradient(180deg,rgba(255,255,255,0.96),rgba(243,246,241,0.92)),rgba(255, 255, 255, 0.84);
-  backdrop-filter: blur(14px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1.25rem;
-  z-index: 7;
-}
-
-.c1 {
-  width: min(92vw,82rem);
-  max-height: min(88vh,58rem);
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  padding: 1rem;
-  border: 1px solid rgba(20,39,28,0.08);
-  border-radius: 0.75rem;
-  background: rgba(255,255,255,0.86);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.1);
-}
-
-.c2 {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-.c3 {
+  .c4 {
+  position: relative;
   display: inline-flex;
-  align-items: center;
-  min-height: 2.5rem;
-  padding: 0 1rem;
-  border-radius: 999px;
-  background: rgba(20,39,28,0.07);
-  color: #1b221c;
-  font-size: 0.92rem;
-  font-weight: 600;
-  letter-spacing: 0.06rem;
-  text-transform: uppercase;
-}
-
-.c6 {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  min-height: 0;
-  flex: 1;
-}
-
-.c8 {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: min(100%,72vw);
-  height: auto;
-  max-height: min(74vh,48rem);
-  aspect-ratio: 1.5;
-}
-
-.c4 {
-  display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
   width: 3.25rem;
   height: 3.25rem;
-  border: 1px solid rgba(20,39,28,0.12);
-  border-radius: 999px;
-  background: rgba(255,255,255,0.82);
-  color: #1b221c;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
-  transition: transform 160ms ease,background-color 160ms ease,border-color 160ms ease,box-shadow 160ms ease;
+  padding: 0;
+  color: var(--color-text-strong);
+  cursor: pointer;
+  transition: background-color var(--motion-duration-base) var(--motion-easing-standard),border-color var(--motion-duration-base) var(--motion-easing-standard),box-shadow var(--motion-duration-base) var(--motion-easing-standard),transform var(--motion-duration-base) var(--motion-easing-standard),opacity var(--motion-duration-base) var(--motion-easing-standard);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-sm);
 }
 
-.c4 span {
-  font-size: 2rem;
-  line-height: 1;
-  transform: translateY(-0.04em);
+.c4:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 3px;
 }
 
-.c4:not(:disabled):hover {
+.c4:hover:not(:disabled) {
   transform: translateY(-1px);
-  background: rgba(255,255,255,0.96);
-  border-color: rgba(20,39,28,0.2);
-  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.07);
+  border-color: var(--color-border-default);
+  box-shadow: var(--shadow-md);
 }
 
 .c4:disabled {
@@ -106,49 +37,116 @@ exports[`ZoomedImage component matches the snapshot 1`] = `
   box-shadow: none;
 }
 
-.c7 {
-  flex-shrink: 0;
+.c5 {
+  font-size: 1.9em;
+  line-height: 1;
+  transform: translateY(-0.04em);
 }
 
-.c5 span {
-  font-size: 2.15rem;
+.c8 {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.c0 {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-5);
+  background: var(--color-overlay-frost);
+  backdrop-filter: blur(14px);
+}
+
+.c1 {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: min(92vw,82rem);
+  max-height: min(88vh,58rem);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-lg);
+}
+
+.c2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.c3 {
+  font-family: var(--text-eyebrow-family);
+  font-size: var(--text-eyebrow-size);
+  line-height: var(--text-eyebrow-line-height);
+  font-weight: var(--text-eyebrow-weight);
+  letter-spacing: var(--text-eyebrow-tracking);
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--color-action-selected);
+  color: var(--color-text-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.c6 {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-height: 0;
+}
+
+.c7 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(100%,72vw);
+  max-height: min(74vh,48rem);
+  aspect-ratio: 1.5;
+}
+
+@media (max-width:768px) {
+  .c4 {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
 }
 
 @media (max-width:768px) {
   .c1 {
-    width: calc(100vw - 1.25rem);
-    max-height: calc(100vh - 1.25rem);
-    padding: 0.75rem;
+    width: calc(100vw - var(--space-5));
+    max-height: calc(100vh - var(--space-5));
+    padding: var(--space-3);
   }
 }
 
 @media (max-width:768px) {
   .c6 {
-    gap: 0.5rem;
+    gap: var(--space-2);
   }
 }
 
-@media (max-width:920px) {
-  .c8 {
-    width: min(100%,68vw);
-  }
-}
-
-@media (max-width:768px) {
-  .c8 {
-    width: 100%;
-    max-height: calc(100vh - 10rem);
+@media (max-width:1024px) {
+  .c7 {
+    width: min(100%, 68vw);
   }
 }
 
 @media (max-width:768px) {
   .c7 {
-    width: 2.9rem;
-    height: 2.9rem;
-  }
-
-  .c7 span {
-    font-size: 1.65rem;
+    width: 100%;
+    max-height: calc(100vh - 10rem);
   }
 }
 
@@ -156,7 +154,7 @@ exports[`ZoomedImage component matches the snapshot 1`] = `
     class="c0"
   >
     <div
-      aria-label="Project image zoom view"
+      aria-label="Projekta attēls"
       aria-modal="true"
       class="c1"
       role="dialog"
@@ -170,12 +168,13 @@ exports[`ZoomedImage component matches the snapshot 1`] = `
           2 / 3
         </p>
         <button
-          aria-label="Close zoomed image"
-          class="c4 c5"
+          aria-label="Aizvērt attēlu"
+          class="c4"
           type="button"
         >
           <span
             aria-hidden="true"
+            class="c5"
           >
             ×
           </span>
@@ -185,22 +184,23 @@ exports[`ZoomedImage component matches the snapshot 1`] = `
         class="c6"
       >
         <button
-          aria-label="Previous image"
-          class="c4 c7"
+          aria-label="Iepriekšējais attēls"
+          class="c4"
           type="button"
         >
           <span
             aria-hidden="true"
+            class="c5"
           >
             ‹
           </span>
         </button>
         <div
-          class="c8"
+          class="c7"
         >
           <img
             alt="meow"
-            class="c9"
+            class="c8"
             height="800"
             sizes="(max-width: 768px) calc(100vw - 7rem), calc(100vw - 17rem)"
             src="https://meow.com"
@@ -208,12 +208,13 @@ exports[`ZoomedImage component matches the snapshot 1`] = `
           />
         </div>
         <button
-          aria-label="Next image"
-          class="c4 c7"
+          aria-label="Nākamais attēls"
+          class="c4"
           type="button"
         >
           <span
             aria-hidden="true"
+            class="c5"
           >
             ›
           </span>

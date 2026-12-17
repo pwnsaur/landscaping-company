@@ -1,6 +1,14 @@
 import { createGlobalStyle } from 'styled-components';
 
+import { text } from './mixins';
+import { color, cssVariables, font } from './vars';
+
 const GlobalStyles = createGlobalStyle`
+  :root {
+    ${cssVariables}
+    color-scheme: light;
+  }
+
   *,
   *::before,
   *::after {
@@ -10,17 +18,17 @@ const GlobalStyles = createGlobalStyle`
   }
 
   html {
-    font-size: 16px;
     scroll-behavior: smooth;
-    background: ${({ theme }) => theme.colors.background};
+    background: ${color.bg.canvas};
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
     min-height: 100vh;
-    font-family: ${({ theme }) => theme.fonts.primary};
-    color: ${({ theme }) => theme.colors.text};
-    background: ${({ theme }) => theme.colors.background};
-    line-height: 1.5;
+    ${text.body}
+    font-family: ${font.sans};
+    color: ${color.text.primary};
+    background: ${color.bg.canvas};
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -44,11 +52,23 @@ const GlobalStyles = createGlobalStyle`
   textarea,
   select {
     font: inherit;
+    color: inherit;
+  }
+
+  button {
+    background: none;
+    border: none;
+    cursor: pointer;
   }
 
   a {
     color: inherit;
     text-decoration: none;
+  }
+
+  ul,
+  ol {
+    list-style: none;
   }
 
   h1,
@@ -57,28 +77,25 @@ const GlobalStyles = createGlobalStyle`
   h4,
   h5,
   h6 {
-    font-family: ${({ theme }) => theme.fonts.display};
+    font-family: ${font.display};
     font-weight: 500;
     font-optical-sizing: auto;
-    letter-spacing: -0.01em;
-    color: ${({ theme }) => theme.colors.title};
-    line-height: 1.2;
+    color: ${color.text.strong};
     text-wrap: balance;
   }
 
   p {
-    line-height: 1.6;
     text-wrap: pretty;
+  }
+
+  ::selection {
+    background: ${color.accent.soft};
+    color: ${color.text.strong};
   }
 
   /* Hidden per Google's guidance; the contact form shows the required notice. */
   .grecaptcha-badge {
     visibility: hidden;
-  }
-
-  ::selection {
-    background: ${({ theme }) => theme.colors.interactiveActive};
-    color: ${({ theme }) => theme.colors.textStrong};
   }
 
   @media (prefers-reduced-motion: reduce) {

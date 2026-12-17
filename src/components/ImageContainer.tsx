@@ -5,8 +5,8 @@ import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import styled from 'styled-components';
 
+import { media, MediaFrame, space, transition } from '@/design-system';
 import { IMAGE_PRESETS } from '@/lib/imagePresets';
-import { theme } from '@/styles/theme';
 import { getAssetImageData } from '@/utils/contentfulAsset';
 import useBodyScrollLock from '@/utils/hooks/useBodyScrollLock';
 import useMediaQuery from '@/utils/hooks/useMediaQuery';
@@ -27,7 +27,7 @@ type ImageWithData = {
 
 const ImageContainer = ({ images }: Props) => {
   const [zoomedImageIndex, setZoomedImageIndex] = useState<number | null>(null);
-  const canHover = useMediaQuery('(hover: hover)');
+  const canHover = useMediaQuery(media.query.canHover);
   const imagesWithData: ImageWithData[] = (images ?? [])
     .map((asset) => {
       const imageData = getAssetImageData(asset);
@@ -111,7 +111,12 @@ const ImageContainer = ({ images }: Props) => {
     <>
       <Container>
         {imagesWithData.map((image, index) => (
-          <ImageWrapper key={image.id} onClick={() => handleClick(index)}>
+          <ImageWrapper
+            key={image.id}
+            $ratio='3 / 2'
+            $radius='md'
+            onClick={() => handleClick(index)}
+          >
             <StyledImage
               src={image.imageData.src}
               alt='project image'
@@ -143,23 +148,15 @@ export default ImageContainer;
 
 const Container = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
-  width: 100%;
-  gap: ${theme.layout.grid.gap};
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: ${space[5]};
 `;
 
 const StyledImage = styled(Image)`
-  object-fit: cover;
-  transition: transform 0.7s ${theme.motion.easingEmphasized};
+  ${transition(['transform'], 'slower', 'emphasized')}
 `;
 
-const ImageWrapper = styled.div`
-  position: relative;
-  width: 100%;
-  aspect-ratio: 3 / 2;
-  border-radius: ${theme.radii.md};
-  overflow: hidden;
-  background: ${theme.palette.linen300};
+const ImageWrapper = styled(MediaFrame)`
   cursor: default;
 
   @media (hover: hover) {

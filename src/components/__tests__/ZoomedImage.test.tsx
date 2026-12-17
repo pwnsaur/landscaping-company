@@ -26,16 +26,16 @@ describe('ZoomedImage component', () => {
   test('renders explicit navigation and close controls', () => {
     render(<ZoomedImage {...defaultProps} />);
 
-    expect(screen.getByRole('button', { name: 'Previous image' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Next image' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Close zoomed image' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Iepriekšējais attēls' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Nākamais attēls' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Aizvērt attēlu' })).toBeInTheDocument();
     expect(screen.getByText('2 / 3')).toBeInTheDocument();
   });
 
   test('close button closes the overlay', () => {
     render(<ZoomedImage {...defaultProps} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Close zoomed image' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Aizvērt attēlu' }));
 
     expect(defaultProps.close).toHaveBeenCalledTimes(1);
   });
@@ -43,8 +43,8 @@ describe('ZoomedImage component', () => {
   test('navigation buttons trigger the correct callbacks', () => {
     render(<ZoomedImage {...defaultProps} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Previous image' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Next image' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Iepriekšējais attēls' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Nākamais attēls' }));
 
     expect(defaultProps.previous).toHaveBeenCalledTimes(1);
     expect(defaultProps.next).toHaveBeenCalledTimes(1);
@@ -55,7 +55,7 @@ describe('ZoomedImage component', () => {
       <ZoomedImage {...defaultProps} zoomedImageIndex={0} imagesLength={1} />
     );
 
-    expect(screen.getByRole('button', { name: 'Previous image' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Next image' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Iepriekšējais attēls' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Nākamais attēls' })).toBeDisabled();
   });
 });

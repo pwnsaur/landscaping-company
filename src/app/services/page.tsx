@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
+import ListingPageTemplate from '@/components/page/ListingPageTemplate';
 import ServiceCard from '@/components/ServiceCard';
-import ListingPageTemplate from '@/components/ui/page/ListingPageTemplate';
 import { getServices } from '@/lib/contentfulData';
 
 export const metadata: Metadata = {

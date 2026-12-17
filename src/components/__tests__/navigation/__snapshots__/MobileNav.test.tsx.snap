@@ -2,166 +2,182 @@
 
 exports[`MobileNav component matches the snapshot 1`] = `
 <DocumentFragment>
-  .c6 {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.5rem;
-  list-style: none;
-  margin: 0;
+  .c5 {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
   padding: 0;
+  color: var(--color-text-strong);
+  cursor: pointer;
+  transition: background-color var(--motion-duration-base) var(--motion-easing-standard),border-color var(--motion-duration-base) var(--motion-easing-standard),box-shadow var(--motion-duration-base) var(--motion-easing-standard),transform var(--motion-duration-base) var(--motion-easing-standard),opacity var(--motion-duration-base) var(--motion-easing-standard);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+}
+
+.c5:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+
+.c5:hover:not(:disabled) {
+  border-color: var(--color-border-strong);
+  background: var(--color-action-ghost-hover);
+}
+
+.c5:disabled {
+  opacity: 0.35;
+  cursor: default;
+  box-shadow: none;
 }
 
 .c7 {
   display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-0);
 }
 
 .c8 {
   display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  width: 100%;
-  font-size: 1.15rem;
-  letter-spacing: 0.05rem;
-  color: #2b5437;
-  text-transform: uppercase;
-  min-height: 2.8rem;
-  padding: 0.75rem 1rem;
-  white-space: nowrap;
-  border-radius: 0.5rem;
-  border: 1px solid rgba(43, 84, 55, 0.22);
-  background: rgba(43, 84, 55, 0.1);
-  transition: color 0.2s ease,background-color 0.2s ease,border-color 0.2s ease,transform 0.2s ease;
-}
-
-.c8:hover {
-  color: #2b5437;
-  border-color: rgba(43, 84, 55, 0.22);
-  background: rgba(43, 84, 55, 0.07);
-  transform: translateY(-1px);
-}
-
-.c8:focus-visible {
-  outline: 2px solid rgba(43, 84, 55, 0.22);
-  outline-offset: 2px;
 }
 
 .c9 {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
-  width: 100%;
-  font-size: 1.15rem;
-  letter-spacing: 0.05rem;
-  color: #1b241d;
-  text-transform: uppercase;
-  min-height: 2.8rem;
-  padding: 0.75rem 1rem;
   white-space: nowrap;
-  border-radius: 0.5rem;
-  border: 1px solid transparent;
-  background: transparent;
-  transition: color 0.2s ease,background-color 0.2s ease,border-color 0.2s ease,transform 0.2s ease;
-}
-
-.c9:hover {
-  color: #2b5437;
-  border-color: rgba(43, 84, 55, 0.22);
-  background: rgba(43, 84, 55, 0.07);
-  transform: translateY(-1px);
+  color: var(--color-text-link);
+  transition: color var(--motion-duration-base) var(--motion-easing-standard),background-color var(--motion-duration-base) var(--motion-easing-standard),border-color var(--motion-duration-base) var(--motion-easing-standard);
+  font-family: var(--text-heading-family);
+  font-size: var(--text-heading-size);
+  line-height: var(--text-heading-line-height);
+  font-weight: var(--text-heading-weight);
+  letter-spacing: var(--text-heading-tracking);
+  width: 100%;
+  padding: var(--space-3) var(--space-2);
+  border-bottom: 1px solid var(--color-border-subtle);
 }
 
 .c9:focus-visible {
-  outline: 2px solid rgba(43, 84, 55, 0.22);
-  outline-offset: 2px;
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+
+.c9::after {
+  content: '';
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-left: auto;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-default);
+}
+
+.c9:hover {
+  color: var(--color-text-link);
+}
+
+.c10 {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  color: var(--color-text-strong);
+  transition: color var(--motion-duration-base) var(--motion-easing-standard),background-color var(--motion-duration-base) var(--motion-easing-standard),border-color var(--motion-duration-base) var(--motion-easing-standard);
+  font-family: var(--text-heading-family);
+  font-size: var(--text-heading-size);
+  line-height: var(--text-heading-line-height);
+  font-weight: var(--text-heading-weight);
+  letter-spacing: var(--text-heading-tracking);
+  width: 100%;
+  padding: var(--space-3) var(--space-2);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.c10:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+
+.c10::after {
+  content: '';
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-left: auto;
+  border-radius: var(--radius-pill);
+  background: transparent;
+}
+
+.c10:hover {
+  color: var(--color-text-link);
 }
 
 .c0 {
-  display: flex;
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 7;
+  inset: 0;
+  display: flex;
+  z-index: var(--z-overlay);
 }
 
 .c1 {
   flex-grow: 1;
   height: 100%;
-  background-color: rgba(3, 11, 8, 0.46);
+  background: var(--color-overlay-scrim);
   backdrop-filter: blur(2px);
 }
 
 .c2 {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  justify-content: flex-start;
-  width: min(23.5rem,82vw);
-  position: fixed;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  padding: 1rem 1rem 2rem;
-  background: linear-gradient(180deg, rgba(252, 251, 247, 0.96) 0%, rgba(248, 245, 238, 0.94) 100%);
-  border-left: 1px solid rgba(57, 55, 40, 0.12);
-  box-shadow: -18px 0 42px rgba(13, 22, 16, 0.2);
-  animation: k0 0.3s ease-out forwards;
+  width: min(24rem,86vw);
+  padding: var(--space-4) var(--space-6) var(--space-8);
+  background: var(--color-bg-surface);
+  border-left: 1px solid var(--color-border-subtle);
+  box-shadow: var(--shadow-drawer);
+  animation: k0 var(--motion-duration-slow) var(--motion-easing-out) forwards;
 }
 
 .c3 {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 1rem;
-  margin-bottom: 0.75rem;
-  border-bottom: 1px solid rgba(57, 55, 40, 0.12);
+  padding-bottom: var(--space-4);
+  margin-bottom: var(--space-4);
 }
 
 .c4 {
-  font-size: 0.74rem;
-  letter-spacing: 0.5em;
-  color: #4f5848;
+  font-family: var(--text-eyebrow-family);
+  font-size: var(--text-eyebrow-size);
+  line-height: var(--text-eyebrow-line-height);
+  font-weight: var(--text-eyebrow-weight);
+  letter-spacing: var(--text-eyebrow-tracking);
   text-transform: uppercase;
+  letter-spacing: 0.5em;
+  color: var(--color-text-muted);
 }
 
-.c5 {
-  width: 2.7rem;
-  height: 2.7rem;
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgba(43, 84, 55, 0.22);
-  background: rgba(255, 255, 255, 0.55);
-  border-radius: 0.25rem;
-  cursor: pointer;
-  flex-shrink: 0;
-  padding: 0;
-}
-
-.c5::before,
-.c5::after {
+.c6::before,
+.c6::after {
   content: '';
   position: absolute;
-  width: 1.3rem;
+  width: 1.25rem;
   height: 2px;
-  background: #1b221c;
-  border-radius: 0.25rem;
+  border-radius: 2px;
+  background: currentColor;
 }
 
-.c5::before {
+.c6::before {
   transform: rotate(45deg);
 }
 
-.c5::after {
+.c6::after {
   transform: rotate(-45deg);
-}
-
-.c5:focus-visible {
-  outline: 2px solid rgba(43, 84, 55, 0.22);
-  outline-offset: 2px;
 }
 
 @keyframes k0 {
@@ -197,58 +213,58 @@ exports[`MobileNav component matches the snapshot 1`] = `
         </span>
         <button
           aria-label="Aizvērt navigāciju"
-          class="c5"
+          class="c5 c6"
         />
       </div>
       <ul
-        class="c6"
+        class="c7"
       >
         <li
-          class="c7"
+          class="c8"
         >
           <a
             aria-current="page"
-            class="c8"
+            class="c9"
             href="/"
           >
             Sākums
           </a>
         </li>
         <li
-          class="c7"
+          class="c8"
         >
           <a
-            class="c9"
+            class="c10"
             href="/services"
           >
             Pakalpojumi
           </a>
         </li>
         <li
-          class="c7"
+          class="c8"
         >
           <a
-            class="c9"
+            class="c10"
             href="/projects"
           >
             Projekti
           </a>
         </li>
         <li
-          class="c7"
+          class="c8"
         >
           <a
-            class="c9"
+            class="c10"
             href="/about"
           >
             Par mums
           </a>
         </li>
         <li
-          class="c7"
+          class="c8"
         >
           <a
-            class="c9"
+            class="c10"
             href="/contacts"
           >
             Kontakti

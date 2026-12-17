@@ -3,8 +3,18 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
 
-import { media } from '@/styles/media';
-import { theme } from '@/styles/theme';
+import {
+  color,
+  Container,
+  focusRing,
+  layout,
+  media,
+  radius,
+  space,
+  text,
+  transition,
+  z,
+} from '@/design-system';
 import logoImage from '@assets/logo.png';
 import DesktopNav from '@components/navigation/DesktopNav';
 import HamburgerIcon from '@components/navigation/HamburgerIcon';
@@ -104,7 +114,7 @@ const Navigation = () => {
 
   return (
     <>
-      <Container $isNavBarVisible={isNavBarVisible}>
+      <Bar $isNavBarVisible={isNavBarVisible}>
         <Header>
           <BrandRow>
             <HamburgerWrapper>
@@ -123,7 +133,7 @@ const Navigation = () => {
           </BrandRow>
           <DesktopNav currentPath={currentPath} />
         </Header>
-      </Container>
+      </Bar>
       <MobileNav
         currentPath={currentPath}
         isVisible={isVisible}
@@ -136,44 +146,36 @@ const Navigation = () => {
 
 export default Navigation;
 
-const Container = styled.div<{ $isNavBarVisible: boolean }>`
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  background: ${theme.gradients.nav};
-  backdrop-filter: blur(14px);
-  border-bottom: 1px solid ${theme.semantic.border.subtle};
-  z-index: ${theme.zIndex.nav};
+const Bar = styled.div<{ $isNavBarVisible: boolean }>`
   position: sticky;
   top: 0;
-  transform: ${({ $isNavBarVisible }) =>
-    $isNavBarVisible
-      ? 'translateY(0)'
-      : `translateY(${theme.layout.nav.hiddenOffset})`};
-  transition: transform ${theme.motion.slow} ${theme.motion.easingEmphasized};
+  z-index: ${z.nav};
+  width: 100%;
+  background: ${color.bg.glass};
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid ${color.border.subtle};
+  transform: translateY(${({ $isNavBarVisible }) => ($isNavBarVisible ? '0' : '-100%')});
+  ${transition(['transform'], 'slow', 'emphasized')}
 `;
 
-const Header = styled.header`
+const Header = styled(Container).attrs({ as: 'header' })`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: ${theme.spacing.md};
-  width: 100%;
-  max-width: ${theme.layout.container.wide};
-  padding: ${theme.spacing.sm} ${theme.spacing.md};
+  gap: ${space[4]};
+  min-height: ${layout.navHeight};
 `;
 
 const BrandRow = styled.div`
   display: flex;
   align-items: center;
+  gap: ${space[3]};
 `;
 
 const HamburgerWrapper = styled.div`
   display: none;
 
-  ${media.down('tablet')`
+  ${media.down('lg')`
     display: flex;
   `}
 `;
@@ -187,18 +189,18 @@ const Logo = styled.img`
 const LinkLogo = styled(Link)`
   display: flex;
   align-items: center;
-  gap: ${theme.spacing.xs};
-  height: 100%;
+  gap: ${space[2]};
+  border-radius: ${radius.sm};
+  ${focusRing}
 `;
 
 const BrandText = styled.span`
-  font-size: ${theme.typography.label};
+  ${text.eyebrow}
   letter-spacing: 0.5em;
-  color: ${theme.semantic.text.muted};
-  text-transform: uppercase;
+  color: ${color.text.muted};
   white-space: nowrap;
 
-  ${media.down('xs')`
+  ${media.down('sm')`
     display: none;
   `}
 `;

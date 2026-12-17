@@ -36,6 +36,7 @@ It is optimized for:
 - `npm run analyze` - interactive bundle analyzer (Turbopack)
 - `npm run lint` - ESLint
 - `npm run lint:fix` - ESLint with autofix
+- `npm run check` - type-check + lint + tests (run before committing)
 - `npm run test` - Jest test run
 - `npm run watch` - Jest watch mode
 - `npm run test:coverage` - Jest coverage
@@ -117,76 +118,14 @@ Server:
 
 ## Styling system
 
-Visual direction ("editorial calm"):
+All visual decisions live in `src/design-system/` — see [src/design-system/README.md](src/design-system/README.md) for tokens, typography roles, components and rules. Live reference in dev: `http://localhost:4000/design-system`.
 
-- Newsreader (serif) for headings, Nunito for body text; headings in sentence case, uppercase tracking reserved for eyebrows/meta
-- warm linen neutrals (`palette.linen*`), pine greens, one clay accent (`colors.accent*`) used sparingly for eyebrows, rules and step numbers
-- text content sits directly on the page; boxes are reserved for interactive surfaces (form panel)
-- one radius family (`radii.md/lg` for media and surfaces, pill for actions)
-- `components/ui/motion/Reveal.tsx` adds CSS scroll-driven fade-up (progressive enhancement, no JS, respects reduced motion)
-- shared page building blocks: `PageIntro` (left-aligned page header), `ClosingCta` (single closing call to action per page); the footer has no CTA of its own
-- Fraunces was tried and rejected: it mis-positions Latvian macrons
-
-Theme and tokens:
-
-- `src/styles/palette.ts` - raw color palette
-- `src/styles/system.ts` - token source of truth (layout, motion, z-index, typography, component-level tokens)
-- `src/styles/theme.ts` - resolved theme (legacy flat colors + semantic groups)
-- `src/styles/globalStyles.ts` - global reset + base typography rules
-- `src/styles/media.ts` - media helpers (`media.down` / `media.up` / `media.between`) using static theme imports; used consistently across all styled components
-
-UI primitives:
-
-- `src/components/ui/layout/primitives.tsx`
-- `src/components/ui/typography/primitives.tsx`
-- `src/components/ui/surfaces/primitives.tsx`
-- `src/components/ui/actions/primitives.tsx`
-- `src/components/ui/form/primitives.tsx`
-- page templates in `src/components/ui/page/*`
-
-Rule of thumb:
-
-- prefer primitives + tokens
-- avoid ad-hoc spacing/typography values unless truly one-off
-- keep page-level styled blocks thin and compositional
-
-Current maturity:
-
-- shared primitives now back all main marketing routes (`/`, `/services*`, `/projects*`, `/about`, `/contacts`, `/_not-found`)
-- listing/detail pages are template-driven
-- navigation/footer/contact form controls are mapped to shared action/form/style tokens
-- home hero/panels spacing and typography values are tokenized (`components.home.*`) instead of local magic numbers
-- parallax is guarded for reduced-motion/mobile and only updates while hero is near viewport
-- app shell content now uses a full-height flex layout (`Content` is `flex: 1`) so page backgrounds extend cleanly down to the footer
-- footer no longer uses `margin-top: auto`, preventing unintended empty vertical gaps above footer in flex layouts
-- home image layer now renders at page scope (not only hero scope) so visual continuity reaches the footer transition
-- home content layering keeps nav hit-area above hero/panel stacks to avoid click blocking on the sticky header
-- contacts page spacing/sizing is tokenized (`components.contacts.*`) with improved tablet/mobile stacking behavior
-- contact form logic and UX are hardened: accessible labels, inline validation errors, submit-state feedback, and resilient server responses
-- contact form now uses shared typed contracts (`ContactFormPayload`, `ContactFormApiResponse`) and shared validation helpers (`src/utils/contactFormValidation.ts`)
-- semantic theme layer (`theme.semantic`) is now used by core primitives for text/surface/border/interactive consistency
-- shared primitives (`typography`, `actions`, `form`, `surfaces`) now consume tokenized sizes/line-heights/tracking instead of local values
-- nav/footer/detail/listing building blocks now map to `components.nav/footer/detail/listing/*` token families
-- server-rendered primitives keep using imported theme tokens (not runtime `theme` props) to avoid App Router server/client theme-context gaps
-- about hero image uses `placeholder='empty'` to avoid persistent blur artifacts in local dev
-- navigation logo now uses a static `<img>` with fixed intrinsic dimensions to avoid recurrent Next image sizing warnings
-- image optimizer cache floor is increased to 31 days (`images.minimumCacheTTL`) for stronger repeat-visit performance
-- home hero source image was downscaled/compressed to reduce transfer cost while preserving visual quality
-- home lower panels now use positive section offsets and dedicated gap tokens, avoiding panel collisions with surrounding sections
-- about page semantic spacing is tokenized (`components.about.heroToSectionsTop/betweenSectionsTop/sectionGap`) for clearer section hierarchy and cleaner visual rhythm
-- about hero image now uses cover-fit (no side blank bands), and the adjacent intro panel stretches to the same visual height as the media frame
-- contacts info/form columns now use stretch-height panel layout for cleaner side-by-side balance on desktop
-- home hero action buttons now use inverse styling on dark media surfaces, and panel titles inherit local surface color to preserve contrast
-- semantic spacing rhythm is now explicit in design tokens (`layout.rhythm.tight/related/section`) and shared primitives/components use it for lighter section-to-section breathing room without over-expanding intra-section density
-- listing cards now use a stable flex-content structure (title clamp + excerpt flex + action pinned to bottom), so action labels keep consistent vertical placement across varying content lengths
-- grid spacing now differentiates horizontal/vertical rhythm (`layout.grid.columnGap/rowGap`) with more generous row spacing for a lighter, cleaner flow
-- listing/detail templates now use stack-based section flow (`SectionStack`) driven by semantic rhythm tokens instead of ad-hoc per-block top margins
-- listing pages now apply stronger semantic separation between card grids and downstream CTA blocks (`components.listing.sectionGap/cardsToCtaTop`)
-- home/about/contacts page spacing is further tokenized (headings, actions, panel paddings, intra-section offsets), reducing magic values and making future spacing adjustments centralized
-- navigation hamburger and desktop nav are always rendered server-side; CSS `display: none` (via `media.down`) controls which is visible — eliminates hydration flash on first paint
-- image zoom is gated on `(hover: hover)` capability detection instead of viewport-width JS check, which is semantically correct and avoids SSR/client mismatch
-- `semantic` theme layer no longer duplicates hex values — each `semantic.*` entry now references the corresponding `colors.*` constant
-- `ZoomedImage` arrow state is derived directly from index/length (no `useState` + `useEffect` sync), aspect ratio corrected, and disabled state expressed via transient styled-component prop instead of the non-functional `[disabled]` attribute selector
+- tokens (`tokens.ts`) are emitted as CSS custom properties and consumed through typed references (`color.text.muted` → `var(--color-text-muted)`); no ThemeProvider
+- one `<Text variant>` component for all typography (12 fluid roles), `ButtonLink`/`Button`/`TextLink`, layout primitives (`Page`, `Container`, `Stack`, `Inline`, `Grid`, `Split`), `Surface`, `MediaFrame`, `Field*`, `Reveal`
+- four breakpoints (`sm` 640, `md` 768, `lg` 1024, `xl` 1280); spacing and type are fluid, so most layouts need none
+- ESLint (`no-restricted-syntax` in `eslint.config.mjs`) rejects raw colours, font sizes/families, spacing, z-indexes and durations outside `src/design-system`
+- page templates live in `src/components/page/` (`PageIntro`, `ListingPageTemplate`, `DetailPageTemplate`, `ClosingCta`)
+- agent/contributor guide: `AGENTS.md` (imported by `CLAUDE.md`)
 
 ## Performance
 
@@ -211,8 +150,6 @@ Current maturity:
 - Home hero keeps content higher in viewport and uses safe-area-aware bottom offsets for better device fit
 - Home scroll hint is viewport-anchored and auto-fades once user starts scrolling
 - Contact form action row now reflows responsively and form field row collapses earlier on tablet widths
-- Action links/buttons share one tokenized sizing model (`components.action.*`) with consistent hover/focus behavior
-- Form fields and textarea share one tokenized density/focus model (`components.form.*`) for consistent input rhythm
 
 ## Testing
 

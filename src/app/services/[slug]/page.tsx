@@ -3,9 +3,9 @@ import { Document } from '@contentful/rich-text-types';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
+import DetailPageTemplate from '@/components/page/DetailPageTemplate';
 import ServiceCard from '@/components/ServiceCard';
-import { CardGrid } from '@/components/ui/layout/primitives';
-import DetailPageTemplate from '@/components/ui/page/DetailPageTemplate';
+import { Grid } from '@/design-system';
 import { getServiceBySlug, getServices } from '@/lib/contentfulData';
 import { getAssetImageData } from '@/utils/contentfulAsset';
 
@@ -56,7 +56,7 @@ const ServicePage = async ({ params }: Props) => {
           {
             title: 'Citi pakalpojumi',
             content: (
-              <CardGrid>
+              <Grid>
                 {relatedServices.map((relatedService) => (
                   <ServiceCard
                     key={relatedService.sys.id}
@@ -64,7 +64,7 @@ const ServicePage = async ({ params }: Props) => {
                     priority={false}
                   />
                 ))}
-              </CardGrid>
+              </Grid>
             ),
           },
         ]

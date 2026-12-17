@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
 
-import { media } from '@/styles/media';
-import { theme } from '@/styles/theme';
+import { color, media, space, text, visuallyHidden } from '@/design-system';
 import {
   ContactFormErrors,
   ContactFormFieldName,
@@ -280,17 +279,17 @@ const ContactForm = ({ recaptchaKey }: ContactFormProps) => {
 export default ContactForm;
 
 const Form = styled.form`
-  width: 100%;
-  margin: ${theme.spacing.lg} auto 0;
   display: flex;
   flex-direction: column;
-  gap: ${theme.spacing.md};
+  gap: ${space[5]};
+  width: 100%;
+  margin-top: ${space[8]};
 `;
 
 const Row = styled.div`
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: ${theme.spacing.md};
+  gap: ${space[5]};
 
   ${media.down('md')`
     grid-template-columns: 1fr;
@@ -298,11 +297,11 @@ const Row = styled.div`
 `;
 
 const ActionRow = styled.div`
-  margin-top: ${theme.spacing.xs};
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: ${theme.spacing.sm};
+  gap: ${space[6]};
+  margin-top: ${space[2]};
 
   ${media.down('sm')`
     flex-direction: column;
@@ -310,25 +309,19 @@ const ActionRow = styled.div`
   `}
 `;
 
+/** Spam trap: invisible to people, filled in by naive bots. */
 const HoneypotField = styled.div`
-  position: absolute;
-  left: -10000px;
-  top: auto;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
+  ${visuallyHidden}
 `;
 
 const FormHint = styled.p`
-  line-height: ${theme.typography.lineHeightBody};
-  font-size: 0.84rem;
-  max-width: 60ch;
-  color: ${theme.semantic.text.primary};
+  ${text.small}
+  max-width: 46ch;
+  color: ${color.text.muted};
 `;
 
 const FormStatus = styled.p<{ $isError: boolean }>`
+  ${text.caption}
   min-height: 1.25rem;
-  margin: 0;
-  font-size: ${theme.typography.meta};
-  color: ${({ $isError }) => ($isError ? theme.colors.errorText : theme.semantic.text.primary)};
+  color: ${({ $isError }) => ($isError ? color.feedback.errorText : color.text.muted)};
 `;

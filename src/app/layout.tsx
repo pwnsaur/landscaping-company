@@ -13,13 +13,13 @@ import type { WarmImage } from '@/utils/imageWarmup';
 const nunito = Nunito({
   subsets: ['latin', 'latin-ext'],
   display: 'swap',
-  variable: '--font-sans',
+  variable: '--font-nunito',
 });
 
 const newsreader = Newsreader({
   subsets: ['latin', 'latin-ext'],
   display: 'swap',
-  variable: '--font-display',
+  variable: '--font-newsreader',
 });
 
 // Listing pages show 3 cards per row; warm the first two rows.

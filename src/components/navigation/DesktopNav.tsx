@@ -1,7 +1,7 @@
 import styled from 'styled-components';
 
 import NavItems from '@/components/navigation/NavItems';
-import { media } from '@/styles/media';
+import { media } from '@/design-system';
 
 type DesktopNavProps = {
   currentPath: string;
@@ -23,7 +23,7 @@ const StyledDesktopNav = styled.nav`
   justify-content: flex-end;
   flex: 1;
 
-  ${media.down('tablet')`
+  ${media.down('lg')`
     display: none;
   `}
 `;

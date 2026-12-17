@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { MouseEvent } from 'react';
-import styled from 'styled-components';
+import styled, { css } from 'styled-components';
 
-import { theme } from '@/styles/theme';
+import { color, focusRing, radius, space, text, transition } from '@/design-system';
 
 type NavItemsProps = {
   currentPath: string;
@@ -56,48 +56,56 @@ const List = styled.ul<{ $mobile?: boolean }>`
   display: flex;
   flex-direction: ${({ $mobile }) => ($mobile ? 'column' : 'row')};
   align-items: ${({ $mobile }) => ($mobile ? 'stretch' : 'center')};
-  gap: ${({ $mobile }) => ($mobile ? theme.spacing.xs : theme.spacing.xxs)};
-  list-style: none;
-  margin: 0;
-  padding: 0;
+  gap: ${({ $mobile }) => ($mobile ? space[0] : space[1])};
 `;
 
 const Item = styled.li`
   display: flex;
 `;
 
+const desktopLink = css<{ $active: boolean }>`
+  ${text.label}
+  justify-content: center;
+  min-height: 2.5rem;
+  padding: ${space[2]} ${space[3]};
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-radius: ${radius.pill};
+  border: 1px solid ${({ $active }) => ($active ? color.border.default : 'transparent')};
+  background: ${({ $active }) => ($active ? color.action.selected : 'transparent')};
+
+  &:hover {
+    border-color: ${color.border.default};
+    background: ${color.action.ghostHover};
+  }
+`;
+
+const mobileLink = css<{ $active: boolean }>`
+  ${text.heading}
+  width: 100%;
+  padding: ${space[3]} ${space[2]};
+  border-bottom: 1px solid ${color.border.subtle};
+
+  &::after {
+    content: '';
+    width: 0.45rem;
+    height: 0.45rem;
+    margin-left: auto;
+    border-radius: ${radius.pill};
+    background: ${({ $active }) => ($active ? color.accent.default : 'transparent')};
+  }
+`;
+
 const StyledLink = styled(Link)<{ $active: boolean; $mobile?: boolean }>`
   display: flex;
   align-items: center;
-  justify-content: ${({ $mobile }) => ($mobile ? 'flex-start' : 'center')};
-  width: ${({ $mobile }) => ($mobile ? '100%' : 'auto')};
-  font-size: ${({ $mobile }) => ($mobile ? '1.15rem' : '0.92rem')};
-  letter-spacing: ${({ $mobile }) => ($mobile ? '0.05rem' : '0.04rem')};
-  color: ${({ $active }) => ($active ? theme.colors.darkGreen : theme.semantic.text.strong)};
-  text-transform: uppercase;
-  min-height: ${({ $mobile }) => ($mobile ? '2.8rem' : '2.35rem')};
-  padding: ${({ $mobile }) => ($mobile ? '0.75rem 1rem' : '0.5rem 0.75rem')};
   white-space: nowrap;
-  border-radius: ${({ $mobile }) => ($mobile ? theme.radii.md : theme.radii.full)};
-  border: 1px solid
-    ${({ $active }) => ($active ? theme.semantic.border.strong : 'transparent')};
-  background: ${({ $active }) =>
-    $active ? theme.semantic.interactive.active : 'transparent'};
-  transition:
-    color ${theme.motion.normal} ${theme.motion.easing},
-    background-color ${theme.motion.normal} ${theme.motion.easing},
-    border-color ${theme.motion.normal} ${theme.motion.easing},
-    transform ${theme.motion.normal} ${theme.motion.easing};
+  color: ${({ $active }) => ($active ? color.text.link : color.text.strong)};
+  ${transition(['color', 'background-color', 'border-color'])}
+  ${focusRing}
+  ${({ $mobile }) => ($mobile ? mobileLink : desktopLink)}
 
   &:hover {
-    color: ${theme.colors.darkGreen};
-    border-color: ${theme.semantic.border.strong};
-    background: ${theme.semantic.interactive.ghost};
-    transform: translateY(-1px);
-  }
-
-  &:focus-visible {
-    outline: 2px solid ${theme.semantic.border.strong};
-    outline-offset: 2px;
+    color: ${color.text.link};
   }
 `;

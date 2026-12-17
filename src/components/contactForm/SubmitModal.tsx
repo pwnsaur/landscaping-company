@@ -1,7 +1,16 @@
 import { useEffect } from 'react';
 import styled from 'styled-components';
 
-import { theme } from '@/styles/theme';
+import {
+  color,
+  focusRing,
+  radius,
+  shadow,
+  space,
+  text,
+  transition,
+  z,
+} from '@/design-system';
 
 interface ModalProps {
   isOpen: boolean;
@@ -40,52 +49,43 @@ const Modal = ({ isOpen, message, isError, onClose }: ModalProps) => {
 };
 
 const ModalContainer = styled.div<{ $isOpen: boolean; $isError: boolean }>`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: ${theme.spacing.xs};
   position: fixed;
-  bottom: 1rem;
+  bottom: ${space[4]};
   left: 50%;
-  transform: translateX(-50%) translateY(${({ $isOpen }) => ($isOpen ? '0' : '0.5rem')});
-  width: min(32rem, calc(100vw - 2rem));
+  z-index: ${z.toast};
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: ${space[3]};
+  width: min(32rem, calc(100vw - ${space[8]}));
   min-height: 3rem;
-  padding: ${theme.spacing.xs} ${theme.spacing.sm} ${theme.spacing.xs};
-  background-color: ${({ $isError }) => ($isError ? theme.colors.error : theme.colors.success)};
-  color: ${theme.semantic.text.onAccent};
-  border-radius: ${theme.radii.md};
-  border: 1px solid
-    ${({ $isError }) => ($isError ? theme.colors.errorBorder : theme.colors.successBorder)};
-  box-shadow: ${theme.shadows.modal};
-  z-index: ${theme.zIndex.overlay};
+  padding: ${space[2]} ${space[3]} ${space[2]} ${space[5]};
+  border-radius: ${radius.lg};
+  background: ${({ $isError }) => ($isError ? color.feedback.error : color.feedback.success)};
+  color: ${color.action.onPrimary};
+  box-shadow: ${shadow.lg};
+  transform: translateX(-50%) translateY(${({ $isOpen }) => ($isOpen ? '0' : space[2])});
   opacity: ${({ $isOpen }) => ($isOpen ? 1 : 0)};
   visibility: ${({ $isOpen }) => ($isOpen ? 'visible' : 'hidden')};
   pointer-events: ${({ $isOpen }) => ($isOpen ? 'auto' : 'none')};
-  transition:
-    opacity ${theme.motion.fast} ${theme.motion.easing},
-    transform ${theme.motion.fast} ${theme.motion.easing};
+  ${transition(['opacity', 'transform'], 'fast')}
 `;
 
 const Message = styled.p`
-  font-size: ${theme.fontSizes.normal};
-  line-height: 1.35;
-  font-weight: ${theme.fontWeights.bold};
-  margin: 0;
-  text-align: left;
+  ${text.label}
   flex: 1;
 `;
 
 const CloseButton = styled.button`
-  border: 1px solid ${theme.colors.lineOnDarkStrong};
-  background: transparent;
-  color: ${theme.semantic.text.onAccent};
-  border-radius: ${theme.radii.full};
-  width: 1.65rem;
-  min-width: 1.65rem;
-  height: 1.65rem;
-  cursor: pointer;
-  font-size: 1rem;
+  ${text.body}
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid ${color.border.inverseStrong};
+  border-radius: ${radius.pill};
+  color: inherit;
   line-height: 1;
+  ${focusRing}
 `;
 
 export default Modal;

@@ -19,7 +19,8 @@
     "test:coverage": "jest --coverage",
     "jupdate": "jest -u",
     "prepare": "husky",
-    "lint:fix": "eslint . --fix"
+    "lint:fix": "eslint . --fix",
+    "check": "tsc --noEmit && eslint . && jest"
   },
   "dependencies": {
     "contentful": "^11.12.11",

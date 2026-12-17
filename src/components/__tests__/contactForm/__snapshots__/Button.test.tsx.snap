@@ -3,36 +3,47 @@
 exports[`Button component matches the snapshot for enabled state 1`] = `
 <DocumentFragment>
   .c0 {
-  padding: 0.8rem 1.75rem;
-  min-width: 8.5rem;
-  letter-spacing: 0.01em;
-  background-color: #2b5437;
-  color: #fff;
-  border: 1px solid #2b5437;
-  border-radius: 999px;
-  font-size: 1rem;
-  font-weight: 600;
-  transition: background-color 0.2s ease,color 0.2s ease,transform 0.2s ease;
+  font-family: var(--text-label-family);
+  font-size: var(--text-label-size);
+  line-height: var(--text-label-line-height);
+  font-weight: var(--text-label-weight);
+  letter-spacing: var(--text-label-tracking);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: auto;
+  border: 1px solid;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
   cursor: pointer;
+  transition: background-color var(--motion-duration-base) var(--motion-easing-standard),border-color var(--motion-duration-base) var(--motion-easing-standard),color var(--motion-duration-base) var(--motion-easing-standard),box-shadow var(--motion-duration-base) var(--motion-easing-standard),transform var(--motion-duration-base) var(--motion-easing-standard);
+  min-height: 3rem;
+  padding: var(--space-3) var(--space-6);
+  background: var(--color-action-primary);
+  border-color: var(--color-action-primary);
+  color: var(--color-action-on-primary);
 }
 
 .c0:hover:not(:disabled) {
+  background: var(--color-action-primary-hover);
+  border-color: var(--color-action-primary-hover);
+  box-shadow: var(--shadow-lift);
   transform: translateY(-1px);
-  background-color: #1d3c27;
-  box-shadow: 0 8px 18px rgba(28, 54, 37, 0.14);
 }
 
 .c0:focus-visible {
-  outline: 2px solid #2b5437;
-  outline-offset: 2px;
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 3px;
 }
 
 .c0:disabled {
-  transform: none;
-  background-color: rgba(43, 84, 55, 0.35);
-  border-color: rgba(43, 84, 55, 0.28);
-  color: #6b6a5e;
   cursor: not-allowed;
+  background: var(--color-action-selected);
+  border-color: var(--color-border-default);
+  color: var(--color-text-subtle);
+  transform: none;
+  box-shadow: none;
 }
 
 <button

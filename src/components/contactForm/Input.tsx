@@ -1,11 +1,4 @@
-import styled from 'styled-components';
-
-import {
-  FieldErrorText,
-  FieldInput,
-  FieldLabel,
-  FieldStack,
-} from '@/components/ui/form/primitives';
+import { Field, FieldError, FieldInput, FieldLabel, FieldMeta } from '@/design-system';
 
 type InputProps = {
   id: string;
@@ -47,7 +40,7 @@ const Input = ({
   const errorId = error ? `${id}-error` : undefined;
 
   return (
-    <FieldStack>
+    <Field>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <FieldInput
         id={id}
@@ -64,13 +57,11 @@ const Input = ({
         aria-invalid={Boolean(error)}
         aria-describedby={errorId}
       />
-      <FieldError id={errorId}>{error}</FieldError>
-    </FieldStack>
+      <FieldMeta>
+        <FieldError id={errorId}>{error}</FieldError>
+      </FieldMeta>
+    </Field>
   );
 };
 
 export default Input;
-
-const FieldError = styled(FieldErrorText)`
-  min-height: 1.15rem;
-`;

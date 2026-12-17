@@ -3,27 +3,41 @@ import Image from 'next/image';
 import styled from 'styled-components';
 
 import cato from '@/assets/cato.jpg';
-import { ActionLink, TextLink } from '@/components/ui/actions/primitives';
-import { ContentContainer, PageShell } from '@/components/ui/layout/primitives';
-import Reveal from '@/components/ui/motion/Reveal';
-import { MediaFrame } from '@/components/ui/surfaces/primitives';
 import {
-  BodyText,
-  DisplayTitle,
-  Eyebrow,
-  FeatureTitle,
-  LeadText,
+  ButtonLink,
+  color,
+  Container,
+  Grid,
+  Inline,
+  media,
+  MediaFrame,
+  Page,
+  Reveal,
   Rule,
-  SectionTitle,
-} from '@/components/ui/typography/primitives';
+  space,
+  Split,
+  Stack,
+  Text,
+  TextLink,
+} from '@/design-system';
 import { IMAGE_PRESETS } from '@/lib/imagePresets';
-import { media } from '@/styles/media';
-import { theme } from '@/styles/theme';
 
 export const metadata: Metadata = {
   title: 'Par mums',
-  description: 'Par Brasika ainavu komandu — strādājam ar konkrētu plānu, tīru izpildi un ilgtspējīgu rezultātu.',
+  description:
+    'Par Brasika ainavu komandu — strādājam ar konkrētu plānu, tīru izpildi un ilgtspējīgu rezultātu.',
 };
+
+const PILLARS = [
+  {
+    label: 'Ko mēs darām',
+    text: 'No pirmās idejas līdz realizācijai: teritorijas plānošana, apstādījumi, segumi, mazā arhitektūra un pabeigts kopskats bez liekas sarežģītības.',
+  },
+  {
+    label: 'Kā mēs strādājam',
+    text: 'Sākam ar vietas novērtējumu, tad veidojam skaidru darbu secību un budžetam atbilstošu risinājumu. Katrs solis tiek saskaņots ar klientu pirms nākamā etapa.',
+  },
+];
 
 const VALUES = [
   {
@@ -42,11 +56,11 @@ const VALUES = [
 
 const AboutPage = () => {
   return (
-    <PageShell $surface='page'>
-      <ContentContainer $size='wide'>
-        <Hero>
-          <HeroMedia>
-            <StyledImage
+    <Page>
+      <Container>
+        <Split $ratio={[0.9, 1.1]} $align='center'>
+          <HeroMedia $ratio='4 / 5'>
+            <Image
               src={cato}
               alt='Brasika komanda darbā'
               fill
@@ -57,182 +71,86 @@ const AboutPage = () => {
             />
           </HeroMedia>
 
-          <HeroContent>
-            <Eyebrow>Par mums</Eyebrow>
-            <DisplayTitle>Ainavu komanda ar konkrētu, uzturamu rezultātu</DisplayTitle>
-            <Lead>
+          <Stack $gap={6} $align='start'>
+            <Text variant='eyebrow'>Par mums</Text>
+            <Text variant='headline'>Ainavu komanda ar konkrētu, uzturamu rezultātu</Text>
+            <Text variant='lead' measure>
               Mēs plānojam, ierīkojam un attīstām teritorijas tā, lai vide būtu
               estētiski skaidra, ikdienā ērta un viegli uzturama ilgtermiņā.
-            </Lead>
-            <Actions>
-              <ActionLink href='/contacts' $variant='primary'>
+            </Text>
+            <Inline $gap={7}>
+              <ButtonLink href='/contacts' $variant='primary'>
                 Sazināties
-              </ActionLink>
+              </ButtonLink>
               <TextLink href='/projects'>Skatīt projektus</TextLink>
-            </Actions>
-          </HeroContent>
-        </Hero>
-      </ContentContainer>
+            </Inline>
+          </Stack>
+        </Split>
+      </Container>
 
-      <ContentContainer $size='wide'>
+      <Container>
         <Reveal>
-          <Pillars>
-            <Pillar>
-              <Eyebrow>Ko mēs darām</Eyebrow>
-              <PillarText>
-                No pirmās idejas līdz realizācijai: teritorijas plānošana,
-                apstādījumi, segumi, mazā arhitektūra un pabeigts kopskats bez
-                liekas sarežģītības.
-              </PillarText>
-            </Pillar>
-            <Pillar>
-              <Eyebrow>Kā mēs strādājam</Eyebrow>
-              <PillarText>
-                Sākam ar vietas novērtējumu, tad veidojam skaidru darbu secību
-                un budžetam atbilstošu risinājumu. Katrs solis tiek saskaņots ar
-                klientu pirms nākamā etapa.
-              </PillarText>
-            </Pillar>
+          <Pillars $stackBelow='md' $gap={0}>
+            {PILLARS.map((pillar) => (
+              <Pillar key={pillar.label} $gap={4}>
+                <Text variant='eyebrow'>{pillar.label}</Text>
+                <Text variant='subheading' as='p'>
+                  {pillar.text}
+                </Text>
+              </Pillar>
+            ))}
           </Pillars>
         </Reveal>
-      </ContentContainer>
+      </Container>
 
-      <ContentContainer $size='wide'>
-        <Values>
+      <Container>
+        <Stack $gap='sectionHead'>
           <Reveal>
-            <SectionTitle>Principi, pie kuriem turamies</SectionTitle>
+            <Text variant='heading'>Principi, pie kuriem turamies</Text>
           </Reveal>
-          <ValueGrid>
+          <Grid $min='18rem' $gap={12}>
             {VALUES.map((value) => (
               <Reveal key={value.name}>
-                <Value>
+                <Stack $gap={4}>
                   <Rule />
-                  <FeatureTitle>{value.name}</FeatureTitle>
-                  <BodyText>{value.text}</BodyText>
-                </Value>
+                  <Text variant='subheading'>{value.name}</Text>
+                  <Text tone='muted'>{value.text}</Text>
+                </Stack>
               </Reveal>
             ))}
-          </ValueGrid>
-        </Values>
-      </ContentContainer>
-    </PageShell>
+          </Grid>
+        </Stack>
+      </Container>
+    </Page>
   );
 };
 
 export default AboutPage;
 
-const Hero = styled.section`
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  gap: 4.5rem;
-  align-items: center;
-
-  ${media.down('lg')`
-    grid-template-columns: 1fr;
-    gap: 2.25rem;
-  `}
-`;
-
 const HeroMedia = styled(MediaFrame)`
-  width: 100%;
-  aspect-ratio: 4 / 5;
-
   ${media.down('lg')`
     aspect-ratio: 4 / 3;
   `}
 `;
 
-const HeroContent = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+const Pillars = styled(Split)`
+  border-top: 1px solid ${color.border.subtle};
 `;
 
-const Lead = styled(LeadText)`
-  margin-top: 1.5rem;
-  max-width: 46ch;
-`;
-
-const Actions = styled.div`
-  margin-top: 2.25rem;
-  display: flex;
-  align-items: center;
-  gap: 1.75rem;
-  flex-wrap: wrap;
-`;
-
-const Pillars = styled.section`
-  margin-top: 8rem;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-top: 1px solid ${theme.semantic.border.subtle};
-
-  ${media.down('md')`
-    margin-top: 5rem;
-    grid-template-columns: 1fr;
-  `}
-`;
-
-const Pillar = styled.div`
-  padding: 2.5rem 3rem 0 0;
+const Pillar = styled(Stack)`
+  padding: ${space[10]} ${space[12]} 0 0;
 
   & + & {
-    padding: 2.5rem 0 0 3rem;
-    border-left: 1px solid ${theme.semantic.border.subtle};
+    padding: ${space[10]} 0 0 ${space[12]};
+    border-left: 1px solid ${color.border.subtle};
   }
 
   ${media.down('md')`
-    padding: 2rem 0 0;
+    padding: ${space[8]} 0 0;
 
     & + & {
-      padding: 2rem 0 0;
+      padding: ${space[8]} 0 0;
       border-left: none;
     }
   `}
-`;
-
-const PillarText = styled.p`
-  font-family: ${theme.fonts.display};
-  font-size: clamp(1.25rem, 2vw, 1.6rem);
-  line-height: 1.4;
-  color: ${theme.colors.title};
-`;
-
-const Values = styled.section`
-  margin-top: 8rem;
-
-  ${media.down('md')`
-    margin-top: 5rem;
-  `}
-`;
-
-const ValueGrid = styled.div`
-  margin-top: 2.5rem;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 3rem;
-
-  ${media.down('md')`
-    grid-template-columns: 1fr;
-    gap: 2.5rem;
-  `}
-`;
-
-const Value = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-
-  ${Rule} {
-    margin-bottom: 0.6rem;
-  }
-
-  p {
-    color: ${theme.semantic.text.muted};
-  }
-`;
-
-const StyledImage = styled(Image)`
-  object-fit: cover;
-  object-position: center;
 `;

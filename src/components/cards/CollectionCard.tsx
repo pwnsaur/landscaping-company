@@ -4,9 +4,18 @@ import Image from 'next/image';
 import Link from 'next/link';
 import styled from 'styled-components';
 
+import {
+  color,
+  focusRing,
+  MediaFrame,
+  motion,
+  radius,
+  space,
+  Text,
+  text,
+  transition,
+} from '@/design-system';
 import { IMAGE_PRESETS } from '@/lib/imagePresets';
-import { media } from '@/styles/media';
-import { theme } from '@/styles/theme';
 import { warmImage } from '@/utils/imageWarmup';
 
 type CollectionCardImage = {
@@ -50,7 +59,7 @@ const CollectionCard = ({
         onTouchStart={() => warmCover(image?.src)}
       >
         {image ? (
-          <Media>
+          <Media $ratio='4 / 3'>
             <StyledImage
               src={image.src}
               alt={image.alt}
@@ -64,9 +73,13 @@ const CollectionCard = ({
           <MediaPlaceholder aria-hidden='true' />
         )}
         <Description>
-          <Meta>{meta}</Meta>
-          <Title>{title}</Title>
-          <Excerpt>{excerpt}</Excerpt>
+          <Text variant='eyebrow'>{meta}</Text>
+          <Title variant='subheading' as='h2'>
+            {title}
+          </Title>
+          <Excerpt variant='body' tone='muted'>
+            {excerpt}
+          </Excerpt>
           <Action>{actionLabel}</Action>
         </Description>
       </StyledLink>
@@ -78,7 +91,6 @@ export default CollectionCard;
 
 const Card = styled.div`
   display: flex;
-  width: 100%;
   height: 100%;
 `;
 
@@ -86,35 +98,20 @@ const StyledLink = styled(Link)`
   display: flex;
   flex-direction: column;
   flex: 1;
-  width: 100%;
-  height: 100%;
-  color: inherit;
-  border-radius: ${theme.radii.lg};
-
-  &:focus-visible {
-    outline: 2px solid ${theme.colors.darkGreen};
-    outline-offset: 4px;
-  }
+  border-radius: ${radius.lg};
+  ${focusRing}
 `;
 
-const Media = styled.div`
-  position: relative;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  border-radius: ${theme.radii.lg};
-  overflow: hidden;
-  background: ${theme.palette.linen300};
-`;
+const Media = styled(MediaFrame)``;
 
 const MediaPlaceholder = styled.div`
   aspect-ratio: 4 / 3;
-  border-radius: ${theme.radii.lg};
-  background: ${theme.gradients.placeholder};
+  border-radius: ${radius.lg};
+  background: ${color.gradient.placeholder};
 `;
 
 const StyledImage = styled(Image)`
-  object-fit: cover;
-  transition: transform 0.7s ${theme.motion.easingEmphasized};
+  ${transition(['transform'], 'slower', 'emphasized')}
 
   ${StyledLink}:hover & {
     transform: scale(1.04);
@@ -126,58 +123,40 @@ const Description = styled.div`
   flex-direction: column;
   align-items: flex-start;
   flex: 1;
-  gap: 0.6rem;
-  padding: 1.25rem 0.25rem 0;
-
-  ${media.down('md')`
-    padding-top: 1rem;
-  `}
+  gap: ${space[2]};
+  padding: ${space[5]} ${space[1]} 0;
 `;
 
-const Meta = styled.p`
-  text-transform: uppercase;
-  letter-spacing: ${theme.typography.eyebrowTracking};
-  font-size: ${theme.typography.label};
-  font-weight: ${theme.fontWeights.bold};
-  color: ${theme.colors.accentStrong};
-`;
-
-const Title = styled.h2`
-  line-height: ${theme.typography.lineHeightHeading};
-  font-size: clamp(1.35rem, 1.9vw, 1.7rem);
-  font-weight: ${theme.fontWeights.medium};
-  color: ${theme.colors.title};
+const clamp = (lines: number) => `
   display: -webkit-box;
   overflow: hidden;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: ${lines};
   -webkit-box-orient: vertical;
 `;
 
-const Excerpt = styled.p`
+const Title = styled(Text)`
+  ${clamp(2)}
+`;
+
+const Excerpt = styled(Text)`
   flex: 1;
-  line-height: ${theme.typography.lineHeightBody};
-  color: ${theme.semantic.text.muted};
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  ${clamp(2)}
 `;
 
 const Action = styled.span`
+  ${text.label}
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  margin-top: 0.4rem;
-  font-size: 0.92rem;
-  font-weight: ${theme.fontWeights.bold};
-  color: ${theme.colors.darkGreen};
-  transition: gap ${theme.motion.normal} ${theme.motion.easing};
+  gap: ${space[2]};
+  margin-top: ${space[2]};
+  color: ${color.text.link};
+  transition: gap ${motion.duration.base} ${motion.easing.standard};
 
   &::after {
     content: '→';
   }
 
   ${StyledLink}:hover & {
-    gap: 0.75rem;
+    gap: ${space[3]};
   }
 `;

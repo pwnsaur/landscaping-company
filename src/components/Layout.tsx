@@ -1,6 +1,7 @@
 import React from 'react';
 import styled from 'styled-components';
 
+import { color } from '@/design-system';
 import Footer from '@components/Footer';
 import Navigation from '@components/navigation/Navigation';
 
@@ -10,29 +11,25 @@ type Props = {
 
 const Layout = ({ children }: Props) => {
   return (
-    <Container>
+    <Shell>
       <Navigation />
       <Content>{children}</Content>
       <Footer />
-    </Container>
+    </Shell>
   );
 };
 
 export default Layout;
 
-const Container = styled.div`
+const Shell = styled.div`
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  width: 100%;
-  align-items: center;
-  justify-content: flex-start;
-  background-color: ${({ theme }) => theme.colors.surfaceSoft};
+  background: ${color.bg.canvas};
 `;
 
 const Content = styled.div`
   display: flex;
   flex: 1;
   width: 100%;
-  justify-content: center;
 `;
