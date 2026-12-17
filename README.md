@@ -17,7 +17,7 @@ It is optimized for:
 
 - Next.js 16.5 (App Router, Turbopack)
 - React 19.3
-- TypeScript 6.0 (7.x is not yet supported by typescript-eslint / eslint-config-next)
+- TypeScript 7 (native compiler) via the side-by-side setup Next.js documents: `@typescript/native` is `typescript@7` and provides `tsc` (also used by `next build`); the `typescript` package is aliased to `@typescript/typescript6` so typescript-eslint still has the TS 6 compiler API (`tsc6` runs TS 6). Drop the alias once typescript-eslint supports TS 7 natively
 - styled-components 6
 - Contentful delivery API
 - Nodemailer 10 + reCAPTCHA v3 for contact form delivery
