@@ -15,24 +15,25 @@ It is optimized for:
 
 ## Stack
 
-- Next.js 16 (App Router, Turbopack)
-- React 19
-- TypeScript
+- Next.js 16.5 (App Router, Turbopack)
+- React 19.3
+- TypeScript 6.0 (7.x is not yet supported by typescript-eslint / eslint-config-next)
 - styled-components 6
 - Contentful delivery API
-- Nodemailer + reCAPTCHA v3 for contact form delivery
+- Nodemailer 10 + reCAPTCHA v3 for contact form delivery
 - Jest + Testing Library + jest-styled-components
 
 ## Runtime and toolchain
 
-- Node: `24.x` (also pinned via Volta to `24.0.0`)
-- Package manager: `npm`
+- Node: `26.x` LTS (also pinned via Volta to `26.15.0`)
+- Package manager: `npm` (npm 11.21+ blocks install scripts unless allowed; `@parcel/watcher` is denied since a prebuilt binary is used)
 
 ## Scripts
 
 - `npm run dev` - local dev server on port `4000`
 - `npm run build` - production build
-- `npm run start` - build + start production server on port `5000`
+- `npm run start` - build + start production server on port `4001`
+- `npm run analyze` - interactive bundle analyzer (Turbopack)
 - `npm run lint` - ESLint
 - `npm run lint:fix` - ESLint with autofix
 - `npm run test` - Jest test run

@@ -107,7 +107,7 @@ exports[`MobileNav component matches the snapshot 1`] = `
   background: linear-gradient(180deg, rgba(252, 251, 247, 0.96) 0%, rgba(248, 245, 238, 0.94) 100%);
   border-left: 1px solid rgba(57, 55, 40, 0.12);
   box-shadow: -18px 0 42px rgba(13, 22, 16, 0.2);
-  animation: eTrOWK 0.3s ease-out forwards;
+  animation: k0 0.3s ease-out forwards;
 }
 
 .c3 {
@@ -162,6 +162,18 @@ exports[`MobileNav component matches the snapshot 1`] = `
 .c5:focus-visible {
   outline: 2px solid rgba(43, 84, 55, 0.22);
   outline-offset: 2px;
+}
+
+@keyframes k0 {
+  0% {
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  100% {
+    transform: translateX(100%);
+    visibility: hidden;
+  }
 }
 
 <div

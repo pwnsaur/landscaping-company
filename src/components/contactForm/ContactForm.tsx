@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
 
 import { media } from '@/styles/media';
@@ -39,7 +39,11 @@ const ContactForm = ({ recaptchaKey }: ContactFormProps) => {
   const [formErrors, setFormErrors] = useState<ContactFormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [website, setWebsite] = useState('');
-  const formStartedAtRef = useRef(Date.now());
+  const formStartedAtRef = useRef(0);
+
+  useEffect(() => {
+    formStartedAtRef.current = Date.now();
+  }, []);
 
   const { formData, handleChange, resetForm } = useContactForm();
 
