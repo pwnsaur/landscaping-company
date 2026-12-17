@@ -36,7 +36,7 @@ export const getProjects = cache(async (): Promise<TypeProject[]> => {
   }
 });
 
-export const getServiceBySlug = async (
+export const getServiceBySlug = cache(async (
   slug: string
 ): Promise<TypeService | null> => {
   try {
@@ -51,9 +51,9 @@ export const getServiceBySlug = async (
     console.error('[contentful] Failed to fetch service by slug', error);
     return null;
   }
-};
+});
 
-export const getProjectBySlug = async (
+export const getProjectBySlug = cache(async (
   slug: string
 ): Promise<TypeProject | null> => {
   try {
@@ -68,4 +68,4 @@ export const getProjectBySlug = async (
     console.error('[contentful] Failed to fetch project by slug', error);
     return null;
   }
-};
+});

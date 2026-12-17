@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import { useCallback, useEffect, useState } from 'react';
+import { type TouchEvent, useCallback, useEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
 
 import {
@@ -14,6 +14,9 @@ import {
   text,
   z,
 } from '@/design-system';
+import useFocusTrap from '@/utils/hooks/useFocusTrap';
+
+const SWIPE_THRESHOLD_PX = 50;
 
 interface ZoomedImageProps {
   src: string;
@@ -52,6 +55,37 @@ const ZoomedImage = ({
     node?.focus({ preventScroll: true });
   }, []);
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(dialogRef, true);
+
+  // Touch: swipe left/right to change image, swipe down to close.
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+
+  const handleTouchStart = (event: TouchEvent) => {
+    const touch = event.touches[0];
+    touchStart.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
+  };
+
+  const handleTouchEnd = (event: TouchEvent) => {
+    const start = touchStart.current;
+    const touch = event.changedTouches[0];
+    touchStart.current = null;
+
+    if (!start || !touch || event.touches.length > 0) {
+      return;
+    }
+
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+
+    if (Math.abs(dx) > SWIPE_THRESHOLD_PX && Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0 && !rightDisabled) next();
+      if (dx > 0 && !leftDisabled) previous();
+    } else if (dy > SWIPE_THRESHOLD_PX * 1.5 && dy > Math.abs(dx)) {
+      close();
+    }
+  };
+
   const aspectRatio = width / height;
   const imagePositionLabel = `${zoomedImageIndex + 1} / ${imagesLength}`;
 
@@ -59,10 +93,13 @@ const ZoomedImage = ({
     <Portal>
       <Overlay onClick={close}>
         <Lightbox
+          ref={dialogRef}
           role='dialog'
           aria-modal='true'
           aria-label='Projekta attēls'
           onClick={(e) => e.stopPropagation()}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
         >
           <TopBar>
             <Counter>{imagePositionLabel}</Counter>
@@ -78,7 +115,7 @@ const ZoomedImage = ({
             </IconButton>
           </TopBar>
           <Viewport>
-            <IconButton
+            <PrevButton
               $variant='glass'
               $size='lg'
               type='button'
@@ -87,7 +124,7 @@ const ZoomedImage = ({
               disabled={leftDisabled}
             >
               <IconGlyph aria-hidden='true'>‹</IconGlyph>
-            </IconButton>
+            </PrevButton>
             <ImageFrame $aspectRatio={aspectRatio}>
               <StyledImage
                 src={src}
@@ -95,10 +132,10 @@ const ZoomedImage = ({
                 width={width}
                 height={height}
                 quality={70}
-                sizes='(max-width: 768px) calc(100vw - 7rem), calc(100vw - 17rem)'
+                sizes='(max-width: 768px) 100vw, calc(100vw - 17rem)'
               />
             </ImageFrame>
-            <IconButton
+            <NextButton
               $variant='glass'
               $size='lg'
               type='button'
@@ -107,7 +144,7 @@ const ZoomedImage = ({
               disabled={rightDisabled}
             >
               <IconGlyph aria-hidden='true'>›</IconGlyph>
-            </IconButton>
+            </NextButton>
           </Viewport>
         </Lightbox>
       </Overlay>
@@ -133,6 +170,10 @@ const Overlay = styled.div`
   padding: ${space[5]};
   background: ${color.overlay.frost};
   backdrop-filter: blur(14px);
+
+  ${media.down('md')`
+    padding: 0;
+  `}
 `;
 
 const Lightbox = styled.div`
@@ -147,10 +188,16 @@ const Lightbox = styled.div`
   background: ${color.bg.surface};
   box-shadow: ${shadow.lg};
 
+  /* Phones: full-screen sheet, image edge to edge, arrows underneath. */
   ${media.down('md')`
-    width: calc(100vw - ${space[5]});
-    max-height: calc(100vh - ${space[5]});
-    padding: ${space[3]};
+    width: 100vw;
+    height: 100svh;
+    max-height: none;
+    justify-content: center;
+    padding: ${space[4]} ${space[3]};
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
   `}
 `;
 
@@ -174,19 +221,43 @@ const Counter = styled.p`
 `;
 
 const Viewport = styled.div`
-  display: flex;
-  flex: 1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'prev frame next';
   align-items: center;
-  justify-content: center;
+  justify-items: center;
   gap: ${space[3]};
+  flex: 1;
   min-height: 0;
 
   ${media.down('md')`
-    gap: ${space[2]};
+    flex: 0 1 auto;
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      'frame frame'
+      'prev next';
+    row-gap: ${space[5]};
+  `}
+`;
+
+const PrevButton = styled(IconButton)`
+  grid-area: prev;
+
+  ${media.down('md')`
+    justify-self: end;
+  `}
+`;
+
+const NextButton = styled(IconButton)`
+  grid-area: next;
+
+  ${media.down('md')`
+    justify-self: start;
   `}
 `;
 
 const ImageFrame = styled.div<{ $aspectRatio: number }>`
+  grid-area: frame;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -200,6 +271,6 @@ const ImageFrame = styled.div<{ $aspectRatio: number }>`
 
   ${media.down('md')`
     width: 100%;
-    max-height: calc(100vh - 10rem);
+    max-height: calc(100svh - 12rem);
   `}
 `;

@@ -4,9 +4,12 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import DetailPageTemplate from '@/components/page/DetailPageTemplate';
+import JsonLd from '@/components/seo/JsonLd';
 import ServiceCard from '@/components/ServiceCard';
 import { Grid } from '@/design-system';
 import { getServiceBySlug, getServices } from '@/lib/contentfulData';
+import { contentfulOgImage, pageMetadata } from '@/lib/site';
+import { breadcrumbSchema, serviceSchema } from '@/lib/structuredData';
 import { getAssetImageData } from '@/utils/contentfulAsset';
 
 type Props = {
@@ -15,9 +18,23 @@ type Props = {
   }>;
 };
 
-export const metadata: Metadata = {
-  title: 'Pakalpojums',
-  description: 'Ainavu pakalpojums — teritorijas plānošana, apstādījumi un labiekārtošana.',
+export const generateMetadata = async ({ params }: Props): Promise<Metadata> => {
+  const { slug } = await params;
+  const service = await getServiceBySlug(slug);
+
+  if (!service) {
+    return { title: 'Pakalpojums nav atrasts' };
+  }
+
+  const { title, excerpt, coverImage } = service.fields;
+  const cover = getAssetImageData(coverImage);
+
+  return pageMetadata({
+    title,
+    description: excerpt || `${title} — Brasika ainavu pakalpojums.`,
+    path: `/services/${slug}`,
+    image: cover ? { ...contentfulOgImage(cover.src), alt: title } : undefined,
+  });
 };
 
 export const revalidate = 900;
@@ -71,22 +88,39 @@ const ServicePage = async ({ params }: Props) => {
       : [];
 
   return (
-    <DetailPageTemplate
-      backHref='/services'
-      backLabel='Visi pakalpojumi'
-      title={title}
-      lead={excerpt}
-      coverImage={
-        coverImageData
-          ? {
-              src: coverImageData.src,
-              alt: `${title} cover`,
-            }
-          : undefined
-      }
-      body={documentToReactComponents(descriptionDocument)}
-      sections={sections}
-    />
+    <>
+      <JsonLd
+        data={[
+          serviceSchema({
+            name: title,
+            description: excerpt,
+            path: `/services/${slug}`,
+            image: coverImageData?.src,
+          }),
+          breadcrumbSchema([
+            { name: 'Sākums', path: '/' },
+            { name: 'Pakalpojumi', path: '/services' },
+            { name: title, path: `/services/${slug}` },
+          ]),
+        ]}
+      />
+      <DetailPageTemplate
+        backHref='/services'
+        backLabel='Visi pakalpojumi'
+        title={title}
+        lead={excerpt}
+        coverImage={
+          coverImageData
+            ? {
+                src: coverImageData.src,
+                alt: title,
+              }
+            : undefined
+        }
+        body={documentToReactComponents(descriptionDocument)}
+        sections={sections}
+      />
+    </>
   );
 };
 

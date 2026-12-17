@@ -200,6 +200,7 @@ exports[`MobileNav component matches the snapshot 1`] = `
       class="c1"
     />
     <nav
+      aria-label="Navigācija"
       class="c2"
       data-testid="mobile-nav"
       id="mobile-nav"

@@ -21,12 +21,14 @@ import {
   TextLink,
 } from '@/design-system';
 import { IMAGE_PRESETS } from '@/lib/imagePresets';
+import { pageMetadata } from '@/lib/site';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Par mums',
   description:
     'Par Brasika ainavu komandu — strādājam ar konkrētu plānu, tīru izpildi un ilgtspējīgu rezultātu.',
-};
+  path: '/about',
+});
 
 const PILLARS = [
   {

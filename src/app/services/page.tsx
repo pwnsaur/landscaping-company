@@ -3,11 +3,14 @@ import type { Metadata } from 'next';
 import ListingPageTemplate from '@/components/page/ListingPageTemplate';
 import ServiceCard from '@/components/ServiceCard';
 import { getServices } from '@/lib/contentfulData';
+import { pageMetadata } from '@/lib/site';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Pakalpojumi',
-  description: 'Ainavu pakalpojumi — teritoriju plānošana, apstādījumi, segumi un mazā arhitektūra.',
-};
+  description:
+    'Ainavu pakalpojumi — teritoriju plānošana, apstādījumi, segumi un mazā arhitektūra.',
+  path: '/services',
+});
 
 export const revalidate = 900;
 

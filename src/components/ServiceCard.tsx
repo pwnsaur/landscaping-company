@@ -22,7 +22,7 @@ const ServiceCard = ({
         coverImageData
           ? {
               src: coverImageData.src,
-              alt: `${title} attēls`,
+              alt: title,
             }
           : undefined
       }

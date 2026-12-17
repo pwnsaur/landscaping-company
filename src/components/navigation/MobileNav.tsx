@@ -1,4 +1,4 @@
-import { MouseEvent } from 'react';
+import { MouseEvent, useEffect, useRef } from 'react';
 import styled, { keyframes } from 'styled-components';
 
 import {
@@ -11,6 +11,7 @@ import {
   text,
   z,
 } from '@/design-system';
+import useFocusTrap from '@/utils/hooks/useFocusTrap';
 import NavItems from '@components/navigation/NavItems';
 
 const slideIn = keyframes`
@@ -46,16 +47,40 @@ const MobileNav = ({
   currentPath,
   onClose,
 }: MobileNavProps) => {
+  const panelRef = useRef<HTMLElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+
+  useFocusTrap(panelRef, isOpen, onClose);
+
+  // Focus the close button when the drawer opens; return focus when it closes.
+  useEffect(() => {
+    if (isOpen) {
+      openerRef.current = document.activeElement as HTMLElement | null;
+      closeButtonRef.current?.focus({ preventScroll: true });
+    } else if (openerRef.current) {
+      openerRef.current.focus({ preventScroll: true });
+      openerRef.current = null;
+    }
+  }, [isOpen]);
+
   if (!isVisible) return null;
 
   return (
     <Portal>
       <Container>
         <Backdrop onClick={onClose} />
-        <StyledMobileNav id='mobile-nav' $isOpen={isOpen} data-testid='mobile-nav'>
+        <StyledMobileNav
+          ref={panelRef}
+          id='mobile-nav'
+          aria-label='Navigācija'
+          $isOpen={isOpen}
+          data-testid='mobile-nav'
+        >
           <PanelHeader>
             <BrandText>Brasika</BrandText>
             <CloseButton
+              ref={closeButtonRef}
               $variant='outline'
               onClick={onClose}
               aria-label='Aizvērt navigāciju'

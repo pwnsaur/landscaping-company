@@ -5,11 +5,10 @@ import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import styled from 'styled-components';
 
-import { focusRing, media, MediaFrame, space, transition } from '@/design-system';
+import { focusRing, MediaFrame, space, transition } from '@/design-system';
 import { IMAGE_PRESETS } from '@/lib/imagePresets';
 import { getAssetImageData } from '@/utils/contentfulAsset';
 import useBodyScrollLock from '@/utils/hooks/useBodyScrollLock';
-import useMediaQuery from '@/utils/hooks/useMediaQuery';
 import ZoomedImage from '@components/ZoomedImage';
 
 type Props = {
@@ -27,7 +26,6 @@ type ImageWithData = {
 
 const ImageContainer = ({ images }: Props) => {
   const [zoomedImageIndex, setZoomedImageIndex] = useState<number | null>(null);
-  const canHover = useMediaQuery(media.query.canHover);
   const imagesWithData: ImageWithData[] = (images ?? [])
     .map((asset) => {
       const imageData = getAssetImageData(asset);
@@ -38,7 +36,6 @@ const ImageContainer = ({ images }: Props) => {
   useBodyScrollLock(zoomedImageIndex !== null);
 
   const handleClick = (index: number) => {
-    if (!canHover) return;
     setZoomedImageIndex(index);
   };
 
@@ -164,12 +161,10 @@ const StyledImage = styled(Image)`
 const ImageWrapper = styled(MediaFrame)`
   display: block;
   padding: 0;
-  cursor: default;
+  cursor: zoom-in;
   ${focusRing}
 
   @media (hover: hover) {
-    cursor: zoom-in;
-
     &:hover ${StyledImage} {
       transform: scale(1.04);
     }

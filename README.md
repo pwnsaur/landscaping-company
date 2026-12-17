@@ -140,6 +140,25 @@ All visual decisions live in `src/design-system/` — see [src/design-system/REA
 - reCAPTCHA (~850 KB of Google scripts) loads on demand when the visitor first interacts with the contact form (`src/utils/recaptcha.ts`); the floating badge is hidden and the required Google notice is shown in the form intro
 - `.claude/launch.json` has a `brasika-prod` preview config for measuring the production build
 
+## SEO
+
+- every page builds its metadata with `pageMetadata()` (`src/lib/site.ts`): title, description, canonical URL, Open Graph and Twitter tags
+- project/service pages use `generateMetadata` with the entry's title/excerpt; their link preview is the cover image cropped to 1200×630 by Contentful's image API
+- default preview image: `public/og-image.jpg` (home hero cropped to 1200×630)
+- `app/sitemap.ts` (static routes + all projects/services, ISR 15 min) and `app/robots.ts` (blocks `/api/` and `/design-system`)
+- JSON-LD (`src/lib/structuredData.ts`): the business on every page, `CreativeWork`/`Service` + `BreadcrumbList` on detail pages
+
+## Accessibility
+
+- skip link ("Pāriet uz saturu") targets `<main id="main">` (set by the `Page` primitive)
+- lightbox and mobile menu trap focus (`useFocusTrap`), close on Escape and return focus to the opener
+- gallery thumbnails are buttons; the lightbox works on touch with swipe left/right and swipe down to close
+
+## Monitoring and CI
+
+- Vercel Web Analytics and Speed Insights (cookieless) are mounted in the root layout; enable both in the Vercel project dashboard
+- GitHub Actions (`.github/workflows/check.yml`) runs `npm run check` on pushes to `dev`/`master` and on pull requests
+
 ## Key implementation patterns
 
 - App shell composition: `layout.tsx -> Providers -> AppShell -> Layout`
@@ -188,6 +207,10 @@ Required for reCAPTCHA:
 - `GOOGLE_RECAPTCHA_SECRET_KEY` (server-side secret)
 - `NEXT_PUBLIC_GOOGLE_RECAPTCHA_SITE_KEY` (client-side key)
 - `GOOGLE_RECAPTCHA_SITE_KEY` (legacy client fallback still supported)
+
+Recommended for SEO (canonical URLs, sitemap, link previews):
+
+- `NEXT_PUBLIC_SITE_URL` (e.g. `https://brasika.lv`); falls back to Vercel's production domain, then `http://localhost:4000`
 
 Required for on-demand ISR:
 

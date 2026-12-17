@@ -40,6 +40,7 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 | `src/components/page/` | Page templates: `PageIntro`, `ListingPageTemplate`, `DetailPageTemplate`, `ClosingCta`. |
 | `src/components/` | Feature components (navigation, cards, contact form, gallery, lightbox). |
 | `src/lib/contentfulData.ts` | CMS queries (wrapped in React `cache`). |
+| `src/lib/site.ts` | Site URL, `pageMetadata()` for every page's metadata, Contentful link-preview image helper. |
 | `src/lib/imagePresets.ts` | `sizes`/`quality` per image slot. Components and image warm-up must use the same preset. |
 | `src/utils/` | Validation, reCAPTCHA loader, image warm-up, hooks. |
 
@@ -58,6 +59,8 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 - Pages are statically prerendered with ISR (15 min); `npx next build` shows which routes are static.
 
 ## Gotchas
+
+- Every page exports metadata via `pageMetadata()` (or `generateMetadata` returning it). Next replaces `openGraph` per page, so partial objects drop tags.
 
 - Fixed overlays (dialogs, drawers, toasts) must render through `Portal` from `@/design-system`. `Reveal` animates `transform`, which makes any ancestor a containing block for `position: fixed`.
 - `styled(Text)` and `as` work normally (Text is a styled component). When wrapping a plain React component with `styled()`, use `forwardedAs` instead of `as`.

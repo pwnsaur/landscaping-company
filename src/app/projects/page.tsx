@@ -3,11 +3,14 @@ import type { Metadata } from 'next';
 import ListingPageTemplate from '@/components/page/ListingPageTemplate';
 import ProjectCard from '@/components/ProjectCard';
 import { getProjects } from '@/lib/contentfulData';
+import { pageMetadata } from '@/lib/site';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Projekti',
-  description: 'Realizēti ainavu projekti — privāti pagalmi, ceļi un apzaļumošana. Ieskatieties mūsu darbos.',
-};
+  description:
+    'Realizēti ainavu projekti — privāti pagalmi, ceļi un apzaļumošana. Ieskatieties mūsu darbos.',
+  path: '/projects',
+});
 
 export const revalidate = 900;
 

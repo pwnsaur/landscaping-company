@@ -11,10 +11,11 @@ const gapValue = (gap: Gap) =>
   gap === 'section' ? layout.section : gap === 'sectionHead' ? layout.sectionHead : space[gap];
 
 /**
- * Top-level `<main>` for a page. Adds the standard top/bottom page padding.
+ * Top-level `<main id="main">` for a page (target of the skip link). Adds the standard top/bottom page padding.
  * `$flush` removes it (pages that start with a full-bleed hero).
  */
-export const Page = styled.main<{ $flush?: boolean }>`
+export const Page = styled.main.attrs({ id: 'main', tabIndex: -1 })<{ $flush?: boolean }>`
+  outline: none;
   display: flex;
   flex-direction: column;
   gap: ${layout.section};

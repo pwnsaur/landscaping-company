@@ -1,11 +1,14 @@
 import type { Metadata } from 'next';
 
 import ContactsPageClient from '@/app/contacts/page-client';
+import { pageMetadata } from '@/lib/site';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Kontakti',
-  description: 'Sazinieties ar Brasika ainavu komandu. Aprakstiet situāciju un sagatavosim ieteicamo darbu plānu.',
-};
+  description:
+    'Sazinieties ar Brasika ainavu komandu. Aprakstiet situāciju un sagatavosim ieteicamo darbu plānu.',
+  path: '/contacts',
+});
 
 export const resolveRecaptchaSiteKey = () => {
   const readEnv = (...keys: string[]) => {

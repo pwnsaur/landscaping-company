@@ -28,7 +28,7 @@ exports[`ImageContainer component matches the snapshot 1`] = `
 .c2 {
   display: block;
   padding: 0;
-  cursor: default;
+  cursor: zoom-in;
 }
 
 .c2:focus-visible {
@@ -37,10 +37,6 @@ exports[`ImageContainer component matches the snapshot 1`] = `
 }
 
 @media (hover:hover) {
-  .c2 {
-    cursor: zoom-in;
-  }
-
   .c2:hover .c3 {
     transform: scale(1.04);
   }

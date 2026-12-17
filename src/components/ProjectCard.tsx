@@ -23,7 +23,7 @@ const ProjectCard = ({
         coverImageData
           ? {
               src: coverImageData.src,
-              alt: `${title} cover`,
+              alt: title,
             }
           : undefined
       }

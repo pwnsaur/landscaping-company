@@ -1,3 +1,5 @@
+import { Analytics } from '@vercel/analytics/next';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 import type { Metadata } from 'next';
 import { Newsreader, Nunito } from 'next/font/google';
 
@@ -6,7 +8,10 @@ import aboutImage from '@/assets/cato.jpg';
 import AppShell from '@/components/AppShell';
 import ImageWarmup from '@/components/ImageWarmup';
 import Providers from '@/components/Providers';
+import JsonLd from '@/components/seo/JsonLd';
 import { getProjects, getServices } from '@/lib/contentfulData';
+import { DEFAULT_OG_IMAGE, getSiteUrl, SITE_DESCRIPTION, SITE_NAME } from '@/lib/site';
+import { businessSchema } from '@/lib/structuredData';
 import { getAssetImageData } from '@/utils/contentfulAsset';
 import type { WarmImage } from '@/utils/imageWarmup';
 
@@ -44,11 +49,26 @@ type Props = {
 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL(getSiteUrl()),
   title: {
-    default: 'Brasika',
-    template: 'Brasika | %s',
+    default: SITE_NAME,
+    template: `%s | ${SITE_NAME}`,
   },
-  description: 'Brasika — ainavu darbu uzņēmums. Projektēšana, ierīkošana un kopšana.',
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  openGraph: {
+    type: 'website',
+    locale: 'lv_LV',
+    siteName: SITE_NAME,
+    images: [DEFAULT_OG_IMAGE],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: [DEFAULT_OG_IMAGE.url],
+  },
+  formatDetection: {
+    telephone: false,
+  },
 };
 
 const RootLayout = async ({ children }: Props) => {
@@ -57,9 +77,13 @@ const RootLayout = async ({ children }: Props) => {
   return (
     <html lang='lv' className={`${nunito.variable} ${newsreader.variable}`}>
       <body>
+        <JsonLd data={businessSchema()} />
         <Providers>
           <AppShell>{children}</AppShell>
           <ImageWarmup images={warmImages} />
+          {/* Cookieless page views and real-user Core Web Vitals (enable both in the Vercel dashboard). */}
+          <Analytics />
+          <SpeedInsights />
         </Providers>
       </body>
     </html>

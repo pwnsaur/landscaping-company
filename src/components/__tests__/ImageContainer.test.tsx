@@ -48,11 +48,11 @@ describe('ImageContainer component', () => {
     expect(document.body.style.overflow).toBe('hidden');
   });
 
-  test("clicking on an image on a touch-only device doesn't zoom it", () => {
+  test('tapping an image on a touch-only device zooms it too', () => {
     mockMatchMedia(false);
     render(<ImageContainer images={[mockImage]} />);
     fireEvent.click(screen.getByAltText('project image'));
-    expect(screen.queryByAltText('zoomed image')).not.toBeInTheDocument();
+    expect(screen.getByAltText('zoomed image')).toBeInTheDocument();
   });
 
   test('clicking on the zoomed image closes it', () => {
