@@ -4,6 +4,7 @@ import styled from 'styled-components';
 import { color, radius, space, text, z } from '@/design-system';
 import Footer from '@components/Footer';
 import Navigation from '@components/navigation/Navigation';
+import SamePageLinkScroll from '@components/SamePageLinkScroll';
 
 type Props = {
   children: React.ReactNode;
@@ -12,6 +13,7 @@ type Props = {
 const Layout = ({ children }: Props) => {
   return (
     <Shell>
+      <SamePageLinkScroll />
       <SkipLink href='#main'>Pāriet uz saturu</SkipLink>
       <Navigation />
       <Content>{children}</Content>

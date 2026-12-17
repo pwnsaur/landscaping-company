@@ -174,6 +174,7 @@ All visual decisions live in `src/design-system/` — see [src/design-system/REA
 - Home hero anchors the headline bottom-left over the photo, with safe-area-aware bottom padding; the scroll hint is an animated line that fades once the user scrolls
 - Fixed overlays (lightbox, mobile menu, form toast) render through the `Portal` primitive, so transformed ancestors (e.g. `Reveal`) can't re-anchor them
 - Contact form loads reCAPTCHA on first interaction; its action row reflows on small screens
+- Clicking a link to the current page (nav item, logo, footer link) scrolls back to the top: `src/components/SamePageLinkScroll.tsx` intercepts it in the capture phase, before `next/link`
 
 ## Testing
 
@@ -238,6 +239,7 @@ Required for on-demand ISR:
 - SEO: per-page metadata and link previews, sitemap, robots, JSON-LD for the business and detail pages.
 - Accessibility: skip link, focus-trapped dialogs, keyboard-operable gallery, Latvian labels throughout.
 - Lightbox works on desktop and touch (swipe), always fills the viewport.
+- Navigation: clicking the current page's nav item, logo or footer link scrolls back to the top.
 - Monitoring: Vercel Analytics + Speed Insights wired in (need enabling in the dashboard); GitHub Actions check on push.
 - Brand: leaf wordmark logo, matching favicon and Apple touch icon (also used as the logo in structured data).
 - Open items that need owner input: production domain (`NEXT_PUBLIC_SITE_URL`), business contact details for structured data, Contentful fields for project categories, before/after images and testimonials.
