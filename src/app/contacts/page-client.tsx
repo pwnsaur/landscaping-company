@@ -1,6 +1,5 @@
 'use client';
 
-import { GoogleReCaptchaProvider } from 'react-google-recaptcha-v3';
 import styled from 'styled-components';
 
 import { ContentContainer, PageShell } from '@/components/ui/layout/primitives';
@@ -54,15 +53,18 @@ const ContactsPageClient = ({ recaptchaKey }: ContactsPageClientProps) => {
             <FormTitle>Nosūti ziņojumu</FormTitle>
             <FormIntro>
               Atbildam iespējami ātri darba laikā. Forma izmanto reCAPTCHA
-              aizsardzību pret spamu.
+              aizsardzību pret spamu, uz kuru attiecas Google{' '}
+              <a href='https://policies.google.com/privacy' target='_blank' rel='noreferrer'>
+                privātuma politika
+              </a>{' '}
+              un{' '}
+              <a href='https://policies.google.com/terms' target='_blank' rel='noreferrer'>
+                lietošanas noteikumi
+              </a>
+              .
             </FormIntro>
             {recaptchaKey ? (
-              <GoogleReCaptchaProvider
-                reCaptchaKey={recaptchaKey}
-                scriptProps={{ async: true, defer: true, appendTo: 'body' }}
-              >
-                <ContactForm />
-              </GoogleReCaptchaProvider>
+              <ContactForm recaptchaKey={recaptchaKey} />
             ) : (
               <MissingKey>
                 Trūkst reCAPTCHA atslēga
@@ -138,6 +140,12 @@ const FormTitle = styled(SharedSectionTitle)``;
 const FormIntro = styled(BodyText)`
   margin-top: 0.9rem;
   line-height: 1.6;
+  color: ${theme.semantic.text.muted};
+
+  a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
 `;
 
 const MissingKey = styled.p`

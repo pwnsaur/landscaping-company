@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react';
-import { useGoogleReCaptcha } from 'react-google-recaptcha-v3';
 import styled from 'styled-components';
 
 import { media } from '@/styles/media';
@@ -16,6 +15,7 @@ import {
   normalizeContactFormFields,
   validateContactFormFields,
 } from '@/utils/contactFormValidation';
+import { executeRecaptcha, loadRecaptcha } from '@/utils/recaptcha';
 import { submitEmail } from '@/utils/submitEmail';
 import Button from '@components/contactForm/Button';
 import Input from '@components/contactForm/Input';
@@ -26,7 +26,11 @@ import useContactForm from '@utils/hooks/useContactForm';
 const RECAPTCHA_ACTION = 'contact_form_submit';
 const FIELD_ORDER: ContactFormFieldName[] = ['name', 'email', 'phone', 'message'];
 
-const ContactForm = () => {
+type ContactFormProps = {
+  recaptchaKey: string;
+};
+
+const ContactForm = ({ recaptchaKey }: ContactFormProps) => {
   const [submitResult, setSubmitResult] = useState({
     isModalOpen: false,
     message: '',
@@ -43,7 +47,11 @@ const ContactForm = () => {
     setSubmitResult((prev) => ({ ...prev, isModalOpen: false }));
   };
 
-  const { executeRecaptcha } = useGoogleReCaptcha();
+  const warmUpRecaptcha = () => {
+    loadRecaptcha(recaptchaKey).catch(() => {
+      // Retried on submit; the submit path reports the failure.
+    });
+  };
 
   const openModal = (message: string, isError: boolean) => {
     setSubmitResult({ isModalOpen: true, message, isError });
@@ -124,15 +132,10 @@ const ContactForm = () => {
     setIsSubmitting(true);
 
     try {
-      if (!executeRecaptcha) {
-        openModal(
-          'Drošības pārbaude nav gatava. Uzgaidi brīdi un mēģini vēlreiz.',
-          true
-        );
-        return;
-      }
-
-      const recaptchaToken = await executeRecaptcha(RECAPTCHA_ACTION);
+      const recaptchaToken = await executeRecaptcha(
+        recaptchaKey,
+        RECAPTCHA_ACTION
+      ).catch(() => '');
 
       if (!recaptchaToken) {
         openModal(
@@ -173,7 +176,12 @@ const ContactForm = () => {
 
   return (
     <>
-      <Form onSubmit={handleSubmit} noValidate>
+      <Form
+        onSubmit={handleSubmit}
+        onFocus={warmUpRecaptcha}
+        onPointerEnter={warmUpRecaptcha}
+        noValidate
+      >
         <HoneypotField aria-hidden='true'>
           <label htmlFor='website'>Mājaslapa</label>
           <input

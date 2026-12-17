@@ -18,6 +18,7 @@ jest.mock('next/image', () => {
 
     delete props.fill;
     delete props.priority;
+    delete props.preload;
     delete props.quality;
     delete props.placeholder;
     delete props.blurDataURL;

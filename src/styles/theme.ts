@@ -147,8 +147,8 @@ export const theme = {
     xl: '1200px',
   },
   fonts: {
-    primary: "'Nunito Variable', Nunito, sans-serif",
-    display: "'Newsreader Variable', Georgia, serif",
+    primary: 'var(--font-sans), system-ui, sans-serif',
+    display: 'var(--font-display), Georgia, serif',
   },
   fontSizes: {
     small: typographyTokens.bodySmall,

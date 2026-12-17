@@ -1,9 +1,20 @@
 import type { Metadata } from 'next';
-import '@fontsource-variable/newsreader';
-import '@fontsource-variable/nunito';
+import { Newsreader, Nunito } from 'next/font/google';
 
 import AppShell from '@/components/AppShell';
 import Providers from '@/components/Providers';
+
+const nunito = Nunito({
+  subsets: ['latin', 'latin-ext'],
+  display: 'swap',
+  variable: '--font-sans',
+});
+
+const newsreader = Newsreader({
+  subsets: ['latin', 'latin-ext'],
+  display: 'swap',
+  variable: '--font-display',
+});
 
 type Props = {
   children: React.ReactNode;
@@ -19,14 +30,7 @@ export const metadata: Metadata = {
 
 const RootLayout = ({ children }: Props) => {
   return (
-    <html lang='lv'>
-      <head>
-        <link
-          rel='preconnect'
-          href='https://images.ctfassets.net'
-          crossOrigin='anonymous'
-        />
-      </head>
+    <html lang='lv' className={`${nunito.variable} ${newsreader.variable}`}>
       <body>
         <Providers>
           <AppShell>{children}</AppShell>

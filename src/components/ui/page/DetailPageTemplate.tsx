@@ -65,7 +65,7 @@ const DetailPageTemplate = ({
                 alt={coverImage.alt}
                 fill
                 quality={75}
-                priority
+                preload
                 sizes='(max-width: 1280px) 96vw, 75rem'
               />
             </Cover>

@@ -5,6 +5,8 @@ const nextConfig = {
   },
   experimental: {
     scrollRestoration: true,
+    // Inline the (small) stylesheet into the HTML to save a render-blocking request.
+    inlineCss: true,
   },
   reactStrictMode: true,
   images: {

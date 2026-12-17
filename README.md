@@ -103,7 +103,7 @@ Client:
 
 - `src/app/contacts/page-client.tsx`
 - `src/components/contactForm/*`
-- uses `react-google-recaptcha-v3` with `NEXT_PUBLIC_GOOGLE_RECAPTCHA_SITE_KEY`
+- loads reCAPTCHA v3 on demand via `src/utils/recaptcha.ts` with `NEXT_PUBLIC_GOOGLE_RECAPTCHA_SITE_KEY`
 - form submission is handled by `src/utils/submitEmail.ts` (plain async function, not a hook)
 - form now has shared client/server validation, inline field errors, submission timeout handling, and anti-spam honeypot + fill-time checks
 
@@ -118,13 +118,13 @@ Server:
 
 Visual direction ("editorial calm"):
 
-- Newsreader (serif, `@fontsource-variable/newsreader`) for headings, Nunito for body text; headings in sentence case, uppercase tracking reserved for eyebrows/meta
+- Newsreader (serif) for headings, Nunito for body text; headings in sentence case, uppercase tracking reserved for eyebrows/meta
 - warm linen neutrals (`palette.linen*`), pine greens, one clay accent (`colors.accent*`) used sparingly for eyebrows, rules and step numbers
 - text content sits directly on the page; boxes are reserved for interactive surfaces (form panel)
 - one radius family (`radii.md/lg` for media and surfaces, pill for actions)
 - `components/ui/motion/Reveal.tsx` adds CSS scroll-driven fade-up (progressive enhancement, no JS, respects reduced motion)
 - shared page building blocks: `PageIntro` (left-aligned page header), `ClosingCta` (single closing call to action per page); the footer has no CTA of its own
-- Fraunces was tried and rejected: its fontsource build mis-positions Latvian macrons
+- Fraunces was tried and rejected: it mis-positions Latvian macrons
 
 Theme and tokens:
 
@@ -169,7 +169,6 @@ Current maturity:
 - server-rendered primitives keep using imported theme tokens (not runtime `theme` props) to avoid App Router server/client theme-context gaps
 - about hero image uses `placeholder='empty'` to avoid persistent blur artifacts in local dev
 - navigation logo now uses a static `<img>` with fixed intrinsic dimensions to avoid recurrent Next image sizing warnings
-- list cards use intent-based route prefetch (`prefetch={false}` on `Link`) to avoid eager viewport prefetch churn on long grids
 - image optimizer cache floor is increased to 31 days (`images.minimumCacheTTL`) for stronger repeat-visit performance
 - home hero source image was downscaled/compressed to reduce transfer cost while preserving visual quality
 - home lower panels now use positive section offsets and dedicated gap tokens, avoiding panel collisions with surrounding sections
@@ -188,6 +187,16 @@ Current maturity:
 - `semantic` theme layer no longer duplicates hex values — each `semantic.*` entry now references the corresponding `colors.*` constant
 - `ZoomedImage` arrow state is derived directly from index/length (no `useState` + `useEffect` sync), aspect ratio corrected, and disabled state expressed via transient styled-component prop instead of the non-functional `[disabled]` attribute selector
 
+## Performance
+
+- every page is prerendered static (ISR 15 min), so HTML is served from cache
+- fonts load via `next/font/google` (self-hosted, preloaded, size-matched fallbacks: no layout shift on swap)
+- `experimental.inlineCss` inlines CSS into the HTML (no render-blocking stylesheet request)
+- LCP images use `preload` (Next 16 replacement for `priority`); hero is AVIF at quality 50
+- collection cards use default `Link` prefetching, so detail pages open instantly from listings
+- reCAPTCHA (~850 KB of Google scripts) loads on demand when the visitor first interacts with the contact form (`src/utils/recaptcha.ts`); the floating badge is hidden and the required Google notice is shown in the form intro
+- `.claude/launch.json` has a `brasika-prod` preview config for measuring the production build
+
 ## Key implementation patterns
 
 - App shell composition: `layout.tsx -> Providers -> AppShell -> Layout`
@@ -200,7 +209,6 @@ Current maturity:
 - Contact form action row now reflows responsively and form field row collapses earlier on tablet widths
 - Action links/buttons share one tokenized sizing model (`components.action.*`) with consistent hover/focus behavior
 - Form fields and textarea share one tokenized density/focus model (`components.form.*`) for consistent input rhythm
-- external media host is preconnected in root layout (`images.ctfassets.net`) to reduce first-image handshake latency
 
 ## Testing
 

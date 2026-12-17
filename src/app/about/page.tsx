@@ -49,8 +49,8 @@ const AboutPage = () => {
               src={cato}
               alt='Brasika komanda darbā'
               fill
-              priority
-              quality={80}
+              preload
+              quality={70}
               sizes='(max-width: 920px) 94vw, 40vw'
               placeholder='empty'
             />

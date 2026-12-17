@@ -71,6 +71,11 @@ const GlobalStyles = createGlobalStyle`
     text-wrap: pretty;
   }
 
+  /* Hidden per Google's guidance; the contact form shows the required notice. */
+  .grecaptcha-badge {
+    visibility: hidden;
+  }
+
   ::selection {
     background: ${({ theme }) => theme.colors.interactiveActive};
     color: ${({ theme }) => theme.colors.textStrong};

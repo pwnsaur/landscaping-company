@@ -43,7 +43,7 @@ const CollectionCard = ({
               alt={image.alt}
               fill
               quality={65}
-              priority={priority}
+              preload={priority}
               sizes={sizes}
             />
           </Media>
@@ -69,9 +69,7 @@ const Card = styled.div`
   height: 100%;
 `;
 
-const StyledLink = styled(Link).attrs({
-  prefetch: false,
-})`
+const StyledLink = styled(Link)`
   display: flex;
   flex-direction: column;
   flex: 1;

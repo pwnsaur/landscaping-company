@@ -5,10 +5,9 @@ import { submitEmail } from '../../../utils/submitEmail';
 
 const mockExecuteRecaptcha = jest.fn();
 
-jest.mock('react-google-recaptcha-v3', () => ({
-  useGoogleReCaptcha: () => ({
-    executeRecaptcha: mockExecuteRecaptcha,
-  }),
+jest.mock('../../../utils/recaptcha', () => ({
+  executeRecaptcha: (...args: unknown[]) => mockExecuteRecaptcha(...args),
+  loadRecaptcha: () => Promise.resolve(),
 }));
 
 jest.mock('../../../utils/submitEmail', () => ({
@@ -55,7 +54,7 @@ describe('ContactForm component', () => {
   });
 
   test('renders the core fields and submit action', () => {
-    render(<ContactForm />);
+    render(<ContactForm recaptchaKey='test-site-key' />);
 
     expect(screen.getByLabelText('Vārds')).toBeInTheDocument();
     expect(screen.getByLabelText('E-pasts')).toBeInTheDocument();
@@ -72,7 +71,7 @@ describe('ContactForm component', () => {
       message: 'Ziņojumu neizdevās nosūtīt.',
     });
 
-    render(<ContactForm />);
+    render(<ContactForm recaptchaKey='test-site-key' />);
 
     fillForm();
     await submitForm();
@@ -95,7 +94,7 @@ describe('ContactForm component', () => {
       };
     });
 
-    render(<ContactForm />);
+    render(<ContactForm recaptchaKey='test-site-key' />);
 
     fillForm();
     await submitForm();

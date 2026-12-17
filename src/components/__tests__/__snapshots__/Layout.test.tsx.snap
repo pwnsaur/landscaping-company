@@ -28,7 +28,7 @@ exports[`Layout component matches the snapshot 1`] = `
 }
 
 .c18 {
-  font-family: 'Newsreader Variable',Georgia,serif;
+  font-family: var(--font-display),Georgia,serif;
   font-size: 2rem;
   font-weight: 500;
   letter-spacing: -0.01em;

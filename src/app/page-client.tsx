@@ -130,10 +130,10 @@ const HomePageClient = ({ children }: HomePageClientProps) => {
             src={bacgroundImageThree}
             alt=''
             fill
-            quality={60}
-            sizes='108vw'
+            quality={50}
+            sizes='100vw'
             placeholder='blur'
-            priority
+            preload
           />
         </ParallaxLayer>
         <HeroShade />
