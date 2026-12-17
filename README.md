@@ -195,6 +195,9 @@ Current maturity:
 - `experimental.inlineCss` inlines CSS into the HTML (no render-blocking stylesheet request)
 - LCP images use `preload` (Next 16 replacement for `priority`); hero is AVIF at quality 50
 - collection cards use default `Link` prefetching, so detail pages open instantly from listings
+- image warm-up: after any page loads and the browser is idle, `components/ImageWarmup.tsx` (mounted in the root layout) downloads the images other pages show first (first 6 project and service cards, About and home heroes), one at a time at low priority; skipped on data-saver / 2G-3G connections
+- hovering, focusing or touching a card downloads and decodes its detail-page cover, so it is on screen within a frame of the click
+- every image slot uses a shared preset from `src/lib/imagePresets.ts` (`sizes` + `quality`); warm-up and components must use the same preset so the warmed request is byte-identical and served from cache
 - reCAPTCHA (~850 KB of Google scripts) loads on demand when the visitor first interacts with the contact form (`src/utils/recaptcha.ts`); the floating badge is hidden and the required Google notice is shown in the form intro
 - `.claude/launch.json` has a `brasika-prod` preview config for measuring the production build
 

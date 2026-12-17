@@ -1,9 +1,13 @@
+'use client';
+
 import Image from 'next/image';
 import Link from 'next/link';
 import styled from 'styled-components';
 
+import { IMAGE_PRESETS } from '@/lib/imagePresets';
 import { media } from '@/styles/media';
 import { theme } from '@/styles/theme';
+import { warmImage } from '@/utils/imageWarmup';
 
 type CollectionCardImage = {
   src: string;
@@ -21,13 +25,17 @@ type CollectionCardProps = {
   actionLabel: string;
 };
 
-const DEFAULT_SIZES = '(max-width: 920px) 94vw, (max-width: 1280px) 46vw, 31vw';
+const warmCover = (src?: string) => {
+  if (src) {
+    void warmImage({ src, preset: 'cover', decode: true });
+  }
+};
 
 const CollectionCard = ({
   href,
   image,
   priority = false,
-  sizes = DEFAULT_SIZES,
+  sizes = IMAGE_PRESETS.card.sizes,
   meta,
   title,
   excerpt,
@@ -35,14 +43,19 @@ const CollectionCard = ({
 }: CollectionCardProps) => {
   return (
     <Card>
-      <StyledLink href={href}>
+      <StyledLink
+        href={href}
+        onPointerEnter={() => warmCover(image?.src)}
+        onFocus={() => warmCover(image?.src)}
+        onTouchStart={() => warmCover(image?.src)}
+      >
         {image ? (
           <Media>
             <StyledImage
               src={image.src}
               alt={image.alt}
               fill
-              quality={65}
+              quality={IMAGE_PRESETS.card.quality}
               preload={priority}
               sizes={sizes}
             />

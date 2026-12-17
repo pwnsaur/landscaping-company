@@ -1,3 +1,5 @@
+import { cache } from 'react';
+
 import { getContentfulClient } from '@/lib/contentfulClient';
 import {
   TypeProject,
@@ -6,7 +8,8 @@ import {
   TypeServiceSkeleton,
 } from '@/types/contentfulTypes';
 
-export const getServices = async (): Promise<TypeService[]> => {
+// Deduplicated per render (page + root layout both use it).
+export const getServices = cache(async (): Promise<TypeService[]> => {
   try {
     const client = getContentfulClient();
     const { items } = await client.getEntries<TypeServiceSkeleton>({
@@ -17,9 +20,10 @@ export const getServices = async (): Promise<TypeService[]> => {
     console.error('[contentful] Failed to fetch services', error);
     return [];
   }
-};
+});
 
-export const getProjects = async (): Promise<TypeProject[]> => {
+// Deduplicated per render (page + root layout both use it).
+export const getProjects = cache(async (): Promise<TypeProject[]> => {
   try {
     const client = getContentfulClient();
     const { items } = await client.getEntries<TypeProjectSkeleton>({
@@ -30,7 +34,7 @@ export const getProjects = async (): Promise<TypeProject[]> => {
     console.error('[contentful] Failed to fetch projects', error);
     return [];
   }
-};
+});
 
 export const getServiceBySlug = async (
   slug: string

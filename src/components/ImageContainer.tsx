@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import styled from 'styled-components';
 
+import { IMAGE_PRESETS } from '@/lib/imagePresets';
 import { theme } from '@/styles/theme';
 import { getAssetImageData } from '@/utils/contentfulAsset';
 import useBodyScrollLock from '@/utils/hooks/useBodyScrollLock';
@@ -115,8 +116,8 @@ const ImageContainer = ({ images }: Props) => {
               src={image.imageData.src}
               alt='project image'
               fill
-              quality={60}
-              sizes='(max-width: 768px) 94vw, (max-width: 1280px) 46vw, 31vw'
+              quality={IMAGE_PRESETS.gallery.quality}
+              sizes={IMAGE_PRESETS.gallery.sizes}
             />
           </ImageWrapper>
         ))}

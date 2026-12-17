@@ -16,6 +16,7 @@ import {
   Eyebrow,
   SectionTitle as SectionHeading,
 } from '@/components/ui/typography/primitives';
+import { IMAGE_PRESETS } from '@/lib/imagePresets';
 import { media } from '@/styles/media';
 import { theme } from '@/styles/theme';
 
@@ -64,9 +65,9 @@ const DetailPageTemplate = ({
                 src={coverImage.src}
                 alt={coverImage.alt}
                 fill
-                quality={75}
+                quality={IMAGE_PRESETS.cover.quality}
                 preload
-                sizes='(max-width: 1280px) 96vw, 75rem'
+                sizes={IMAGE_PRESETS.cover.sizes}
               />
             </Cover>
           )}

@@ -117,7 +117,7 @@ exports[`ProjectCard renders correctly 1`] = `
         <img
           alt="Fifteenth Project cover"
           class="c4"
-          sizes="(max-width: 920px) 94vw, (max-width: 1280px) 46vw, 31vw"
+          sizes="(max-width: 640px) 94vw, (max-width: 920px) 46vw, (max-width: 1240px) 31vw, 24rem"
           src="https://images.ctfassets.net/sandie-clarke-q13Zq1Jufks-unsplash.jpg"
         />
       </div>

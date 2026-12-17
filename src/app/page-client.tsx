@@ -7,6 +7,7 @@ import styled, { keyframes } from 'styled-components';
 
 import { ActionLink, TextLink } from '@/components/ui/actions/primitives';
 import { DisplayTitle, LeadText } from '@/components/ui/typography/primitives';
+import { IMAGE_PRESETS } from '@/lib/imagePresets';
 import { media } from '@/styles/media';
 import { theme } from '@/styles/theme';
 import useMediaQuery from '@/utils/hooks/useMediaQuery';
@@ -130,8 +131,8 @@ const HomePageClient = ({ children }: HomePageClientProps) => {
             src={bacgroundImageThree}
             alt=''
             fill
-            quality={50}
-            sizes='100vw'
+            quality={IMAGE_PRESETS.homeHero.quality}
+            sizes={IMAGE_PRESETS.homeHero.sizes}
             placeholder='blur'
             preload
           />

@@ -16,6 +16,7 @@ import {
   Rule,
   SectionTitle,
 } from '@/components/ui/typography/primitives';
+import { IMAGE_PRESETS } from '@/lib/imagePresets';
 import { media } from '@/styles/media';
 import { theme } from '@/styles/theme';
 
@@ -50,8 +51,8 @@ const AboutPage = () => {
               alt='Brasika komanda darbā'
               fill
               preload
-              quality={70}
-              sizes='(max-width: 920px) 94vw, 40vw'
+              quality={IMAGE_PRESETS.aboutHero.quality}
+              sizes={IMAGE_PRESETS.aboutHero.sizes}
               placeholder='empty'
             />
           </HeroMedia>
