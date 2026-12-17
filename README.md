@@ -36,7 +36,7 @@ It is optimized for:
 - `npm run analyze` - interactive bundle analyzer (Turbopack)
 - `npm run lint` - ESLint
 - `npm run lint:fix` - ESLint with autofix
-- `npm run check` - type-check + lint + tests (run before committing)
+- `npm run check` - generate Next types (`next typegen`, needed on a clean checkout/CI) + type-check + lint + tests (run before committing)
 - `npm run test` - Jest test run
 - `npm run watch` - Jest watch mode
 - `npm run test:coverage` - Jest coverage

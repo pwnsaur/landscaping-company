@@ -20,7 +20,7 @@
     "jupdate": "jest -u",
     "prepare": "husky",
     "lint:fix": "eslint . --fix",
-    "check": "tsc --noEmit && eslint . && jest"
+    "check": "next typegen && tsc --noEmit && eslint . && jest"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
