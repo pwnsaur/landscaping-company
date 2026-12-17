@@ -2,6 +2,7 @@ import styled from 'styled-components';
 
 import ClosingCta from '@/components/page/ClosingCta';
 import ProjectCard from '@/components/ProjectCard';
+import TestimonialQuote from '@/components/testimonials/TestimonialQuote';
 import {
   Container,
   Grid,
@@ -15,12 +16,21 @@ import {
 } from '@/design-system';
 import { TypeProject } from '@/types/contentfulTypes';
 
+export type HomeTestimonial = {
+  id: string;
+  quote: string;
+  author: string;
+  context?: string;
+  projectHref?: string;
+};
+
 type HomeSectionsProps = {
   featuredProjects: TypeProject[];
+  testimonials?: HomeTestimonial[];
 };
 
 /** Everything on the home page below the hero. */
-const HomeSections = ({ featuredProjects }: HomeSectionsProps) => {
+const HomeSections = ({ featuredProjects, testimonials = [] }: HomeSectionsProps) => {
   return (
     <Sections gap='section'>
       <Container>
@@ -61,6 +71,28 @@ const HomeSections = ({ featuredProjects }: HomeSectionsProps) => {
               {featuredProjects.map((project) => (
                 <Reveal key={project.sys.id}>
                   <ProjectCard project={project} priority={false} />
+                </Reveal>
+              ))}
+            </Grid>
+          </Stack>
+        </Container>
+      )}
+
+      {testimonials.length > 0 && (
+        <Container>
+          <Stack gap='sectionHead'>
+            <Reveal>
+              <Stack gap={4}>
+                <Text variant='eyebrow'>Atsauksmes</Text>
+                <Text variant='heading' as='h2'>
+                  Ko saka klienti
+                </Text>
+              </Stack>
+            </Reveal>
+            <Grid min='20rem' gap={10}>
+              {testimonials.map(({ id, ...testimonial }) => (
+                <Reveal key={id}>
+                  <TestimonialQuote {...testimonial} />
                 </Reveal>
               ))}
             </Grid>

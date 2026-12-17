@@ -7,6 +7,8 @@ import Logo from '@/components/brand/Logo';
 import {
   Button,
   ButtonLink,
+  Chip,
+  ChipCount,
   color,
   Container,
   Divider,
@@ -123,6 +125,14 @@ const Actions = () => (
       <Button type='button' disabled>
         Disabled
       </Button>
+    </Inline>
+    <Inline role='group' aria-label='Chip piemērs' gap={2}>
+      <Chip aria-pressed='true'>
+        Visi <ChipCount>15</ChipCount>
+      </Chip>
+      <Chip aria-pressed='false'>
+        Apstādījumi <ChipCount>4</ChipCount>
+      </Chip>
     </Inline>
     <Inline gap={6}>
       <TextLink href='#'>Text link</TextLink>

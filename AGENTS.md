@@ -40,7 +40,8 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 | `src/components/brand/` | `Logo` wordmark and the leaf path. Favicon source: `src/app/icon.svg` (`npm run icons` rebuilds the PNG/ICO). |
 | `src/components/page/` | Page templates: `PageIntro`, `ListingPageTemplate`, `DetailPageTemplate`, `ClosingCta`. |
 | `src/components/` | Feature components (navigation, cards, contact form, gallery, lightbox). |
-| `src/lib/contentfulData.ts` | CMS queries (wrapped in React `cache`). |
+| `src/lib/contentfulData.ts` | CMS queries (wrapped in React `cache`). Content model: README "Content model". |
+| `src/lib/projects.ts`, `src/lib/siteSettings.ts` | Pure helpers for categories, related content and contact details. |
 | `src/lib/site.ts` | Site URL, `pageMetadata()` for every page's metadata, Contentful link-preview image helper. |
 | `src/lib/imagePresets.ts` | `sizes`/`quality` per image slot. Components and image warm-up must use the same preset. |
 | `src/utils/` | Validation, reCAPTCHA loader, image warm-up, hooks. |
@@ -65,6 +66,7 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 
 - Every page exports metadata via `pageMetadata()` (or `generateMetadata` returning it). Next replaces `openGraph` per page, so partial objects drop tags.
 
+- Contentful MCP connector: `update_content_type` replaces the whole field list (send existing fields too), and `patch_entry` can't add a field that has no value yet (use `update_entry`). Keep `src/types/contentfulTypes.ts` and the README "Content model" table in sync with any model change.
 - Fixed overlays (dialogs, drawers, toasts) must render through `Portal` from `@/design-system`. `Reveal` animates `transform`, which makes any ancestor a containing block for `position: fixed`.
 - `styled(Text)` and `as` work normally (Text is a styled component). When wrapping a plain React component with `styled()`, use `forwardedAs` instead of `as`.
 - Design-system primitives take plain props (`gap`, `variant`, `size`) and filter them from the DOM (`components/styleProps.ts`). Your own styled components use `$transient` props.

@@ -2,6 +2,7 @@ import Image from 'next/image';
 import type { ReactNode } from 'react';
 import styled from 'styled-components';
 
+import FactList, { type Fact } from '@/components/page/FactList';
 import PageIntro from '@/components/page/PageIntro';
 import {
   color,
@@ -38,6 +39,8 @@ type DetailPageTemplateProps = {
   coverImage?: CoverImage;
   body: ReactNode;
   bodyLabel?: string;
+  /** Key facts shown beside the description (category, services). Replace the `bodyLabel` eyebrow. */
+  facts?: Fact[];
   sections?: DetailSection[];
 };
 
@@ -51,6 +54,7 @@ const DetailPageTemplate = ({
   coverImage,
   body,
   bodyLabel = 'Apraksts',
+  facts = [],
   sections = [],
 }: DetailPageTemplateProps) => {
   return (
@@ -81,7 +85,11 @@ const DetailPageTemplate = ({
       <Container>
         <Reveal>
           <Split ratio={[1, 2]} gap={12}>
-            <Text variant='eyebrow'>{bodyLabel}</Text>
+            {facts.length > 0 ? (
+              <FactList facts={facts} />
+            ) : (
+              <Text variant='eyebrow'>{bodyLabel}</Text>
+            )}
             <Prose variant='prose' as='article' measure>
               {body}
             </Prose>

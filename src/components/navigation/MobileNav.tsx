@@ -13,6 +13,7 @@ import {
 } from '@/design-system';
 import useFocusTrap from '@/utils/hooks/useFocusTrap';
 import Logo from '@components/brand/Logo';
+import ContactDetails from '@components/ContactDetails';
 import NavItems from '@components/navigation/NavItems';
 
 const slideIn = keyframes`
@@ -85,6 +86,9 @@ const MobileNav = ({
             </IconButton>
           </PanelHeader>
           <NavItems currentPath={currentPath} isMobile onItemClick={onClose} />
+          <DrawerContacts>
+            <ContactDetails fields={['phone', 'email']} />
+          </DrawerContacts>
         </StyledMobileNav>
       </Container>
     </Portal>
@@ -121,6 +125,16 @@ const StyledMobileNav = styled.nav<{ $isOpen: boolean }>`
   box-shadow: ${shadow.drawer};
   animation: ${({ $isOpen }) => ($isOpen ? slideIn : slideOut)} ${motion.duration.slow}
     ${motion.easing.out} forwards;
+`;
+
+/** Phone and email sit at the bottom of the drawer, in thumb reach. */
+const DrawerContacts = styled.div`
+  margin-top: auto;
+  padding-top: ${space[8]};
+
+  &:empty {
+    display: none;
+  }
 `;
 
 const PanelHeader = styled.div`

@@ -82,18 +82,36 @@ Practical implication:
 Core files:
 
 - `src/lib/contentfulClient.ts` - singleton Contentful client with env validation
-- `src/lib/contentfulData.ts` - fetch helpers for services/projects and slug lookups
+- `src/lib/contentfulData.ts` - fetch helpers for projects, services, testimonials, site settings and slug lookups
+- `src/lib/projects.ts` - pure helpers: category slugs and filter options, related projects, service ↔ project and testimonial ↔ project lookups
+- `src/lib/siteSettings.ts` - contact details as plain data (`SiteSettings`), `tel:` hrefs, social links
+- `src/types/contentfulTypes.ts` - TypeScript mirror of the content model (keep in sync)
 - `src/utils/contentfulAsset.ts` - media/asset normalization helpers
 
-If Contentful fetch fails, data helpers return safe fallbacks (`[]` or `null`) and log the error.
+If Contentful fetch fails, data helpers return safe fallbacks (`[]`, `null` or empty settings) and log the error.
+
+### Content model
+
+Space `d0htnyx1pfqm`, environment `master`, one locale (`en-US`; the copy itself is Latvian). Claude can edit it through the Contentful MCP connector. The site only reads published entries.
+
+| Type | Fields | Used for |
+|---|---|---|
+| `project` | `title`, `slug`, `content` (rich text), `excerpt`, `coverImage`, `date`, `images` (≤10), `category`, `services` (links to `service`, ≤6), `beforeImage`, `afterImage` | Listing with category filter, detail page with facts, before/after slider, gallery, quote, related projects |
+| `service` | `title`, `slug`, `description` (rich text), `excerpt`, `coverImage` | Listing and detail page; the detail page lists projects that link to it |
+| `testimonial` | `quote` (20–420 chars), `author`, `context`, `project` (optional link) | Home page quotes (newest 3); the linked project's page shows its quote |
+| `siteSettings` | `title`, `phone`, `email`, `address`, `serviceArea`, `hours`, `facebook`, `instagram` | One entry. Footer, contacts page, mobile menu and business JSON-LD. Empty fields are hidden |
+
+- `project.category` is a dropdown: `Privātie dārzi`, `Segumi un celiņi`, `Apstādījumi`, `Publiskās teritorijas`. The same list (in display order) is `PROJECT_CATEGORIES` in `contentfulTypes.ts`; change both together.
+- The before/after slider appears only when both `beforeImage` and `afterImage` are set; they should be shot from the same spot.
+- Unused legacy types `post` and `recipe` still exist in the space.
+- Content-model changes through the MCP connector: `update_content_type` replaces the whole field list, so always send every existing field too. `patch_entry` can't add a field that has no value yet; use `update_entry` for that.
 
 ### Revalidation flow
 
-`/api/revalidate` supports:
+`/api/revalidate` (Contentful webhook target):
 
-- full default route revalidation
-- direct path revalidation (`payload.path`)
-- model-aware revalidation for Contentful `service` and `project` entries
+- any content change revalidates the whole site (`revalidatePath('/', 'layout')`): entries are cross-linked and contact details appear on every page, and the site is small
+- `{ "path": "/projects" }` in the body revalidates just that path
 
 Auth:
 
@@ -174,6 +192,9 @@ All visual decisions live in `src/design-system/` — see [src/design-system/REA
 - Home hero anchors the headline bottom-left over the photo, with safe-area-aware bottom padding; the scroll hint is an animated line that fades once the user scrolls
 - Fixed overlays (lightbox, mobile menu, form toast) render through the `Portal` primitive, so transformed ancestors (e.g. `Reveal`) can't re-anchor them
 - Contact form loads reCAPTCHA on first interaction; its action row reflows on small screens
+- Contact details reach client components through `SiteSettingsProvider` (`useSiteSettings()`), filled once in the root layout; `ContactDetails` renders only the fields that exist
+- Project filter: cards are server-rendered with `data-category`; `ProjectFilter` hides non-matching ones with CSS and mirrors the choice in `?kategorija=`, so the page stays static
+- The root layout sets `revalidate = 900`, so pages without their own data (about, contacts) still pick up contact details
 - Clicking a link to the current page (nav item, logo, footer link) scrolls back to the top: `src/components/SamePageLinkScroll.tsx` intercepts it in the capture phase, before `next/link`
 
 ## Testing
@@ -240,9 +261,10 @@ Required for on-demand ISR:
 - Accessibility: skip link, focus-trapped dialogs, keyboard-operable gallery, Latvian labels throughout.
 - Lightbox works on desktop and touch (swipe), always fills the viewport.
 - Navigation: clicking the current page's nav item, logo or footer link scrolls back to the top.
+- Content features: project categories with a shareable filter, project facts (category, services), before/after slider, client quotes (home + project), "similar projects" by category, service pages list their projects, contact details from Contentful (footer, contacts page, mobile menu, JSON-LD). Placeholder projects have categories and services; one has a demo before/after pair and two lorem quotes exist.
 - Monitoring: Vercel Analytics + Speed Insights wired in (need enabling in the dashboard); GitHub Actions check on push.
 - Brand: leaf wordmark logo, matching favicon and Apple touch icon (also used as the logo in structured data).
-- Open items that need owner input: production domain (`NEXT_PUBLIC_SITE_URL`), business contact details for structured data, Contentful fields for project categories, before/after images and testimonials.
+- Open items that need owner input: production domain (`NEXT_PUBLIC_SITE_URL`); fill in Contentful "Site Settings" (phone, email, service area…); real projects with before/after photos; real client quotes (replace the two lorem ones).
 
 ## Living document protocol
 

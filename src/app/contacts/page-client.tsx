@@ -2,6 +2,7 @@
 
 import styled from 'styled-components';
 
+import ContactDetails from '@/components/ContactDetails';
 import PageIntro from '@/components/page/PageIntro';
 import {
   color,
@@ -39,18 +40,21 @@ const ContactsPageClient = ({ recaptchaKey }: ContactsPageClientProps) => {
           />
 
           <Split ratio={[0.8, 1.2]}>
-            <Stack gap={4}>
-              <Text variant='eyebrow'>Kā notiek sadarbība</Text>
-              <ol>
-                {STEPS.map((step, index) => (
-                  <Step key={step}>
-                    <StepNumber aria-hidden='true'>
-                      {String(index + 1).padStart(2, '0')}
-                    </StepNumber>
-                    <Text variant='prose'>{step}</Text>
-                  </Step>
-                ))}
-              </ol>
+            <Stack gap={10}>
+              <Stack gap={4}>
+                <Text variant='eyebrow'>Kā notiek sadarbība</Text>
+                <ol>
+                  {STEPS.map((step, index) => (
+                    <Step key={step}>
+                      <StepNumber aria-hidden='true'>
+                        {String(index + 1).padStart(2, '0')}
+                      </StepNumber>
+                      <Text variant='prose'>{step}</Text>
+                    </Step>
+                  ))}
+                </ol>
+              </Stack>
+              <ContactDetails />
             </Stack>
 
             <Surface as='section'>

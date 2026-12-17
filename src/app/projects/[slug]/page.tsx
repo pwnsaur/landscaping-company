@@ -6,10 +6,20 @@ import type { ReactNode } from 'react';
 
 import ImageContainer from '@/components/ImageContainer';
 import DetailPageTemplate from '@/components/page/DetailPageTemplate';
+import type { Fact } from '@/components/page/FactList';
 import ProjectCard from '@/components/ProjectCard';
+import BeforeAfter from '@/components/projects/BeforeAfter';
 import JsonLd from '@/components/seo/JsonLd';
-import { Grid } from '@/design-system';
-import { getProjectBySlug, getProjects } from '@/lib/contentfulData';
+import TestimonialQuote from '@/components/testimonials/TestimonialQuote';
+import { Grid, Inline, TextLink } from '@/design-system';
+import { getProjectBySlug, getProjects, getTestimonials } from '@/lib/contentfulData';
+import {
+  categorySlug,
+  formatProjectDate,
+  getProjectServices,
+  getRelatedProjects,
+  getTestimonialsForProject,
+} from '@/lib/projects';
 import { contentfulOgImage, pageMetadata } from '@/lib/site';
 import { breadcrumbSchema, projectSchema } from '@/lib/structuredData';
 import { getAssetImageData, getResolvedAssets } from '@/utils/contentfulAsset';
@@ -54,25 +64,69 @@ export const generateStaticParams = async () => {
 
 const ProjectPage = async ({ params }: Props) => {
   const { slug } = await params;
-  const [project, projects] = await Promise.all([
+  const [project, projects, testimonials] = await Promise.all([
     getProjectBySlug(slug),
     getProjects(),
+    getTestimonials(),
   ]);
 
   if (!project) {
     notFound();
   }
 
-  const { content, coverImage, title, images, excerpt, date } = project.fields;
+  const { content, coverImage, title, images, excerpt, date, category, beforeImage, afterImage } =
+    project.fields;
   const contentDocument = content as Document;
   const coverImageData = getAssetImageData(coverImage);
   const projectImages = getResolvedAssets(images);
-  const relatedProjects = projects
-    .filter((item) => item.fields.slug !== slug)
-    .slice(0, 3);
-  const projectDate = date ? new Date(date).toLocaleDateString('lv-LV', { year: 'numeric', month: 'long' }) : null;
+  const before = getAssetImageData(beforeImage);
+  const after = getAssetImageData(afterImage);
+  const services = getProjectServices(project);
+  const [testimonial] = getTestimonialsForProject(project.sys.id, testimonials);
+  const related = getRelatedProjects(project, projects);
+  const projectDate = formatProjectDate(date);
+
+  const facts: Fact[] = [];
+
+  if (category) {
+    facts.push({
+      label: 'Kategorija',
+      value: (
+        <TextLink href={`/projects?kategorija=${categorySlug(category)}`} arrow='none'>
+          {category}
+        </TextLink>
+      ),
+    });
+  }
+
+  if (services.length > 0) {
+    facts.push({
+      label: 'Pakalpojumi',
+      value: (
+        <Inline gap={4}>
+          {services.map((service) => (
+            <TextLink key={service.sys.id} href={`/services/${service.fields.slug}`} arrow='none'>
+              {service.fields.title}
+            </TextLink>
+          ))}
+        </Inline>
+      ),
+    });
+  }
 
   const sections: { title: string; content: ReactNode }[] = [];
+
+  if (before && after) {
+    sections.push({
+      title: 'Pirms un pēc',
+      content: (
+        <BeforeAfter
+          before={{ src: before.src, alt: `${title} — pirms darbiem` }}
+          after={{ src: after.src, alt: `${title} — pēc darbiem` }}
+        />
+      ),
+    });
+  }
 
   if (projectImages.length > 0) {
     sections.push({
@@ -81,12 +135,26 @@ const ProjectPage = async ({ params }: Props) => {
     });
   }
 
-  if (relatedProjects.length > 0) {
+  if (testimonial) {
     sections.push({
-      title: 'Citi projekti',
+      title: 'Klienta vārdiem',
+      content: (
+        <TestimonialQuote
+          size='lg'
+          quote={testimonial.fields.quote}
+          author={testimonial.fields.author}
+          context={testimonial.fields.context}
+        />
+      ),
+    });
+  }
+
+  if (related.projects.length > 0) {
+    sections.push({
+      title: related.sameCategory ? 'Līdzīgi projekti' : 'Citi projekti',
       content: (
         <Grid>
-          {relatedProjects.map((relatedProject) => (
+          {related.projects.map((relatedProject) => (
             <ProjectCard
               key={relatedProject.sys.id}
               project={relatedProject}
@@ -131,6 +199,7 @@ const ProjectPage = async ({ params }: Props) => {
             : undefined
         }
         body={documentToReactComponents(contentDocument)}
+        facts={facts}
         sections={sections}
       />
     </>

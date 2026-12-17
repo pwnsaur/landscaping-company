@@ -19,6 +19,8 @@ type ListingPageTemplateProps<T> = {
   renderItem: (item: T, index: number) => ReactNode;
   emptyStateText: string;
   cta: CtaConfig;
+  /** Replaces the default card grid (e.g. a filterable grid). Only shown when there are items. */
+  content?: ReactNode;
 };
 
 /** Index page: intro, card grid, closing call to action. */
@@ -30,6 +32,7 @@ const ListingPageTemplate = <T,>({
   renderItem,
   emptyStateText,
   cta,
+  content,
 }: ListingPageTemplateProps<T>) => {
   return (
     <Page>
@@ -39,11 +42,13 @@ const ListingPageTemplate = <T,>({
 
       {items.length > 0 ? (
         <Container>
-          <Grid>
-            {items.map((item, index) => (
-              <Reveal key={index}>{renderItem(item, index)}</Reveal>
-            ))}
-          </Grid>
+          {content ?? (
+            <Grid>
+              {items.map((item, index) => (
+                <Reveal key={index}>{renderItem(item, index)}</Reveal>
+              ))}
+            </Grid>
+          )}
         </Container>
       ) : (
         <Container size='narrow'>

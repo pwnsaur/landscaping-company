@@ -147,6 +147,15 @@ exports[`MobileNav component matches the snapshot 1`] = `
   animation: k0 var(--motion-duration-slow) var(--motion-easing-out) forwards;
 }
 
+.c13 {
+  margin-top: auto;
+  padding-top: var(--space-8);
+}
+
+.c13:empty {
+  display: none;
+}
+
 .c3 {
   display: flex;
   align-items: center;
@@ -304,6 +313,9 @@ exports[`MobileNav component matches the snapshot 1`] = `
           </a>
         </li>
       </ul>
+      <div
+        class="c13"
+      />
     </nav>
   </div>
 </body>

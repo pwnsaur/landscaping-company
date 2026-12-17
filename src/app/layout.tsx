@@ -9,7 +9,8 @@ import AppShell from '@/components/AppShell';
 import ImageWarmup from '@/components/ImageWarmup';
 import Providers from '@/components/Providers';
 import JsonLd from '@/components/seo/JsonLd';
-import { getProjects, getServices } from '@/lib/contentfulData';
+import { SiteSettingsProvider } from '@/components/SiteSettingsProvider';
+import { getProjects, getServices, getSiteSettings } from '@/lib/contentfulData';
 import { DEFAULT_OG_IMAGE, getSiteUrl, SITE_DESCRIPTION, SITE_NAME } from '@/lib/site';
 import { businessSchema } from '@/lib/structuredData';
 import { getAssetImageData } from '@/utils/contentfulAsset';
@@ -48,6 +49,10 @@ type Props = {
   children: React.ReactNode;
 };
 
+// The layout reads Contentful (contact details, image warm-up), so every page refreshes
+// at least every 15 minutes, even pages that fetch nothing themselves (about, contacts).
+export const revalidate = 900;
+
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
   title: {
@@ -72,7 +77,7 @@ export const metadata: Metadata = {
 };
 
 const RootLayout = async ({ children }: Props) => {
-  const warmImages = await getWarmImages();
+  const [warmImages, siteSettings] = await Promise.all([getWarmImages(), getSiteSettings()]);
 
   return (
     <html
@@ -81,9 +86,11 @@ const RootLayout = async ({ children }: Props) => {
       data-scroll-behavior='smooth'
     >
       <body>
-        <JsonLd data={businessSchema()} />
+        <JsonLd data={businessSchema(siteSettings)} />
         <Providers>
-          <AppShell>{children}</AppShell>
+          <SiteSettingsProvider value={siteSettings}>
+            <AppShell>{children}</AppShell>
+          </SiteSettingsProvider>
           <ImageWarmup images={warmImages} />
           {/* Cookieless page views and real-user Core Web Vitals (enable both in the Vercel dashboard). */}
           <Analytics />

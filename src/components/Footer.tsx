@@ -2,6 +2,7 @@ import Link from 'next/link';
 import styled from 'styled-components';
 
 import Logo from '@/components/brand/Logo';
+import ContactDetails from '@/components/ContactDetails';
 import {
   color,
   Container,
@@ -38,6 +39,8 @@ const Footer = () => {
                 ilgtermiņā.
               </Text>
             </Stack>
+
+            <ContactDetails fields={['phone', 'email', 'serviceArea', 'social']} />
 
             <nav aria-label='Kājene'>
               <Inline as='ul' gap={8}>

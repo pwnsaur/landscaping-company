@@ -144,7 +144,7 @@ exports[`ProjectCard renders correctly 1`] = `
         <p
           class="c6"
         >
-          Projekts 2023
+          Projekts · 2023
         </p>
         <h2
           class="c7 c8"

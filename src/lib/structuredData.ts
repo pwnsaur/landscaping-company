@@ -1,17 +1,30 @@
 import { absoluteUrl, getSiteUrl, SITE_DESCRIPTION, SITE_NAME } from '@/lib/site';
+import { EMPTY_SITE_SETTINGS, socialLinks, type SiteSettings } from '@/lib/siteSettings';
 
-/** The business itself, rendered once in the root layout. */
-export const businessSchema = () => ({
-  '@context': 'https://schema.org',
-  '@type': 'HomeAndConstructionBusiness',
-  '@id': `${getSiteUrl()}/#business`,
-  name: SITE_NAME,
-  description: SITE_DESCRIPTION,
-  url: getSiteUrl(),
-  logo: absoluteUrl('/apple-icon.png'),
-  areaServed: { '@type': 'Country', name: 'Latvija' },
-  knowsLanguage: 'lv',
-});
+/** The business itself, rendered once in the root layout. Contact fields come from Contentful "Site Settings". */
+export const businessSchema = (settings: SiteSettings = EMPTY_SITE_SETTINGS) => {
+  const sameAs = socialLinks(settings).map((link) => link.href);
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'HomeAndConstructionBusiness',
+    '@id': `${getSiteUrl()}/#business`,
+    name: SITE_NAME,
+    description: SITE_DESCRIPTION,
+    url: getSiteUrl(),
+    logo: absoluteUrl('/apple-icon.png'),
+    ...(settings.phone && { telephone: settings.phone }),
+    ...(settings.email && { email: settings.email }),
+    ...(settings.address && {
+      address: { '@type': 'PostalAddress', streetAddress: settings.address, addressCountry: 'LV' },
+    }),
+    areaServed: settings.serviceArea
+      ? { '@type': 'Place', name: settings.serviceArea }
+      : { '@type': 'Country', name: 'Latvija' },
+    ...(sameAs.length > 0 && { sameAs }),
+    knowsLanguage: 'lv',
+  };
+};
 
 type Crumb = { name: string; path: string };
 

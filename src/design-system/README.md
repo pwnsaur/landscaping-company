@@ -102,6 +102,7 @@ All primitives take plain props (no `$` prefix); they never reach the DOM. Your 
 | `Text` | `variant`, `tone`, `as`, `align`, `measure` | All text. |
 | `ButtonLink` / `Button` | `variant` primary · secondary, `size` sm · md, `fullWidth` | One `primary` per view. Adapts to themes. |
 | `TextLink` | `arrow` forward · back · none | Quiet links next to a button, "see all", back links. |
+| `Chip` / `ChipCount` | `aria-pressed` | Toggle pill for filters. The selected look comes from `aria-pressed`. Group chips in `<Inline role='group' aria-label=…>`. |
 | `Icon` | `name`, `label` | Inline SVG, `1em`, current colour. Names: `arrowRight`, `arrowLeft`, `chevronLeft`, `chevronRight`, `close`, `menu`. |
 | `IconButton` | `variant` outline · glass · ghost, `size` sm · md · lg | Holds an `<Icon>`. Always set `aria-label`. |
 | `Page` | `flush` | Route `<main>` with page padding; children are spaced by `layout.section`. |

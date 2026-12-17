@@ -2,12 +2,15 @@ import { documentToReactComponents } from '@contentful/rich-text-react-renderer'
 import { Document } from '@contentful/rich-text-types';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import type { ReactNode } from 'react';
 
 import DetailPageTemplate from '@/components/page/DetailPageTemplate';
+import ProjectCard from '@/components/ProjectCard';
 import JsonLd from '@/components/seo/JsonLd';
 import ServiceCard from '@/components/ServiceCard';
-import { Grid } from '@/design-system';
-import { getServiceBySlug, getServices } from '@/lib/contentfulData';
+import { Grid, Stack, TextLink } from '@/design-system';
+import { getProjects, getServiceBySlug, getServices } from '@/lib/contentfulData';
+import { getProjectsForService } from '@/lib/projects';
 import { contentfulOgImage, pageMetadata } from '@/lib/site';
 import { breadcrumbSchema, serviceSchema } from '@/lib/structuredData';
 import { getAssetImageData } from '@/utils/contentfulAsset';
@@ -51,9 +54,10 @@ export const generateStaticParams = async () => {
 
 const ServicePage = async ({ params }: Props) => {
   const { slug } = await params;
-  const [service, services] = await Promise.all([
+  const [service, services, projects] = await Promise.all([
     getServiceBySlug(slug),
     getServices(),
+    getProjects(),
   ]);
 
   if (!service) {
@@ -66,26 +70,42 @@ const ServicePage = async ({ params }: Props) => {
   const relatedServices = services
     .filter((item) => item.fields.slug !== slug)
     .slice(0, 3);
+  const serviceProjects = getProjectsForService(service.sys.id, projects);
 
-  const sections =
-    relatedServices.length > 0
-      ? [
-          {
-            title: 'Citi pakalpojumi',
-            content: (
-              <Grid>
-                {relatedServices.map((relatedService) => (
-                  <ServiceCard
-                    key={relatedService.sys.id}
-                    service={relatedService}
-                    priority={false}
-                  />
-                ))}
-              </Grid>
-            ),
-          },
-        ]
-      : [];
+  const sections: { title: string; content: ReactNode }[] = [];
+
+  if (serviceProjects.length > 0) {
+    sections.push({
+      title: 'Paveiktie darbi',
+      content: (
+        <Stack gap={8}>
+          <Grid>
+            {serviceProjects.slice(0, 3).map((project) => (
+              <ProjectCard key={project.sys.id} project={project} priority={false} />
+            ))}
+          </Grid>
+          {serviceProjects.length > 3 && (
+            <div>
+              <TextLink href='/projects'>Visi projekti</TextLink>
+            </div>
+          )}
+        </Stack>
+      ),
+    });
+  }
+
+  if (relatedServices.length > 0) {
+    sections.push({
+      title: 'Citi pakalpojumi',
+      content: (
+        <Grid>
+          {relatedServices.map((relatedService) => (
+            <ServiceCard key={relatedService.sys.id} service={relatedService} priority={false} />
+          ))}
+        </Grid>
+      ),
+    });
+  }
 
   return (
     <>
