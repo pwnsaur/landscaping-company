@@ -25,16 +25,9 @@ exports[`Button component matches the snapshot for enabled state 1`] = `
   color: var(--color-action-on-primary);
 }
 
-.c0:hover:not(:disabled) {
-  background: var(--color-action-primary-hover);
-  border-color: var(--color-action-primary-hover);
-  box-shadow: var(--shadow-lift);
-  transform: translateY(-1px);
-}
-
-.c0:focus-visible {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: 3px;
+.c0:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: none;
 }
 
 .c0:disabled {
@@ -42,8 +35,15 @@ exports[`Button component matches the snapshot for enabled state 1`] = `
   background: var(--color-action-selected);
   border-color: var(--color-border-default);
   color: var(--color-text-subtle);
-  transform: none;
-  box-shadow: none;
+}
+
+@media (hover:hover) {
+  .c0:hover:not(:disabled) {
+    background: var(--color-action-primary-hover);
+    border-color: var(--color-action-primary-hover);
+    box-shadow: var(--shadow-lift);
+    transform: translateY(-1px);
+  }
 }
 
 <button

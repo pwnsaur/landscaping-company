@@ -75,7 +75,11 @@ const RootLayout = async ({ children }: Props) => {
   const warmImages = await getWarmImages();
 
   return (
-    <html lang='lv' className={`${nunito.variable} ${newsreader.variable}`}>
+    <html
+      lang='lv'
+      className={`${nunito.variable} ${newsreader.variable}`}
+      data-scroll-behavior='smooth'
+    >
       <body>
         <JsonLd data={businessSchema()} />
         <Providers>

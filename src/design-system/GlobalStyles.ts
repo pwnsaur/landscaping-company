@@ -1,12 +1,13 @@
 import { createGlobalStyle } from 'styled-components';
 
 import { text } from './mixins';
-import { color, cssVariables, font } from './vars';
+import { color, cssVariables, fontWeight, layout } from './vars';
 
 const GlobalStyles = createGlobalStyle`
   :root {
     ${cssVariables}
     color-scheme: light;
+    accent-color: ${color.action.primary};
   }
 
   *,
@@ -19,6 +20,8 @@ const GlobalStyles = createGlobalStyle`
 
   html {
     scroll-behavior: smooth;
+    /* Anchor targets (and the skip link) land below the sticky nav. */
+    scroll-padding-top: ${layout.navHeight};
     background: ${color.bg.canvas};
     -webkit-text-size-adjust: 100%;
   }
@@ -26,7 +29,6 @@ const GlobalStyles = createGlobalStyle`
   body {
     min-height: 100vh;
     ${text.body}
-    font-family: ${font.sans};
     color: ${color.text.primary};
     background: ${color.bg.canvas};
     text-rendering: optimizeLegibility;
@@ -77,8 +79,8 @@ const GlobalStyles = createGlobalStyle`
   h4,
   h5,
   h6 {
-    font-family: ${font.display};
-    font-weight: 500;
+    ${text.heading}
+    font-weight: ${fontWeight.medium};
     font-optical-sizing: auto;
     color: ${color.text.strong};
     text-wrap: balance;
@@ -86,6 +88,15 @@ const GlobalStyles = createGlobalStyle`
 
   p {
     text-wrap: pretty;
+  }
+
+  /*
+   * One focus indicator for everything. It follows the theme, so it stays
+   * visible on dark sections. Form fields replace it with a halo (see Field).
+   */
+  :focus-visible {
+    outline: 2px solid ${color.focus.ring};
+    outline-offset: 3px;
   }
 
   ::selection {

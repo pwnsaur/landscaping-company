@@ -17,8 +17,9 @@ import {
   FieldMeta,
   FieldTextarea,
   Grid,
+  Icon,
   IconButton,
-  IconGlyph,
+  iconPaths,
   Inline,
   MediaFrame,
   Page,
@@ -31,10 +32,12 @@ import {
   Surface,
   Text,
   TextLink,
+  theme,
+  themes,
   tokens,
   vars,
 } from '@/design-system';
-import type { TextRole } from '@/design-system';
+import type { IconName, TextRole } from '@/design-system';
 
 /**
  * Living reference for the design system: every token and component, rendered.
@@ -49,26 +52,94 @@ export const metadata: Metadata = {
 
 type Tree = { readonly [key: string]: string | Tree };
 
-const flatten = (tree: Tree, refs: Tree, path: string[] = []): { name: string; value: string; ref: string }[] =>
+const flatten = (
+  tree: Tree,
+  refs: Tree,
+  path: string[] = []
+): { name: string; value: string; ref: string }[] =>
   Object.entries(tree).flatMap(([key, value]) =>
     typeof value === 'string'
       ? [{ name: [...path, key].join('.'), value, ref: refs[key] as string }]
       : flatten(value, refs[key] as Tree, [...path, key])
   );
 
-const colorTokens = flatten(tokens.color, vars.color).filter(
-  ({ value }) => !value.includes('gradient')
-);
+const colorGroups = ['bg', 'text', 'border', 'action', 'accent', 'focus'] as const;
+const swatches = (themeColors: Tree) =>
+  flatten(themeColors, vars.color).filter(({ name }) =>
+    colorGroups.some((group) => name.startsWith(`${group}.`))
+  );
+
 const textRoles = Object.keys(tokens.text) as TextRole[];
 const spaceSteps = Object.entries(tokens.space).filter(([key]) => key !== '0' && key !== 'px');
+const iconNames = Object.keys(iconPaths) as IconName[];
 
-const Section = ({ title, children }: { title: string; children: ReactNode }) => (
-  <Stack as='section' $gap={6}>
-    <Stack $gap={3}>
+const Section = ({ title, note, children }: { title: string; note?: string; children: ReactNode }) => (
+  <Stack as='section' gap={6}>
+    <Stack gap={3}>
       <Text variant='heading'>{title}</Text>
+      {note && (
+        <Text variant='small' measure>
+          {note}
+        </Text>
+      )}
       <Divider />
     </Stack>
     {children}
+  </Stack>
+);
+
+const Swatches = ({ colors }: { colors: Tree }) => (
+  <Grid min='11rem' gap={4} rowGap={6}>
+    {swatches(colors).map(({ name, ref }) => (
+      <Stack key={name} gap={2}>
+        <Swatch style={{ background: ref }} />
+        <Text variant='caption' tone='primary'>
+          color.{name}
+        </Text>
+      </Stack>
+    ))}
+  </Grid>
+);
+
+/** The same set of components, so light and inverse can be compared side by side. */
+const Actions = () => (
+  <Stack gap={6}>
+    <Stack gap={2}>
+      <Text variant='eyebrow'>Eyebrow</Text>
+      <Text variant='title' as='p'>
+        Virsraksts uz šīs virsmas
+      </Text>
+      <Text tone='muted'>Teksts, saites un pogas paši pielāgojas tēmai.</Text>
+    </Stack>
+    <Inline gap={4}>
+      <ButtonLink href='#'>Primary</ButtonLink>
+      <ButtonLink href='#' variant='secondary'>
+        Secondary
+      </ButtonLink>
+      <ButtonLink href='#' size='sm'>
+        Small
+      </ButtonLink>
+      <Button type='button' disabled>
+        Disabled
+      </Button>
+    </Inline>
+    <Inline gap={6}>
+      <TextLink href='#'>Text link</TextLink>
+      <TextLink href='#' arrow='back'>
+        Back link
+      </TextLink>
+    </Inline>
+    <Inline gap={3}>
+      <IconButton type='button' aria-label='Outline'>
+        <Icon name='close' />
+      </IconButton>
+      <IconButton type='button' variant='glass' size='lg' aria-label='Glass'>
+        <Icon name='chevronRight' />
+      </IconButton>
+      <IconButton type='button' variant='ghost' size='sm' aria-label='Ghost'>
+        <Icon name='close' />
+      </IconButton>
+    </Inline>
   </Stack>
 );
 
@@ -80,38 +151,57 @@ const DesignSystemPage = () => {
   return (
     <Page>
       <Container>
-        <Stack $gap='section'>
-          <Stack $gap={4}>
+        <Stack gap='section'>
+          <Stack gap={4}>
             <Text variant='eyebrow'>src/design-system</Text>
-            <Text variant='headline'>Dizaina sistēma</Text>
+            <Text variant='headline' measure>
+              Dizaina sistēma
+            </Text>
             <Text variant='lead' measure>
-              Visi tokeni un komponentes vienā lapā. Mainot vērtības tokens.ts,
-              izmaiņas redzamas šeit un visā vietnē.
+              Visi tokeni un komponentes vienā lapā. Mainot vērtības tokens.ts, izmaiņas
+              redzamas šeit un visā vietnē.
             </Text>
           </Stack>
 
-          <Section title='Krāsas'>
-            <Grid $min='13rem' $gap={4}>
-              {colorTokens.map(({ name, value, ref }) => (
-                <Stack key={name} $gap={2}>
-                  <Swatch style={{ background: ref }} />
-                  <Text variant='label'>color.{name}</Text>
-                  <Text variant='caption'>{value}</Text>
-                </Stack>
-              ))}
-            </Grid>
+          <Section
+            title='Tēmas'
+            note='theme.inverse pārdefinē krāsu tokenus elementā un visā tā saturā. Komponentēm nav “tumšo” variantu.'
+          >
+            <Split gap={8} stackBelow='md'>
+              <Panel>
+                <Actions />
+              </Panel>
+              <InversePanel>
+                <Actions />
+              </InversePanel>
+            </Split>
           </Section>
 
-          <Section title='Tipogrāfija'>
-            <Stack $gap={8}>
+          <Section title='Krāsas'>
+            <Stack gap={8}>
+              <Swatches colors={tokens.color} />
+              <InversePanel>
+                <Stack gap={5}>
+                  <Text variant='label'>theme.inverse</Text>
+                  <Swatches colors={themes.inverse} />
+                </Stack>
+              </InversePanel>
+            </Stack>
+          </Section>
+
+          <Section
+            title='Tipogrāfija'
+            note='Izmēri ir plūstoši starp 360px un 1280px platu ekrānu. Text measure ierobežo rindas garumu katrai lomai.'
+          >
+            <Stack gap={8}>
               {textRoles.map((role) => (
-                <Split key={role} $ratio={[0.3, 1.7]} $align='center' $gap={8} $stackBelow='md'>
-                  <Stack $gap={1}>
+                <Split key={role} ratio={[0.35, 1.65]} align='center' gap={8} stackBelow='md'>
+                  <Stack gap={1}>
                     <Text variant='label'>{role}</Text>
-                    <Text variant='caption'>{tokens.text[role].size}</Text>
+                    <Text variant='caption'>measure {tokens.text[role].measure}</Text>
                   </Stack>
-                  <Text variant={role} as='p'>
-                    Ainavas, kas izskatās dabiski un kalpo ilgi
+                  <Text variant={role} as='p' measure>
+                    Ainavas, kas izskatās dabiski un kalpo ilgi gadiem
                   </Text>
                 </Split>
               ))}
@@ -119,9 +209,9 @@ const DesignSystemPage = () => {
           </Section>
 
           <Section title='Atstarpes (space)'>
-            <Stack $gap={3}>
+            <Stack gap={3}>
               {spaceSteps.map(([step, value]) => (
-                <Inline key={step} $gap={4} $wrap={false}>
+                <Inline key={step} gap={4} wrap={false}>
                   <StepLabel variant='label'>space[{step}]</StepLabel>
                   <SpaceBar style={{ width: value }} />
                   <Text variant='caption'>{value}</Text>
@@ -130,71 +220,39 @@ const DesignSystemPage = () => {
             </Stack>
           </Section>
 
-          <Section title='Rādiusi un ēnas'>
-            <Inline $gap={8}>
-              {Object.keys(tokens.radius).map((key) => (
-                <Stack key={key} $gap={2} $align='center'>
-                  <Tile style={{ borderRadius: radius[key as keyof typeof radius] }} />
-                  <Text variant='caption'>radius.{key}</Text>
-                </Stack>
-              ))}
-              {(['sm', 'md', 'lg', 'lift'] as const).map((key) => (
-                <Stack key={key} $gap={2} $align='center'>
-                  <Tile style={{ boxShadow: shadow[key], background: color.bg.surface }} />
-                  <Text variant='caption'>shadow.{key}</Text>
-                </Stack>
-              ))}
-            </Inline>
-          </Section>
-
-          <Section title='Darbības'>
-            <Stack $gap={6}>
-              <Inline $gap={4}>
-                <ButtonLink href='#' $variant='primary'>
-                  Primary
-                </ButtonLink>
-                <ButtonLink href='#' $variant='secondary'>
-                  Secondary
-                </ButtonLink>
-                <ButtonLink href='#' $variant='primary' $size='sm'>
-                  Primary sm
-                </ButtonLink>
-                <Button type='button' disabled>
-                  Disabled
-                </Button>
-                <TextLink href='#'>Text link</TextLink>
-                <TextLink href='#' $arrow='back'>
-                  Back link
-                </TextLink>
+          <Section title='Rādiusi, ēnas, ikonas'>
+            <Stack gap={8}>
+              <Inline gap={8}>
+                {Object.keys(tokens.radius).map((key) => (
+                  <Stack key={key} gap={2} align='center'>
+                    <Tile style={{ borderRadius: radius[key as keyof typeof radius] }} />
+                    <Text variant='caption'>radius.{key}</Text>
+                  </Stack>
+                ))}
+                {(['sm', 'md', 'lg', 'lift'] as const).map((key) => (
+                  <Stack key={key} gap={2} align='center'>
+                    <Tile style={{ boxShadow: shadow[key], background: color.bg.surface }} />
+                    <Text variant='caption'>shadow.{key}</Text>
+                  </Stack>
+                ))}
               </Inline>
-              <DarkPanel>
-                <Inline $gap={4}>
-                  <ButtonLink href='#' $variant='light'>
-                    Light
-                  </ButtonLink>
-                  <ButtonLink href='#' $variant='inverse'>
-                    Inverse
-                  </ButtonLink>
-                  <TextLink href='#' $tone='inverse'>
-                    Inverse link
-                  </TextLink>
-                </Inline>
-              </DarkPanel>
-              <Inline $gap={4}>
-                <IconButton type='button' $variant='outline' aria-label='Outline'>
-                  <IconGlyph aria-hidden='true'>×</IconGlyph>
-                </IconButton>
-                <IconButton type='button' $variant='glass' $size='lg' aria-label='Glass'>
-                  <IconGlyph aria-hidden='true'>›</IconGlyph>
-                </IconButton>
+              <Inline gap={8}>
+                {iconNames.map((name) => (
+                  <Stack key={name} gap={2} align='center'>
+                    <IconSample>
+                      <Icon name={name} />
+                    </IconSample>
+                    <Text variant='caption'>{name}</Text>
+                  </Stack>
+                ))}
               </Inline>
             </Stack>
           </Section>
 
           <Section title='Virsmas un lauki'>
-            <Split $gap={10}>
+            <Split gap={10}>
               <Surface>
-                <Stack $gap={5}>
+                <Stack gap={5}>
                   <Field>
                     <FieldLabel htmlFor='ds-name'>Vārds</FieldLabel>
                     <FieldInput id='ds-name' placeholder='Vārds, uzvārds' />
@@ -215,9 +273,9 @@ const DesignSystemPage = () => {
                   </Field>
                 </Stack>
               </Surface>
-              <Stack $gap={6}>
-                <MediaFrame $ratio='4 / 3' />
-                <Stack $gap={4}>
+              <Stack gap={6}>
+                <MediaFrame ratio='4 / 3' />
+                <Stack gap={4}>
                   <Rule />
                   <Text variant='subheading'>Rule + subheading</Text>
                   <Text tone='muted'>MediaFrame (augšā) ir attēlu rāmis ar ielādes toni.</Text>
@@ -234,7 +292,7 @@ const DesignSystemPage = () => {
 export default DesignSystemPage;
 
 const Swatch = styled.div`
-  height: ${space[16]};
+  height: ${space[12]};
   border: 1px solid ${color.border.subtle};
   border-radius: ${radius.md};
 `;
@@ -257,8 +315,25 @@ const Tile = styled.div`
   background: ${color.accent.soft};
 `;
 
-const DarkPanel = styled.div`
+const IconSample = styled.div`
+  display: grid;
+  place-items: center;
+  width: ${space[12]};
+  height: ${space[12]};
+  border: 1px solid ${color.border.subtle};
+  border-radius: ${radius.md};
+  color: ${color.text.strong};
+  font-size: ${vars.text.heading.size};
+`;
+
+const Panel = styled.div`
   padding: ${space[8]};
+  border: 1px solid ${color.border.subtle};
   border-radius: ${radius.lg};
-  background: ${color.gradient.inverse};
+  background: ${color.bg.canvas};
+`;
+
+const InversePanel = styled(Panel)`
+  ${theme.inverse}
+  background: ${color.gradient.deep};
 `;

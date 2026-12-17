@@ -1,5 +1,6 @@
 import styled, { css } from 'styled-components';
 
+import { media } from '../media';
 import { text, transition } from '../mixins';
 import { color, radius, space } from '../vars';
 
@@ -23,18 +24,21 @@ const controlStyles = css`
   border-radius: ${radius.md};
   background: ${color.bg.surface};
   color: ${color.text.strong};
-  outline: none;
   ${transition(['border-color', 'box-shadow'], 'fast')}
 
   &::placeholder {
     color: ${color.text.subtle};
   }
 
-  &:hover {
-    border-color: ${color.border.default};
-  }
+  ${media.canHover`
+    &:hover {
+      border-color: ${color.border.default};
+    }
+  `}
 
+  /* The halo replaces the global focus outline. */
   &:focus {
+    outline: none;
     border-color: ${color.focus.ring};
     box-shadow: 0 0 0 3px ${color.focus.halo};
   }

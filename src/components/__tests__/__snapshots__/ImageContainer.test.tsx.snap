@@ -2,7 +2,14 @@
 
 exports[`ImageContainer component matches the snapshot 1`] = `
 <DocumentFragment>
-  .c1 {
+  .c0 {
+  display: grid;
+  grid-template-columns: repeat( auto-fill,minmax(min(100%,20rem),1fr) );
+  column-gap: var(--space-5);
+  row-gap: var(--space-5);
+}
+
+.c1 {
   position: relative;
   overflow: hidden;
   width: 100%;
@@ -15,12 +22,6 @@ exports[`ImageContainer component matches the snapshot 1`] = `
   object-fit: cover;
 }
 
-.c0 {
-  display: grid;
-  grid-template-columns: repeat(auto-fill,minmax(min(100%,20rem),1fr));
-  gap: var(--space-5);
-}
-
 .c4 {
   transition: transform var(--motion-duration-slower) var(--motion-easing-emphasized);
 }
@@ -31,12 +32,7 @@ exports[`ImageContainer component matches the snapshot 1`] = `
   cursor: zoom-in;
 }
 
-.c2:focus-visible {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: 3px;
-}
-
-@media (hover:hover) {
+@media (hover: hover) {
   .c2:hover .c3 {
     transform: scale(1.04);
   }

@@ -3,30 +3,11 @@ import styled, { css } from 'styled-components';
 
 import { text } from '../mixins';
 import type { TextRole } from '../tokens';
-import { color, layout } from '../vars';
+import { color, vars } from '../vars';
 
-export type TextTone =
-  | 'primary'
-  | 'strong'
-  | 'muted'
-  | 'subtle'
-  | 'accent'
-  | 'link'
-  | 'inverse'
-  | 'inverseMuted'
-  | 'inherit';
+import { styleProps } from './styleProps';
 
-const toneColor: Record<TextTone, string> = {
-  primary: color.text.primary,
-  strong: color.text.strong,
-  muted: color.text.muted,
-  subtle: color.text.subtle,
-  accent: color.text.accent,
-  link: color.text.link,
-  inverse: color.text.inverse,
-  inverseMuted: color.text.inverseMuted,
-  inherit: 'inherit',
-};
+export type TextTone = 'primary' | 'strong' | 'muted' | 'subtle' | 'accent' | 'link' | 'inherit';
 
 /** The element each role renders when `as` isn't given. */
 const defaultElement: Record<TextRole, ElementType> = {
@@ -62,29 +43,26 @@ const defaultTone: Record<TextRole, TextTone> = {
 export type TextProps = {
   /** Typography role. Defaults to `body`. */
   variant?: TextRole;
-  /** Colour role. Defaults to the natural tone for the variant. */
+  /** Colour role. Defaults to the natural tone for the variant. Themes (`theme.inverse`) re-point it. */
   tone?: TextTone;
   align?: 'start' | 'center' | 'end';
-  /** Limit line length to a comfortable reading measure. */
+  /** Limit line length to the comfortable measure for the variant (18ch for headlines, 64ch for body…). */
   measure?: boolean;
 };
-
-const textProps = new Set(['variant', 'tone', 'align', 'measure']);
 
 /**
  * All text in the app goes through `Text` (or the `text.*` mixins).
  *
  *   <Text variant='eyebrow'>Projekti</Text>
- *   <Text variant='headline'>Ainavas, kas kalpo ilgi</Text>
+ *   <Text variant='headline' measure>Ainavas, kas kalpo ilgi</Text>
  *   <Text variant='heading' as='h3'>Galerija</Text>
- *   <Text variant='lead' measure>…</Text>
  *
  * The element defaults to the semantic one for the variant (h1/h2/h3/p/span);
  * pass `as` to override.
  * It is a styled component, so `styled(Text)` and `as` both work as expected.
  */
 export const Text = styled.p
-  .withConfig({ shouldForwardProp: (prop) => !textProps.has(prop) })
+  .withConfig(styleProps('variant', 'tone', 'align', 'measure'))
   // `as` (if given) wins; otherwise render the semantic element for the variant.
   .attrs<TextProps>(
     (props) =>
@@ -93,16 +71,19 @@ export const Text = styled.p
       }) as object
   )<TextProps>`
   ${({ variant = 'body' }) => text[variant]}
-  color: ${({ variant = 'body', tone }) => toneColor[tone ?? defaultTone[variant]]};
+  color: ${({ variant = 'body', tone }) => {
+    const resolved = tone ?? defaultTone[variant];
+    return resolved === 'inherit' ? 'inherit' : color.text[resolved];
+  }};
   ${({ align }) =>
     align &&
     css`
       text-align: ${align};
     `}
-  ${({ measure, align }) =>
+  ${({ measure, align, variant = 'body' }) =>
     measure &&
     css`
-      max-width: ${layout.measure};
+      max-width: ${vars.text[variant].measure};
       ${align === 'center' &&
       css`
         margin-inline: auto;

@@ -6,9 +6,10 @@ import styled from 'styled-components';
 
 import {
   color,
-  focusRing,
+  icon,
+  lineClamp,
   MediaFrame,
-  motion,
+  media,
   radius,
   space,
   Text,
@@ -59,7 +60,7 @@ const CollectionCard = ({
         onTouchStart={() => warmCover(image?.src)}
       >
         {image ? (
-          <Media $ratio='4 / 3'>
+          <MediaFrame ratio='4 / 3'>
             <StyledImage
               src={image.src}
               alt={image.alt}
@@ -68,7 +69,7 @@ const CollectionCard = ({
               preload={priority}
               sizes={sizes}
             />
-          </Media>
+          </MediaFrame>
         ) : (
           <MediaPlaceholder aria-hidden='true' />
         )}
@@ -99,10 +100,7 @@ const StyledLink = styled(Link)`
   flex-direction: column;
   flex: 1;
   border-radius: ${radius.lg};
-  ${focusRing}
 `;
-
-const Media = styled(MediaFrame)``;
 
 const MediaPlaceholder = styled.div`
   aspect-ratio: 4 / 3;
@@ -111,11 +109,13 @@ const MediaPlaceholder = styled.div`
 `;
 
 const StyledImage = styled(Image)`
-  ${transition(['transform'], 'slower', 'emphasized')}
+  ${transition('transform', 'slower', 'emphasized')}
 
-  ${StyledLink}:hover & {
-    transform: scale(1.04);
-  }
+  ${media.canHover`
+    ${StyledLink}:hover & {
+      transform: scale(1.04);
+    }
+  `}
 `;
 
 const Description = styled.div`
@@ -127,20 +127,13 @@ const Description = styled.div`
   padding: ${space[5]} ${space[1]} 0;
 `;
 
-const clamp = (lines: number) => `
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-line-clamp: ${lines};
-  -webkit-box-orient: vertical;
-`;
-
 const Title = styled(Text)`
-  ${clamp(2)}
+  ${lineClamp(2)}
 `;
 
 const Excerpt = styled(Text)`
   flex: 1;
-  ${clamp(2)}
+  ${lineClamp(2)}
 `;
 
 const Action = styled.span`
@@ -150,13 +143,15 @@ const Action = styled.span`
   gap: ${space[2]};
   margin-top: ${space[2]};
   color: ${color.text.link};
-  transition: gap ${motion.duration.base} ${motion.easing.standard};
+  ${transition('gap')}
 
   &::after {
-    content: '→';
+    ${icon('arrowRight')}
   }
 
-  ${StyledLink}:hover & {
-    gap: ${space[3]};
-  }
+  ${media.canHover`
+    ${StyledLink}:hover & {
+      gap: ${space[3]};
+    }
+  `}
 `;

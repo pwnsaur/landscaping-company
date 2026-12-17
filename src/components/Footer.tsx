@@ -5,12 +5,13 @@ import {
   color,
   Container,
   Divider,
-  focusRing,
+  hover,
   Inline,
   space,
   Stack,
   Text,
   text,
+  theme,
   transition,
 } from '@/design-system';
 
@@ -27,20 +28,20 @@ const Footer = () => {
   return (
     <FooterShell>
       <Container>
-        <Stack $gap={10}>
-          <Inline $justify='between' $align='start' $gap={10}>
-            <Stack $gap={3}>
-              <Text variant='title' as='p' tone='inverse'>
+        <Stack gap={10}>
+          <Inline justify='between' align='start' gap={10}>
+            <Stack gap={3}>
+              <Text variant='title' as='p'>
                 Brasika
               </Text>
-              <Text tone='inverseMuted' measure>
+              <Text tone='muted' measure>
                 Ainavu darbi, kur funkcionalitāte un estētika strādā kopā
                 ilgtermiņā.
               </Text>
             </Stack>
 
             <nav aria-label='Kājene'>
-              <Inline as='ul' $gap={8}>
+              <Inline as='ul' gap={8}>
                 {FOOTER_LINKS.map((link) => (
                   <li key={link.href}>
                     <FooterLink href={link.href}>{link.label}</FooterLink>
@@ -50,9 +51,9 @@ const Footer = () => {
             </nav>
           </Inline>
 
-          <Stack $gap={5}>
-            <Divider $tone='inverse' />
-            <Text variant='small' tone='inverseMuted'>
+          <Stack gap={5}>
+            <Divider />
+            <Text variant='small'>
               © {currentYear} Brasika
             </Text>
           </Stack>
@@ -67,19 +68,19 @@ export default Footer;
 const FooterShell = styled.footer`
   width: 100%;
   padding: ${space[16]} 0 ${space[8]};
-  background: ${color.gradient.inverse};
+  ${theme.inverse}
+  background: ${color.gradient.deep};
 `;
 
 const FooterLink = styled(Link)`
   ${text.label}
-  color: ${color.text.inverse};
+  color: ${color.text.primary};
   text-decoration: underline;
   text-decoration-color: transparent;
   text-underline-offset: 0.3em;
-  ${transition(['text-decoration-color'])}
-  ${focusRing}
+  ${transition('text-decoration-color')}
 
-  &:hover {
-    text-decoration-color: ${color.border.inverseStrong};
-  }
+  ${hover`
+    text-decoration-color: ${color.border.strong};
+  `}
 `;

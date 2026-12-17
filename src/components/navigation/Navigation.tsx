@@ -6,12 +6,10 @@ import styled from 'styled-components';
 import {
   color,
   Container,
-  focusRing,
   layout,
   media,
   radius,
   space,
-  text,
   transition,
   z,
 } from '@/design-system';
@@ -19,6 +17,7 @@ import logoImage from '@assets/logo.png';
 import DesktopNav from '@components/navigation/DesktopNav';
 import HamburgerIcon from '@components/navigation/HamburgerIcon';
 import MobileNav from '@components/navigation/MobileNav';
+import Wordmark from '@components/navigation/Wordmark';
 import useBodyScrollLock from '@utils/hooks/useBodyScrollLock';
 import useIsMobile from '@utils/hooks/useIsMobile';
 
@@ -155,7 +154,7 @@ const Bar = styled.div<{ $isNavBarVisible: boolean }>`
   backdrop-filter: blur(14px);
   border-bottom: 1px solid ${color.border.subtle};
   transform: translateY(${({ $isNavBarVisible }) => ($isNavBarVisible ? '0' : '-100%')});
-  ${transition(['transform'], 'slow', 'emphasized')}
+  ${transition('transform', 'slow', 'emphasized')}
 `;
 
 const Header = styled(Container).attrs({ as: 'header' })`
@@ -191,15 +190,9 @@ const LinkLogo = styled(Link)`
   align-items: center;
   gap: ${space[2]};
   border-radius: ${radius.sm};
-  ${focusRing}
 `;
 
-const BrandText = styled.span`
-  ${text.eyebrow}
-  letter-spacing: 0.5em;
-  color: ${color.text.muted};
-  white-space: nowrap;
-
+const BrandText = styled(Wordmark)`
   ${media.down('sm')`
     display: none;
   `}

@@ -1,6 +1,12 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`MobileNav component matches the snapshot 1`] = `
+.c6 {
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+}
+
 .c5 {
   position: relative;
   display: inline-flex;
@@ -10,22 +16,13 @@ exports[`MobileNav component matches the snapshot 1`] = `
   width: 2.75rem;
   height: 2.75rem;
   padding: 0;
+  font-size: 1.25rem;
   color: var(--color-text-strong);
   cursor: pointer;
   transition: background-color var(--motion-duration-base) var(--motion-easing-standard),border-color var(--motion-duration-base) var(--motion-easing-standard),box-shadow var(--motion-duration-base) var(--motion-easing-standard),transform var(--motion-duration-base) var(--motion-easing-standard),opacity var(--motion-duration-base) var(--motion-easing-standard);
   border: 1px solid var(--color-border-default);
   border-radius: var(--radius-md);
   background: var(--color-bg-surface);
-}
-
-.c5:focus-visible {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: 3px;
-}
-
-.c5:hover:not(:disabled) {
-  border-color: var(--color-border-strong);
-  background: var(--color-action-ghost-hover);
 }
 
 .c5:disabled {
@@ -61,11 +58,6 @@ exports[`MobileNav component matches the snapshot 1`] = `
   border-bottom: 1px solid var(--color-border-subtle);
 }
 
-.c9:focus-visible {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: 3px;
-}
-
 .c9::after {
   content: '';
   width: 0.45rem;
@@ -73,10 +65,6 @@ exports[`MobileNav component matches the snapshot 1`] = `
   margin-left: auto;
   border-radius: var(--radius-pill);
   background: var(--color-accent-default);
-}
-
-.c9:hover {
-  color: var(--color-text-link);
 }
 
 .c10 {
@@ -95,11 +83,6 @@ exports[`MobileNav component matches the snapshot 1`] = `
   border-bottom: 1px solid var(--color-border-subtle);
 }
 
-.c10:focus-visible {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: 3px;
-}
-
 .c10::after {
   content: '';
   width: 0.45rem;
@@ -109,8 +92,16 @@ exports[`MobileNav component matches the snapshot 1`] = `
   background: transparent;
 }
 
-.c10:hover {
-  color: var(--color-text-link);
+.c4 {
+  font-family: var(--text-eyebrow-family);
+  font-size: var(--text-eyebrow-size);
+  line-height: var(--text-eyebrow-line-height);
+  font-weight: var(--text-eyebrow-weight);
+  letter-spacing: var(--text-eyebrow-tracking);
+  text-transform: uppercase;
+  letter-spacing: 0.5em;
+  color: var(--color-text-muted);
+  white-space: nowrap;
 }
 
 .c0 {
@@ -150,33 +141,23 @@ exports[`MobileNav component matches the snapshot 1`] = `
   margin-bottom: var(--space-4);
 }
 
-.c4 {
-  font-family: var(--text-eyebrow-family);
-  font-size: var(--text-eyebrow-size);
-  line-height: var(--text-eyebrow-line-height);
-  font-weight: var(--text-eyebrow-weight);
-  letter-spacing: var(--text-eyebrow-tracking);
-  text-transform: uppercase;
-  letter-spacing: 0.5em;
-  color: var(--color-text-muted);
+@media (hover:hover) {
+  .c5:hover:not(:disabled) {
+    border-color: var(--color-border-strong);
+    background: var(--color-action-ghost-hover);
+  }
 }
 
-.c6::before,
-.c6::after {
-  content: '';
-  position: absolute;
-  width: 1.25rem;
-  height: 2px;
-  border-radius: 2px;
-  background: currentColor;
+@media (hover:hover) {
+  .c9:hover:not(:disabled) {
+    color: var(--color-text-link);
+  }
 }
 
-.c6::before {
-  transform: rotate(45deg);
-}
-
-.c6::after {
-  transform: rotate(-45deg);
+@media (hover:hover) {
+  .c10:hover:not(:disabled) {
+    color: var(--color-text-link);
+  }
 }
 
 @keyframes k0 {
@@ -215,8 +196,24 @@ exports[`MobileNav component matches the snapshot 1`] = `
         </span>
         <button
           aria-label="Aizvērt navigāciju"
-          class="c5 c6"
-        />
+          class="c5"
+        >
+          <svg
+            aria-hidden="true"
+            class="c6"
+            fill="none"
+            focusable="false"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.75"
+            viewBox="0 0 24 24"
+          >
+            <path
+              d="M6 6l12 12M18 6L6 18"
+            />
+          </svg>
+        </button>
       </div>
       <ul
         class="c7"

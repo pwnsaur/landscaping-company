@@ -121,8 +121,12 @@ Server:
 All visual decisions live in `src/design-system/` — see [src/design-system/README.md](src/design-system/README.md) for tokens, typography roles, components and rules. Live reference in dev: `http://localhost:4000/design-system`.
 
 - tokens (`tokens.ts`) are emitted as CSS custom properties and consumed through typed references (`color.text.muted` → `var(--color-text-muted)`); no ThemeProvider
-- one `<Text variant>` component for all typography (12 fluid roles), `ButtonLink`/`Button`/`TextLink`, layout primitives (`Page`, `Container`, `Stack`, `Inline`, `Grid`, `Split`), `Surface`, `MediaFrame`, `Field*`, `Reveal`
-- four breakpoints (`sm` 640, `md` 768, `lg` 1024, `xl` 1280); spacing and type are fluid, so most layouts need none
+- themes re-point colour variables for a subtree: `theme.inverse` makes the hero, footer and toast dark, and every component inside adapts (no "on dark" variants)
+- translucent colours are `color-mix()` of palette colours; shadows are layered from one shade colour
+- one `<Text variant>` component for all typography (12 roles, each with its own fluid size and reading measure), `ButtonLink`/`Button`/`TextLink`, `Icon` + `IconButton` (one SVG icon set), layout primitives (`Page`, `Container`, `Stack`, `Inline`, `Grid`, `Split`), `Surface`, `MediaFrame`, `Field*`, `Reveal`, `Portal`
+- primitives take plain props (`<Stack gap={4}>`, `<ButtonLink variant='secondary'>`); feature styled components keep `$transient` props
+- type and page rhythm are fluid via `fluid(min, max)` (rem + vw, interpolated 360 → 1280px, zoom-safe); four breakpoints (`sm` 640, `md` 768, `lg` 1024, `xl` 1280) written as non-overlapping range queries
+- hover styles apply only on hover-capable devices (`hover` mixin); one global `:focus-visible` ring follows the theme
 - ESLint (`no-restricted-syntax` in `eslint.config.mjs`) rejects raw colours, font sizes/families, spacing, z-indexes and durations outside `src/design-system`
 - page templates live in `src/components/page/` (`PageIntro`, `ListingPageTemplate`, `DetailPageTemplate`, `ClosingCta`)
 - agent/contributor guide: `AGENTS.md` (imported by `CLAUDE.md`)
@@ -228,7 +232,7 @@ Required for on-demand ISR:
 
 - Next.js 16.5 App Router, React 19.3, TypeScript 7, Node 26 LTS; all dependencies current.
 - Every route is statically prerendered with ISR; webhook revalidation is available.
-- "Editorial calm" visual direction implemented on a token-based design system (`src/design-system/`) with ESLint guardrails and a dev-only `/design-system` reference page.
+- "Editorial calm" visual direction implemented on a token-based design system (`src/design-system/`): semantic tokens, themes, fluid type, one prop convention, SVG icons, ESLint guardrails and a dev-only `/design-system` reference page.
 - Performance: self-hosted preloaded fonts, inlined CSS, preloaded hero images, route prefetching, idle-time image warm-up, on-demand reCAPTCHA.
 - SEO: per-page metadata and link previews, sitemap, robots, JSON-LD for the business and detail pages.
 - Accessibility: skip link, focus-trapped dialogs, keyboard-operable gallery, Latvian labels throughout.

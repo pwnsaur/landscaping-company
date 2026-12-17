@@ -2,7 +2,13 @@
 
 exports[`Navigation component matches the snapshot 1`] = `
 <DocumentFragment>
-  .c5 {
+  .c6 {
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+}
+
+.c5 {
   position: relative;
   display: inline-flex;
   flex-shrink: 0;
@@ -11,22 +17,13 @@ exports[`Navigation component matches the snapshot 1`] = `
   width: 2.75rem;
   height: 2.75rem;
   padding: 0;
+  font-size: 1.25rem;
   color: var(--color-text-strong);
   cursor: pointer;
   transition: background-color var(--motion-duration-base) var(--motion-easing-standard),border-color var(--motion-duration-base) var(--motion-easing-standard),box-shadow var(--motion-duration-base) var(--motion-easing-standard),transform var(--motion-duration-base) var(--motion-easing-standard),opacity var(--motion-duration-base) var(--motion-easing-standard);
   border: 1px solid var(--color-border-default);
   border-radius: var(--radius-md);
   background: var(--color-bg-surface);
-}
-
-.c5:focus-visible {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: 3px;
-}
-
-.c5:hover:not(:disabled) {
-  border-color: var(--color-border-strong);
-  background: var(--color-action-ghost-hover);
 }
 
 .c5:disabled {
@@ -42,18 +39,18 @@ exports[`Navigation component matches the snapshot 1`] = `
   padding-inline: var(--layout-gutter);
 }
 
-.c11 {
+.c12 {
   display: flex;
   flex-direction: row;
   align-items: center;
   gap: var(--space-1);
 }
 
-.c12 {
+.c13 {
   display: flex;
 }
 
-.c13 {
+.c14 {
   display: flex;
   align-items: center;
   white-space: nowrap;
@@ -74,21 +71,7 @@ exports[`Navigation component matches the snapshot 1`] = `
   background: var(--color-action-selected);
 }
 
-.c13:focus-visible {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: 3px;
-}
-
-.c13:hover {
-  border-color: var(--color-border-default);
-  background: var(--color-action-ghost-hover);
-}
-
-.c13:hover {
-  color: var(--color-text-link);
-}
-
-.c14 {
+.c15 {
   display: flex;
   align-items: center;
   white-space: nowrap;
@@ -109,52 +92,23 @@ exports[`Navigation component matches the snapshot 1`] = `
   background: transparent;
 }
 
-.c14:focus-visible {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: 3px;
+.c9 {
+  font-family: var(--text-eyebrow-family);
+  font-size: var(--text-eyebrow-size);
+  line-height: var(--text-eyebrow-line-height);
+  font-weight: var(--text-eyebrow-weight);
+  letter-spacing: var(--text-eyebrow-tracking);
+  text-transform: uppercase;
+  letter-spacing: 0.5em;
+  color: var(--color-text-muted);
+  white-space: nowrap;
 }
 
-.c14:hover {
-  border-color: var(--color-border-default);
-  background: var(--color-action-ghost-hover);
-}
-
-.c14:hover {
-  color: var(--color-text-link);
-}
-
-.c10 {
+.c11 {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   flex: 1;
-}
-
-.c6 {
-  visibility: visible;
-}
-
-.c6 span {
-  position: absolute;
-  left: calc(50% - 0.625rem);
-  width: 1.25rem;
-  height: 2px;
-  border-radius: 2px;
-  background: currentColor;
-  transition: transform var(--motion-duration-base) var(--motion-easing-standard),top var(--motion-duration-base) var(--motion-easing-standard),width var(--motion-duration-base) var(--motion-easing-standard);
-}
-
-.c6 span:nth-child(1) {
-  top: calc(50% - 0.4rem - 1px);
-}
-
-.c6 span:nth-child(2),
-.c6 span:nth-child(3) {
-  top: calc(50% - 1px);
-}
-
-.c6 span:nth-child(4) {
-  top: calc(50% + 0.4rem - 1px);
 }
 
 .c0 {
@@ -200,37 +154,53 @@ exports[`Navigation component matches the snapshot 1`] = `
   border-radius: var(--radius-sm);
 }
 
-.c7:focus-visible {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: 3px;
+@media (hover:hover) {
+  .c5:hover:not(:disabled) {
+    border-color: var(--color-border-strong);
+    background: var(--color-action-ghost-hover);
+  }
 }
 
-.c9 {
-  font-family: var(--text-eyebrow-family);
-  font-size: var(--text-eyebrow-size);
-  line-height: var(--text-eyebrow-line-height);
-  font-weight: var(--text-eyebrow-weight);
-  letter-spacing: var(--text-eyebrow-tracking);
-  text-transform: uppercase;
-  letter-spacing: 0.5em;
-  color: var(--color-text-muted);
-  white-space: nowrap;
+@media (hover:hover) {
+  .c14:hover:not(:disabled) {
+    border-color: var(--color-border-default);
+    background: var(--color-action-ghost-hover);
+  }
 }
 
-@media (max-width:1024px) {
-  .c10 {
+@media (hover:hover) {
+  .c14:hover:not(:disabled) {
+    color: var(--color-text-link);
+  }
+}
+
+@media (hover:hover) {
+  .c15:hover:not(:disabled) {
+    border-color: var(--color-border-default);
+    background: var(--color-action-ghost-hover);
+  }
+}
+
+@media (hover:hover) {
+  .c15:hover:not(:disabled) {
+    color: var(--color-text-link);
+  }
+}
+
+@media (width < 1024px) {
+  .c11 {
     display: none;
   }
 }
 
-@media (max-width:1024px) {
+@media (width < 1024px) {
   .c4 {
     display: flex;
   }
 }
 
-@media (max-width:640px) {
-  .c9 {
+@media (width < 640px) {
+  .c10 {
     display: none;
   }
 }
@@ -251,12 +221,23 @@ exports[`Navigation component matches the snapshot 1`] = `
             aria-controls="mobile-nav"
             aria-expanded="false"
             aria-label="Atvērt navigāciju"
-            class="c5 c6"
+            class="c5"
           >
-            <span />
-            <span />
-            <span />
-            <span />
+            <svg
+              aria-hidden="true"
+              class="c6"
+              fill="none"
+              focusable="false"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M4 7h16M4 12h16M4 17h16"
+              />
+            </svg>
           </button>
         </div>
         <a
@@ -272,64 +253,64 @@ exports[`Navigation component matches the snapshot 1`] = `
             width="120"
           />
           <span
-            class="c9"
+            class="c9 c10"
           >
             Brasika
           </span>
         </a>
       </div>
       <nav
-        class="c10"
+        class="c11"
       >
         <ul
-          class="c11"
+          class="c12"
         >
           <li
-            class="c12"
+            class="c13"
           >
             <a
               aria-current="page"
-              class="c13"
+              class="c14"
               href="/"
             >
               Sākums
             </a>
           </li>
           <li
-            class="c12"
+            class="c13"
           >
             <a
-              class="c14"
+              class="c15"
               href="/services"
             >
               Pakalpojumi
             </a>
           </li>
           <li
-            class="c12"
+            class="c13"
           >
             <a
-              class="c14"
+              class="c15"
               href="/projects"
             >
               Projekti
             </a>
           </li>
           <li
-            class="c12"
+            class="c13"
           >
             <a
-              class="c14"
+              class="c15"
               href="/about"
             >
               Par mums
             </a>
           </li>
           <li
-            class="c12"
+            class="c13"
           >
             <a
-              class="c14"
+              class="c15"
               href="/contacts"
             >
               Kontakti

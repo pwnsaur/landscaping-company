@@ -6,7 +6,6 @@ import PageIntro from '@/components/page/PageIntro';
 import {
   color,
   Container,
-  layout,
   MediaFrame,
   media,
   Page,
@@ -57,15 +56,15 @@ const DetailPageTemplate = ({
   return (
     <Page>
       <Container>
-        <Stack $gap={8}>
+        <Stack gap={8}>
           <div>
-            <TextLink href={backHref} $arrow='back'>
+            <TextLink href={backHref} arrow='back'>
               {backLabel}
             </TextLink>
           </div>
           <PageIntro title={title} lead={lead} meta={meta} />
           {coverImage && (
-            <Cover $ratio='16 / 9'>
+            <Cover ratio='16 / 9'>
               <Image
                 src={coverImage.src}
                 alt={coverImage.alt}
@@ -81,9 +80,11 @@ const DetailPageTemplate = ({
 
       <Container>
         <Reveal>
-          <Split $ratio={[1, 2]} $gap={12}>
+          <Split ratio={[1, 2]} gap={12}>
             <Text variant='eyebrow'>{bodyLabel}</Text>
-            <Prose>{body}</Prose>
+            <Prose variant='prose' as='article' measure>
+              {body}
+            </Prose>
           </Split>
         </Reveal>
       </Container>
@@ -91,7 +92,7 @@ const DetailPageTemplate = ({
       {sections.map((section) => (
         <Container key={section.title}>
           <Reveal>
-            <Stack as='section' $gap='sectionHead'>
+            <Stack as='section' gap='sectionHead'>
               <Text variant='heading'>{section.title}</Text>
               {section.content}
             </Stack>
@@ -113,11 +114,7 @@ const Cover = styled(MediaFrame)`
 `;
 
 /** Styles for rich text coming from Contentful. */
-const Prose = styled.article`
-  ${text.prose}
-  max-width: ${layout.measure};
-  color: ${color.text.primary};
-
+const Prose = styled(Text)`
   > * + * {
     margin-top: ${space[4]};
   }

@@ -3,16 +3,17 @@ import styled, { keyframes } from 'styled-components';
 
 import {
   color,
+  Icon,
   IconButton,
   motion,
   Portal,
   shadow,
   space,
-  text,
   z,
 } from '@/design-system';
 import useFocusTrap from '@/utils/hooks/useFocusTrap';
 import NavItems from '@components/navigation/NavItems';
+import Wordmark from '@components/navigation/Wordmark';
 
 const slideIn = keyframes`
   0% {
@@ -78,13 +79,10 @@ const MobileNav = ({
           data-testid='mobile-nav'
         >
           <PanelHeader>
-            <BrandText>Brasika</BrandText>
-            <CloseButton
-              ref={closeButtonRef}
-              $variant='outline'
-              onClick={onClose}
-              aria-label='Aizvērt navigāciju'
-            />
+            <Wordmark>Brasika</Wordmark>
+            <IconButton ref={closeButtonRef} onClick={onClose} aria-label='Aizvērt navigāciju'>
+              <Icon name='close' />
+            </IconButton>
           </PanelHeader>
           <NavItems currentPath={currentPath} isMobile onItemClick={onClose} />
         </StyledMobileNav>
@@ -131,30 +129,4 @@ const PanelHeader = styled.div`
   justify-content: space-between;
   padding-bottom: ${space[4]};
   margin-bottom: ${space[4]};
-`;
-
-const BrandText = styled.span`
-  ${text.eyebrow}
-  letter-spacing: 0.5em;
-  color: ${color.text.muted};
-`;
-
-const CloseButton = styled(IconButton)`
-  &::before,
-  &::after {
-    content: '';
-    position: absolute;
-    width: 1.25rem;
-    height: 2px;
-    border-radius: 2px;
-    background: currentColor;
-  }
-
-  &::before {
-    transform: rotate(45deg);
-  }
-
-  &::after {
-    transform: rotate(-45deg);
-  }
 `;

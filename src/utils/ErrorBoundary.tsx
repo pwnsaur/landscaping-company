@@ -29,11 +29,11 @@ class ErrorBoundary extends React.Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return (
-        <Fallback $align='center' $gap={6}>
+        <Fallback align='center' gap={6}>
           <Text variant='heading' as='h1' align='center'>
             Lapu neizdevās ielādēt.
           </Text>
-          <Button type='button' $variant='secondary' onClick={() => window.location.reload()}>
+          <Button type='button' variant='secondary' onClick={() => window.location.reload()}>
             Mēģināt vēlreiz
           </Button>
         </Fallback>

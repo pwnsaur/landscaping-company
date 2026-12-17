@@ -10,9 +10,9 @@ type ClosingCtaProps = {
 /** The single closing call to action at the end of a page. */
 const ClosingCta = ({ title, text, href, label }: ClosingCtaProps) => {
   return (
-    <Container $size='narrow'>
+    <Container size='narrow'>
       <Reveal>
-        <Stack as='section' $align='center' $gap={6}>
+        <Stack as='section' align='center' gap={6}>
           <Rule />
           <Text variant='title' align='center'>
             {title}
@@ -20,7 +20,7 @@ const ClosingCta = ({ title, text, href, label }: ClosingCtaProps) => {
           <Text variant='lead' align='center' measure>
             {text}
           </Text>
-          <ButtonLink href={href} $variant='primary'>
+          <ButtonLink href={href} variant='primary'>
             {label}
           </ButtonLink>
         </Stack>

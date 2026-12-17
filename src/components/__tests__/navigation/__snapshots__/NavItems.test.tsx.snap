@@ -34,20 +34,6 @@ exports[`NavItems component matches the snapshot 1`] = `
   background: var(--color-action-selected);
 }
 
-.c2:focus-visible {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: 3px;
-}
-
-.c2:hover {
-  border-color: var(--color-border-default);
-  background: var(--color-action-ghost-hover);
-}
-
-.c2:hover {
-  color: var(--color-text-link);
-}
-
 .c3 {
   display: flex;
   align-items: center;
@@ -69,18 +55,30 @@ exports[`NavItems component matches the snapshot 1`] = `
   background: transparent;
 }
 
-.c3:focus-visible {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: 3px;
+@media (hover:hover) {
+  .c2:hover:not(:disabled) {
+    border-color: var(--color-border-default);
+    background: var(--color-action-ghost-hover);
+  }
 }
 
-.c3:hover {
-  border-color: var(--color-border-default);
-  background: var(--color-action-ghost-hover);
+@media (hover:hover) {
+  .c2:hover:not(:disabled) {
+    color: var(--color-text-link);
+  }
 }
 
-.c3:hover {
-  color: var(--color-text-link);
+@media (hover:hover) {
+  .c3:hover:not(:disabled) {
+    border-color: var(--color-border-default);
+    background: var(--color-action-ghost-hover);
+  }
+}
+
+@media (hover:hover) {
+  .c3:hover:not(:disabled) {
+    color: var(--color-text-link);
+  }
 }
 
 <ul

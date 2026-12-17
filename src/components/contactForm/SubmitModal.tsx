@@ -3,12 +3,14 @@ import styled from 'styled-components';
 
 import {
   color,
+  Icon,
+  IconButton,
   Portal,
-  focusRing,
   radius,
   shadow,
   space,
   text,
+  theme,
   transition,
   z,
 } from '@/design-system';
@@ -43,9 +45,15 @@ const Modal = ({ isOpen, message, isError, onClose }: ModalProps) => {
         aria-live={isError ? 'assertive' : 'polite'}
       >
         <Message>{message}</Message>
-        <CloseButton type='button' onClick={onClose} aria-label='Aizvērt paziņojumu'>
-          ×
-        </CloseButton>
+        <IconButton
+          type='button'
+          variant='ghost'
+          size='sm'
+          onClick={onClose}
+          aria-label='Aizvērt paziņojumu'
+        >
+          <Icon name='close' />
+        </IconButton>
       </ModalContainer>
     </Portal>
   );
@@ -64,31 +72,20 @@ const ModalContainer = styled.div<{ $isOpen: boolean; $isError: boolean }>`
   min-height: 3rem;
   padding: ${space[2]} ${space[3]} ${space[2]} ${space[5]};
   border-radius: ${radius.lg};
+  ${theme.inverse}
   background: ${({ $isError }) => ($isError ? color.feedback.error : color.feedback.success)};
-  color: ${color.action.onPrimary};
   box-shadow: ${shadow.lg};
   transform: translateX(-50%) translateY(${({ $isOpen }) => ($isOpen ? '0' : space[2])});
   opacity: ${({ $isOpen }) => ($isOpen ? 1 : 0)};
   visibility: ${({ $isOpen }) => ($isOpen ? 'visible' : 'hidden')};
   pointer-events: ${({ $isOpen }) => ($isOpen ? 'auto' : 'none')};
-  ${transition(['opacity', 'transform'], 'fast')}
+  ${transition(['opacity', 'transform', 'visibility'], 'fast')}
 `;
 
 const Message = styled.p`
   ${text.label}
+  color: ${color.text.strong};
   flex: 1;
-`;
-
-const CloseButton = styled.button`
-  ${text.body}
-  flex-shrink: 0;
-  width: 1.75rem;
-  height: 1.75rem;
-  border: 1px solid ${color.border.inverseStrong};
-  border-radius: ${radius.pill};
-  color: inherit;
-  line-height: 1;
-  ${focusRing}
 `;
 
 export default Modal;

@@ -1,6 +1,35 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`SubmitModal component matches the snapshot on success 1`] = `
+.c3 {
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+}
+
+.c2 {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  font-size: 1rem;
+  color: var(--color-text-strong);
+  cursor: pointer;
+  transition: background-color var(--motion-duration-base) var(--motion-easing-standard),border-color var(--motion-duration-base) var(--motion-easing-standard),box-shadow var(--motion-duration-base) var(--motion-easing-standard),transform var(--motion-duration-base) var(--motion-easing-standard),opacity var(--motion-duration-base) var(--motion-easing-standard);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+}
+
+.c2:disabled {
+  opacity: 0.35;
+  cursor: default;
+  box-shadow: none;
+}
+
 .c0 {
   position: fixed;
   bottom: var(--space-4);
@@ -14,14 +43,34 @@ exports[`SubmitModal component matches the snapshot on success 1`] = `
   min-height: 3rem;
   padding: var(--space-2) var(--space-3) var(--space-2) var(--space-5);
   border-radius: var(--radius-lg);
+  --color-bg-canvas: #153021;
+  --color-bg-surface: #1d3c27;
+  --color-bg-sunken: #0c1a12;
+  --color-bg-glass: color-mix(in srgb, #12261b 85%, transparent);
+  --color-text-primary: color-mix(in srgb, #ffffff 92%, transparent);
+  --color-text-strong: #ffffff;
+  --color-text-muted: color-mix(in srgb, #ffffff 76%, transparent);
+  --color-text-subtle: color-mix(in srgb, #ffffff 60%, transparent);
+  --color-text-accent: #e8d6c3;
+  --color-text-link: #ffffff;
+  --color-border-subtle: color-mix(in srgb, #ffffff 18%, transparent);
+  --color-border-default: color-mix(in srgb, #ffffff 34%, transparent);
+  --color-border-strong: color-mix(in srgb, #ffffff 62%, transparent);
+  --color-action-primary: #fcfbf7;
+  --color-action-primary-hover: #ffffff;
+  --color-action-on-primary: #1d3c27;
+  --color-action-ghost-hover: color-mix(in srgb, #ffffff 10%, transparent);
+  --color-action-selected: color-mix(in srgb, #ffffff 14%, transparent);
+  --color-focus-ring: #fcfbf7;
+  --color-focus-halo: color-mix(in srgb, #ffffff 24%, transparent);
+  color: var(--color-text-primary);
   background: var(--color-feedback-success);
-  color: var(--color-action-on-primary);
   box-shadow: var(--shadow-lg);
   transform: translateX(-50%) translateY(0);
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  transition: opacity var(--motion-duration-fast) var(--motion-easing-standard),transform var(--motion-duration-fast) var(--motion-easing-standard);
+  transition: opacity var(--motion-duration-fast) var(--motion-easing-standard),transform var(--motion-duration-fast) var(--motion-easing-standard),visibility var(--motion-duration-fast) var(--motion-easing-standard);
 }
 
 .c1 {
@@ -30,27 +79,14 @@ exports[`SubmitModal component matches the snapshot on success 1`] = `
   line-height: var(--text-label-line-height);
   font-weight: var(--text-label-weight);
   letter-spacing: var(--text-label-tracking);
+  color: var(--color-text-strong);
   flex: 1;
 }
 
-.c2 {
-  font-family: var(--text-body-family);
-  font-size: var(--text-body-size);
-  line-height: var(--text-body-line-height);
-  font-weight: var(--text-body-weight);
-  letter-spacing: var(--text-body-tracking);
-  flex-shrink: 0;
-  width: 1.75rem;
-  height: 1.75rem;
-  border: 1px solid var(--color-border-inverse-strong);
-  border-radius: var(--radius-pill);
-  color: inherit;
-  line-height: 1;
-}
-
-.c2:focus-visible {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: 3px;
+@media (hover:hover) {
+  .c2:hover:not(:disabled) {
+    background: var(--color-action-ghost-hover);
+  }
 }
 
 <body>
@@ -69,13 +105,56 @@ exports[`SubmitModal component matches the snapshot on success 1`] = `
       class="c2"
       type="button"
     >
-      ×
+      <svg
+        aria-hidden="true"
+        class="c3"
+        fill="none"
+        focusable="false"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="1.75"
+        viewBox="0 0 24 24"
+      >
+        <path
+          d="M6 6l12 12M18 6L6 18"
+        />
+      </svg>
     </button>
   </div>
 </body>
 `;
 
 exports[`SubmitModal component matches the snapshot snapshot on error 1`] = `
+.c3 {
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+}
+
+.c2 {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  font-size: 1rem;
+  color: var(--color-text-strong);
+  cursor: pointer;
+  transition: background-color var(--motion-duration-base) var(--motion-easing-standard),border-color var(--motion-duration-base) var(--motion-easing-standard),box-shadow var(--motion-duration-base) var(--motion-easing-standard),transform var(--motion-duration-base) var(--motion-easing-standard),opacity var(--motion-duration-base) var(--motion-easing-standard);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+}
+
+.c2:disabled {
+  opacity: 0.35;
+  cursor: default;
+  box-shadow: none;
+}
+
 .c0 {
   position: fixed;
   bottom: var(--space-4);
@@ -89,14 +168,34 @@ exports[`SubmitModal component matches the snapshot snapshot on error 1`] = `
   min-height: 3rem;
   padding: var(--space-2) var(--space-3) var(--space-2) var(--space-5);
   border-radius: var(--radius-lg);
+  --color-bg-canvas: #153021;
+  --color-bg-surface: #1d3c27;
+  --color-bg-sunken: #0c1a12;
+  --color-bg-glass: color-mix(in srgb, #12261b 85%, transparent);
+  --color-text-primary: color-mix(in srgb, #ffffff 92%, transparent);
+  --color-text-strong: #ffffff;
+  --color-text-muted: color-mix(in srgb, #ffffff 76%, transparent);
+  --color-text-subtle: color-mix(in srgb, #ffffff 60%, transparent);
+  --color-text-accent: #e8d6c3;
+  --color-text-link: #ffffff;
+  --color-border-subtle: color-mix(in srgb, #ffffff 18%, transparent);
+  --color-border-default: color-mix(in srgb, #ffffff 34%, transparent);
+  --color-border-strong: color-mix(in srgb, #ffffff 62%, transparent);
+  --color-action-primary: #fcfbf7;
+  --color-action-primary-hover: #ffffff;
+  --color-action-on-primary: #1d3c27;
+  --color-action-ghost-hover: color-mix(in srgb, #ffffff 10%, transparent);
+  --color-action-selected: color-mix(in srgb, #ffffff 14%, transparent);
+  --color-focus-ring: #fcfbf7;
+  --color-focus-halo: color-mix(in srgb, #ffffff 24%, transparent);
+  color: var(--color-text-primary);
   background: var(--color-feedback-error);
-  color: var(--color-action-on-primary);
   box-shadow: var(--shadow-lg);
   transform: translateX(-50%) translateY(0);
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  transition: opacity var(--motion-duration-fast) var(--motion-easing-standard),transform var(--motion-duration-fast) var(--motion-easing-standard);
+  transition: opacity var(--motion-duration-fast) var(--motion-easing-standard),transform var(--motion-duration-fast) var(--motion-easing-standard),visibility var(--motion-duration-fast) var(--motion-easing-standard);
 }
 
 .c1 {
@@ -105,27 +204,14 @@ exports[`SubmitModal component matches the snapshot snapshot on error 1`] = `
   line-height: var(--text-label-line-height);
   font-weight: var(--text-label-weight);
   letter-spacing: var(--text-label-tracking);
+  color: var(--color-text-strong);
   flex: 1;
 }
 
-.c2 {
-  font-family: var(--text-body-family);
-  font-size: var(--text-body-size);
-  line-height: var(--text-body-line-height);
-  font-weight: var(--text-body-weight);
-  letter-spacing: var(--text-body-tracking);
-  flex-shrink: 0;
-  width: 1.75rem;
-  height: 1.75rem;
-  border: 1px solid var(--color-border-inverse-strong);
-  border-radius: var(--radius-pill);
-  color: inherit;
-  line-height: 1;
-}
-
-.c2:focus-visible {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: 3px;
+@media (hover:hover) {
+  .c2:hover:not(:disabled) {
+    background: var(--color-action-ghost-hover);
+  }
 }
 
 <body>
@@ -144,7 +230,21 @@ exports[`SubmitModal component matches the snapshot snapshot on error 1`] = `
       class="c2"
       type="button"
     >
-      ×
+      <svg
+        aria-hidden="true"
+        class="c3"
+        fill="none"
+        focusable="false"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="1.75"
+        viewBox="0 0 24 24"
+      >
+        <path
+          d="M6 6l12 12M18 6L6 18"
+        />
+      </svg>
     </button>
   </div>
 </body>

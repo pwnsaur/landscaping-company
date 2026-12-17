@@ -22,17 +22,17 @@ type HomeSectionsProps = {
 /** Everything on the home page below the hero. */
 const HomeSections = ({ featuredProjects }: HomeSectionsProps) => {
   return (
-    <Sections $gap='section'>
+    <Sections gap='section'>
       <Container>
         <Reveal>
-          <Split $ratio={[1.15, 0.85]} $align='end'>
-            <Stack $gap={4}>
+          <Split ratio={[1.15, 0.85]} align='end'>
+            <Stack gap={4}>
               <Text variant='eyebrow'>Pieeja</Text>
               <Text variant='title' as='h2'>
                 No pirmās apskates līdz pabeigtam darbam strādā viena komanda.
               </Text>
             </Stack>
-            <Stack $gap={6} $align='start'>
+            <Stack gap={6} align='start'>
               <Text tone='muted'>
                 Tu redzi skaidru gaitu, termiņu un rezultātu bez liekas
                 improvizācijas. Plānojam teritoriju, ierīkojam apstādījumus,
@@ -47,10 +47,10 @@ const HomeSections = ({ featuredProjects }: HomeSectionsProps) => {
 
       {featuredProjects.length > 0 && (
         <Container>
-          <Stack $gap='sectionHead'>
+          <Stack gap='sectionHead'>
             <Reveal>
-              <Inline $justify='between' $align='end' $gap={6}>
-                <Stack $gap={4}>
+              <Inline justify='between' align='end' gap={6}>
+                <Stack gap={4}>
                   <Text variant='eyebrow'>Projekti</Text>
                   <Text variant='heading'>Darbi, kurus vari apskatīt</Text>
                 </Stack>

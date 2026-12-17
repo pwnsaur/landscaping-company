@@ -60,8 +60,8 @@ const AboutPage = () => {
   return (
     <Page>
       <Container>
-        <Split $ratio={[0.9, 1.1]} $align='center'>
-          <HeroMedia $ratio='4 / 5'>
+        <Split ratio={[0.9, 1.1]} align='center'>
+          <HeroMedia ratio='4 / 5'>
             <Image
               src={cato}
               alt='Brasika komanda darbā'
@@ -73,15 +73,15 @@ const AboutPage = () => {
             />
           </HeroMedia>
 
-          <Stack $gap={6} $align='start'>
+          <Stack gap={6} align='start'>
             <Text variant='eyebrow'>Par mums</Text>
             <Text variant='headline'>Ainavu komanda ar konkrētu, uzturamu rezultātu</Text>
             <Text variant='lead' measure>
               Mēs plānojam, ierīkojam un attīstām teritorijas tā, lai vide būtu
               estētiski skaidra, ikdienā ērta un viegli uzturama ilgtermiņā.
             </Text>
-            <Inline $gap={7}>
-              <ButtonLink href='/contacts' $variant='primary'>
+            <Inline gap={7}>
+              <ButtonLink href='/contacts' variant='primary'>
                 Sazināties
               </ButtonLink>
               <TextLink href='/projects'>Skatīt projektus</TextLink>
@@ -92,9 +92,9 @@ const AboutPage = () => {
 
       <Container>
         <Reveal>
-          <Pillars $stackBelow='md' $gap={0}>
+          <Pillars stackBelow='md' gap={0}>
             {PILLARS.map((pillar) => (
-              <Pillar key={pillar.label} $gap={4}>
+              <Pillar key={pillar.label} gap={4}>
                 <Text variant='eyebrow'>{pillar.label}</Text>
                 <Text variant='subheading' as='p'>
                   {pillar.text}
@@ -106,14 +106,14 @@ const AboutPage = () => {
       </Container>
 
       <Container>
-        <Stack $gap='sectionHead'>
+        <Stack gap='sectionHead'>
           <Reveal>
             <Text variant='heading'>Principi, pie kuriem turamies</Text>
           </Reveal>
-          <Grid $min='18rem' $gap={12}>
+          <Grid min='18rem' gap={12}>
             {VALUES.map((value) => (
               <Reveal key={value.name}>
-                <Stack $gap={4}>
+                <Stack gap={4}>
                   <Rule />
                   <Text variant='subheading'>{value.name}</Text>
                   <Text tone='muted'>{value.text}</Text>

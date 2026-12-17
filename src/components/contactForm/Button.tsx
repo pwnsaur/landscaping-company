@@ -12,7 +12,7 @@ const Button = ({ children, type, disabled, isLoading, onClick }: ButtonProps) =
   return (
     <DsButton
       type={type}
-      $variant='primary'
+      variant='primary'
       onClick={onClick}
       disabled={disabled}
       aria-busy={isLoading}

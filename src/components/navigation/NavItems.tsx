@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { MouseEvent } from 'react';
 import styled, { css } from 'styled-components';
 
-import { color, focusRing, radius, space, text, transition } from '@/design-system';
+import { color, hover, radius, space, text, transition } from '@/design-system';
 
 type NavItemsProps = {
   currentPath: string;
@@ -74,10 +74,10 @@ const desktopLink = css<{ $active: boolean }>`
   border: 1px solid ${({ $active }) => ($active ? color.border.default : 'transparent')};
   background: ${({ $active }) => ($active ? color.action.selected : 'transparent')};
 
-  &:hover {
+  ${hover`
     border-color: ${color.border.default};
     background: ${color.action.ghostHover};
-  }
+  `}
 `;
 
 const mobileLink = css<{ $active: boolean }>`
@@ -102,10 +102,9 @@ const StyledLink = styled(Link)<{ $active: boolean; $mobile?: boolean }>`
   white-space: nowrap;
   color: ${({ $active }) => ($active ? color.text.link : color.text.strong)};
   ${transition(['color', 'background-color', 'border-color'])}
-  ${focusRing}
   ${({ $mobile }) => ($mobile ? mobileLink : desktopLink)}
 
-  &:hover {
+  ${hover`
     color: ${color.text.link};
-  }
+  `}
 `;

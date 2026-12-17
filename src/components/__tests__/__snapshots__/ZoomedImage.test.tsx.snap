@@ -1,6 +1,12 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`ZoomedImage component matches the snapshot 1`] = `
+.c5 {
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+}
+
 .c4 {
   position: relative;
   display: inline-flex;
@@ -10,6 +16,7 @@ exports[`ZoomedImage component matches the snapshot 1`] = `
   width: 3.25rem;
   height: 3.25rem;
   padding: 0;
+  font-size: 1.5rem;
   color: var(--color-text-strong);
   cursor: pointer;
   transition: background-color var(--motion-duration-base) var(--motion-easing-standard),border-color var(--motion-duration-base) var(--motion-easing-standard),box-shadow var(--motion-duration-base) var(--motion-easing-standard),transform var(--motion-duration-base) var(--motion-easing-standard),opacity var(--motion-duration-base) var(--motion-easing-standard);
@@ -19,27 +26,10 @@ exports[`ZoomedImage component matches the snapshot 1`] = `
   box-shadow: var(--shadow-sm);
 }
 
-.c4:focus-visible {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: 3px;
-}
-
-.c4:hover:not(:disabled) {
-  transform: translateY(-1px);
-  border-color: var(--color-border-default);
-  box-shadow: var(--shadow-md);
-}
-
 .c4:disabled {
   opacity: 0.35;
   cursor: default;
   box-shadow: none;
-}
-
-.c5 {
-  font-size: 1.9em;
-  line-height: 1;
-  transform: translateY(-0.04em);
 }
 
 .c9 {
@@ -126,20 +116,29 @@ exports[`ZoomedImage component matches the snapshot 1`] = `
   aspect-ratio: 1.5;
 }
 
-@media (max-width:768px) {
-  .c4 {
-    width: 2.75rem;
-    height: 2.75rem;
+@media (hover:hover) {
+  .c4:hover:not(:disabled) {
+    transform: translateY(-1px);
+    border-color: var(--color-border-default);
+    box-shadow: var(--shadow-md);
   }
 }
 
-@media (max-width:768px) {
+@media (width < 768px) {
+  .c4 {
+    width: 2.75rem;
+    height: 2.75rem;
+    font-size: 1.25rem;
+  }
+}
+
+@media (width < 768px) {
   .c0 {
     padding: 0;
   }
 }
 
-@media (max-width:768px) {
+@media (width < 768px) {
   .c1 {
     width: 100vw;
     height: 100svh;
@@ -152,7 +151,7 @@ exports[`ZoomedImage component matches the snapshot 1`] = `
   }
 }
 
-@media (max-width:768px) {
+@media (width < 768px) {
   .c6 {
     flex: 0 1 auto;
     grid-template-columns: 1fr 1fr;
@@ -161,25 +160,25 @@ exports[`ZoomedImage component matches the snapshot 1`] = `
   }
 }
 
-@media (max-width:768px) {
+@media (width < 768px) {
   .c7 {
     justify-self: end;
   }
 }
 
-@media (max-width:768px) {
+@media (width < 768px) {
   .c10 {
     justify-self: start;
   }
 }
 
-@media (max-width:1024px) {
+@media (width < 1024px) {
   .c8 {
     width: min(100%, 68vw);
   }
 }
 
-@media (max-width:768px) {
+@media (width < 768px) {
   .c8 {
     width: 100%;
     max-height: calc(100svh - 12rem);
@@ -210,12 +209,21 @@ exports[`ZoomedImage component matches the snapshot 1`] = `
           class="c4"
           type="button"
         >
-          <span
+          <svg
             aria-hidden="true"
             class="c5"
+            fill="none"
+            focusable="false"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.75"
+            viewBox="0 0 24 24"
           >
-            ×
-          </span>
+            <path
+              d="M6 6l12 12M18 6L6 18"
+            />
+          </svg>
         </button>
       </div>
       <div
@@ -226,12 +234,21 @@ exports[`ZoomedImage component matches the snapshot 1`] = `
           class="c4 c7"
           type="button"
         >
-          <span
+          <svg
             aria-hidden="true"
             class="c5"
+            fill="none"
+            focusable="false"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.75"
+            viewBox="0 0 24 24"
           >
-            ‹
-          </span>
+            <path
+              d="M15 5l-7 7 7 7"
+            />
+          </svg>
         </button>
         <div
           class="c8"
@@ -250,12 +267,21 @@ exports[`ZoomedImage component matches the snapshot 1`] = `
           class="c4 c10"
           type="button"
         >
-          <span
+          <svg
             aria-hidden="true"
             class="c5"
+            fill="none"
+            focusable="false"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.75"
+            viewBox="0 0 24 24"
           >
-            ›
-          </span>
+            <path
+              d="M9 5l7 7-7 7"
+            />
+          </svg>
         </button>
       </div>
     </div>

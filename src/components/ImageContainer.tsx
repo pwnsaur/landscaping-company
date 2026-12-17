@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import styled from 'styled-components';
 
-import { focusRing, MediaFrame, space, transition } from '@/design-system';
+import { Grid, MediaFrame, media, transition } from '@/design-system';
 import { IMAGE_PRESETS } from '@/lib/imagePresets';
 import { getAssetImageData } from '@/utils/contentfulAsset';
 import useBodyScrollLock from '@/utils/hooks/useBodyScrollLock';
@@ -108,15 +108,15 @@ const ImageContainer = ({ images }: Props) => {
 
   return (
     <>
-      <Container>
+      <Grid min='20rem' gap={5}>
         {imagesWithData.map((image, index) => (
           <ImageWrapper
             key={image.id}
             as='button'
             type='button'
             aria-label={`Atvērt attēlu ${index + 1} no ${imagesWithData.length}`}
-            $ratio='3 / 2'
-            $radius='md'
+            ratio='3 / 2'
+            radius='md'
             onClick={() => handleClick(index)}
           >
             <StyledImage
@@ -128,7 +128,7 @@ const ImageContainer = ({ images }: Props) => {
             />
           </ImageWrapper>
         ))}
-      </Container>
+      </Grid>
       {zoomedImageIndex !== null && imagesWithData[zoomedImageIndex] && (
         <ZoomedImage
           src={imagesWithData[zoomedImageIndex].imageData.src}
@@ -148,25 +148,18 @@ const ImageContainer = ({ images }: Props) => {
 
 export default ImageContainer;
 
-const Container = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
-  gap: ${space[5]};
-`;
-
 const StyledImage = styled(Image)`
-  ${transition(['transform'], 'slower', 'emphasized')}
+  ${transition('transform', 'slower', 'emphasized')}
 `;
 
 const ImageWrapper = styled(MediaFrame)`
   display: block;
   padding: 0;
   cursor: zoom-in;
-  ${focusRing}
 
-  @media (hover: hover) {
+  ${media.canHover`
     &:hover ${StyledImage} {
       transform: scale(1.04);
     }
-  }
+  `}
 `;

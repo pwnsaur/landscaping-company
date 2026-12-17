@@ -48,9 +48,11 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 
 1. Import visual building blocks from `@/design-system` only.
 2. No raw colours, font sizes/families, spacing, z-indexes or durations in components — use tokens (`color.*`, `text.*`, `space[n]`, `layout.*`, `z.*`, `transition()`). The lint error names the replacement.
-3. Text goes through `<Text variant>`; buttons through `ButtonLink`/`Button`/`TextLink`; layout through `Page`, `Container`, `Stack`, `Inline`, `Grid`, `Split`.
-4. Need a value that doesn't exist? Add a semantic token in `src/design-system/tokens.ts` (with a comment saying what it's for), then use it. Don't inline it.
-5. Text content sits on the page; `Surface` (a boxed panel) is only for interactive groups like the form.
+3. Text goes through `<Text variant>`; buttons through `ButtonLink`/`Button`/`TextLink`; icons through `<Icon>`/`IconButton`; layout through `Page`, `Container`, `Stack`, `Inline`, `Grid`, `Split`.
+4. Dark sections use the `theme.inverse` mixin; components inside adapt on their own. Don't add "on dark" props or colours.
+5. Hover styles go through the `hover` mixin (or `media.canHover`); focus styling is global, don't add your own.
+6. Need a value that doesn't exist? Add a semantic token in `src/design-system/tokens.ts` (with a comment saying what it's for), then use it. Don't inline it.
+7. Text content sits on the page; `Surface` (a boxed panel) is only for interactive groups like the form.
 
 ## Verifying changes
 
@@ -64,6 +66,6 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 
 - Fixed overlays (dialogs, drawers, toasts) must render through `Portal` from `@/design-system`. `Reveal` animates `transform`, which makes any ancestor a containing block for `position: fixed`.
 - `styled(Text)` and `as` work normally (Text is a styled component). When wrapping a plain React component with `styled()`, use `forwardedAs` instead of `as`.
-- Transient props (`$variant`, `$gap`) are styled-component props; `Text` uses plain `variant`/`tone` and filters them from the DOM.
+- Design-system primitives take plain props (`gap`, `variant`, `size`) and filter them from the DOM (`components/styleProps.ts`). Your own styled components use `$transient` props.
 - next/font exposes `--font-nunito` / `--font-newsreader`; tokens reference them. Don't name tokens `--font-*` after those.
 - TypeScript 7 is installed side by side with the TS 6 API (`typescript` → `@typescript/typescript6`) because typescript-eslint needs it.

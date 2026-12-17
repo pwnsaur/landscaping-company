@@ -5,8 +5,8 @@
  *
  * See ./README.md for the rules and a component reference.
  */
-export { tokens, palette, breakpoints } from './tokens';
-export type { Breakpoint, SpaceStep, TextRole } from './tokens';
+export { tokens, palette, themes, breakpoints, fluid } from './tokens';
+export type { Breakpoint, SpaceStep, TextRole, ThemeName } from './tokens';
 export {
   vars,
   color,
@@ -20,17 +20,22 @@ export {
   fontWeight,
 } from './vars';
 export { media } from './media';
-export { text, focusRing, transition, visuallyHidden } from './mixins';
+export { text, theme, hover, transition, lineClamp, icon, visuallyHidden } from './mixins';
+export { iconPaths } from './icons';
+export type { IconName } from './icons';
 export { default as GlobalStyles } from './GlobalStyles';
 
 export { Text } from './components/Text';
 export type { TextProps, TextTone } from './components/Text';
 export { Button, ButtonLink, TextLink, buttonStyles } from './components/Button';
-export type { ButtonSize, ButtonVariant } from './components/Button';
-export { IconButton, IconGlyph } from './components/IconButton';
+export type { ButtonProps, ButtonSize, ButtonVariant, TextLinkProps } from './components/Button';
+export { Icon } from './components/Icon';
+export { IconButton } from './components/IconButton';
+export type { IconButtonProps } from './components/IconButton';
 export { Page, Container, Stack, Inline, Grid, Split } from './components/Layout';
-export type { Gap } from './components/Layout';
+export type { Gap, GridProps, InlineProps, SplitProps, StackProps } from './components/Layout';
 export { Surface, MediaFrame, Rule, Divider } from './components/Surface';
+export type { MediaFrameProps } from './components/Surface';
 export {
   Field,
   FieldLabel,

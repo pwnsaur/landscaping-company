@@ -46,7 +46,7 @@ const ListingPageTemplate = <T,>({
           </Grid>
         </Container>
       ) : (
-        <Container $size='narrow'>
+        <Container size='narrow'>
           <Surface>
             <Text align='center'>{emptyStateText}</Text>
           </Surface>

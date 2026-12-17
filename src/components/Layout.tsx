@@ -1,7 +1,7 @@
 import React from 'react';
 import styled from 'styled-components';
 
-import { color, focusRing, radius, space, text, z } from '@/design-system';
+import { color, radius, space, text, z } from '@/design-system';
 import Footer from '@components/Footer';
 import Navigation from '@components/navigation/Navigation';
 
@@ -47,7 +47,6 @@ const SkipLink = styled.a`
   background: ${color.action.primary};
   color: ${color.action.onPrimary};
   transform: translateY(-200%);
-  ${focusRing}
 
   &:focus {
     transform: none;

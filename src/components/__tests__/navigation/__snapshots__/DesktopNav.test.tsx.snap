@@ -34,20 +34,6 @@ exports[`DesktopNav component matches the snapshot 1`] = `
   background: var(--color-action-selected);
 }
 
-.c3:focus-visible {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: 3px;
-}
-
-.c3:hover {
-  border-color: var(--color-border-default);
-  background: var(--color-action-ghost-hover);
-}
-
-.c3:hover {
-  color: var(--color-text-link);
-}
-
 .c4 {
   display: flex;
   align-items: center;
@@ -69,20 +55,6 @@ exports[`DesktopNav component matches the snapshot 1`] = `
   background: transparent;
 }
 
-.c4:focus-visible {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: 3px;
-}
-
-.c4:hover {
-  border-color: var(--color-border-default);
-  background: var(--color-action-ghost-hover);
-}
-
-.c4:hover {
-  color: var(--color-text-link);
-}
-
 .c0 {
   display: flex;
   align-items: center;
@@ -90,7 +62,33 @@ exports[`DesktopNav component matches the snapshot 1`] = `
   flex: 1;
 }
 
-@media (max-width:1024px) {
+@media (hover:hover) {
+  .c3:hover:not(:disabled) {
+    border-color: var(--color-border-default);
+    background: var(--color-action-ghost-hover);
+  }
+}
+
+@media (hover:hover) {
+  .c3:hover:not(:disabled) {
+    color: var(--color-text-link);
+  }
+}
+
+@media (hover:hover) {
+  .c4:hover:not(:disabled) {
+    border-color: var(--color-border-default);
+    background: var(--color-action-ghost-hover);
+  }
+}
+
+@media (hover:hover) {
+  .c4:hover:not(:disabled) {
+    color: var(--color-text-link);
+  }
+}
+
+@media (width < 1024px) {
   .c0 {
     display: none;
   }

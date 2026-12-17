@@ -4,8 +4,8 @@ import styled from 'styled-components';
 
 import {
   color,
+  Icon,
   IconButton,
-  IconGlyph,
   media,
   Portal,
   radius,
@@ -104,26 +104,26 @@ const ZoomedImage = ({
           <TopBar>
             <Counter>{imagePositionLabel}</Counter>
             <IconButton
-              $variant='glass'
-              $size='lg'
+              variant='glass'
+              size='lg'
               type='button'
               aria-label='Aizvērt attēlu'
               ref={focusOnMount}
               onClick={close}
             >
-              <IconGlyph aria-hidden='true'>×</IconGlyph>
+              <Icon name='close' />
             </IconButton>
           </TopBar>
           <Viewport>
             <PrevButton
-              $variant='glass'
-              $size='lg'
+              variant='glass'
+              size='lg'
               type='button'
               aria-label='Iepriekšējais attēls'
               onClick={previous}
               disabled={leftDisabled}
             >
-              <IconGlyph aria-hidden='true'>‹</IconGlyph>
+              <Icon name='chevronLeft' />
             </PrevButton>
             <ImageFrame $aspectRatio={aspectRatio}>
               <StyledImage
@@ -136,14 +136,14 @@ const ZoomedImage = ({
               />
             </ImageFrame>
             <NextButton
-              $variant='glass'
-              $size='lg'
+              variant='glass'
+              size='lg'
               type='button'
               aria-label='Nākamais attēls'
               onClick={next}
               disabled={rightDisabled}
             >
-              <IconGlyph aria-hidden='true'>›</IconGlyph>
+              <Icon name='chevronRight' />
             </NextButton>
           </Viewport>
         </Lightbox>

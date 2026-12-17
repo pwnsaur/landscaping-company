@@ -19,6 +19,7 @@ import {
   Stack,
   Text,
   TextLink,
+  theme,
   transition,
   z,
 } from '@/design-system';
@@ -137,7 +138,7 @@ const HomePageClient = ({ children }: HomePageClientProps) => {
   }, []);
 
   return (
-    <HomePage $flush>
+    <HomePage flush>
       <Hero ref={heroRef}>
         <ParallaxLayer ref={parallaxLayerRef}>
           <StyledImage
@@ -153,24 +154,22 @@ const HomePageClient = ({ children }: HomePageClientProps) => {
         <HeroShade />
 
         <HeroContent>
-          <Stack $gap={5}>
-            <Text variant='eyebrow' tone='inverseMuted'>
-              Brasika · ainavu darbi
-            </Text>
-            <Title variant='display' tone='inverse'>
+          <Stack gap={5}>
+            <Text variant='eyebrow'>Brasika · ainavu darbi</Text>
+            <Title variant='display' measure>
               Ainavas, kas izskatās dabiski un kalpo ilgi
             </Title>
           </Stack>
           <HeroFooter>
-            <Text variant='lead' tone='inverse' measure>
+            <Text variant='lead' tone='primary' measure>
               Projektējam, veidojam un kopjam teritorijas ar skaidru plānu, tīru
               izpildi un minimālu troksni klienta ikdienā.
             </Text>
-            <Inline $gap={7} $wrap={false}>
-              <ButtonLink href='/projects' $variant='light'>
+            <Inline gap={7} wrap={false}>
+              <ButtonLink href='/projects'>
                 Skatīt projektus
               </ButtonLink>
-              <TextLink href='/services' $tone='inverse'>
+              <TextLink href='/services'>
                 Pakalpojumi
               </TextLink>
             </Inline>
@@ -199,7 +198,8 @@ const Hero = styled.section`
   align-items: flex-end;
   min-height: 100svh;
   overflow: clip;
-  background: ${color.bg.inverseDeep};
+  ${theme.inverse}
+  background: ${color.bg.sunken};
   padding: calc(${layout.navHeight} + ${space[16]}) 0
     calc(${space[16]} + env(safe-area-inset-bottom));
 
@@ -234,7 +234,6 @@ const HeroContent = styled(Container)`
 `;
 
 const Title = styled(Text)`
-  max-width: 14ch;
   text-shadow: ${shadow.textOnImage};
 `;
 
@@ -245,7 +244,7 @@ const HeroFooter = styled.div`
   gap: ${space[8]};
   margin-top: ${space[10]};
   padding-top: ${space[7]};
-  border-top: 1px solid ${color.border.inverse};
+  border-top: 1px solid ${color.border.subtle};
 
   ${media.down('md')`
     flex-direction: column;
@@ -268,9 +267,9 @@ const ScrollHint = styled.span<{ $visible: boolean }>`
   bottom: 0;
   width: 1px;
   height: ${space[12]};
-  background: ${color.border.inverseStrong};
+  background: ${color.border.strong};
   opacity: ${({ $visible }) => ($visible ? 1 : 0)};
-  ${transition(['opacity'], 'slow')}
+  ${transition('opacity', 'slow')}
   animation: ${drift} 2.4s ${motion.easing.emphasized} infinite;
   pointer-events: none;
 

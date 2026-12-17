@@ -31,15 +31,15 @@ const ContactsPageClient = ({ recaptchaKey }: ContactsPageClientProps) => {
   return (
     <Page>
       <Container>
-        <Stack $gap='sectionHead'>
+        <Stack gap='sectionHead'>
           <PageIntro
             eyebrow='Kontakti'
             title='Pastāsti par teritoriju, un mēs ieteiksim nākamos soļus'
             lead='Aizpildi formu ar situācijas aprakstu. Jo konkrētāks ievads, jo ātrāk varam sagatavot precīzu ieteikumu.'
           />
 
-          <Split $ratio={[0.8, 1.2]}>
-            <Stack $gap={4}>
+          <Split ratio={[0.8, 1.2]}>
+            <Stack gap={4}>
               <Text variant='eyebrow'>Kā notiek sadarbība</Text>
               <ol>
                 {STEPS.map((step, index) => (
@@ -54,7 +54,7 @@ const ContactsPageClient = ({ recaptchaKey }: ContactsPageClientProps) => {
             </Stack>
 
             <Surface as='section'>
-              <Stack $gap={3}>
+              <Stack gap={3}>
                 <Text variant='heading' as='h2'>
                   Nosūti ziņojumu
                 </Text>

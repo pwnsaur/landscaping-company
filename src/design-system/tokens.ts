@@ -4,6 +4,7 @@
  * Layers:
  *   1. `palette`  raw tonal scales. Never used directly by components.
  *   2. `tokens`   semantic roles built from the palette (what a value is FOR).
+ *   3. `themes`   re-points colour roles for a region of the page (dark sections).
  *
  * Components consume tokens as CSS custom properties through `./vars`
  * (e.g. `color.text.muted` → `var(--color-text-muted)`), never raw values.
@@ -43,24 +44,149 @@ export const palette = {
     600: '#4f5848',
     700: '#2f362a',
     800: '#1e2a21',
-    900: '#1b241d',
   },
   red: {
-    50: '#fbeeeb',
     600: '#b3412e',
     700: '#8e2a1d',
   },
   white: '#ffffff',
 } as const;
 
-const alpha = {
-  ink: (a: number) => `rgba(47, 54, 42, ${a})`,
-  earth: (a: number) => `rgba(57, 55, 40, ${a})`,
-  pine: (a: number) => `rgba(43, 84, 55, ${a})`,
-  white: (a: number) => `rgba(255, 255, 255, ${a})`,
-  shade: (a: number) => `rgba(6, 14, 9, ${a})`,
-  red: (a: number) => `rgba(179, 65, 46, ${a})`,
+/** A palette colour at the given opacity (0–1). Keeps translucent colours tied to the palette. */
+const alpha = (colour: string, opacity: number) =>
+  `color-mix(in srgb, ${colour} ${Math.round(opacity * 100)}%, transparent)`;
+
+/** Everything casts shadow in the same deep green, so elevation feels like one light source. */
+const shade = (opacity: number) => alpha(palette.pine[950], opacity);
+
+/**
+ * Fluid values interpolate linearly between a phone (360px) and a desktop (1280px)
+ * viewport and stay fixed outside that range. The `rem` term keeps them
+ * responsive to browser zoom, which a pure `vw` value is not.
+ *
+ *   fluid(1, 2)  →  1rem at 360px … 2rem at 1280px
+ */
+const FLUID_FROM = 360 / 16;
+const FLUID_TO = 1280 / 16;
+
+const round = (value: number) => Number(value.toFixed(4));
+
+export const fluid = (min: number, max: number) => {
+  const slope = (max - min) / (FLUID_TO - FLUID_FROM);
+  const intercept = min - slope * FLUID_FROM;
+  return `clamp(${min}rem, ${round(intercept)}rem + ${round(slope * 100)}vw, ${max}rem)`;
 };
+
+/** A complete typographic style. `measure` is the comfortable line length for the role. */
+export type TextStyle = {
+  family: 'sans' | 'display';
+  size: string;
+  lineHeight: string;
+  weight: 'regular' | 'medium' | 'bold';
+  tracking: string;
+  measure: string;
+  uppercase?: boolean;
+};
+
+const textStyles = {
+  display: {
+    family: 'display',
+    size: fluid(2.6, 5.75),
+    lineHeight: '1.02',
+    weight: 'medium',
+    tracking: '-0.02em',
+    measure: '14ch',
+  },
+  headline: {
+    family: 'display',
+    size: fluid(2.2, 3.9),
+    lineHeight: '1.06',
+    weight: 'medium',
+    tracking: '-0.02em',
+    measure: '18ch',
+  },
+  title: {
+    family: 'display',
+    size: fluid(1.8, 2.8),
+    lineHeight: '1.12',
+    weight: 'medium',
+    tracking: '-0.015em',
+    measure: '22ch',
+  },
+  heading: {
+    family: 'display',
+    size: fluid(1.4, 2),
+    lineHeight: '1.18',
+    weight: 'medium',
+    tracking: '-0.01em',
+    measure: '26ch',
+  },
+  subheading: {
+    family: 'display',
+    size: fluid(1.25, 1.5),
+    lineHeight: '1.25',
+    weight: 'medium',
+    tracking: '-0.005em',
+    measure: '34ch',
+  },
+  lead: {
+    family: 'sans',
+    size: fluid(1.05, 1.2),
+    lineHeight: '1.7',
+    weight: 'regular',
+    tracking: '0',
+    measure: '58ch',
+  },
+  prose: {
+    family: 'sans',
+    size: '1.0625rem',
+    lineHeight: '1.75',
+    weight: 'regular',
+    tracking: '0',
+    measure: '66ch',
+  },
+  body: {
+    family: 'sans',
+    size: '1rem',
+    lineHeight: '1.65',
+    weight: 'regular',
+    tracking: '0',
+    measure: '64ch',
+  },
+  small: {
+    family: 'sans',
+    size: '0.875rem',
+    lineHeight: '1.55',
+    weight: 'regular',
+    tracking: '0',
+    measure: '64ch',
+  },
+  label: {
+    family: 'sans',
+    size: '0.9375rem',
+    lineHeight: '1.3',
+    weight: 'bold',
+    tracking: '0.01em',
+    measure: 'none',
+  },
+  eyebrow: {
+    family: 'sans',
+    size: '0.75rem',
+    lineHeight: '1.4',
+    weight: 'bold',
+    tracking: '0.14em',
+    measure: 'none',
+    uppercase: true,
+  },
+  caption: {
+    family: 'sans',
+    size: '0.8125rem',
+    lineHeight: '1.45',
+    weight: 'regular',
+    tracking: '0',
+    measure: '64ch',
+  },
+} as const satisfies Record<string, TextStyle>;
 
 export const tokens = {
   color: {
@@ -71,11 +197,8 @@ export const tokens = {
       surface: palette.sand[50],
       /** Placeholder behind media while it loads. */
       sunken: palette.sand[300],
-      /** Dark brand surfaces: footer, image heroes. */
-      inverse: palette.pine[800],
-      inverseDeep: palette.pine[950],
-      /** Translucent header bar. */
-      glass: 'rgba(252, 251, 247, 0.92)',
+      /** Translucent sticky header bar. */
+      glass: alpha(palette.sand[50], 0.92),
     },
     text: {
       /** Body copy. */
@@ -85,57 +208,63 @@ export const tokens = {
       /** Secondary copy, leads, descriptions. */
       muted: palette.ink[600],
       /** Captions, meta, placeholders. */
-      subtle: alpha.ink(0.66),
+      subtle: alpha(palette.ink[700], 0.66),
       /** Eyebrows and small highlights. */
       accent: palette.clay[600],
       /** Links and interactive text. */
       link: palette.pine[500],
-      inverse: alpha.white(0.95),
-      inverseMuted: alpha.white(0.74),
     },
     border: {
-      subtle: alpha.earth(0.12),
-      default: alpha.pine(0.24),
-      strong: alpha.pine(0.42),
-      inverse: alpha.white(0.2),
-      inverseStrong: alpha.white(0.6),
+      /** Hairlines and dividers. */
+      subtle: alpha(palette.ink[700], 0.12),
+      /** Control outlines. */
+      default: alpha(palette.pine[500], 0.24),
+      /** Hovered controls, underlines. */
+      strong: alpha(palette.pine[500], 0.42),
     },
     action: {
+      /** Primary button fill. */
       primary: palette.pine[500],
       primaryHover: palette.pine[700],
+      /** Text and icons on a primary fill. */
       onPrimary: palette.white,
       /** Hover wash for ghost and outline controls. */
-      ghostHover: alpha.pine(0.07),
-      selected: alpha.pine(0.1),
+      ghostHover: alpha(palette.pine[500], 0.07),
+      /** Current / pressed state. */
+      selected: alpha(palette.pine[500], 0.1),
     },
     accent: {
+      /** Clay highlight: rules, active dots, step numbers. */
       default: palette.clay[500],
-      strong: palette.clay[600],
+      /** Text selection and soft tints. */
       soft: palette.clay[200],
     },
     focus: {
       ring: palette.pine[500],
-      halo: alpha.pine(0.16),
+      /** Soft glow around a focused form field. */
+      halo: alpha(palette.pine[500], 0.16),
     },
     feedback: {
       error: palette.red[600],
       errorText: palette.red[700],
-      errorSurface: alpha.red(0.07),
-      errorBorder: alpha.red(0.32),
-      errorHalo: alpha.red(0.16),
+      errorSurface: alpha(palette.red[600], 0.07),
+      errorBorder: alpha(palette.red[600], 0.32),
+      errorHalo: alpha(palette.red[600], 0.16),
       success: palette.pine[500],
     },
     overlay: {
-      /** Behind drawers and dialogs on light pages. */
-      scrim: 'rgba(3, 11, 8, 0.46)',
+      /** Behind drawers and dialogs. */
+      scrim: shade(0.5),
       /** Light, frosted full-screen backdrop (lightbox). */
-      frost: 'rgba(248, 245, 238, 0.94)',
+      frost: alpha(palette.sand[100], 0.94),
       /** Darkening gradient over hero photography (keeps text legible). */
-      heroShade: `linear-gradient(180deg, ${alpha.shade(0.42)} 0%, ${alpha.shade(0.08)} 30%, ${alpha.shade(0.18)} 55%, ${alpha.shade(0.72)} 100%)`,
+      heroShade: `linear-gradient(180deg, ${shade(0.45)} 0%, ${shade(0.1)} 30%, ${shade(0.2)} 55%, ${shade(0.75)} 100%)`,
     },
     gradient: {
-      inverse: `linear-gradient(160deg, ${palette.pine[700]} 0%, ${palette.pine[800]} 100%)`,
-      placeholder: `linear-gradient(160deg, #364a3c 0%, #213129 100%)`,
+      /** Dark brand band (footer). */
+      deep: `linear-gradient(160deg, ${palette.pine[700]} 0%, ${palette.pine[800]} 100%)`,
+      /** Stand-in for a missing image. */
+      placeholder: `linear-gradient(160deg, ${palette.pine[600]} 0%, ${palette.pine[900]} 100%)`,
     },
   },
 
@@ -155,92 +284,7 @@ export const tokens = {
    * Typography roles. Each is a complete style; use them via `<Text variant>` or
    * the `text.*` mixins. Sizes are fluid, so no breakpoints are needed.
    */
-  text: {
-    display: {
-      family: 'display',
-      size: 'clamp(2.6rem, 7vw, 6rem)',
-      lineHeight: '1.02',
-      weight: 'medium',
-      tracking: '-0.02em',
-    },
-    headline: {
-      family: 'display',
-      size: 'clamp(2.2rem, 4.8vw, 3.9rem)',
-      lineHeight: '1.06',
-      weight: 'medium',
-      tracking: '-0.02em',
-    },
-    title: {
-      family: 'display',
-      size: 'clamp(1.8rem, 3.4vw, 2.8rem)',
-      lineHeight: '1.12',
-      weight: 'medium',
-      tracking: '-0.015em',
-    },
-    heading: {
-      family: 'display',
-      size: 'clamp(1.4rem, 2.4vw, 2rem)',
-      lineHeight: '1.18',
-      weight: 'medium',
-      tracking: '-0.01em',
-    },
-    subheading: {
-      family: 'display',
-      size: 'clamp(1.25rem, 1.8vw, 1.55rem)',
-      lineHeight: '1.25',
-      weight: 'medium',
-      tracking: '-0.005em',
-    },
-    lead: {
-      family: 'sans',
-      size: 'clamp(1.05rem, 1.5vw, 1.2rem)',
-      lineHeight: '1.7',
-      weight: 'regular',
-      tracking: '0',
-    },
-    prose: {
-      family: 'sans',
-      size: '1.0625rem',
-      lineHeight: '1.75',
-      weight: 'regular',
-      tracking: '0',
-    },
-    body: {
-      family: 'sans',
-      size: '1rem',
-      lineHeight: '1.65',
-      weight: 'regular',
-      tracking: '0',
-    },
-    small: {
-      family: 'sans',
-      size: '0.875rem',
-      lineHeight: '1.55',
-      weight: 'regular',
-      tracking: '0',
-    },
-    label: {
-      family: 'sans',
-      size: '0.9375rem',
-      lineHeight: '1.3',
-      weight: 'bold',
-      tracking: '0.01em',
-    },
-    eyebrow: {
-      family: 'sans',
-      size: '0.75rem',
-      lineHeight: '1.4',
-      weight: 'bold',
-      tracking: '0.14em',
-    },
-    caption: {
-      family: 'sans',
-      size: '0.78rem',
-      lineHeight: '1.45',
-      weight: 'regular',
-      tracking: '0',
-    },
-  },
+  text: textStyles,
 
   /** 4px-based spacing scale. Keys are steps: `space[4]` = 1rem. */
   space: {
@@ -264,21 +308,20 @@ export const tokens = {
     32: '8rem',
   },
 
-  /** Page-level rhythm. Fluid, so they scale smoothly between phone and desktop. */
+  /** Page-level rhythm. Fluid, so it scales smoothly between phone and desktop. */
   layout: {
-    gutter: 'clamp(1rem, 3vw, 2rem)',
-    pageTop: 'clamp(6rem, 11vw, 8rem)',
-    pageBottom: 'clamp(5rem, 10vw, 8rem)',
+    gutter: fluid(1, 2),
+    pageTop: fluid(5.5, 8),
+    pageBottom: fluid(5, 8),
     /** Between major sections of a page. */
-    section: 'clamp(4.5rem, 9vw, 7.5rem)',
+    section: fluid(4.5, 7.5),
     /** Between a section heading and its content. */
-    sectionHead: 'clamp(1.75rem, 3vw, 2.5rem)',
+    sectionHead: fluid(1.75, 2.5),
     navHeight: '4.5rem',
     containerNarrow: '42rem',
     containerContent: '62rem',
     containerWide: '75rem',
-    /** Comfortable reading line length. */
-    measure: '64ch',
+    /** Minimum card width in auto-fill grids. */
     cardMin: '17.5rem',
   },
 
@@ -289,16 +332,17 @@ export const tokens = {
     pill: '999px',
   },
 
+  /** Layered shadows: a tight contact shadow plus a soft ambient one. */
   shadow: {
-    sm: '0 2px 8px rgba(20, 32, 24, 0.06)',
-    md: '0 10px 30px rgba(20, 32, 24, 0.08)',
-    lg: '0 18px 48px rgba(20, 32, 24, 0.12)',
+    sm: `0 1px 2px ${shade(0.06)}, 0 2px 8px ${shade(0.05)}`,
+    md: `0 2px 4px ${shade(0.04)}, 0 12px 32px ${shade(0.09)}`,
+    lg: `0 4px 10px ${shade(0.05)}, 0 24px 56px ${shade(0.15)}`,
     /** Green-tinted lift for primary actions on hover. */
-    lift: '0 8px 18px rgba(28, 54, 37, 0.16)',
+    lift: `0 2px 4px ${alpha(palette.pine[700], 0.12)}, 0 10px 24px ${alpha(palette.pine[700], 0.18)}`,
     /** Edge shadow for the slide-in drawer. */
-    drawer: '-18px 0 42px rgba(13, 22, 16, 0.2)',
+    drawer: `-24px 0 48px ${shade(0.2)}`,
     /** Soft glow that lifts large text off photography. */
-    textOnImage: '0 2px 30px rgba(0, 0, 0, 0.18)',
+    textOnImage: `0 2px 30px ${shade(0.25)}`,
   },
 
   motion: {
@@ -325,6 +369,49 @@ export const tokens = {
   },
 } as const;
 
+type DeepPartial<T> = { [K in keyof T]?: T[K] extends string ? string : DeepPartial<T[K]> };
+
+/**
+ * Themes re-point colour roles for a region of the page. Apply one with the
+ * `theme.inverse` mixin; every token and component inside picks up the new
+ * values, so nothing needs an "on dark" variant.
+ */
+export const themes = {
+  /** Dark brand surfaces: the home hero, the footer, toasts. */
+  inverse: {
+    bg: {
+      canvas: palette.pine[800],
+      surface: palette.pine[700],
+      sunken: palette.pine[950],
+      glass: alpha(palette.pine[900], 0.85),
+    },
+    text: {
+      primary: alpha(palette.white, 0.92),
+      strong: palette.white,
+      muted: alpha(palette.white, 0.76),
+      subtle: alpha(palette.white, 0.6),
+      accent: palette.clay[200],
+      link: palette.white,
+    },
+    border: {
+      subtle: alpha(palette.white, 0.18),
+      default: alpha(palette.white, 0.34),
+      strong: alpha(palette.white, 0.62),
+    },
+    action: {
+      primary: palette.sand[50],
+      primaryHover: palette.white,
+      onPrimary: palette.pine[700],
+      ghostHover: alpha(palette.white, 0.1),
+      selected: alpha(palette.white, 0.14),
+    },
+    focus: {
+      ring: palette.sand[50],
+      halo: alpha(palette.white, 0.24),
+    },
+  },
+} as const satisfies Record<string, DeepPartial<typeof tokens.color>>;
+
 /**
  * Breakpoints are raw values (CSS variables can't be used inside media queries).
  * Use them through `media` from `./media`.
@@ -339,3 +426,4 @@ export const breakpoints = {
 export type Breakpoint = keyof typeof breakpoints;
 export type TextRole = keyof typeof tokens.text;
 export type SpaceStep = keyof typeof tokens.space;
+export type ThemeName = keyof typeof themes;

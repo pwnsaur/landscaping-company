@@ -4,35 +4,34 @@ import { breakpoints, type Breakpoint } from './tokens';
 
 type CssArgs = Parameters<typeof css>;
 
-/**
- * Media query helpers. Prefer fluid tokens (`layout.*`, typography roles) first;
- * reach for a breakpoint only when the layout itself changes.
- *
- *   ${media.down('md')`grid-template-columns: 1fr;`}   // ≤ 768px
- *   ${media.up('lg')`position: sticky;`}               // ≥ 1024px
- */
-const down =
-  (bp: Breakpoint) =>
-  (...args: CssArgs) => css`
-    @media (max-width: ${breakpoints[bp]}) {
-      ${css(...args)}
-    }
-  `;
-
-const up =
-  (bp: Breakpoint) =>
-  (...args: CssArgs) => css`
-    @media (min-width: ${breakpoints[bp]}) {
-      ${css(...args)}
-    }
-  `;
-
-/** Raw query strings, for `matchMedia` / `useMediaQuery`. */
+/** Raw query strings, for `matchMedia` / `useMediaQuery`. `down` and `up` never overlap. */
 const query = {
-  down: (bp: Breakpoint) => `(max-width: ${breakpoints[bp]})`,
-  up: (bp: Breakpoint) => `(min-width: ${breakpoints[bp]})`,
+  down: (bp: Breakpoint) => `(width < ${breakpoints[bp]})`,
+  up: (bp: Breakpoint) => `(width >= ${breakpoints[bp]})`,
   canHover: '(hover: hover)',
   reducedMotion: '(prefers-reduced-motion: reduce)',
 };
 
-export const media = { down, up, query };
+const block =
+  (condition: string) =>
+  (...args: CssArgs) => css`
+    @media ${condition} {
+      ${css(...args)}
+    }
+  `;
+
+/**
+ * Media query helpers. Prefer fluid tokens (`layout.*`, typography roles) and
+ * intrinsic layouts (`Grid`) first; reach for a breakpoint only when the layout
+ * itself changes.
+ *
+ *   ${media.down('md')`grid-template-columns: 1fr;`}   // < 768px (phones)
+ *   ${media.up('lg')`position: sticky;`}               // ≥ 1024px
+ *   ${media.canHover`${Card}:hover & { scale: 1.04; }`} // mouse / trackpad only
+ */
+export const media = {
+  down: (bp: Breakpoint) => block(query.down(bp)),
+  up: (bp: Breakpoint) => block(query.up(bp)),
+  canHover: block(query.canHover),
+  query,
+};

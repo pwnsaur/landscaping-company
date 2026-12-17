@@ -1,10 +1,14 @@
 import { css } from 'styled-components';
 
-import { tokens, type TextRole } from './tokens';
-import { color, motion, vars } from './vars';
+import { type IconName, iconSvg } from './icons';
+import { tokens, type TextRole, type TextStyle, type ThemeName } from './tokens';
+import { color, motion, themeVariables, vars } from './vars';
+
+type CssArgs = Parameters<typeof css>;
 
 const textRole = (role: TextRole) => {
   const style = vars.text[role];
+  const { uppercase } = tokens.text[role] as TextStyle;
 
   return css`
     font-family: ${style.family};
@@ -12,10 +16,7 @@ const textRole = (role: TextRole) => {
     line-height: ${style.lineHeight};
     font-weight: ${style.weight};
     letter-spacing: ${style.tracking};
-    ${role === 'eyebrow' &&
-    css`
-      text-transform: uppercase;
-    `}
+    ${uppercase && 'text-transform: uppercase;'}
   `;
 };
 
@@ -29,23 +30,74 @@ export const text = Object.fromEntries(
   (Object.keys(tokens.text) as TextRole[]).map((role) => [role, textRole(role)])
 ) as Record<TextRole, ReturnType<typeof css>>;
 
-/** Consistent keyboard focus indicator. */
-export const focusRing = css`
-  &:focus-visible {
-    outline: 2px solid ${color.focus.ring};
-    outline-offset: 3px;
+/**
+ * Re-points colour tokens for everything inside the element:
+ *
+ *   const Footer = styled.footer`${theme.inverse} background: ${color.gradient.deep};`;
+ *
+ * Text, links, buttons, borders and focus rings inside then render for a dark
+ * surface on their own — no "on dark" props needed.
+ */
+export const theme = Object.fromEntries(
+  Object.entries(themeVariables).map(([name, declarations]) => [
+    name,
+    css`
+      ${declarations}
+      color: ${color.text.primary};
+    `,
+  ])
+) as Record<ThemeName, ReturnType<typeof css>>;
+
+/**
+ * Hover styles only on devices that can hover, so a tap on a phone doesn't
+ * leave a control stuck in its hover state.
+ *
+ *   ${hover`background: ${color.action.ghostHover};`}
+ */
+export const hover = (...args: CssArgs) => css`
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      ${css(...args)}
+    }
   }
 `;
 
 /** Shorthand for a transition on the given properties using motion tokens. */
 export const transition = (
-  properties: string[],
+  properties: string | string[],
   duration: keyof typeof tokens.motion.duration = 'base',
   easing: keyof typeof tokens.motion.easing = 'standard'
 ) => css`
-  transition: ${properties
+  transition: ${[properties]
+    .flat()
     .map((property) => `${property} ${motion.duration[duration]} ${motion.easing[easing]}`)
     .join(', ')};
+`;
+
+/** Truncates text to the given number of lines with an ellipsis. */
+export const lineClamp = (lines: number) => css`
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: ${lines};
+  line-clamp: ${lines};
+`;
+
+/**
+ * Draws an icon from the set as a CSS mask in the current text colour. For
+ * pseudo-elements; in JSX use `<Icon name>`.
+ *
+ *   &::after { ${icon('arrowRight')} }
+ */
+export const icon = (name: IconName) => css`
+  content: '';
+  display: inline-block;
+  flex-shrink: 0;
+  width: 1.1em;
+  height: 1.1em;
+  background: currentColor;
+  mask: url('data:image/svg+xml,${encodeURIComponent(iconSvg(name, 'black'))}') center / contain
+    no-repeat;
 `;
 
 /** Hides content visually while keeping it available to screen readers. */
@@ -56,7 +108,7 @@ export const visuallyHidden = css`
   padding: 0;
   margin: -1px;
   overflow: hidden;
-  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
 `;

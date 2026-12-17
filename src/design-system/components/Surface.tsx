@@ -3,31 +3,39 @@ import styled, { css } from 'styled-components';
 import type { SpaceStep } from '../tokens';
 import { color, radius, space } from '../vars';
 
+import { styleProps } from './styleProps';
+
 /**
  * A raised panel. Use sparingly — only around interactive groups (forms, empty
  * states). Text content sits directly on the page.
  */
-export const Surface = styled.div<{ $padding?: SpaceStep }>`
+export const Surface = styled.div.withConfig(styleProps('padding'))<{ padding?: SpaceStep }>`
   border: 1px solid ${color.border.subtle};
   border-radius: ${radius.lg};
   background: ${color.bg.surface};
-  padding: ${({ $padding = 10 }) => space[$padding]};
+  padding: ${({ padding = 10 }) => space[padding]};
 `;
+
+export type MediaFrameProps = {
+  /** Aspect ratio like `'16 / 9'`. Leave out when the content sets the height. */
+  ratio?: string;
+  radius?: 'md' | 'lg';
+};
 
 /**
  * Frame for images: rounded, clipped, with a placeholder tone while loading.
- * Put a `next/image` with `fill` inside. `$ratio` like `'16 / 9'`.
+ * Put a `next/image` with `fill` inside.
  */
-export const MediaFrame = styled.div<{ $ratio?: string; $radius?: 'md' | 'lg' }>`
+export const MediaFrame = styled.div.withConfig(styleProps('ratio', 'radius'))<MediaFrameProps>`
   position: relative;
   overflow: hidden;
   width: 100%;
-  border-radius: ${({ $radius = 'lg' }) => radius[$radius]};
+  border-radius: ${({ radius: corner = 'lg' }) => radius[corner]};
   background: ${color.bg.sunken};
-  ${({ $ratio }) =>
-    $ratio &&
+  ${({ ratio }) =>
+    ratio &&
     css`
-      aspect-ratio: ${$ratio};
+      aspect-ratio: ${ratio};
     `}
 
   img {
@@ -43,11 +51,10 @@ export const Rule = styled.span`
   background: ${color.accent.default};
 `;
 
-/** Full-width hairline separator. */
-export const Divider = styled.hr<{ $tone?: 'default' | 'inverse' }>`
+/** Full-width hairline separator. Follows the theme. */
+export const Divider = styled.hr`
   width: 100%;
   height: 0;
   border: none;
-  border-top: 1px solid
-    ${({ $tone }) => ($tone === 'inverse' ? color.border.inverse : color.border.subtle)};
+  border-top: 1px solid ${color.border.subtle};
 `;
