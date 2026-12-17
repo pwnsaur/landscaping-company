@@ -3,7 +3,8 @@ import { render } from '@/utils/test-utils';
 
 describe('MobileNav component', () => {
   test('matches the snapshot', () => {
-    const { asFragment } = render(
+    // Rendered through a Portal into <body>, so snapshot the whole body.
+    const { baseElement } = render(
       <MobileNav
         currentPath='/'
         isOpen={false}
@@ -11,6 +12,6 @@ describe('MobileNav component', () => {
         onClose={jest.fn()}
       />
     );
-    expect(asFragment()).toMatchSnapshot();
+    expect(baseElement).toMatchSnapshot();
   });
 });

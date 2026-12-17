@@ -59,6 +59,7 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 
 ## Gotchas
 
+- Fixed overlays (dialogs, drawers, toasts) must render through `Portal` from `@/design-system`. `Reveal` animates `transform`, which makes any ancestor a containing block for `position: fixed`.
 - `styled(Text)` and `as` work normally (Text is a styled component). When wrapping a plain React component with `styled()`, use `forwardedAs` instead of `as`.
 - Transient props (`$variant`, `$gap`) are styled-component props; `Text` uses plain `variant`/`tone` and filters them from the DOM.
 - next/font exposes `--font-nunito` / `--font-newsreader`; tokens reference them. Don't name tokens `--font-*` after those.

@@ -26,7 +26,14 @@ exports[`ImageContainer component matches the snapshot 1`] = `
 }
 
 .c2 {
+  display: block;
+  padding: 0;
   cursor: default;
+}
+
+.c2:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 3px;
 }
 
 @media (hover:hover) {
@@ -42,8 +49,10 @@ exports[`ImageContainer component matches the snapshot 1`] = `
 <div
     class="c0"
   >
-    <div
+    <button
+      aria-label="Atvērt attēlu 1 no 2"
       class="c1 c2"
+      type="button"
     >
       <img
         alt="project image"
@@ -51,9 +60,11 @@ exports[`ImageContainer component matches the snapshot 1`] = `
         sizes="(max-width: 640px) 94vw, (max-width: 920px) 46vw, (max-width: 1240px) 31vw, 24rem"
         src="https://images.ctfassets.net/sandie-clarke-q13Zq1Jufks-unsplash.jpg"
       />
-    </div>
-    <div
+    </button>
+    <button
+      aria-label="Atvērt attēlu 2 no 2"
       class="c1 c2"
+      type="button"
     >
       <img
         alt="project image"
@@ -61,7 +72,7 @@ exports[`ImageContainer component matches the snapshot 1`] = `
         sizes="(max-width: 640px) 94vw, (max-width: 920px) 46vw, (max-width: 1240px) 31vw, 24rem"
         src="https://images.ctfassets.net/sandie-clarke-q13Zq1Jufks-unsplash.jpg"
       />
-    </div>
+    </button>
   </div>
 </DocumentFragment>
 `;

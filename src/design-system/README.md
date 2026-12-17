@@ -91,6 +91,7 @@ Use `<Text variant>` (or `${text.role}` inside a styled component). Sizes are fl
 | `Rule` / `Divider` | `$tone` (Divider) | Short accent line / full hairline. |
 | `Field`, `FieldLabel`, `FieldInput`, `FieldTextarea`, `FieldMeta`, `FieldError`, `FieldHint` | — | Form controls with focus and `aria-invalid` states. |
 | `Reveal` | — | Fade-up on scroll (CSS scroll-driven, no JS, respects reduced motion). |
+| `Portal` | — | Renders children at the end of `<body>`. **Every `position: fixed` overlay (dialog, drawer, toast) must use it**: an ancestor with `transform`/animation (e.g. `Reveal`) would otherwise pin the overlay to that section instead of the screen. |
 
 `$gap` accepts a spacing step (`4`, `8`, …) or `'section'` / `'sectionHead'`.
 

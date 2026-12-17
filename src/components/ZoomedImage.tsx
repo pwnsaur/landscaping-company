@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { useCallback, useEffect, useState } from 'react';
 import styled from 'styled-components';
 
 import {
@@ -6,6 +7,7 @@ import {
   IconButton,
   IconGlyph,
   media,
+  Portal,
   radius,
   shadow,
   space,
@@ -39,63 +41,77 @@ const ZoomedImage = ({
   const leftDisabled = zoomedImageIndex === 0;
   const rightDisabled = zoomedImageIndex === imagesLength - 1;
 
+  // Remember what opened the lightbox (captured during render, before focus
+  // moves) and return focus there when it closes.
+  const [opener] = useState(() => document.activeElement as HTMLElement | null);
+
+  useEffect(() => () => opener?.focus({ preventScroll: true }), [opener]);
+
+  // Move focus into the dialog as soon as the close button mounts.
+  const focusOnMount = useCallback((node: HTMLButtonElement | null) => {
+    node?.focus({ preventScroll: true });
+  }, []);
+
   const aspectRatio = width / height;
   const imagePositionLabel = `${zoomedImageIndex + 1} / ${imagesLength}`;
 
   return (
-    <Overlay onClick={close}>
-      <Lightbox
-        role='dialog'
-        aria-modal='true'
-        aria-label='Projekta attēls'
-        onClick={(e) => e.stopPropagation()}
-      >
-        <TopBar>
-          <Counter>{imagePositionLabel}</Counter>
-          <IconButton
-            $variant='glass'
-            $size='lg'
-            type='button'
-            aria-label='Aizvērt attēlu'
-            onClick={close}
-          >
-            <IconGlyph aria-hidden='true'>×</IconGlyph>
-          </IconButton>
-        </TopBar>
-        <Viewport>
-          <IconButton
-            $variant='glass'
-            $size='lg'
-            type='button'
-            aria-label='Iepriekšējais attēls'
-            onClick={previous}
-            disabled={leftDisabled}
-          >
-            <IconGlyph aria-hidden='true'>‹</IconGlyph>
-          </IconButton>
-          <ImageFrame $aspectRatio={aspectRatio}>
-            <StyledImage
-              src={src}
-              alt={alt}
-              width={width}
-              height={height}
-              quality={70}
-              sizes='(max-width: 768px) calc(100vw - 7rem), calc(100vw - 17rem)'
-            />
-          </ImageFrame>
-          <IconButton
-            $variant='glass'
-            $size='lg'
-            type='button'
-            aria-label='Nākamais attēls'
-            onClick={next}
-            disabled={rightDisabled}
-          >
-            <IconGlyph aria-hidden='true'>›</IconGlyph>
-          </IconButton>
-        </Viewport>
-      </Lightbox>
-    </Overlay>
+    <Portal>
+      <Overlay onClick={close}>
+        <Lightbox
+          role='dialog'
+          aria-modal='true'
+          aria-label='Projekta attēls'
+          onClick={(e) => e.stopPropagation()}
+        >
+          <TopBar>
+            <Counter>{imagePositionLabel}</Counter>
+            <IconButton
+              $variant='glass'
+              $size='lg'
+              type='button'
+              aria-label='Aizvērt attēlu'
+              ref={focusOnMount}
+              onClick={close}
+            >
+              <IconGlyph aria-hidden='true'>×</IconGlyph>
+            </IconButton>
+          </TopBar>
+          <Viewport>
+            <IconButton
+              $variant='glass'
+              $size='lg'
+              type='button'
+              aria-label='Iepriekšējais attēls'
+              onClick={previous}
+              disabled={leftDisabled}
+            >
+              <IconGlyph aria-hidden='true'>‹</IconGlyph>
+            </IconButton>
+            <ImageFrame $aspectRatio={aspectRatio}>
+              <StyledImage
+                src={src}
+                alt={alt}
+                width={width}
+                height={height}
+                quality={70}
+                sizes='(max-width: 768px) calc(100vw - 7rem), calc(100vw - 17rem)'
+              />
+            </ImageFrame>
+            <IconButton
+              $variant='glass'
+              $size='lg'
+              type='button'
+              aria-label='Nākamais attēls'
+              onClick={next}
+              disabled={rightDisabled}
+            >
+              <IconGlyph aria-hidden='true'>›</IconGlyph>
+            </IconButton>
+          </Viewport>
+        </Lightbox>
+      </Overlay>
+    </Portal>
   );
 };
 

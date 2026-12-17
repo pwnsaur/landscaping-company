@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import styled from 'styled-components';
 
-import { media, MediaFrame, space, transition } from '@/design-system';
+import { focusRing, media, MediaFrame, space, transition } from '@/design-system';
 import { IMAGE_PRESETS } from '@/lib/imagePresets';
 import { getAssetImageData } from '@/utils/contentfulAsset';
 import useBodyScrollLock from '@/utils/hooks/useBodyScrollLock';
@@ -77,7 +77,9 @@ const ImageContainer = ({ images }: Props) => {
     }
 
     const handleKeydown = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowLeft') {
+      if (e.key === 'Escape') {
+        setZoomedImageIndex(null);
+      } else if (e.key === 'ArrowLeft') {
         setZoomedImageIndex((currentIndex) => {
           if (currentIndex === null) {
             return currentIndex;
@@ -113,6 +115,9 @@ const ImageContainer = ({ images }: Props) => {
         {imagesWithData.map((image, index) => (
           <ImageWrapper
             key={image.id}
+            as='button'
+            type='button'
+            aria-label={`Atvērt attēlu ${index + 1} no ${imagesWithData.length}`}
             $ratio='3 / 2'
             $radius='md'
             onClick={() => handleClick(index)}
@@ -157,7 +162,10 @@ const StyledImage = styled(Image)`
 `;
 
 const ImageWrapper = styled(MediaFrame)`
+  display: block;
+  padding: 0;
   cursor: default;
+  ${focusRing}
 
   @media (hover: hover) {
     cursor: zoom-in;

@@ -5,6 +5,7 @@ import {
   color,
   IconButton,
   motion,
+  Portal,
   shadow,
   space,
   text,
@@ -48,20 +49,22 @@ const MobileNav = ({
   if (!isVisible) return null;
 
   return (
-    <Container>
-      <Backdrop onClick={onClose} />
-      <StyledMobileNav id='mobile-nav' $isOpen={isOpen} data-testid='mobile-nav'>
-        <PanelHeader>
-          <BrandText>Brasika</BrandText>
-          <CloseButton
-            $variant='outline'
-            onClick={onClose}
-            aria-label='Aizvērt navigāciju'
-          />
-        </PanelHeader>
-        <NavItems currentPath={currentPath} isMobile onItemClick={onClose} />
-      </StyledMobileNav>
-    </Container>
+    <Portal>
+      <Container>
+        <Backdrop onClick={onClose} />
+        <StyledMobileNav id='mobile-nav' $isOpen={isOpen} data-testid='mobile-nav'>
+          <PanelHeader>
+            <BrandText>Brasika</BrandText>
+            <CloseButton
+              $variant='outline'
+              onClick={onClose}
+              aria-label='Aizvērt navigāciju'
+            />
+          </PanelHeader>
+          <NavItems currentPath={currentPath} isMobile onItemClick={onClose} />
+        </StyledMobileNav>
+      </Container>
+    </Portal>
   );
 };
 

@@ -19,8 +19,9 @@ describe('ZoomedImage component', () => {
   });
 
   test('matches the snapshot', () => {
-    const { asFragment } = render(<ZoomedImage {...defaultProps} />);
-    expect(asFragment()).toMatchSnapshot();
+    // Rendered through a Portal into <body>, so snapshot the whole body.
+    const { baseElement } = render(<ZoomedImage {...defaultProps} />);
+    expect(baseElement).toMatchSnapshot();
   });
 
   test('renders explicit navigation and close controls', () => {

@@ -41,3 +41,4 @@ export {
   FieldHint,
 } from './components/Field';
 export { default as Reveal } from './components/Reveal';
+export { default as Portal } from './components/Portal';

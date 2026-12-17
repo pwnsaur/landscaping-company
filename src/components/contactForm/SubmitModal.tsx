@@ -3,6 +3,7 @@ import styled from 'styled-components';
 
 import {
   color,
+  Portal,
   focusRing,
   radius,
   shadow,
@@ -33,18 +34,20 @@ const Modal = ({ isOpen, message, isError, onClose }: ModalProps) => {
   }, [isOpen, onClose]);
 
   return (
-    <ModalContainer
-      $isOpen={isOpen}
-      $isError={isError}
-      aria-hidden={!isOpen}
-      role={isError ? 'alert' : 'status'}
-      aria-live={isError ? 'assertive' : 'polite'}
-    >
-      <Message>{message}</Message>
-      <CloseButton type='button' onClick={onClose} aria-label='Aizvērt paziņojumu'>
-        ×
-      </CloseButton>
-    </ModalContainer>
+    <Portal>
+      <ModalContainer
+        $isOpen={isOpen}
+        $isError={isError}
+        aria-hidden={!isOpen}
+        role={isError ? 'alert' : 'status'}
+        aria-live={isError ? 'assertive' : 'polite'}
+      >
+        <Message>{message}</Message>
+        <CloseButton type='button' onClick={onClose} aria-label='Aizvērt paziņojumu'>
+          ×
+        </CloseButton>
+      </ModalContainer>
+    </Portal>
   );
 };
 
