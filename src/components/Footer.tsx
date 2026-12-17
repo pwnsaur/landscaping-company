@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import styled from 'styled-components';
 
-import { ActionLink } from '@/components/ui/actions/primitives';
 import { ContentContainer } from '@/components/ui/layout/primitives';
 import { media } from '@/styles/media';
 import { theme } from '@/styles/theme';
@@ -15,30 +14,22 @@ const Footer = () => {
         <BrandBlock>
           <BrandTitle>Brasika</BrandTitle>
           <BrandText>
-            Ainavu darbi, kur funkcionalitate un estetika strada kopa ilgtermina.
+            Ainavu darbi, kur funkcionalitāte un estētika strādā kopā
+            ilgtermiņā.
           </BrandText>
         </BrandBlock>
 
-        <LinksColumn>
-          <LinksTitle>Lapas</LinksTitle>
+        <LinksColumn aria-label='Kājene'>
           <FooterLink href='/services'>Pakalpojumi</FooterLink>
           <FooterLink href='/projects'>Projekti</FooterLink>
           <FooterLink href='/about'>Par mums</FooterLink>
           <FooterLink href='/contacts'>Kontakti</FooterLink>
         </LinksColumn>
-
-        <ActionCard>
-          <ActionTitle>Sac savu projektu</ActionTitle>
-          <ActionText>
-            Uzraksti mums, un sakartosim nakamo soli tavai teritorijai.
-          </ActionText>
-          <ActionCta href='/contacts'>Sazinaties</ActionCta>
-        </ActionCard>
       </FooterInner>
 
       <BottomBar>
         <FooterBottom $size='wide'>
-          <FooterText>Copyright {currentYear} Brasika</FooterText>
+          <FooterText>© {currentYear} Brasika</FooterText>
         </FooterBottom>
       </BottomBar>
     </FooterContainer>
@@ -53,101 +44,70 @@ const FooterContainer = styled.footer`
   align-items: center;
   width: 100%;
   margin: 0;
-  padding-top: ${theme.spacing.xl};
+  padding-top: 4rem;
   background: ${theme.gradients.footer};
   z-index: ${theme.zIndex.nav};
-`;
 
-const FooterInner = styled(ContentContainer)`
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.85fr) minmax(0, 1fr);
-  gap: ${theme.spacing.md};
-  padding-bottom: ${theme.spacing.xl};
-
-  ${media.down('tablet')`
-    grid-template-columns: 1fr;
+  ${media.down('md')`
+    padding-top: 3rem;
   `}
 `;
 
-const BrandBlock = styled.section`
-  padding-right: ${theme.spacing.md};
+const FooterInner = styled(ContentContainer)`
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 2.5rem;
+  padding-bottom: 3.5rem;
+
+  ${media.down('md')`
+    flex-direction: column;
+    padding-bottom: 2.5rem;
+  `}
 `;
 
-const BrandTitle = styled.h2`
-  text-transform: uppercase;
-  letter-spacing: 0.12rem;
-  font-size: ${theme.typography.sectionHeading};
+const BrandBlock = styled.section``;
+
+const BrandTitle = styled.p`
+  font-family: ${theme.fonts.display};
+  font-size: 2rem;
+  font-weight: ${theme.fontWeights.medium};
+  letter-spacing: -0.01em;
   color: ${theme.semantic.text.onAccent};
 `;
 
 const BrandText = styled.p`
-  margin-top: ${theme.spacing.sm};
-  max-width: 40ch;
+  margin-top: 0.75rem;
+  max-width: 34ch;
   line-height: 1.7;
-  color: ${theme.colors.glowSurface};
+  color: ${theme.colors.textInverseSoft};
 `;
 
 const LinksColumn = styled.nav`
-  display: grid;
-  align-content: start;
-  gap: ${theme.spacing.xxs};
-`;
-
-const LinksTitle = styled.p`
-  text-transform: uppercase;
-  letter-spacing: 0.12rem;
-  font-size: ${theme.typography.label};
-  color: ${theme.colors.textInverseSoft};
-  margin-bottom: ${theme.spacing.xxs};
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  padding-top: 0.75rem;
 `;
 
 const FooterLink = styled(Link)`
-  width: fit-content;
-  text-transform: uppercase;
-  letter-spacing: 0.06rem;
-  font-size: 0.82rem;
+  font-size: 0.95rem;
+  font-weight: ${theme.fontWeights.bold};
   color: ${theme.colors.textInverse};
-  border-bottom: 1px solid transparent;
-  transition:
-    color ${theme.motion.normal} ${theme.motion.easing},
-    border-color ${theme.motion.normal} ${theme.motion.easing};
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color ${theme.motion.normal} ${theme.motion.easing};
 
   &:hover {
-    color: ${theme.colors.white};
-    border-color: ${theme.colors.lineOnDarkStrong};
+    text-decoration-color: ${theme.colors.lineOnDarkStrong};
   }
-`;
-
-const ActionCard = styled.section`
-  border: 1px solid ${theme.colors.lineOnDarkSoft};
-  border-radius: ${theme.radii.lg};
-  background: ${theme.colors.surfaceDarkSoft};
-  padding: ${theme.spacing.lg} ${theme.spacing.md};
-`;
-
-const ActionTitle = styled.h3`
-  text-transform: uppercase;
-  letter-spacing: 0.06rem;
-  font-size: ${theme.fontSizes.normal};
-  color: ${theme.semantic.text.onAccent};
-`;
-
-const ActionText = styled.p`
-  margin-top: ${theme.spacing.xs};
-  line-height: 1.65;
-  color: ${theme.colors.glowSurface};
-`;
-
-const ActionCta = styled(ActionLink).attrs({
-  $variant: 'inverse',
-})`
-  margin-top: ${theme.spacing.sm};
 `;
 
 const BottomBar = styled.div`
   width: 100%;
   border-top: 1px solid ${theme.colors.lineOnDarkMuted};
-  padding: ${theme.spacing.sm} ${theme.spacing.md} ${theme.spacing.md};
+  padding: 1.25rem ${theme.spacing.md} 1.5rem;
 `;
 
 const FooterBottom = styled(ContentContainer)``;
@@ -155,6 +115,5 @@ const FooterBottom = styled(ContentContainer)``;
 const FooterText = styled.p`
   width: 100%;
   color: ${theme.colors.textInverseMuted};
-  font-size: 0.82rem;
-  letter-spacing: 0.03rem;
+  font-size: 0.85rem;
 `;

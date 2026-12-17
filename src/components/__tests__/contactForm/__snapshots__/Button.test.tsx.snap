@@ -3,32 +3,35 @@
 exports[`Button component matches the snapshot for enabled state 1`] = `
 <DocumentFragment>
   .c0 {
-  padding: 0.75rem 1.5rem;
+  padding: 0.8rem 1.75rem;
   min-width: 8.5rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08rem;
+  letter-spacing: 0.01em;
   background-color: #2b5437;
   color: #fff;
   border: 1px solid #2b5437;
-  border-radius: 0.25rem;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+  border-radius: 999px;
   font-size: 1rem;
   font-weight: 600;
   transition: background-color 0.2s ease,color 0.2s ease,transform 0.2s ease;
   cursor: pointer;
 }
 
-.c0:hover {
+.c0:hover:not(:disabled) {
   transform: translateY(-1px);
-  background-color: transparent;
-  color: #2b5437;
+  background-color: #1d3c27;
+  box-shadow: 0 8px 18px rgba(28, 54, 37, 0.14);
+}
+
+.c0:focus-visible {
+  outline: 2px solid #2b5437;
+  outline-offset: 2px;
 }
 
 .c0:disabled {
   transform: none;
   background-color: rgba(43, 84, 55, 0.35);
   border-color: rgba(43, 84, 55, 0.28);
-  color: #696767;
+  color: #6b6a5e;
   cursor: not-allowed;
 }
 

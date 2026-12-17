@@ -1,7 +1,7 @@
 # brasika site
 
 Living technical documentation for the Brasika web app.  
-Last updated: 2026-02-22
+Last updated: 2026-12-17
 
 ## Purpose
 
@@ -115,6 +115,16 @@ Server:
 - sends mail via Nodemailer with safe sender/reply-to handling
 
 ## Styling system
+
+Visual direction ("editorial calm"):
+
+- Newsreader (serif, `@fontsource-variable/newsreader`) for headings, Nunito for body text; headings in sentence case, uppercase tracking reserved for eyebrows/meta
+- warm linen neutrals (`palette.linen*`), pine greens, one clay accent (`colors.accent*`) used sparingly for eyebrows, rules and step numbers
+- text content sits directly on the page; boxes are reserved for interactive surfaces (form panel)
+- one radius family (`radii.md/lg` for media and surfaces, pill for actions)
+- `components/ui/motion/Reveal.tsx` adds CSS scroll-driven fade-up (progressive enhancement, no JS, respects reduced motion)
+- shared page building blocks: `PageIntro` (left-aligned page header), `ClosingCta` (single closing call to action per page); the footer has no CTA of its own
+- Fraunces was tried and rejected: its fontsource build mis-positions Latvian macrons
 
 Theme and tokens:
 

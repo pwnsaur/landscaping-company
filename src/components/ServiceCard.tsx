@@ -13,7 +13,7 @@ const ServiceCard = ({
   const coverImageData = getAssetImageData(coverImage);
   const serviceExcerpt =
     excerpt ||
-    'Praktisks un uzturams risinajums, pielagots teritorijai un ikdienas lietojumam.';
+    'Praktisks un uzturams risinājums, pielāgots teritorijai un ikdienas lietojumam.';
 
   return (
     <CollectionCard
@@ -30,7 +30,7 @@ const ServiceCard = ({
       meta='Pakalpojums'
       title={title}
       excerpt={serviceExcerpt}
-      actionLabel='Skatīt vairāk'
+      actionLabel='Uzzināt vairāk'
     />
   );
 };

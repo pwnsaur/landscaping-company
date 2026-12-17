@@ -2,34 +2,7 @@
 
 exports[`Footer Component matches the snapshot 1`] = `
 <DocumentFragment>
-  .c12 {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-transform: uppercase;
-  font-weight: 600;
-  border: 1px solid;
-  border-radius: 999px;
-  transition: transform 0.2s ease,box-shadow 0.2s ease,background-color 0.2s ease,color 0.2s ease,border-color 0.2s ease;
-  padding: 0.75rem 1.2rem;
-  font-size: 0.84rem;
-  letter-spacing: 0.07rem;
-  background: transparent;
-  border-color: rgba(255, 255, 255, 0.6);
-  color: #fff;
-}
-
-.c12:hover {
-  background: #fff;
-  color: #2b5437;
-}
-
-.c12:focus-visible {
-  outline: 2px solid rgba(43, 84, 55, 0.22);
-  outline-offset: 2px;
-}
-
-.c1 {
+  .c1 {
   width: 100%;
   max-width: min(75rem, 96vw);
   margin-inline: auto;
@@ -41,105 +14,77 @@ exports[`Footer Component matches the snapshot 1`] = `
   align-items: center;
   width: 100%;
   margin: 0;
-  padding-top: 2rem;
-  background: radial-gradient(circle at 10% 0%, rgba(255, 255, 255, 0.08), transparent 32%),linear-gradient(160deg, #1d3d29 0%, #142d1f 100%);
+  padding-top: 4rem;
+  background: linear-gradient(160deg, #1b3a26 0%, #132b1e 100%);
   z-index: 6;
 }
 
 .c2 {
-  display: grid;
-  grid-template-columns: minmax(0,1.1fr) minmax(0,0.85fr) minmax(0,1fr);
-  gap: 1rem;
-  padding-bottom: 2rem;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 2.5rem;
+  padding-bottom: 3.5rem;
 }
 
 .c3 {
-  padding-right: 1rem;
+  font-family: 'Newsreader Variable',Georgia,serif;
+  font-size: 2rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: #fff;
 }
 
 .c4 {
-  text-transform: uppercase;
-  letter-spacing: 0.12rem;
-  font-size: clamp(1.15rem, 2.4vw, 1.75rem);
-  color: #fff;
+  margin-top: 0.75rem;
+  max-width: 34ch;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.86);
 }
 
 .c5 {
-  margin-top: 0.75rem;
-  max-width: 40ch;
-  line-height: 1.7;
-  color: rgba(255, 255, 255, 0.88);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  padding-top: 0.75rem;
 }
 
 .c6 {
-  display: grid;
-  align-content: start;
-  gap: 0.25rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.94);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color 0.2s ease;
+}
+
+.c6:hover {
+  text-decoration-color: rgba(255, 255, 255, 0.6);
 }
 
 .c7 {
-  text-transform: uppercase;
-  letter-spacing: 0.12rem;
-  font-size: 0.74rem;
-  color: rgba(255, 255, 255, 0.9);
-  margin-bottom: 0.25rem;
+  width: 100%;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 1.25rem 1rem 1.5rem;
 }
 
 .c8 {
-  width: fit-content;
-  text-transform: uppercase;
-  letter-spacing: 0.06rem;
-  font-size: 0.82rem;
-  color: rgba(255, 255, 255, 0.94);
-  border-bottom: 1px solid transparent;
-  transition: color 0.2s ease,border-color 0.2s ease;
-}
-
-.c8:hover {
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.6);
-}
-
-.c9 {
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 0.85rem;
-  background: rgba(12, 25, 18, 0.3);
-  padding: 1.5rem 1rem;
-}
-
-.c10 {
-  text-transform: uppercase;
-  letter-spacing: 0.06rem;
-  font-size: 1rem;
-  color: #fff;
-}
-
-.c11 {
-  margin-top: 0.5rem;
-  line-height: 1.65;
-  color: rgba(255, 255, 255, 0.88);
-}
-
-.c13 {
-  margin-top: 0.75rem;
-}
-
-.c14 {
   width: 100%;
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
-  padding: 0.75rem 1rem 1rem;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.85rem;
 }
 
-.c15 {
-  width: 100%;
-  color: rgba(255, 255, 255, 0.78);
-  font-size: 0.82rem;
-  letter-spacing: 0.03rem;
+@media (max-width:768px) {
+  .c0 {
+    padding-top: 3rem;
+  }
 }
 
-@media (max-width:980px) {
+@media (max-width:768px) {
   .c2 {
-    grid-template-columns: 1fr;
+    flex-direction: column;
+    padding-bottom: 2.5rem;
   }
 }
 
@@ -150,83 +95,59 @@ exports[`Footer Component matches the snapshot 1`] = `
       class="c1 c2"
     >
       <section
-        class="c3"
+        class=""
       >
-        <h2
-          class="c4"
+        <p
+          class="c3"
         >
           Brasika
-        </h2>
+        </p>
         <p
-          class="c5"
+          class="c4"
         >
-          Ainavu darbi, kur funkcionalitate un estetika strada kopa ilgtermina.
+          Ainavu darbi, kur funkcionalitāte un estētika strādā kopā ilgtermiņā.
         </p>
       </section>
       <nav
-        class="c6"
+        aria-label="Kājene"
+        class="c5"
       >
-        <p
-          class="c7"
-        >
-          Lapas
-        </p>
         <a
-          class="c8"
+          class="c6"
           href="/services"
         >
           Pakalpojumi
         </a>
         <a
-          class="c8"
+          class="c6"
           href="/projects"
         >
           Projekti
         </a>
         <a
-          class="c8"
+          class="c6"
           href="/about"
         >
           Par mums
         </a>
         <a
-          class="c8"
+          class="c6"
           href="/contacts"
         >
           Kontakti
         </a>
       </nav>
-      <section
-        class="c9"
-      >
-        <h3
-          class="c10"
-        >
-          Sac savu projektu
-        </h3>
-        <p
-          class="0 c11"
-        >
-          Uzraksti mums, un sakartosim nakamo soli tavai teritorijai.
-        </p>
-        <a
-          class="1 c12 c13"
-          href="/contacts"
-        >
-          Sazinaties
-        </a>
-      </section>
     </section>
     <div
-      class="2 c14"
+      class="c7"
     >
       <section
         class="c1"
       >
         <p
-          class="4 c15"
+          class="c8"
         >
-          Copyright 2026 Brasika
+          © 2026 Brasika
         </p>
       </section>
     </div>

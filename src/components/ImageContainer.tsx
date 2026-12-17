@@ -142,25 +142,30 @@ export default ImageContainer;
 
 const Container = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
   width: 100%;
   gap: ${theme.layout.grid.gap};
-  justify-content: center;
-  margin-top: 2rem;
 `;
 
 const StyledImage = styled(Image)`
   object-fit: cover;
+  transition: transform 0.7s ${theme.motion.easingEmphasized};
 `;
 
 const ImageWrapper = styled.div`
   position: relative;
   width: 100%;
-  padding-top: 66%;
+  aspect-ratio: 3 / 2;
+  border-radius: ${theme.radii.md};
   overflow: hidden;
+  background: ${theme.palette.linen300};
   cursor: default;
 
   @media (hover: hover) {
     cursor: zoom-in;
+
+    &:hover ${StyledImage} {
+      transform: scale(1.04);
+    }
   }
 `;

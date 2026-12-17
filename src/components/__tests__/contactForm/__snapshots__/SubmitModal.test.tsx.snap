@@ -14,10 +14,10 @@ exports[`SubmitModal component matches the snapshot on success 1`] = `
   width: min(32rem,calc(100vw - 2rem));
   min-height: 3rem;
   padding: 0.5rem 0.75rem 0.5rem;
-  background-color: #42ba96;
+  background-color: #2b5437;
   color: #fff;
-  border-radius: 0.45rem;
-  border: 1px solid rgba(26, 103, 74, 0.6);
+  border-radius: 0.5rem;
+  border: 1px solid rgba(43, 84, 55, 0.5);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
   z-index: 7;
   opacity: 1;
@@ -82,10 +82,10 @@ exports[`SubmitModal component matches the snapshot snapshot on error 1`] = `
   width: min(32rem,calc(100vw - 2rem));
   min-height: 3rem;
   padding: 0.5rem 0.75rem 0.5rem;
-  background-color: #ff3333;
+  background-color: #b3412e;
   color: #fff;
-  border-radius: 0.45rem;
-  border: 1px solid rgba(142, 32, 32, 0.65);
+  border-radius: 0.5rem;
+  border: 1px solid rgba(142, 42, 29, 0.6);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
   z-index: 7;
   opacity: 1;

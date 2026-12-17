@@ -28,7 +28,7 @@ exports[`ZoomedImage component matches the snapshot 1`] = `
   gap: 1rem;
   padding: 1rem;
   border: 1px solid rgba(20,39,28,0.08);
-  border-radius: 1.2rem;
+  border-radius: 0.75rem;
   background: rgba(255,255,255,0.86);
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.1);
 }
@@ -47,7 +47,7 @@ exports[`ZoomedImage component matches the snapshot 1`] = `
   padding: 0 1rem;
   border-radius: 999px;
   background: rgba(20,39,28,0.07);
-  color: #1a1a1a;
+  color: #1b221c;
   font-size: 0.92rem;
   font-weight: 600;
   letter-spacing: 0.06rem;
@@ -82,7 +82,7 @@ exports[`ZoomedImage component matches the snapshot 1`] = `
   border: 1px solid rgba(20,39,28,0.12);
   border-radius: 999px;
   background: rgba(255,255,255,0.82);
-  color: #1a1a1a;
+  color: #1b221c;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
   transition: transform 160ms ease,background-color 160ms ease,border-color 160ms ease,box-shadow 160ms ease;
 }

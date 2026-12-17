@@ -1,18 +1,19 @@
 import Image from 'next/image';
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 import styled from 'styled-components';
 
-import { ActionLink } from '@/components/ui/actions/primitives';
 import {
   ContentContainer,
   PageShell,
   PlainSection,
   SectionStack,
 } from '@/components/ui/layout/primitives';
-import { MediaFrame, SoftPanel } from '@/components/ui/surfaces/primitives';
+import Reveal from '@/components/ui/motion/Reveal';
+import PageIntro from '@/components/ui/page/PageIntro';
+import { MediaFrame } from '@/components/ui/surfaces/primitives';
 import {
-  PageLead,
-  PageTitle,
+  Eyebrow,
   SectionTitle as SectionHeading,
 } from '@/components/ui/typography/primitives';
 import { media } from '@/styles/media';
@@ -36,6 +37,7 @@ type DetailPageTemplateProps = {
   meta?: string;
   coverImage?: CoverImage;
   body: ReactNode;
+  bodyLabel?: string;
   sections?: DetailSection[];
 };
 
@@ -47,44 +49,46 @@ const DetailPageTemplate = ({
   meta,
   coverImage,
   body,
+  bodyLabel = 'Apraksts',
   sections = [],
 }: DetailPageTemplateProps) => {
   return (
     <PageShell $surface='detail' $variant='detail'>
       <TemplateStack $gap={theme.layout.rhythm.section}>
-        <ContentContainer $size='content'>
-          <Header>
-            <BackLink href={backHref}>{backLabel}</BackLink>
-            <Title>{title}</Title>
-            {lead && <Lead>{lead}</Lead>}
-            {meta && <Meta>{meta}</Meta>}
-          </Header>
+        <ContentContainer $size='wide'>
+          <BackLink href={backHref}>{backLabel}</BackLink>
+          <PageIntro title={title} lead={lead} meta={meta} />
+          {coverImage && (
+            <Cover>
+              <CoverImageElement
+                src={coverImage.src}
+                alt={coverImage.alt}
+                fill
+                quality={75}
+                priority
+                sizes='(max-width: 1280px) 96vw, 75rem'
+              />
+            </Cover>
+          )}
         </ContentContainer>
 
-        <ContentContainer $size='content'>
-          <ContentGrid $hasMedia={Boolean(coverImage)}>
-            {coverImage && (
-              <Media>
-                <CoverImageElement
-                  src={coverImage.src}
-                  alt={coverImage.alt}
-                  fill
-                  quality={70}
-                  priority
-                  sizes='(max-width: 900px) 92vw, 42vw'
-                />
-              </Media>
-            )}
-            <Description>{body}</Description>
-          </ContentGrid>
+        <ContentContainer $size='wide'>
+          <Reveal>
+            <BodyGrid>
+              <Eyebrow>{bodyLabel}</Eyebrow>
+              <Description>{body}</Description>
+            </BodyGrid>
+          </Reveal>
         </ContentContainer>
 
         {sections.map((section) => (
-          <ContentContainer key={section.title} $size='content'>
-            <PlainSection>
-              <SectionTitle>{section.title}</SectionTitle>
-              {section.content}
-            </PlainSection>
+          <ContentContainer key={section.title} $size='wide'>
+            <Reveal>
+              <PlainSection>
+                <SectionTitle>{section.title}</SectionTitle>
+                {section.content}
+              </PlainSection>
+            </Reveal>
           </ContentContainer>
         ))}
       </TemplateStack>
@@ -94,55 +98,41 @@ const DetailPageTemplate = ({
 
 export default DetailPageTemplate;
 
-const Header = styled.header`
-  text-align: center;
-  margin-bottom: 0;
-`;
-
 const TemplateStack = styled(SectionStack)`
   width: 100%;
 `;
 
-const BackLink = styled(ActionLink).attrs({
-  $variant: 'outline',
-  $size: 'sm',
-})`
-  min-width: 10.4rem;
+const BackLink = styled(Link)`
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 2rem;
+  font-size: 0.92rem;
+  font-weight: ${theme.fontWeights.bold};
+  color: ${theme.semantic.text.muted};
+  transition:
+    color ${theme.motion.normal} ${theme.motion.easing},
+    gap ${theme.motion.normal} ${theme.motion.easing};
+
+  &::before {
+    content: '←';
+  }
+
+  &:hover {
+    gap: 0.7rem;
+    color: ${theme.colors.darkGreen};
+  }
 `;
 
-const Title = styled(PageTitle)`
-  margin-top: 1.1rem;
-`;
+const Cover = styled(MediaFrame)`
+  margin-top: 2.5rem;
+  aspect-ratio: 16 / 9;
+  max-height: 78svh;
+  width: 100%;
 
-const Lead = styled(PageLead)`
-  margin-top: 1.1rem;
-  max-width: 56ch;
-`;
-
-const Meta = styled.p`
-  margin-top: 1rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08rem;
-  font-size: 0.75rem;
-  color: ${theme.semantic.text.subtle};
-`;
-
-const ContentGrid = styled.section<{ $hasMedia: boolean }>`
-  display: grid;
-  grid-template-columns: ${({ $hasMedia }) =>
-    $hasMedia ? 'minmax(0, 0.9fr) minmax(0, 1.1fr)' : '1fr'};
-  gap: 1.5rem;
-
-  ${media.down('tablet')`
-    grid-template-columns: 1fr;
-  `}
-`;
-
-const Media = styled(MediaFrame)`
-  min-height: 24rem;
-
-  ${media.down('tablet')`
-    min-height: 16rem;
+  ${media.down('md')`
+    aspect-ratio: 4 / 3;
+    margin-top: 1.75rem;
   `}
 `;
 
@@ -150,18 +140,32 @@ const CoverImageElement = styled(Image)`
   object-fit: cover;
 `;
 
-const Description = styled(SoftPanel).attrs({
-  as: 'article',
-})`
-  padding: 2rem;
+const BodyGrid = styled.section`
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 3rem;
+
+  ${media.down('lg')`
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  `}
+`;
+
+const Description = styled.article`
+  max-width: 64ch;
   color: ${theme.semantic.text.primary};
+  font-size: 1.06rem;
   line-height: ${theme.typography.lineHeightRelaxed};
+
+  > *:first-child {
+    margin-top: 0;
+  }
 
   h2,
   h3 {
-    margin: 1.3rem 0 0.75rem;
+    margin: 2rem 0 0.75rem;
+    font-size: 1.5rem;
     color: ${theme.colors.title};
-    letter-spacing: 0.04rem;
   }
 
   p {
@@ -172,9 +176,13 @@ const Description = styled(SoftPanel).attrs({
   ol {
     margin: 1.1rem 0 1.1rem 1.2rem;
   }
+
+  b,
+  strong {
+    color: ${theme.colors.title};
+  }
 `;
 
 const SectionTitle = styled(SectionHeading)`
-  letter-spacing: 0.08rem;
-  margin-bottom: 1.1rem;
+  margin-bottom: 1.75rem;
 `;

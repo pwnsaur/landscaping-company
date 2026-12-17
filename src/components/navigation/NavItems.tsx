@@ -78,7 +78,7 @@ const StyledLink = styled(Link)<{ $active: boolean; $mobile?: boolean }>`
   min-height: ${({ $mobile }) => ($mobile ? '2.8rem' : '2.35rem')};
   padding: ${({ $mobile }) => ($mobile ? '0.75rem 1rem' : '0.5rem 0.75rem')};
   white-space: nowrap;
-  border-radius: ${theme.radii.sm};
+  border-radius: ${({ $mobile }) => ($mobile ? theme.radii.md : theme.radii.full)};
   border: 1px solid
     ${({ $active }) => ($active ? theme.semantic.border.strong : 'transparent')};
   background: ${({ $active }) =>

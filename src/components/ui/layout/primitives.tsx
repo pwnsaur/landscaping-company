@@ -104,16 +104,6 @@ export const CenteredPanel = styled.section`
   padding: ${theme.spacing.lg} ${theme.spacing.md};
 `;
 
-export const DarkCtaPanel = styled.section`
-  width: 100%;
-  text-align: center;
-  border: 1px solid ${theme.semantic.border.strong};
-  border-radius: ${theme.radii.xl};
-  background: ${theme.gradients.panelDark};
-  color: ${theme.semantic.text.onAccent};
-  padding: ${theme.spacing.xl} ${theme.spacing.lg};
-`;
-
 export const InteractiveLink = styled.a`
   display: inline-block;
   text-transform: uppercase;

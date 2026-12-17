@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import '@fontsource-variable/newsreader';
 import '@fontsource-variable/nunito';
 
 import AppShell from '@/components/AppShell';

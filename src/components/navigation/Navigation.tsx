@@ -118,7 +118,7 @@ const Navigation = () => {
                 height={70}
                 decoding='async'
               />
-              <BrandText>B R A S I K A</BrandText>
+              <BrandText>Brasika</BrandText>
             </LinkLogo>
           </BrandRow>
           <DesktopNav currentPath={currentPath} />
@@ -193,7 +193,7 @@ const LinkLogo = styled(Link)`
 
 const BrandText = styled.span`
   font-size: ${theme.typography.label};
-  letter-spacing: 0.16rem;
+  letter-spacing: 0.5em;
   color: ${theme.semantic.text.muted};
   text-transform: uppercase;
   white-space: nowrap;

@@ -17,7 +17,7 @@ const GlobalStyles = createGlobalStyle`
 
   body {
     min-height: 100vh;
-    font-family: 'Nunito Variable', ${({ theme }) => theme.fonts.primary};
+    font-family: ${({ theme }) => theme.fonts.primary};
     color: ${({ theme }) => theme.colors.text};
     background: ${({ theme }) => theme.colors.background};
     line-height: 1.5;
@@ -57,12 +57,18 @@ const GlobalStyles = createGlobalStyle`
   h4,
   h5,
   h6 {
+    font-family: ${({ theme }) => theme.fonts.display};
+    font-weight: 500;
+    font-optical-sizing: auto;
+    letter-spacing: -0.01em;
     color: ${({ theme }) => theme.colors.title};
     line-height: 1.2;
+    text-wrap: balance;
   }
 
   p {
     line-height: 1.6;
+    text-wrap: pretty;
   }
 
   ::selection {

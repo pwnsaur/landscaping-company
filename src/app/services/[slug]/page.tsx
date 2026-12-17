@@ -73,7 +73,7 @@ const ServicePage = async ({ params }: Props) => {
   return (
     <DetailPageTemplate
       backHref='/services'
-      backLabel='Atpakaļ uz pakalpojumiem'
+      backLabel='Visi pakalpojumi'
       title={title}
       lead={excerpt}
       coverImage={

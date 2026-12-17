@@ -28,16 +28,16 @@ exports[`Navigation component matches the snapshot 1`] = `
   min-height: 2.35rem;
   padding: 0.5rem 0.75rem;
   white-space: nowrap;
-  border-radius: 0.25rem;
+  border-radius: 999px;
   border: 1px solid rgba(43, 84, 55, 0.22);
-  background: rgba(43, 84, 55, 0.09);
+  background: rgba(43, 84, 55, 0.1);
   transition: color 0.2s ease,background-color 0.2s ease,border-color 0.2s ease,transform 0.2s ease;
 }
 
 .c11:hover {
   color: #2b5437;
   border-color: rgba(43, 84, 55, 0.22);
-  background: rgba(43, 84, 55, 0.08);
+  background: rgba(43, 84, 55, 0.07);
   transform: translateY(-1px);
 }
 
@@ -53,12 +53,12 @@ exports[`Navigation component matches the snapshot 1`] = `
   width: auto;
   font-size: 0.92rem;
   letter-spacing: 0.04rem;
-  color: #1f271d;
+  color: #1b241d;
   text-transform: uppercase;
   min-height: 2.35rem;
   padding: 0.5rem 0.75rem;
   white-space: nowrap;
-  border-radius: 0.25rem;
+  border-radius: 999px;
   border: 1px solid transparent;
   background: transparent;
   transition: color 0.2s ease,background-color 0.2s ease,border-color 0.2s ease,transform 0.2s ease;
@@ -67,7 +67,7 @@ exports[`Navigation component matches the snapshot 1`] = `
 .c12:hover {
   color: #2b5437;
   border-color: rgba(43, 84, 55, 0.22);
-  background: rgba(43, 84, 55, 0.08);
+  background: rgba(43, 84, 55, 0.07);
   transform: translateY(-1px);
 }
 
@@ -92,7 +92,7 @@ exports[`Navigation component matches the snapshot 1`] = `
   justify-content: center;
   padding: 0;
   border: 1px solid rgba(43, 84, 55, 0.22);
-  background: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.55);
   border-radius: 0.25rem;
   transform: rotate(0deg);
   transition: transform 0.3s cubic-bezier(0.2, 0, 0, 1);
@@ -111,7 +111,7 @@ exports[`Navigation component matches the snapshot 1`] = `
   position: absolute;
   height: 2px;
   width: 1.3rem;
-  background: #1a1a1a;
+  background: #1b221c;
   border-radius: 0.25rem;
   opacity: 1;
   transform: rotate(0deg);
@@ -137,9 +137,9 @@ exports[`Navigation component matches the snapshot 1`] = `
   justify-content: center;
   align-items: center;
   width: 100%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(249, 249, 246, 0.94) 100%);
+  background: linear-gradient(180deg, rgba(252, 251, 247, 0.96) 0%, rgba(248, 245, 238, 0.94) 100%);
   backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(57, 65, 47, 0.10);
+  border-bottom: 1px solid rgba(57, 55, 40, 0.12);
   z-index: 6;
   position: sticky;
   top: 0;
@@ -181,8 +181,8 @@ exports[`Navigation component matches the snapshot 1`] = `
 
 .c7 {
   font-size: 0.74rem;
-  letter-spacing: 0.16rem;
-  color: #4d5846;
+  letter-spacing: 0.5em;
+  color: #4f5848;
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -244,7 +244,7 @@ exports[`Navigation component matches the snapshot 1`] = `
           <span
             class="c7"
           >
-            B R A S I K A
+            Brasika
           </span>
         </a>
       </div>

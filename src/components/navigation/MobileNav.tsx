@@ -44,7 +44,7 @@ const MobileNav = ({
       <Backdrop onClick={onClose} />
       <StyledMobileNav id='mobile-nav' $isOpen={isOpen} data-testid='mobile-nav'>
         <PanelHeader>
-          <BrandText>B R A S I K A</BrandText>
+          <BrandText>Brasika</BrandText>
           <CloseButton onClick={onClose} aria-label='Aizvērt navigāciju' />
         </PanelHeader>
         <NavItems currentPath={currentPath} isMobile onItemClick={onClose} />
@@ -101,7 +101,7 @@ const PanelHeader = styled.div`
 
 const BrandText = styled.span`
   font-size: ${theme.typography.label};
-  letter-spacing: 0.16rem;
+  letter-spacing: 0.5em;
   color: ${theme.semantic.text.muted};
   text-transform: uppercase;
 `;

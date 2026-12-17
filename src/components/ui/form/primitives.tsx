@@ -9,9 +9,8 @@ export const FieldStack = styled.div`
 `;
 
 export const FieldLabel = styled.label`
-  font-size: ${theme.typography.labelStrong};
-  text-transform: uppercase;
-  letter-spacing: ${theme.typography.trackingWide};
+  font-size: 0.9rem;
+  font-weight: ${theme.fontWeights.bold};
   color: ${theme.semantic.text.strong};
 `;
 
@@ -40,8 +39,8 @@ export const FieldInput = styled.input`
   min-height: 2.9rem;
   padding: 0.75rem;
   border: 1px solid ${theme.semantic.border.subtle};
-  border-radius: ${theme.radii.sm};
-  background: ${theme.colors.glowSoft};
+  border-radius: ${theme.radii.md};
+  background: ${theme.colors.surfaceElevated};
   font-size: ${theme.fontSizes.normal};
   line-height: 1.4;
   outline: none;
@@ -69,8 +68,8 @@ export const FieldTextarea = styled.textarea`
   min-height: 11rem;
   padding: 0.75rem;
   border: 1px solid ${theme.semantic.border.subtle};
-  border-radius: ${theme.radii.sm};
-  background: ${theme.colors.glowSoft};
+  border-radius: ${theme.radii.md};
+  background: ${theme.colors.surfaceElevated};
   font-size: ${theme.fontSizes.normal};
   line-height: 1.55;
   resize: none;
@@ -95,15 +94,13 @@ export const FieldTextarea = styled.textarea`
 `;
 
 export const PrimaryButton = styled.button`
-  padding: ${theme.spacing.sm} ${theme.spacing.lg};
+  padding: 0.8rem 1.75rem;
   min-width: 8.5rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08rem;
+  letter-spacing: 0.01em;
   background-color: ${theme.colors.darkGreen};
   color: ${theme.semantic.text.onAccent};
   border: 1px solid ${theme.colors.darkGreen};
-  border-radius: ${theme.radii.sm};
-  box-shadow: ${theme.shadows.soft};
+  border-radius: ${theme.radii.full};
   font-size: ${theme.fontSizes.normal};
   font-weight: ${theme.fontWeights.bold};
   transition:
@@ -112,10 +109,15 @@ export const PrimaryButton = styled.button`
     transform ${theme.motion.normal} ${theme.motion.easing};
   cursor: pointer;
 
-  &:hover {
+  &:hover:not(:disabled) {
     transform: translateY(-1px);
-    background-color: transparent;
-    color: ${theme.colors.darkGreen};
+    background-color: ${theme.palette.pine700};
+    box-shadow: ${theme.shadows.softLift};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${theme.colors.darkGreen};
+    outline-offset: 2px;
   }
 
   &:disabled {

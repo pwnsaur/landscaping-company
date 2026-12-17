@@ -13,7 +13,7 @@ const ProjectCard = ({
   const coverImageData = getAssetImageData(coverImage);
   const fallbackExcerpt =
     excerpt ||
-    'Risinajums, kur funkcionalitate, kompozicija un ilgtermina uzturesana ir sabalanseta.';
+    'Risinājums, kur funkcionalitāte, kompozīcija un ilgtermiņa uzturēšana ir sabalansēta.';
   const projectYear = date ? new Date(date).getFullYear() : null;
 
   return (
@@ -31,7 +31,7 @@ const ProjectCard = ({
       meta={projectYear ? `Projekts ${projectYear}` : 'Projekts'}
       title={title}
       excerpt={fallbackExcerpt}
-      actionLabel='Skatit vairak'
+      actionLabel='Skatīt projektu'
     />
   );
 };

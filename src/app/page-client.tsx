@@ -1,10 +1,11 @@
 'use client';
 
 import Image from 'next/image';
+import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
-import styled from 'styled-components';
+import styled, { keyframes } from 'styled-components';
 
-import SquareButton from '@/components/reusables/SquareButton';
+import { ActionLink, TextLink } from '@/components/ui/actions/primitives';
 import { DisplayTitle, LeadText } from '@/components/ui/typography/primitives';
 import { media } from '@/styles/media';
 import { theme } from '@/styles/theme';
@@ -13,7 +14,11 @@ import bacgroundImageThree from '@assets/bacgroundImageThree.jpg';
 
 const HERO_SCROLL_HINT_THRESHOLD = 20;
 
-const HomePageClient = () => {
+type HomePageClientProps = {
+  children?: ReactNode;
+};
+
+const HomePageClient = ({ children }: HomePageClientProps) => {
   const heroRef = useRef<HTMLElement>(null);
   const parallaxLayerRef = useRef<HTMLDivElement>(null);
   const [isScrollHintVisible, setIsScrollHintVisible] = useState(true);
@@ -31,7 +36,6 @@ const HomePageClient = () => {
 
     if (!canUseParallax) {
       layer.style.transform = 'translate3d(0, 0, 0) scale(1.03)';
-      layer.style.opacity = '1';
       return;
     }
 
@@ -52,12 +56,10 @@ const HomePageClient = () => {
         1
       );
 
-      const translateY = progress * 74;
-      const scale = 1.03 + progress * 0.07;
-      const opacity = 1 - progress * 0.22;
+      const translateY = (progress - 0.5) * 120;
+      const scale = 1.04;
 
       layer.style.transform = `translate3d(0, ${translateY}px, 0) scale(${scale})`;
-      layer.style.opacity = `${opacity}`;
     };
 
     const requestUpdate = () => {
@@ -122,59 +124,43 @@ const HomePageClient = () => {
 
   return (
     <Page>
-      <ParallaxLayer ref={parallaxLayerRef}>
-        <StyledImage
-          src={bacgroundImageThree}
-          alt='Brasika landscaping'
-          fill
-          quality={55}
-          sizes='(max-width: 768px) 112vw, 108vw'
-          placeholder='blur'
-          priority
-        />
-      </ParallaxLayer>
-
       <Hero ref={heroRef}>
+        <ParallaxLayer ref={parallaxLayerRef}>
+          <StyledImage
+            src={bacgroundImageThree}
+            alt=''
+            fill
+            quality={60}
+            sizes='108vw'
+            placeholder='blur'
+            priority
+          />
+        </ParallaxLayer>
         <HeroShade />
-        <HeroGlow />
 
         <HeroContent>
-          <Eyebrow>B R A S I K A</Eyebrow>
-          <Title>Ainavas, kas izskatas dabiski un kalpo ilgi</Title>
-          <Lead>
-            Projektejam, veidojam un kopjam teritorijas ar skaidru planu, tiru
-            izpildi un minimalu troksni klienta ikdiena.
-          </Lead>
-          <HeroActions>
-            <SquareButton destination='services' name='Pakalpojumi' isInverted />
-            <SquareButton destination='projects' name='Projekti' isInverted />
-          </HeroActions>
+          <Eyebrow>Brasika · ainavu darbi</Eyebrow>
+          <Title>Ainavas, kas izskatās dabiski un kalpo ilgi</Title>
+          <HeroFooter>
+            <Lead>
+              Projektējam, veidojam un kopjam teritorijas ar skaidru plānu,
+              tīru izpildi un minimālu troksni klienta ikdienā.
+            </Lead>
+            <HeroActions>
+              <ActionLink href='/projects' $variant='light'>
+                Skatīt projektus
+              </ActionLink>
+              <TextLink href='/services' $inverse>
+                Pakalpojumi
+              </TextLink>
+            </HeroActions>
+          </HeroFooter>
         </HeroContent>
 
-        <ScrollHint $visible={isScrollHintVisible}>ritiniet uz leju</ScrollHint>
+        <ScrollHint $visible={isScrollHintVisible} aria-hidden='true' />
       </Hero>
 
-      <Panels>
-        <Panel>
-          <PanelTitle>no idejas lidz gatavam darbam</PanelTitle>
-          <PanelText>
-            No pirmas apskates lidz pabeigtam projektam strada viena komanda.
-            Tu redzi skaidru gaitu, terminu un rezultatu bez liekas
-            improvizacijas.
-          </PanelText>
-          <SquareButton destination='services' name='Pakalpojumi' />
-        </Panel>
-
-        <Panel $accent>
-          <PanelTitle>darbi, kurus vari apskatit</PanelTitle>
-          <PanelText>
-            Realizeti pagalmi, celi un apzalumosanas risinajumi ar dazadu
-            merogu un raksturu. Skaties projektus un atrodi sev atbilstosu
-            virzienu.
-          </PanelText>
-          <SquareButton destination='projects' name='Projekti' isInverted />
-        </Panel>
-      </Panels>
+      {children}
     </Page>
   );
 };
@@ -185,8 +171,7 @@ const Page = styled.main`
   position: relative;
   width: 100%;
   margin-top: calc(${theme.layout.nav.heightDesktop} * -1);
-  background: ${theme.gradients.homePage};
-  overflow: clip;
+  background: ${theme.gradients.page};
 
   ${media.down('md')`
     margin-top: calc(${theme.layout.nav.heightMobile} * -1);
@@ -195,32 +180,27 @@ const Page = styled.main`
 
 const Hero = styled.section`
   position: relative;
-  z-index: 1;
-  min-height: 122svh;
+  min-height: 100svh;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 ${theme.spacing.md} calc(6rem + env(safe-area-inset-bottom));
+  align-items: flex-end;
+  overflow: clip;
+  background: ${theme.palette.pine950};
+  padding: calc(${theme.layout.nav.heightDesktop} + 4rem) 0
+    calc(4.5rem + env(safe-area-inset-bottom));
 
   ${media.down('md')`
-    min-height: 112svh;
-    padding: 0 ${theme.spacing.md} calc(3.4rem + env(safe-area-inset-bottom));
+    min-height: 92svh;
+    padding: calc(${theme.layout.nav.heightMobile} + 3rem) 0
+      calc(3.5rem + env(safe-area-inset-bottom));
   `}
 `;
 
 const ParallaxLayer = styled.div`
   position: absolute;
-  inset: -6%;
+  inset: -8% 0;
   transform: translate3d(0, 0, 0) scale(1.03);
-  z-index: 0;
-  will-change: transform, opacity;
-  transition: opacity ${theme.motion.normal} linear;
-  filter: saturate(0.95) contrast(1.1);
+  will-change: transform;
   pointer-events: none;
-
-  ${media.down('md')`
-    inset: -4%;
-  `}
 `;
 
 const StyledImage = styled(Image)`
@@ -234,128 +214,80 @@ const HeroShade = styled.div`
   pointer-events: none;
 `;
 
-const HeroGlow = styled.div`
-  position: absolute;
-  top: 18%;
-  left: 50%;
-  width: min(72rem, 88vw);
-  height: min(32rem, 56vw);
-  transform: translateX(-50%);
-  background: ${theme.gradients.heroGlow};
-  pointer-events: none;
-`;
-
 const HeroContent = styled.div`
   position: relative;
-  width: min(58rem, 92vw);
+  z-index: 1;
+  width: min(${theme.layout.container.wide}, ${theme.layout.container.compactViewport});
+  margin: 0 auto;
   color: ${theme.colors.white};
-  text-align: center;
-  z-index: 2;
-  padding: 2.5rem 1.75rem;
-  margin-bottom: clamp(0.75rem, 2.4vh, 2rem);
-  border: 1px solid ${theme.colors.lineOnDarkSoft};
-  border-radius: ${theme.radii.lg};
-  background: ${theme.gradients.heroPanel};
-  backdrop-filter: blur(6px);
-  box-shadow: ${theme.shadows.heroPanel};
-
-  ${media.down('md')`
-    padding: 1.6rem 1.1rem;
-  `}
 `;
 
 const Eyebrow = styled.p`
-  letter-spacing: 0.18rem;
   text-transform: uppercase;
+  letter-spacing: ${theme.typography.eyebrowTracking};
   font-size: ${theme.typography.label};
-  margin-bottom: 0.85rem;
-  opacity: 0.9;
-`;
-
-const Title = styled(DisplayTitle)`
-  text-transform: uppercase;
-  font-weight: ${theme.fontWeights.superBold};
-  color: ${theme.colors.white};
+  font-weight: ${theme.fontWeights.bold};
+  color: ${theme.colors.textInverseSoft};
   margin-bottom: 1.25rem;
 `;
 
+const Title = styled(DisplayTitle)`
+  max-width: 14ch;
+  font-size: clamp(2.6rem, 7vw, 6rem);
+  line-height: 1.02;
+  color: ${theme.colors.white};
+  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.18);
+`;
+
+const HeroFooter = styled.div`
+  margin-top: 2.5rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid ${theme.colors.lineOnDarkSoft};
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+
+  ${media.down('md')`
+    flex-direction: column;
+    align-items: flex-start;
+    margin-top: 1.75rem;
+    padding-top: 1.25rem;
+  `}
+`;
+
 const Lead = styled(LeadText)`
-  max-width: 42rem;
-  margin: 0 auto;
-  font-size: clamp(1rem, 1.6vw, 1.28rem);
+  max-width: 38rem;
   color: ${theme.colors.textInverse};
 `;
 
 const HeroActions = styled.div`
-  margin-top: 1.65rem;
+  flex-shrink: 0;
   display: flex;
-  justify-content: center;
-  gap: 1rem;
-  flex-wrap: wrap;
-`;
-
-const ScrollHint = styled.p<{ $visible: boolean }>`
-  position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: calc(${theme.spacing.sm} + env(safe-area-inset-bottom));
-  color: ${theme.colors.textInverseSoft};
-  text-transform: uppercase;
-  letter-spacing: 0.18rem;
-  font-size: 0.66rem;
-  z-index: ${theme.zIndex.overlay};
-  pointer-events: none;
-  opacity: ${({ $visible }) => ($visible ? 1 : 0)};
-  transition: opacity ${theme.motion.normal} ${theme.motion.easing};
-`;
-
-const Panels = styled.section`
-  width: min(${theme.layout.container.wide}, ${theme.layout.container.compactViewport});
-  margin: 2.6rem auto 3.2rem;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  align-items: center;
   gap: 1.75rem;
-  position: relative;
-  z-index: 1;
+`;
+
+const drift = keyframes`
+  0% { transform: scaleY(0); transform-origin: top; }
+  45% { transform: scaleY(1); transform-origin: top; }
+  55% { transform: scaleY(1); transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
+`;
+
+const ScrollHint = styled.span<{ $visible: boolean }>`
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 1px;
+  height: 3rem;
+  background: ${theme.colors.lineOnDarkStrong};
+  opacity: ${({ $visible }) => ($visible ? 1 : 0)};
+  transition: opacity ${theme.motion.slow} ${theme.motion.easing};
+  animation: ${drift} 2.4s ${theme.motion.easingEmphasized} infinite;
+  pointer-events: none;
 
   ${media.down('md')`
-    margin: 1.8rem auto 2.4rem;
-    grid-template-columns: 1fr;
+    display: none;
   `}
-`;
-
-const Panel = styled.article<{ $accent?: boolean }>`
-  min-height: 19rem;
-  padding: 2.6rem;
-  display: flex;
-  flex-direction: column;
-  align-items: start;
-  justify-content: space-between;
-  border: 1px solid
-    ${({ $accent }) => ($accent ? theme.colors.lineOnDarkSoft : theme.colors.lineSoft)};
-  border-radius: ${theme.radii.xl};
-  background: ${({ $accent }) =>
-    $accent ? theme.gradients.panelDark : theme.gradients.panelLight};
-  color: ${({ $accent }) => ($accent ? theme.colors.white : theme.colors.title)};
-  box-shadow: ${({ $accent }) =>
-    $accent ? theme.shadows.darkStrong : theme.shadows.darkSoft};
-
-  ${media.down('md')`
-    min-height: 15rem;
-    padding: 1.9rem;
-  `}
-`;
-
-const PanelTitle = styled.h2`
-  letter-spacing: 0.06rem;
-  font-size: clamp(1.2rem, 2vw, 1.72rem);
-  font-weight: ${theme.fontWeights.bold};
-  color: inherit;
-  margin-bottom: 1.1rem;
-`;
-
-const PanelText = styled.p`
-  max-width: 42ch;
-  line-height: 1.6;
-  margin-bottom: 2rem;
 `;

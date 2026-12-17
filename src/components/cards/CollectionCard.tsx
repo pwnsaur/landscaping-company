@@ -67,19 +67,6 @@ const Card = styled.div`
   display: flex;
   width: 100%;
   height: 100%;
-  border: 1px solid ${theme.semantic.border.subtle};
-  border-radius: ${theme.radii.lg};
-  overflow: hidden;
-  background: ${theme.gradients.panelLight};
-  box-shadow: ${theme.shadows.medium};
-  transition:
-    transform ${theme.motion.normal} ${theme.motion.easing},
-    box-shadow ${theme.motion.normal} ${theme.motion.easing};
-
-  &:hover {
-    transform: translateY(-4px);
-    box-shadow: ${theme.shadows.strong};
-  }
 `;
 
 const StyledLink = styled(Link).attrs({
@@ -91,26 +78,36 @@ const StyledLink = styled(Link).attrs({
   width: 100%;
   height: 100%;
   color: inherit;
+  border-radius: ${theme.radii.lg};
+
+  &:focus-visible {
+    outline: 2px solid ${theme.colors.darkGreen};
+    outline-offset: 4px;
+  }
 `;
 
 const Media = styled.div`
   position: relative;
   width: 100%;
-  min-height: 14rem;
+  aspect-ratio: 4 / 3;
+  border-radius: ${theme.radii.lg};
   overflow: hidden;
-
-  ${media.down('md')`
-    min-height: 12rem;
-  `}
+  background: ${theme.palette.linen300};
 `;
 
 const MediaPlaceholder = styled.div`
-  min-height: 14rem;
+  aspect-ratio: 4 / 3;
+  border-radius: ${theme.radii.lg};
   background: ${theme.gradients.placeholder};
 `;
 
 const StyledImage = styled(Image)`
   object-fit: cover;
+  transition: transform 0.7s ${theme.motion.easingEmphasized};
+
+  ${StyledLink}:hover & {
+    transform: scale(1.04);
+  }
 `;
 
 const Description = styled.div`
@@ -118,22 +115,26 @@ const Description = styled.div`
   flex-direction: column;
   align-items: flex-start;
   flex: 1;
-  min-height: 13rem;
-  gap: 1rem;
-  padding: 1.9rem 1.65rem 2rem;
+  gap: 0.6rem;
+  padding: 1.25rem 0.25rem 0;
+
+  ${media.down('md')`
+    padding-top: 1rem;
+  `}
 `;
 
 const Meta = styled.p`
   text-transform: uppercase;
-  letter-spacing: 0.14rem;
-  font-size: 0.72rem;
-  color: ${theme.semantic.text.subtle};
+  letter-spacing: ${theme.typography.eyebrowTracking};
+  font-size: ${theme.typography.label};
+  font-weight: ${theme.fontWeights.bold};
+  color: ${theme.colors.accentStrong};
 `;
 
 const Title = styled.h2`
   line-height: ${theme.typography.lineHeightHeading};
-  font-size: clamp(1.3rem, 1.8vw, 1.9rem);
-  font-weight: ${theme.fontWeights.bold};
+  font-size: clamp(1.35rem, 1.9vw, 1.7rem);
+  font-weight: ${theme.fontWeights.medium};
   color: ${theme.colors.title};
   display: -webkit-box;
   overflow: hidden;
@@ -144,19 +145,28 @@ const Title = styled.h2`
 const Excerpt = styled.p`
   flex: 1;
   line-height: ${theme.typography.lineHeightBody};
-  color: ${theme.semantic.text.primary};
+  color: ${theme.semantic.text.muted};
   display: -webkit-box;
   overflow: hidden;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 `;
 
 const Action = styled.span`
-  margin-top: auto;
-  padding-top: 1.15rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08rem;
-  font-size: 0.82rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.4rem;
+  font-size: 0.92rem;
   font-weight: ${theme.fontWeights.bold};
   color: ${theme.colors.darkGreen};
+  transition: gap ${theme.motion.normal} ${theme.motion.easing};
+
+  &::after {
+    content: '→';
+  }
+
+  ${StyledLink}:hover & {
+    gap: 0.75rem;
+  }
 `;

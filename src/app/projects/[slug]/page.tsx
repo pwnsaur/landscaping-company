@@ -52,20 +52,20 @@ const ProjectPage = async ({ params }: Props) => {
   const relatedProjects = projects
     .filter((item) => item.fields.slug !== slug)
     .slice(0, 3);
-  const projectDate = date ? new Date(date).toLocaleDateString('en-GB') : null;
+  const projectDate = date ? new Date(date).toLocaleDateString('lv-LV', { year: 'numeric', month: 'long' }) : null;
 
   const sections: { title: string; content: ReactNode }[] = [];
 
   if (projectImages.length > 0) {
     sections.push({
-      title: 'Projektu galerija',
+      title: 'Galerija',
       content: <ImageContainer images={projectImages} />,
     });
   }
 
   if (relatedProjects.length > 0) {
     sections.push({
-      title: 'Saistītie projekti',
+      title: 'Citi projekti',
       content: (
         <CardGrid>
           {relatedProjects.map((relatedProject) => (
@@ -83,7 +83,7 @@ const ProjectPage = async ({ params }: Props) => {
   return (
     <DetailPageTemplate
       backHref='/projects'
-      backLabel='Atpakaļ uz projektiem'
+      backLabel='Visi projekti'
       title={title}
       lead={excerpt}
       meta={projectDate || undefined}

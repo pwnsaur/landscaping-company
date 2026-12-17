@@ -2,34 +2,7 @@
 
 exports[`Layout component matches the snapshot 1`] = `
 <DocumentFragment>
-  .c27 {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-transform: uppercase;
-  font-weight: 600;
-  border: 1px solid;
-  border-radius: 999px;
-  transition: transform 0.2s ease,box-shadow 0.2s ease,background-color 0.2s ease,color 0.2s ease,border-color 0.2s ease;
-  padding: 0.75rem 1.2rem;
-  font-size: 0.84rem;
-  letter-spacing: 0.07rem;
-  background: transparent;
-  border-color: rgba(255, 255, 255, 0.6);
-  color: #fff;
-}
-
-.c27:hover {
-  background: #fff;
-  color: #2b5437;
-}
-
-.c27:focus-visible {
-  outline: 2px solid rgba(43, 84, 55, 0.22);
-  outline-offset: 2px;
-}
-
-.c16 {
+  .c16 {
   width: 100%;
   max-width: min(75rem, 96vw);
   margin-inline: auto;
@@ -41,100 +14,65 @@ exports[`Layout component matches the snapshot 1`] = `
   align-items: center;
   width: 100%;
   margin: 0;
-  padding-top: 2rem;
-  background: radial-gradient(circle at 10% 0%, rgba(255, 255, 255, 0.08), transparent 32%),linear-gradient(160deg, #1d3d29 0%, #142d1f 100%);
+  padding-top: 4rem;
+  background: linear-gradient(160deg, #1b3a26 0%, #132b1e 100%);
   z-index: 6;
 }
 
 .c17 {
-  display: grid;
-  grid-template-columns: minmax(0,1.1fr) minmax(0,0.85fr) minmax(0,1fr);
-  gap: 1rem;
-  padding-bottom: 2rem;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 2.5rem;
+  padding-bottom: 3.5rem;
 }
 
 .c18 {
-  padding-right: 1rem;
+  font-family: 'Newsreader Variable',Georgia,serif;
+  font-size: 2rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: #fff;
 }
 
 .c19 {
-  text-transform: uppercase;
-  letter-spacing: 0.12rem;
-  font-size: clamp(1.15rem, 2.4vw, 1.75rem);
-  color: #fff;
+  margin-top: 0.75rem;
+  max-width: 34ch;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.86);
 }
 
 .c20 {
-  margin-top: 0.75rem;
-  max-width: 40ch;
-  line-height: 1.7;
-  color: rgba(255, 255, 255, 0.88);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  padding-top: 0.75rem;
 }
 
 .c21 {
-  display: grid;
-  align-content: start;
-  gap: 0.25rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.94);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color 0.2s ease;
+}
+
+.c21:hover {
+  text-decoration-color: rgba(255, 255, 255, 0.6);
 }
 
 .c22 {
-  text-transform: uppercase;
-  letter-spacing: 0.12rem;
-  font-size: 0.74rem;
-  color: rgba(255, 255, 255, 0.9);
-  margin-bottom: 0.25rem;
+  width: 100%;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 1.25rem 1rem 1.5rem;
 }
 
 .c23 {
-  width: fit-content;
-  text-transform: uppercase;
-  letter-spacing: 0.06rem;
-  font-size: 0.82rem;
-  color: rgba(255, 255, 255, 0.94);
-  border-bottom: 1px solid transparent;
-  transition: color 0.2s ease,border-color 0.2s ease;
-}
-
-.c23:hover {
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.6);
-}
-
-.c24 {
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 0.85rem;
-  background: rgba(12, 25, 18, 0.3);
-  padding: 1.5rem 1rem;
-}
-
-.c25 {
-  text-transform: uppercase;
-  letter-spacing: 0.06rem;
-  font-size: 1rem;
-  color: #fff;
-}
-
-.c26 {
-  margin-top: 0.5rem;
-  line-height: 1.65;
-  color: rgba(255, 255, 255, 0.88);
-}
-
-.c28 {
-  margin-top: 0.75rem;
-}
-
-.c29 {
   width: 100%;
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
-  padding: 0.75rem 1rem 1rem;
-}
-
-.c30 {
-  width: 100%;
-  color: rgba(255, 255, 255, 0.78);
-  font-size: 0.82rem;
-  letter-spacing: 0.03rem;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.85rem;
 }
 
 .c10 {
@@ -163,16 +101,16 @@ exports[`Layout component matches the snapshot 1`] = `
   min-height: 2.35rem;
   padding: 0.5rem 0.75rem;
   white-space: nowrap;
-  border-radius: 0.25rem;
+  border-radius: 999px;
   border: 1px solid rgba(43, 84, 55, 0.22);
-  background: rgba(43, 84, 55, 0.09);
+  background: rgba(43, 84, 55, 0.1);
   transition: color 0.2s ease,background-color 0.2s ease,border-color 0.2s ease,transform 0.2s ease;
 }
 
 .c12:hover {
   color: #2b5437;
   border-color: rgba(43, 84, 55, 0.22);
-  background: rgba(43, 84, 55, 0.08);
+  background: rgba(43, 84, 55, 0.07);
   transform: translateY(-1px);
 }
 
@@ -188,12 +126,12 @@ exports[`Layout component matches the snapshot 1`] = `
   width: auto;
   font-size: 0.92rem;
   letter-spacing: 0.04rem;
-  color: #1f271d;
+  color: #1b241d;
   text-transform: uppercase;
   min-height: 2.35rem;
   padding: 0.5rem 0.75rem;
   white-space: nowrap;
-  border-radius: 0.25rem;
+  border-radius: 999px;
   border: 1px solid transparent;
   background: transparent;
   transition: color 0.2s ease,background-color 0.2s ease,border-color 0.2s ease,transform 0.2s ease;
@@ -202,7 +140,7 @@ exports[`Layout component matches the snapshot 1`] = `
 .c13:hover {
   color: #2b5437;
   border-color: rgba(43, 84, 55, 0.22);
-  background: rgba(43, 84, 55, 0.08);
+  background: rgba(43, 84, 55, 0.07);
   transform: translateY(-1px);
 }
 
@@ -227,7 +165,7 @@ exports[`Layout component matches the snapshot 1`] = `
   justify-content: center;
   padding: 0;
   border: 1px solid rgba(43, 84, 55, 0.22);
-  background: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.55);
   border-radius: 0.25rem;
   transform: rotate(0deg);
   transition: transform 0.3s cubic-bezier(0.2, 0, 0, 1);
@@ -246,7 +184,7 @@ exports[`Layout component matches the snapshot 1`] = `
   position: absolute;
   height: 2px;
   width: 1.3rem;
-  background: #1a1a1a;
+  background: #1b221c;
   border-radius: 0.25rem;
   opacity: 1;
   transform: rotate(0deg);
@@ -272,9 +210,9 @@ exports[`Layout component matches the snapshot 1`] = `
   justify-content: center;
   align-items: center;
   width: 100%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(249, 249, 246, 0.94) 100%);
+  background: linear-gradient(180deg, rgba(252, 251, 247, 0.96) 0%, rgba(248, 245, 238, 0.94) 100%);
   backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(57, 65, 47, 0.10);
+  border-bottom: 1px solid rgba(57, 55, 40, 0.12);
   z-index: 6;
   position: sticky;
   top: 0;
@@ -316,8 +254,8 @@ exports[`Layout component matches the snapshot 1`] = `
 
 .c8 {
   font-size: 0.74rem;
-  letter-spacing: 0.16rem;
-  color: #4d5846;
+  letter-spacing: 0.5em;
+  color: #4f5848;
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -329,7 +267,7 @@ exports[`Layout component matches the snapshot 1`] = `
   width: 100%;
   align-items: center;
   justify-content: flex-start;
-  background-color: #f3f3ef;
+  background-color: #f2eee5;
 }
 
 .c14 {
@@ -339,9 +277,16 @@ exports[`Layout component matches the snapshot 1`] = `
   justify-content: center;
 }
 
-@media (max-width:980px) {
+@media (max-width:768px) {
+  .c15 {
+    padding-top: 3rem;
+  }
+}
+
+@media (max-width:768px) {
   .c17 {
-    grid-template-columns: 1fr;
+    flex-direction: column;
+    padding-bottom: 2.5rem;
   }
 }
 
@@ -405,7 +350,7 @@ exports[`Layout component matches the snapshot 1`] = `
             <span
               class="c8"
             >
-              B R A S I K A
+              Brasika
             </span>
           </a>
         </div>
@@ -484,83 +429,59 @@ exports[`Layout component matches the snapshot 1`] = `
         class="c16 c17"
       >
         <section
-          class="c18"
+          class=""
         >
-          <h2
-            class="c19"
+          <p
+            class="c18"
           >
             Brasika
-          </h2>
+          </p>
           <p
-            class="c20"
+            class="c19"
           >
-            Ainavu darbi, kur funkcionalitate un estetika strada kopa ilgtermina.
+            Ainavu darbi, kur funkcionalitāte un estētika strādā kopā ilgtermiņā.
           </p>
         </section>
         <nav
-          class="c21"
+          aria-label="Kājene"
+          class="c20"
         >
-          <p
-            class="c22"
-          >
-            Lapas
-          </p>
           <a
-            class="c23"
+            class="c21"
             href="/services"
           >
             Pakalpojumi
           </a>
           <a
-            class="c23"
+            class="c21"
             href="/projects"
           >
             Projekti
           </a>
           <a
-            class="c23"
+            class="c21"
             href="/about"
           >
             Par mums
           </a>
           <a
-            class="c23"
+            class="c21"
             href="/contacts"
           >
             Kontakti
           </a>
         </nav>
-        <section
-          class="c24"
-        >
-          <h3
-            class="c25"
-          >
-            Sac savu projektu
-          </h3>
-          <p
-            class="0 c26"
-          >
-            Uzraksti mums, un sakartosim nakamo soli tavai teritorijai.
-          </p>
-          <a
-            class="1 c27 c28"
-            href="/contacts"
-          >
-            Sazinaties
-          </a>
-        </section>
       </section>
       <div
-        class="2 c29"
+        class="c22"
       >
         <section
           class="c16"
         >
           <p
-            class="4 c30"
+            class="c23"
           >
-            Copyright 2026 Brasika
+            © 2026 Brasika
           </p>
         </section>
       </div>

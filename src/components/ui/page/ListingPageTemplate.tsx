@@ -1,24 +1,16 @@
 import type { ReactNode } from 'react';
 import styled from 'styled-components';
 
-import { ActionLink } from '@/components/ui/actions/primitives';
 import {
   CardGrid,
   CenteredPanel,
   ContentContainer,
-  DarkCtaPanel,
   PageShell,
   SectionStack,
 } from '@/components/ui/layout/primitives';
-import {
-  Eyebrow,
-  PageHeader,
-  PageLead,
-  PageTitle,
-  SectionText,
-  SectionTitle,
-} from '@/components/ui/typography/primitives';
-import { theme } from '@/styles/theme';
+import Reveal from '@/components/ui/motion/Reveal';
+import ClosingCta from '@/components/ui/page/ClosingCta';
+import PageIntro from '@/components/ui/page/PageIntro';
 
 type CtaConfig = {
   title: string;
@@ -48,18 +40,18 @@ const ListingPageTemplate = <T,>({
 }: ListingPageTemplateProps<T>) => {
   return (
     <PageShell $surface='page' $variant='listing'>
-      <TemplateStack $gap='4rem'>
-        <ContentContainer $size='content' $viewport='compact'>
-          <HeaderBlock>
-            <Eyebrow>{eyebrow}</Eyebrow>
-            <PageTitle>{title}</PageTitle>
-            <PageLead>{lead}</PageLead>
-          </HeaderBlock>
+      <TemplateStack $gap='4.5rem'>
+        <ContentContainer $size='wide'>
+          <PageIntro eyebrow={eyebrow} title={title} lead={lead} />
         </ContentContainer>
 
         {items.length > 0 ? (
           <ContentContainer $size='wide'>
-            <CardGrid>{items.map(renderItem)}</CardGrid>
+            <CardGrid>
+              {items.map((item, index) => (
+                <Reveal key={index}>{renderItem(item, index)}</Reveal>
+              ))}
+            </CardGrid>
           </ContentContainer>
         ) : (
           <ContentContainer $size='narrow'>
@@ -67,15 +59,9 @@ const ListingPageTemplate = <T,>({
           </ContentContainer>
         )}
 
-        <CtaContainer $size='wide'>
-          <DarkCtaPanel>
-            <CtaTitle>{cta.title}</CtaTitle>
-            <CtaText>{cta.text}</CtaText>
-            <CtaLink href={cta.href} $variant='inverse'>
-              {cta.label}
-            </CtaLink>
-          </DarkCtaPanel>
-        </CtaContainer>
+        <CtaSpacer>
+          <ClosingCta {...cta} />
+        </CtaSpacer>
       </TemplateStack>
     </PageShell>
   );
@@ -83,28 +69,10 @@ const ListingPageTemplate = <T,>({
 
 export default ListingPageTemplate;
 
-const HeaderBlock = styled(PageHeader)`
-  margin-bottom: 0;
-`;
-
 const TemplateStack = styled(SectionStack)`
   width: 100%;
 `;
 
-const CtaContainer = styled(ContentContainer)`
-  margin-top: 3.25rem;
-`;
-
-const CtaTitle = styled(SectionTitle)`
-  color: ${theme.semantic.text.onAccent};
-`;
-
-const CtaText = styled(SectionText)`
-  margin: ${theme.layout.rhythm.tight} auto ${theme.layout.rhythm.related};
-  max-width: 44ch;
-  color: ${theme.colors.textInverseSoft};
-`;
-
-const CtaLink = styled(ActionLink)`
-  min-width: 10.5rem;
+const CtaSpacer = styled.div`
+  margin-top: 3.5rem;
 `;

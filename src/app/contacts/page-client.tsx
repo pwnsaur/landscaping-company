@@ -3,20 +3,23 @@
 import { GoogleReCaptchaProvider } from 'react-google-recaptcha-v3';
 import styled from 'styled-components';
 
-import { ActionLink } from '@/components/ui/actions/primitives';
 import { ContentContainer, PageShell } from '@/components/ui/layout/primitives';
+import PageIntro from '@/components/ui/page/PageIntro';
 import { SoftPanel } from '@/components/ui/surfaces/primitives';
 import {
   BodyText,
   Eyebrow,
-  PageHeader,
-  PageLead,
-  PageTitle,
   SectionTitle as SharedSectionTitle,
 } from '@/components/ui/typography/primitives';
 import { media } from '@/styles/media';
 import { theme } from '@/styles/theme';
 import ContactForm from '@components/contactForm/ContactForm';
+
+const STEPS = [
+  'Saņemam pieprasījumu un iepazīstam situāciju.',
+  'Sazināmies ar ieteikto risinājuma virzienu un darbu secību.',
+  'Vienojamies par nākamo soli: konsultāciju vai projekta sākumu.',
+];
 
 type ContactsPageClientProps = {
   recaptchaKey?: string;
@@ -26,53 +29,32 @@ const ContactsPageClient = ({ recaptchaKey }: ContactsPageClientProps) => {
   return (
     <PageShell $surface='page'>
       <ContentContainer $size='wide'>
-        <Hero>
-          <Eyebrow>Kontakti</Eyebrow>
-          <PageTitle>Pastasti par teritoriju un mes ieteiksim nakamos solus</PageTitle>
-          <PageLead>
-            Aizpildi formu ar situacijas aprakstu. Jo konkretaks ievads, jo
-            atrak varam sagatavot precizu ieteikumu.
-          </PageLead>
-        </Hero>
+        <PageIntro
+          eyebrow='Kontakti'
+          title='Pastāsti par teritoriju, un mēs ieteiksim nākamos soļus'
+          lead='Aizpildi formu ar situācijas aprakstu. Jo konkrētāks ievads, jo ātrāk varam sagatavot precīzu ieteikumu.'
+        />
       </ContentContainer>
 
       <ContentContainer $size='wide'>
         <ContentGrid>
-          <InfoPanel>
-            <InfoTitle>Ka notiek sadarbiba</InfoTitle>
+          <InfoColumn>
+            <Eyebrow>Kā notiek sadarbība</Eyebrow>
             <InfoList>
-              <InfoItem>
-                <ItemStep>01</ItemStep>
-                <ItemText>Saņemam pieprasījumu un iepazīstam situāciju.</ItemText>
-              </InfoItem>
-              <InfoItem>
-                <ItemStep>02</ItemStep>
-                <ItemText>
-                  Sazināmies ar ieteikto risinājuma virzienu un darbu secību.
-                </ItemText>
-              </InfoItem>
-              <InfoItem>
-                <ItemStep>03</ItemStep>
-                <ItemText>
-                  Vienojamies par nākamo soli: konsultāciju vai projekta sākumu.
-                </ItemText>
-              </InfoItem>
+              {STEPS.map((step, index) => (
+                <InfoItem key={step}>
+                  <ItemStep>{String(index + 1).padStart(2, '0')}</ItemStep>
+                  <ItemText>{step}</ItemText>
+                </InfoItem>
+              ))}
             </InfoList>
-            <InfoLinks>
-              <ActionLink href='/services' $variant='outline' $size='sm'>
-                Skatit pakalpojumus
-              </ActionLink>
-              <ActionLink href='/projects' $variant='outline' $size='sm'>
-                Skatit projektus
-              </ActionLink>
-            </InfoLinks>
-          </InfoPanel>
+          </InfoColumn>
 
           <FormPanel>
-            <FormTitle>Nosuti zinojumu</FormTitle>
+            <FormTitle>Nosūti ziņojumu</FormTitle>
             <FormIntro>
-              Atbildam iespejami atri darba laika. Forma izmanto reCAPTCHA
-              aizsardzibu pret spamu.
+              Atbildam iespējami ātri darba laikā. Forma izmanto reCAPTCHA
+              aizsardzību pret spamu.
             </FormIntro>
             {recaptchaKey ? (
               <GoogleReCaptchaProvider
@@ -97,84 +79,54 @@ const ContactsPageClient = ({ recaptchaKey }: ContactsPageClientProps) => {
 
 export default ContactsPageClient;
 
-const Hero = styled(PageHeader)`
-  margin-bottom: 3.5rem;
-`;
-
 const ContentGrid = styled.section`
+  margin-top: 4rem;
   display: grid;
-  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
-  align-items: stretch;
-  gap: 1.75rem;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: 4rem;
 
   ${media.down('lg')`
     grid-template-columns: 1fr;
+    gap: 2.5rem;
+    margin-top: 3rem;
   `}
 `;
 
-const InfoPanel = styled(SoftPanel)`
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  padding: 2.3rem 2rem;
-
-  ${media.down('md')`
-    padding: 1.65rem 1.4rem;
-  `}
+const InfoColumn = styled.div`
+  padding-top: 0.5rem;
 `;
 
-const InfoTitle = styled(SharedSectionTitle)``;
-
-const InfoList = styled.ul`
+const InfoList = styled.ol`
+  list-style: none;
   display: grid;
-  gap: 1.3rem;
-  margin-top: 1.15rem;
+  margin-top: 1rem;
 `;
 
 const InfoItem = styled.li`
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.85rem;
-  align-items: start;
+  grid-template-columns: 3rem 1fr;
+  gap: 1rem;
+  align-items: baseline;
+  padding: 1.4rem 0;
+  border-bottom: 1px solid ${theme.semantic.border.subtle};
 `;
 
 const ItemStep = styled.span`
-  min-width: 2.15rem;
-  min-height: 2.15rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  border: 1px solid ${theme.colors.lineStrong};
-  border-radius: ${theme.radii.full};
-  font-size: ${theme.typography.label};
-  color: ${theme.colors.darkGreen};
+  font-family: ${theme.fonts.display};
+  font-size: 1.6rem;
+  color: ${theme.colors.accent};
 `;
 
 const ItemText = styled(BodyText)`
+  font-size: 1.05rem;
   line-height: 1.6;
 `;
 
-const InfoLinks = styled.div`
-  margin-top: 1.8rem;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.1rem;
-
-  ${media.down('sm')`
-    grid-template-columns: 1fr;
-  `}
-
-  a {
-    width: 100%;
-  }
-`;
-
 const FormPanel = styled(SoftPanel)`
-  height: 100%;
   display: flex;
   flex-direction: column;
-  padding: 2.3rem 2rem;
+  padding: 2.5rem;
 
   ${media.down('md')`
     padding: 1.65rem 1.4rem;
