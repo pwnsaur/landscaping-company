@@ -8,7 +8,6 @@ import ImageContainer from '@/components/ImageContainer';
 import DetailPageTemplate from '@/components/page/DetailPageTemplate';
 import type { Fact } from '@/components/page/FactList';
 import ProjectCard from '@/components/ProjectCard';
-import BeforeAfter from '@/components/projects/BeforeAfter';
 import JsonLd from '@/components/seo/JsonLd';
 import TestimonialQuote from '@/components/testimonials/TestimonialQuote';
 import { Grid, Inline, TextLink } from '@/design-system';
@@ -74,13 +73,10 @@ const ProjectPage = async ({ params }: Props) => {
     notFound();
   }
 
-  const { content, coverImage, title, images, excerpt, date, category, beforeImage, afterImage } =
-    project.fields;
+  const { content, coverImage, title, images, excerpt, date, category } = project.fields;
   const contentDocument = content as Document;
   const coverImageData = getAssetImageData(coverImage);
   const projectImages = getResolvedAssets(images);
-  const before = getAssetImageData(beforeImage);
-  const after = getAssetImageData(afterImage);
   const services = getProjectServices(project);
   const [testimonial] = getTestimonialsForProject(project.sys.id, testimonials);
   const related = getRelatedProjects(project, projects);
@@ -116,22 +112,10 @@ const ProjectPage = async ({ params }: Props) => {
 
   const sections: { title: string; content: ReactNode }[] = [];
 
-  if (before && after) {
-    sections.push({
-      title: 'Pirms un pēc',
-      content: (
-        <BeforeAfter
-          before={{ src: before.src, alt: `${title} — pirms darbiem` }}
-          after={{ src: after.src, alt: `${title} — pēc darbiem` }}
-        />
-      ),
-    });
-  }
-
   if (projectImages.length > 0) {
     sections.push({
       title: 'Galerija',
-      content: <ImageContainer images={projectImages} />,
+      content: <ImageContainer images={projectImages} label={title} />,
     });
   }
 

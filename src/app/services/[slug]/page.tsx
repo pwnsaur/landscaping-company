@@ -74,6 +74,19 @@ const ServicePage = async ({ params }: Props) => {
 
   const sections: { title: string; content: ReactNode }[] = [];
 
+  if (relatedServices.length > 0) {
+    sections.push({
+      title: 'Citi pakalpojumi',
+      content: (
+        <Grid>
+          {relatedServices.map((relatedService) => (
+            <ServiceCard key={relatedService.sys.id} service={relatedService} priority={false} />
+          ))}
+        </Grid>
+      ),
+    });
+  }
+
   if (serviceProjects.length > 0) {
     sections.push({
       title: 'Paveiktie darbi',
@@ -90,19 +103,6 @@ const ServicePage = async ({ params }: Props) => {
             </div>
           )}
         </Stack>
-      ),
-    });
-  }
-
-  if (relatedServices.length > 0) {
-    sections.push({
-      title: 'Citi pakalpojumi',
-      content: (
-        <Grid>
-          {relatedServices.map((relatedService) => (
-            <ServiceCard key={relatedService.sys.id} service={relatedService} priority={false} />
-          ))}
-        </Grid>
       ),
     });
   }

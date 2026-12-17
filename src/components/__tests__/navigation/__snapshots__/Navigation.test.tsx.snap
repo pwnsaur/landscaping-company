@@ -58,10 +58,10 @@ exports[`Navigation component matches the snapshot 1`] = `
   position: absolute;
   left: 50%;
   bottom: 0.8em;
-  width: 0.32em;
-  height: 0.32em;
+  width: 0.36em;
+  height: 0.36em;
   max-width: none;
-  translate: -0.07em 0;
+  translate: -0.29em 0;
   fill: var(--color-accent-default);
 }
 
@@ -263,7 +263,7 @@ exports[`Navigation component matches the snapshot 1`] = `
                   viewBox="0 0 24 24"
                 >
                   <path
-                    d="M3.5 20.5C3 11 9.5 3.5 20.5 3.5C21 13.5 13.5 21 3.5 20.5Z"
+                    d="M20.5 20.5C21 11 14.5 3.5 3.5 3.5C3 13.5 10.5 21 20.5 20.5Z"
                   />
                 </svg>
               </span>

@@ -8,8 +8,10 @@ import type { Entry, EntryFieldTypes, EntrySkeletonType } from 'contentful';
 /** Allowed `project.category` values, in display order. Same list as the Contentful validation. */
 export const PROJECT_CATEGORIES = [
   'Privātie dārzi',
+  'Terases un atpūtas zonas',
   'Segumi un celiņi',
   'Apstādījumi',
+  'Uzņēmumu teritorijas',
   'Publiskās teritorijas',
 ] as const;
 
@@ -25,9 +27,6 @@ export interface TypeProjectFields {
   images?: EntryFieldTypes.Array<EntryFieldTypes.AssetLink>;
   category?: EntryFieldTypes.Symbol<ProjectCategory>;
   services?: EntryFieldTypes.Array<EntryFieldTypes.EntryLink<TypeServiceSkeleton>>;
-  /** Before/after pair, ideally shot from the same spot. Both are needed for the slider. */
-  beforeImage?: EntryFieldTypes.AssetLink;
-  afterImage?: EntryFieldTypes.AssetLink;
 }
 
 export type TypeProjectSkeleton = EntrySkeletonType<TypeProjectFields, 'project'>;
@@ -39,6 +38,8 @@ export interface TypeServiceFields {
   description: EntryFieldTypes.RichText;
   excerpt?: EntryFieldTypes.Symbol;
   coverImage: EntryFieldTypes.AssetLink;
+  /** Position in the services list (1 = first). */
+  order?: EntryFieldTypes.Integer;
 }
 
 export type TypeServiceSkeleton = EntrySkeletonType<TypeServiceFields, 'service'>;
@@ -55,7 +56,7 @@ export interface TypeTestimonialFields {
 export type TypeTestimonialSkeleton = EntrySkeletonType<TypeTestimonialFields, 'testimonial'>;
 export type TypeTestimonial = Entry<TypeTestimonialSkeleton, undefined>;
 
-/** Single entry with the business's contact details. Empty fields are hidden on the site. */
+/** Single entry with the business's contact details and About photo. Empty fields are hidden on the site. */
 export interface TypeSiteSettingsFields {
   title: EntryFieldTypes.Symbol;
   phone?: EntryFieldTypes.Symbol;
@@ -65,6 +66,8 @@ export interface TypeSiteSettingsFields {
   hours?: EntryFieldTypes.Symbol;
   facebook?: EntryFieldTypes.Symbol;
   instagram?: EntryFieldTypes.Symbol;
+  /** Photo on the About page. */
+  aboutImage?: EntryFieldTypes.AssetLink;
 }
 
 export type TypeSiteSettingsSkeleton = EntrySkeletonType<TypeSiteSettingsFields, 'siteSettings'>;

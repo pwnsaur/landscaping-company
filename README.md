@@ -96,14 +96,15 @@ Space `d0htnyx1pfqm`, environment `master`, one locale (`en-US`; the copy itself
 
 | Type | Fields | Used for |
 |---|---|---|
-| `project` | `title`, `slug`, `content` (rich text), `excerpt`, `coverImage`, `date`, `images` (≤10), `category`, `services` (links to `service`, ≤6), `beforeImage`, `afterImage` | Listing with category filter, detail page with facts, before/after slider, gallery, quote, related projects |
-| `service` | `title`, `slug`, `description` (rich text), `excerpt`, `coverImage` | Listing and detail page; the detail page lists projects that link to it |
+| `project` | `title`, `slug`, `content` (rich text), `excerpt`, `coverImage`, `date`, `images` (≤10), `category`, `services` (links to `service`, ≤6) | Listing with category filter, detail page with facts, gallery, quote, related projects |
+| `service` | `title`, `slug`, `description` (rich text), `excerpt`, `coverImage`, `order` | Listing (sorted by `order`, then title) and detail page; the detail page lists projects that link to it |
 | `testimonial` | `quote` (20–420 chars), `author`, `context`, `project` (optional link) | Home page quotes (newest 3); the linked project's page shows its quote |
-| `siteSettings` | `title`, `phone`, `email`, `address`, `serviceArea`, `hours`, `facebook`, `instagram` | One entry. Footer, contacts page, mobile menu and business JSON-LD. Empty fields are hidden |
+| `siteSettings` | `title`, `phone`, `email`, `address`, `serviceArea`, `hours`, `facebook`, `instagram`, `aboutImage` | One entry. Contact details in the footer, contacts page, mobile menu and business JSON-LD; `aboutImage` is the About page photo. Empty fields are hidden |
 
-- `project.category` is a dropdown: `Privātie dārzi`, `Segumi un celiņi`, `Apstādījumi`, `Publiskās teritorijas`. The same list (in display order) is `PROJECT_CATEGORIES` in `contentfulTypes.ts`; change both together.
-- The before/after slider appears only when both `beforeImage` and `afterImage` are set; they should be shot from the same spot.
-- Unused legacy types `post` and `recipe` still exist in the space.
+- `project.category` is a dropdown: `Privātie dārzi`, `Terases un atpūtas zonas`, `Segumi un celiņi`, `Apstādījumi`, `Uzņēmumu teritorijas`, `Publiskās teritorijas`. The same list (in display order) is `PROJECT_CATEGORIES` in `contentfulTypes.ts`; change both together.
+- Slugs are validated as lowercase ASCII with hyphens (`gimenes-darzs-adazos`).
+- Gallery alt text comes from the asset's Contentful description, or falls back to "{project title} foto N no M".
+- All current content is realistic placeholder copy (fictional projects, clients and contact details over stock photos), tagged `placeholder` in Contentful (private tag; filter by it in the entry list). Replace and untag before launch.
 - Content-model changes through the MCP connector: `update_content_type` replaces the whole field list, so always send every existing field too. `patch_entry` can't add a field that has no value yet; use `update_entry` for that.
 
 ### Revalidation flow
@@ -146,7 +147,7 @@ All visual decisions live in `src/design-system/` — see [src/design-system/REA
 - type and page rhythm are fluid via `fluid(min, max)` (rem + vw, interpolated 360 → 1280px, zoom-safe); four breakpoints (`sm` 640, `md` 768, `lg` 1024, `xl` 1280) written as non-overlapping range queries
 - hover styles apply only on hover-capable devices (`hover` mixin); one global `:focus-visible` ring follows the theme
 - ESLint (`no-restricted-syntax` in `eslint.config.mjs`) rejects raw colours, font sizes/families, spacing, z-indexes and durations outside `src/design-system`
-- brand: `src/components/brand/Logo.tsx` is the wordmark (live text in the display serif, with a clay leaf as the dot of the "i"; follows themes). The favicon `src/app/icon.svg` is the same "i" and leaf on a pine tile; `npm run icons` regenerates `src/app/apple-icon.png` and `public/favicon.ico` from it
+- brand: `src/components/brand/Logo.tsx` is the wordmark (live text in the display serif, with a clay leaf leaning left as the dot of the "i"; follows themes). The favicon `src/app/icon.svg` is the same "i" and leaf on a pine tile; `npm run icons` regenerates `src/app/apple-icon.png` and `public/favicon.ico` from it
 - page templates live in `src/components/page/` (`PageIntro`, `ListingPageTemplate`, `DetailPageTemplate`, `ClosingCta`)
 - agent/contributor guide: `AGENTS.md` (imported by `CLAUDE.md`)
 
@@ -261,10 +262,11 @@ Required for on-demand ISR:
 - Accessibility: skip link, focus-trapped dialogs, keyboard-operable gallery, Latvian labels throughout.
 - Lightbox works on desktop and touch (swipe), always fills the viewport.
 - Navigation: clicking the current page's nav item, logo or footer link scrolls back to the top.
-- Content features: project categories with a shareable filter, project facts (category, services), before/after slider, client quotes (home + project), "similar projects" by category, service pages list their projects, contact details from Contentful (footer, contacts page, mobile menu, JSON-LD). Placeholder projects have categories and services; one has a demo before/after pair and two lorem quotes exist.
+- Content features: project categories with a shareable filter (a swipeable chip row on phones), project facts (category, services), client quotes (home + project), "similar projects" by category, service pages list other services then their projects, contact details and the About photo from Contentful.
+- Content: 15 realistic placeholder projects across Latvia, 5 services in process order, 4 client quotes and placeholder contact details, all tagged `placeholder` in Contentful.
 - Monitoring: Vercel Analytics + Speed Insights wired in (need enabling in the dashboard); GitHub Actions check on push.
-- Brand: leaf wordmark logo, matching favicon and Apple touch icon (also used as the logo in structured data).
-- Open items that need owner input: production domain (`NEXT_PUBLIC_SITE_URL`); fill in Contentful "Site Settings" (phone, email, service area…); real projects with before/after photos; real client quotes (replace the two lorem ones).
+- Brand: leaf wordmark logo (leaf leaning left), matching favicon and Apple touch icon (also used as the logo in structured data).
+- Open items that need owner input: production domain (`NEXT_PUBLIC_SITE_URL`); replace everything tagged `placeholder` in Contentful (projects and photos, client quotes, contact details, About photo) before launch.
 
 ## Living document protocol
 

@@ -13,10 +13,13 @@ import ZoomedImage from '@components/ZoomedImage';
 
 type Props = {
   images: Asset[] | undefined;
+  /** What the photos show (the project title); used for alt text when an asset has no description. */
+  label?: string;
 };
 
 type ImageWithData = {
   id: string;
+  alt: string;
   imageData: {
     src: string;
     width: number;
@@ -24,14 +27,24 @@ type ImageWithData = {
   };
 };
 
-const ImageContainer = ({ images }: Props) => {
+const describe = (asset: Asset, label: string | undefined, index: number, total: number) => {
+  const description = asset.fields.description;
+  if (typeof description === 'string' && description.trim()) return description.trim();
+  return `${label ?? 'Projekta'} foto ${index + 1} no ${total}`;
+};
+
+const ImageContainer = ({ images, label }: Props) => {
   const [zoomedImageIndex, setZoomedImageIndex] = useState<number | null>(null);
-  const imagesWithData: ImageWithData[] = (images ?? [])
-    .map((asset) => {
-      const imageData = getAssetImageData(asset);
-      return imageData ? { id: asset.sys.id, imageData } : null;
-    })
-    .filter((image): image is ImageWithData => image !== null);
+  const withData = (images ?? [])
+    .map((asset) => ({ asset, imageData: getAssetImageData(asset) }))
+    .filter((item): item is { asset: Asset; imageData: NonNullable<typeof item.imageData> } =>
+      item.imageData !== null
+    );
+  const imagesWithData: ImageWithData[] = withData.map(({ asset, imageData }, index) => ({
+    id: asset.sys.id,
+    alt: describe(asset, label, index, withData.length),
+    imageData,
+  }));
 
   useBodyScrollLock(zoomedImageIndex !== null);
 
@@ -121,7 +134,7 @@ const ImageContainer = ({ images }: Props) => {
           >
             <StyledImage
               src={image.imageData.src}
-              alt='project image'
+              alt={image.alt}
               fill
               quality={IMAGE_PRESETS.gallery.quality}
               sizes={IMAGE_PRESETS.gallery.sizes}
@@ -132,7 +145,7 @@ const ImageContainer = ({ images }: Props) => {
       {zoomedImageIndex !== null && imagesWithData[zoomedImageIndex] && (
         <ZoomedImage
           src={imagesWithData[zoomedImageIndex].imageData.src}
-          alt='zoomed image'
+          alt={imagesWithData[zoomedImageIndex].alt}
           width={imagesWithData[zoomedImageIndex].imageData.width}
           height={imagesWithData[zoomedImageIndex].imageData.height}
           close={handleClose}

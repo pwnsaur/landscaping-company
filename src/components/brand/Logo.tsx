@@ -47,14 +47,14 @@ const DotlessI = styled.span`
   position: relative;
 `;
 
-/** Sits where the tittle would be, leaning right like a new leaf. */
+/** Sits where the tittle would be, leaning left like a new leaf. */
 const Leaf = styled.svg`
   position: absolute;
   left: 50%;
   bottom: 0.8em;
-  width: 0.32em;
-  height: 0.32em;
+  width: 0.36em;
+  height: 0.36em;
   max-width: none;
-  translate: -0.07em 0; /* optical: centres the leaf base over the stem */
+  translate: -0.29em 0; /* optical: puts the leaf base (bottom right) over the stem */
   fill: ${color.accent.default};
 `;

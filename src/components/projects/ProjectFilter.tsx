@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import styled, { css } from 'styled-components';
 
-import { Chip, ChipCount, Inline, Stack, visuallyHidden } from '@/design-system';
+import { Chip, ChipCount, Inline, layout, media, space, Stack, visuallyHidden } from '@/design-system';
 import type { CategoryOption } from '@/lib/projects';
 
 const PARAM = 'kategorija';
@@ -51,7 +51,7 @@ const ProjectFilter = ({ categories, total, children }: ProjectFilterProps) => {
 
   return (
     <Stack gap={8}>
-      <Inline role='group' aria-label='Projektu kategorijas' gap={2}>
+      <ChipRow role='group' aria-label='Projektu kategorijas' gap={2}>
         <Chip aria-pressed={active === null} onClick={() => select(null)}>
           Visi <ChipCount>{total}</ChipCount>
         </Chip>
@@ -64,7 +64,7 @@ const ProjectFilter = ({ categories, total, children }: ProjectFilterProps) => {
             {category.label} <ChipCount>{category.count}</ChipCount>
           </Chip>
         ))}
-      </Inline>
+      </ChipRow>
       <Status role='status'>{projectCount(shown)}</Status>
       <Scope $active={active}>{children}</Scope>
     </Stack>
@@ -72,6 +72,22 @@ const ProjectFilter = ({ categories, total, children }: ProjectFilterProps) => {
 };
 
 export default ProjectFilter;
+
+/** Wraps on wide screens; on phones it becomes one swipeable row that runs to the screen edges. */
+const ChipRow = styled(Inline)`
+  ${media.down('md')`
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: calc(-1 * ${layout.gutter});
+    padding: ${space[1]} ${layout.gutter};
+    scroll-padding-inline: ${layout.gutter};
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  `}
+`;
 
 const Status = styled.p`
   ${visuallyHidden}

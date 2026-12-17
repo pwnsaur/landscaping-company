@@ -49,7 +49,7 @@ import type { IconName, TextRole } from '@/design-system';
  */
 
 export const metadata: Metadata = {
-  title: 'Dizaina sistēma',
+  title: 'Design system',
   robots: { index: false, follow: false },
 };
 
@@ -110,9 +110,9 @@ const Actions = () => (
     <Stack gap={2}>
       <Text variant='eyebrow'>Eyebrow</Text>
       <Text variant='title' as='p'>
-        Virsraksts uz šīs virsmas
+        A heading on this surface
       </Text>
-      <Text tone='muted'>Teksts, saites un pogas paši pielāgojas tēmai.</Text>
+      <Text tone='muted'>Text, links and buttons adapt to the theme on their own.</Text>
     </Stack>
     <Inline gap={4}>
       <ButtonLink href='#'>Primary</ButtonLink>
@@ -126,12 +126,12 @@ const Actions = () => (
         Disabled
       </Button>
     </Inline>
-    <Inline role='group' aria-label='Chip piemērs' gap={2}>
+    <Inline role='group' aria-label='Chip example' gap={2}>
       <Chip aria-pressed='true'>
-        Visi <ChipCount>15</ChipCount>
+        All <ChipCount>15</ChipCount>
       </Chip>
       <Chip aria-pressed='false'>
-        Apstādījumi <ChipCount>4</ChipCount>
+        Planting <ChipCount>4</ChipCount>
       </Chip>
     </Inline>
     <Inline gap={6}>
@@ -166,17 +166,17 @@ const DesignSystemPage = () => {
           <Stack gap={4}>
             <Text variant='eyebrow'>src/design-system</Text>
             <Text variant='headline' measure>
-              Dizaina sistēma
+              Design system
             </Text>
             <Text variant='lead' measure>
-              Visi tokeni un komponentes vienā lapā. Mainot vērtības tokens.ts, izmaiņas
-              redzamas šeit un visā vietnē.
+              Every token and component on one page. Change a value in tokens.ts and it
+              updates here and across the site.
             </Text>
           </Stack>
 
           <Section
-            title='Zīmols'
-            note='Logo ir dzīvs teksts displeja fontā ar lapu “i” punkta vietā (src/components/brand). Favikona: src/app/icon.svg, rastra versijas ģenerē npm run icons.'
+            title='Brand'
+            note='The logo is live text in the display font with a leaf as the dot of the “i” (src/components/brand). Favicon: src/app/icon.svg; npm run icons regenerates the raster versions.'
           >
             <Split gap={8} stackBelow='md'>
               <Panel>
@@ -195,8 +195,8 @@ const DesignSystemPage = () => {
           </Section>
 
           <Section
-            title='Tēmas'
-            note='theme.inverse pārdefinē krāsu tokenus elementā un visā tā saturā. Komponentēm nav “tumšo” variantu.'
+            title='Themes'
+            note='theme.inverse redefines the colour tokens on an element and everything inside it. Components have no “dark” variants.'
           >
             <Split gap={8} stackBelow='md'>
               <Panel>
@@ -208,7 +208,7 @@ const DesignSystemPage = () => {
             </Split>
           </Section>
 
-          <Section title='Krāsas'>
+          <Section title='Colour'>
             <Stack gap={8}>
               <Swatches colors={tokens.color} />
               <InversePanel>
@@ -221,8 +221,8 @@ const DesignSystemPage = () => {
           </Section>
 
           <Section
-            title='Tipogrāfija'
-            note='Izmēri ir plūstoši starp 360px un 1280px platu ekrānu. Text measure ierobežo rindas garumu katrai lomai.'
+            title='Typography'
+            note='Sizes scale fluidly between 360px and 1280px wide screens. Text measure caps the line length per role. The sample uses Latvian to show diacritics.'
           >
             <Stack gap={8}>
               {textRoles.map((role) => (
@@ -232,14 +232,14 @@ const DesignSystemPage = () => {
                     <Text variant='caption'>measure {tokens.text[role].measure}</Text>
                   </Stack>
                   <Text variant={role} as='p' measure>
-                    Ainavas, kas izskatās dabiski un kalpo ilgi gadiem
+                    Ainavas, kas izskatās dabiski un kalpo ilgi — ā ē ī ū č ģ ķ ļ ņ š ž
                   </Text>
                 </Split>
               ))}
             </Stack>
           </Section>
 
-          <Section title='Atstarpes (space)'>
+          <Section title='Space'>
             <Stack gap={3}>
               {spaceSteps.map(([step, value]) => (
                 <Inline key={step} gap={4} wrap={false}>
@@ -251,7 +251,7 @@ const DesignSystemPage = () => {
             </Stack>
           </Section>
 
-          <Section title='Rādiusi, ēnas, ikonas'>
+          <Section title='Radius, shadow, icons'>
             <Stack gap={8}>
               <Inline gap={8}>
                 {Object.keys(tokens.radius).map((key) => (
@@ -280,24 +280,24 @@ const DesignSystemPage = () => {
             </Stack>
           </Section>
 
-          <Section title='Virsmas un lauki'>
+          <Section title='Surfaces and fields'>
             <Split gap={10}>
               <Surface>
                 <Stack gap={5}>
                   <Field>
-                    <FieldLabel htmlFor='ds-name'>Vārds</FieldLabel>
-                    <FieldInput id='ds-name' placeholder='Vārds, uzvārds' />
+                    <FieldLabel htmlFor='ds-name'>Name</FieldLabel>
+                    <FieldInput id='ds-name' placeholder='First and last name' />
                   </Field>
                   <Field>
-                    <FieldLabel htmlFor='ds-error'>Ar kļūdu</FieldLabel>
-                    <FieldInput id='ds-error' aria-invalid='true' defaultValue='nepareizi' />
+                    <FieldLabel htmlFor='ds-error'>With an error</FieldLabel>
+                    <FieldInput id='ds-error' aria-invalid='true' defaultValue='not-an-email' />
                     <FieldMeta>
-                      <FieldError>Lūdzu ievadi derīgu e-pastu.</FieldError>
+                      <FieldError>Please enter a valid email address.</FieldError>
                     </FieldMeta>
                   </Field>
                   <Field>
-                    <FieldLabel htmlFor='ds-message'>Ziņojums</FieldLabel>
-                    <FieldTextarea id='ds-message' placeholder='Apraksti situāciju' />
+                    <FieldLabel htmlFor='ds-message'>Message</FieldLabel>
+                    <FieldTextarea id='ds-message' placeholder='Describe the site' />
                     <FieldMeta>
                       <FieldHint>0/1500</FieldHint>
                     </FieldMeta>
@@ -309,7 +309,7 @@ const DesignSystemPage = () => {
                 <Stack gap={4}>
                   <Rule />
                   <Text variant='subheading'>Rule + subheading</Text>
-                  <Text tone='muted'>MediaFrame (augšā) ir attēlu rāmis ar ielādes toni.</Text>
+                  <Text tone='muted'>MediaFrame (above) frames images and shows a tone while they load.</Text>
                 </Stack>
               </Stack>
             </Split>

@@ -79,8 +79,8 @@ const ContactsPageClient = ({ recaptchaKey }: ContactsPageClientProps) => {
                 <ContactForm recaptchaKey={recaptchaKey} />
               ) : (
                 <MissingKey>
-                  Trūkst reCAPTCHA atslēga (NEXT_PUBLIC_GOOGLE_RECAPTCHA_SITE_KEY vai
-                  GOOGLE_RECAPTCHA_SITE_KEY), tādēļ forma šobrīd nav aktīva.
+                  Forma šobrīd nav pieejama. Lūdzu, sazinies ar mums pa tālruni vai
+                  e-pastu.
                 </MissingKey>
               )}
             </Surface>

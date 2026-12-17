@@ -17,8 +17,10 @@ import {
 export const getServices = cache(async (): Promise<TypeService[]> => {
   try {
     const client = getContentfulClient();
+    // `order` is set by the editor; services without it go last, alphabetically.
     const { items } = await client.getEntries<TypeServiceSkeleton>({
       content_type: 'service',
+      order: ['fields.order', 'fields.title'],
     });
     return items as TypeService[];
   } catch (error) {

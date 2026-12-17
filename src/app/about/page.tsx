@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import styled from 'styled-components';
 
-import cato from '@/assets/cato.jpg';
 import {
   ButtonLink,
   color,
@@ -20,6 +19,7 @@ import {
   Text,
   TextLink,
 } from '@/design-system';
+import { getSiteSettings } from '@/lib/contentfulData';
 import { IMAGE_PRESETS } from '@/lib/imagePresets';
 import { pageMetadata } from '@/lib/site';
 
@@ -56,21 +56,26 @@ const VALUES = [
   },
 ];
 
-const AboutPage = () => {
+export const revalidate = 900;
+
+const AboutPage = async () => {
+  const { aboutImage } = await getSiteSettings();
+
   return (
     <Page>
       <Container>
         <Split ratio={[0.9, 1.1]} align='center'>
           <HeroMedia ratio='4 / 5'>
-            <Image
-              src={cato}
-              alt='Brasika komanda darbā'
-              fill
-              preload
-              quality={IMAGE_PRESETS.aboutHero.quality}
-              sizes={IMAGE_PRESETS.aboutHero.sizes}
-              placeholder='empty'
-            />
+            {aboutImage && (
+              <Image
+                src={aboutImage.src}
+                alt='Brasika komanda darbā'
+                fill
+                preload
+                quality={IMAGE_PRESETS.aboutHero.quality}
+                sizes={IMAGE_PRESETS.aboutHero.sizes}
+              />
+            )}
           </HeroMedia>
 
           <Stack gap={6} align='start'>

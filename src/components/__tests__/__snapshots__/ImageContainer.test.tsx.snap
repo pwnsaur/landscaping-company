@@ -47,7 +47,7 @@ exports[`ImageContainer component matches the snapshot 1`] = `
       type="button"
     >
       <img
-        alt="project image"
+        alt="Projekta foto 1 no 2"
         class="c3 c4"
         sizes="(max-width: 640px) 94vw, (max-width: 920px) 46vw, (max-width: 1240px) 31vw, 24rem"
         src="https://images.ctfassets.net/sandie-clarke-q13Zq1Jufks-unsplash.jpg"
@@ -59,7 +59,7 @@ exports[`ImageContainer component matches the snapshot 1`] = `
       type="button"
     >
       <img
-        alt="project image"
+        alt="Projekta foto 2 no 2"
         class="c3 c4"
         sizes="(max-width: 640px) 94vw, (max-width: 920px) 46vw, (max-width: 1240px) 31vw, 24rem"
         src="https://images.ctfassets.net/sandie-clarke-q13Zq1Jufks-unsplash.jpg"

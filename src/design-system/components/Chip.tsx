@@ -14,7 +14,7 @@ export const Chip = styled.button.attrs({ type: 'button' })`
   align-items: center;
   gap: ${space[2]};
   min-height: 2.5rem;
-  padding: ${space[2]} ${space[4]};
+  padding: ${space[2]} ${space[3]};
   border: 1px solid ${color.border.default};
   border-radius: ${radius.pill};
   background: transparent;

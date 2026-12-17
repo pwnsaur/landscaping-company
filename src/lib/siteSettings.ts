@@ -1,6 +1,7 @@
 import type { TypeSiteSettings } from '@/types/contentfulTypes';
+import { getAssetImageData, type AssetImageData } from '@/utils/contentfulAsset';
 
-/** Contact details as plain, serialisable data (safe to pass to client components). */
+/** Contact details (and the About photo) as plain, serialisable data, safe to pass to client components. */
 export type SiteSettings = {
   phone?: string;
   email?: string;
@@ -9,6 +10,7 @@ export type SiteSettings = {
   hours?: string;
   facebook?: string;
   instagram?: string;
+  aboutImage?: AssetImageData;
 };
 
 export const EMPTY_SITE_SETTINGS: SiteSettings = {};
@@ -22,7 +24,8 @@ const clean = (value: unknown): string | undefined => {
 export const toSiteSettings = (entry: TypeSiteSettings | null): SiteSettings => {
   if (!entry) return EMPTY_SITE_SETTINGS;
 
-  const { phone, email, address, serviceArea, hours, facebook, instagram } = entry.fields;
+  const { phone, email, address, serviceArea, hours, facebook, instagram, aboutImage } =
+    entry.fields;
 
   return {
     phone: clean(phone),
@@ -32,6 +35,7 @@ export const toSiteSettings = (entry: TypeSiteSettings | null): SiteSettings => 
     hours: clean(hours),
     facebook: clean(facebook),
     instagram: clean(instagram),
+    aboutImage: getAssetImageData(aboutImage) ?? undefined,
   };
 };
 
@@ -45,4 +49,4 @@ export const socialLinks = (settings: SiteSettings) =>
   ].filter((link): link is { label: string; href: string } => Boolean(link.href));
 
 export const hasContactDetails = (settings: SiteSettings) =>
-  Object.values(settings).some(Boolean);
+  Object.entries(settings).some(([key, value]) => key !== 'aboutImage' && Boolean(value));

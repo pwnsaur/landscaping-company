@@ -1,5 +1,5 @@
 import ImageContainer from '@/components/ImageContainer';
-import { fireEvent, render, screen } from '@/utils/test-utils';
+import { fireEvent, render, screen, within } from '@/utils/test-utils';
 
 import { createMockAsset } from '../__mocks__/mockAsset';
 
@@ -25,6 +25,12 @@ const mockImages = [
   { ...mockImage, sys: { ...mockImage.sys, id: '2' } },
 ];
 
+const openFirst = () => fireEvent.click(screen.getByRole('button', { name: /Atvērt attēlu 1 no/ }));
+const zoomedImage = () => {
+  const dialog = screen.queryByRole('dialog');
+  return dialog ? within(dialog).queryByRole('img') : null;
+};
+
 describe('ImageContainer component', () => {
   beforeEach(() => {
     mockMatchMedia(true);
@@ -35,40 +41,50 @@ describe('ImageContainer component', () => {
     expect(asFragment()).toMatchSnapshot();
   });
 
-  test('renders images', () => {
-    render(<ImageContainer images={mockImages} />);
-    expect(screen.getAllByAltText('project image')).toHaveLength(2);
+  test('renders images with alt text from the label', () => {
+    render(<ImageContainer images={mockImages} label='Dārzs Ādažos' />);
+    expect(screen.getByAltText('Dārzs Ādažos foto 1 no 2')).toBeInTheDocument();
+    expect(screen.getByAltText('Dārzs Ādažos foto 2 no 2')).toBeInTheDocument();
+  });
+
+  test('prefers the asset description as alt text', () => {
+    const described = {
+      ...mockImage,
+      fields: { ...mockImage.fields, description: 'Bruģēts celiņš' },
+    } as typeof mockImage;
+    render(<ImageContainer images={[described]} label='Dārzs' />);
+    expect(screen.getByAltText('Bruģēts celiņš')).toBeInTheDocument();
   });
 
   test('clicking on an image on a hover-capable device zooms it', () => {
     mockMatchMedia(true);
     render(<ImageContainer images={[mockImage]} />);
-    fireEvent.click(screen.getByAltText('project image'));
-    expect(screen.getByAltText('zoomed image')).toBeInTheDocument();
+    openFirst();
+    expect(zoomedImage()).toBeInTheDocument();
     expect(document.body.style.overflow).toBe('hidden');
   });
 
   test('tapping an image on a touch-only device zooms it too', () => {
     mockMatchMedia(false);
     render(<ImageContainer images={[mockImage]} />);
-    fireEvent.click(screen.getByAltText('project image'));
-    expect(screen.getByAltText('zoomed image')).toBeInTheDocument();
+    openFirst();
+    expect(zoomedImage()).toBeInTheDocument();
   });
 
   test('clicking on the zoomed image closes it', () => {
     mockMatchMedia(true);
     render(<ImageContainer images={[mockImage]} />);
-    fireEvent.click(screen.getByAltText('project image'));
-    fireEvent.click(screen.getByAltText('zoomed image'));
-    expect(screen.getByAltText('zoomed image')).toBeInTheDocument();
+    openFirst();
+    fireEvent.click(zoomedImage()!);
+    expect(zoomedImage()).toBeInTheDocument();
   });
 
   test('clicking the explicit close button closes the zoomed view', () => {
     mockMatchMedia(true);
     render(<ImageContainer images={[mockImage]} />);
-    fireEvent.click(screen.getByAltText('project image'));
+    openFirst();
     fireEvent.click(screen.getByRole('button', { name: 'Aizvērt attēlu' }));
-    expect(screen.queryByAltText('zoomed image')).not.toBeInTheDocument();
+    expect(zoomedImage()).toBeNull();
     expect(document.body.style.overflow).toBe('');
   });
 });

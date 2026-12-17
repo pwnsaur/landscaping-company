@@ -23,13 +23,13 @@ describe('ContactsPageClient', () => {
       'data-key',
       'public-site-key'
     );
-    expect(screen.queryByText(/Trūkst reCAPTCHA atslēga/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Forma šobrīd nav pieejama/i)).not.toBeInTheDocument();
   });
 
   test('renders the missing key state when no reCAPTCHA key is provided', () => {
     render(<ContactsPageClient />);
 
-    expect(screen.getByText(/Trūkst reCAPTCHA atslēga/i)).toBeInTheDocument();
+    expect(screen.getByText(/Forma šobrīd nav pieejama/i)).toBeInTheDocument();
     expect(screen.queryByTestId('contact-form')).not.toBeInTheDocument();
   });
 });
