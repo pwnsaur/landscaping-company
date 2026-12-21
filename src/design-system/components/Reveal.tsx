@@ -22,7 +22,8 @@ const Reveal = styled.div`
     @media (prefers-reduced-motion: no-preference) {
       animation: ${rise} linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 70%;
+      /* A fixed distance: tall cards at the fold must not sit there half faded. */
+      animation-range: entry 0% entry 7rem;
     }
   }
 `;

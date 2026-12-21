@@ -5,14 +5,12 @@ import styled from 'styled-components';
 
 import {
   color,
-  icon,
   lineClamp,
   MediaFrame,
   media,
   radius,
   space,
   Text,
-  text,
   transition,
 } from '@/design-system';
 import { Link } from '@/i18n/navigation';
@@ -24,15 +22,23 @@ type CollectionCardImage = {
   alt: string;
 };
 
+export type CardSize = 'md' | 'lg' | 'xl';
+
+const PRESETS = {
+  md: IMAGE_PRESETS.card,
+  lg: IMAGE_PRESETS.cardLarge,
+  xl: IMAGE_PRESETS.cover,
+} as const;
+
 type CollectionCardProps = {
   href: string;
   image?: CollectionCardImage;
   priority?: boolean;
-  sizes?: string;
+  /** `md` in a card grid, `lg` half the page wide, `xl` the full width with a panoramic photo. */
+  size?: CardSize;
   meta: string;
   title: string;
   excerpt: string;
-  actionLabel: string;
 };
 
 const warmCover = (src?: string) => {
@@ -45,12 +51,13 @@ const CollectionCard = ({
   href,
   image,
   priority = false,
-  sizes = IMAGE_PRESETS.card.sizes,
+  size = 'md',
   meta,
   title,
   excerpt,
-  actionLabel,
 }: CollectionCardProps) => {
+  const preset = PRESETS[size];
+
   return (
     <Card>
       <StyledLink
@@ -60,28 +67,27 @@ const CollectionCard = ({
         onTouchStart={() => warmCover(image?.src)}
       >
         {image ? (
-          <MediaFrame ratio='4 / 3'>
+          <Media ratio={size === 'xl' ? '21 / 9' : '4 / 3'}>
             <StyledImage
               src={image.src}
               alt={image.alt}
               fill
-              quality={IMAGE_PRESETS.card.quality}
+              quality={preset.quality}
               preload={priority}
-              sizes={sizes}
+              sizes={preset.sizes}
             />
-          </MediaFrame>
+          </Media>
         ) : (
           <MediaPlaceholder aria-hidden='true' />
         )}
         <Description>
           <Text variant='eyebrow'>{meta}</Text>
-          <Title variant='subheading' as='h2'>
+          <Title variant={size === 'xl' ? 'heading' : 'subheading'} as='h2'>
             {title}
           </Title>
           <Excerpt variant='body' tone='muted'>
             {excerpt}
           </Excerpt>
-          <Action>{actionLabel}</Action>
         </Description>
       </StyledLink>
     </Card>
@@ -100,6 +106,13 @@ const StyledLink = styled(Link)`
   flex-direction: column;
   flex: 1;
   border-radius: ${radius.lg};
+`;
+
+/** Panoramas become ordinary photos on phones. */
+const Media = styled(MediaFrame)`
+  ${media.down('md')`
+    aspect-ratio: 4 / 3;
+  `}
 `;
 
 const MediaPlaceholder = styled.div`
@@ -122,36 +135,26 @@ const Description = styled.div`
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  flex: 1;
   gap: ${space[2]};
-  padding: ${space[5]} ${space[1]} 0;
+  padding-top: ${space[5]};
 `;
 
+/** The title underlines on hover: the whole card is one link. */
 const Title = styled(Text)`
   ${lineClamp(2)}
-`;
-
-const Excerpt = styled(Text)`
-  flex: 1;
-  ${lineClamp(2)}
-`;
-
-const Action = styled.span`
-  ${text.label}
-  display: inline-flex;
-  align-items: center;
-  gap: ${space[2]};
-  margin-top: ${space[2]};
-  color: ${color.text.link};
-  ${transition('gap')}
-
-  &::after {
-    ${icon('arrowRight')}
-  }
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.22em;
+  ${transition('text-decoration-color', 'slow')}
 
   ${media.canHover`
     ${StyledLink}:hover & {
-      gap: ${space[3]};
+      text-decoration-color: ${color.accent.default};
     }
   `}
+`;
+
+const Excerpt = styled(Text)`
+  ${lineClamp(2)}
 `;

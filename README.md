@@ -1,7 +1,7 @@
 # brasika site
 
 Living technical documentation for the Brasika web app.  
-Last updated: 2026-12-21
+Last updated: 2026-12-22
 
 ## Purpose
 
@@ -49,7 +49,7 @@ It is optimized for:
 
 App Router pages live in `src/app/[locale]/`. Latvian has no prefix (`/projects`), English and Russian do (`/en/projects`, `/ru/projects`):
 
-- `/` - home (parallax hero + CTA panels)
+- `/` - home (drawn meadow hero, how the work goes, services, featured projects, client quotes, closing call to action)
 - `/services` - service listing
 - `/services/[slug]` - service detail
 - `/projects` - project listing
@@ -196,7 +196,7 @@ All visual decisions live in `src/design-system/` — see [src/design-system/REA
 - `experimental.inlineCss` inlines CSS into the HTML (no render-blocking stylesheet request)
 - LCP images use `preload` (Next 16 replacement for `priority`); hero is AVIF at quality 50
 - collection cards use default `Link` prefetching, so detail pages open instantly from listings
-- image warm-up: after any page loads and the browser is idle, `components/ImageWarmup.tsx` (mounted in the root layout) downloads the images other pages show first (first 6 project and service cards, About and home heroes), one at a time at low priority; skipped on data-saver / 2G-3G connections
+- image warm-up: after any page loads and the browser is idle, `components/ImageWarmup.tsx` (mounted in the root layout) downloads the images other pages show first (first 6 project and service cards, About photo), one at a time at low priority; skipped on data-saver / 2G-3G connections
 - hovering, focusing or touching a card downloads and decodes its detail-page cover, so it is on screen within a frame of the click
 - every image slot uses a shared preset from `src/lib/imagePresets.ts` (`sizes` + `quality`); warm-up and components must use the same preset so the warmed request is byte-identical and served from cache
 - reCAPTCHA (~850 KB of Google scripts) loads on demand when the visitor first interacts with the contact form (`src/utils/recaptcha.ts`); the floating badge is hidden and the required Google notice is shown in the form intro
@@ -206,7 +206,7 @@ All visual decisions live in `src/design-system/` — see [src/design-system/REA
 
 - every page builds its metadata with `await pageMetadata({ locale, ... })` (`src/lib/site.ts`): title, description, canonical URL, `hreflang` alternates, Open Graph (with locale) and Twitter tags
 - project/service pages use `generateMetadata` with the entry's title/excerpt; their link preview is the cover image cropped to 1200×630 by Contentful's image API
-- default preview image: `public/og-image.jpg` (home hero cropped to 1200×630)
+- default preview image: `public/og-image.jpg` (the home page scene with the logo, 1200×630; a screenshot, so retake it if the scene changes)
 - `app/sitemap.ts` (static routes + all projects/services in all three languages with alternates, ISR 15 min) and `app/robots.ts` (blocks `/api/` and `/design-system`)
 - JSON-LD (`src/lib/structuredData.ts`): the business on every page, `CreativeWork`/`Service` + `BreadcrumbList` on detail pages
 
@@ -233,8 +233,11 @@ All visual decisions live in `src/design-system/` — see [src/design-system/REA
 - Styled-components SSR: `src/lib/StyledComponentsRegistry.tsx`
 - Defensive content rendering: null-safe fetch + `notFound()` for missing slugs
 - Shared card/template abstractions for listings/details to reduce duplication
-- Home parallax loop is `requestAnimationFrame` + `IntersectionObserver` throttled to reduce unnecessary scroll work
-- Home hero anchors the headline bottom-left over the photo, with safe-area-aware bottom padding; the scroll hint is an animated line that fades once the user scrolls
+- Meadow (`src/components/meadow/`): the drawn plants in the home hero and above the footer on every page. `Meadow` is a canvas; its drawing code (about 5 KB) loads when the canvas first comes on screen and runs only while it is visible. `scenes.ts` describes each scene (plant mix, heights along the width, colours, soil), `plants.ts` draws the plants (stems are quadratic Béziers, so wind, growth and the pointer brushing past are arithmetic), `sprites.ts` paints flower heads once and stamps them. Layout is seeded, so the meadow is the same on every visit. With reduced motion it is drawn once, fully grown
+- Home hero (`src/components/home/`): sky, sun and forest edges are CSS and SVG in the page's HTML (`Landscape.tsx`, `treeline.ts`), so they show before any script runs. The headline scales with the screen height, and `layout.heroMeadow` keeps the plants clear of the text in every language
+- Scroll effects on the home page (scene depth, the shoot in `Process`) are CSS scroll-driven animations; browsers without support show the finished state
+- The header is see-through at the top of a page and gets its bar once you scroll
+- Server components with styled-components emit `<style>` tags next to their elements, so `:first-child` and similar selectors don't work there; pass a prop instead
 - Fixed overlays (photo viewer, mobile menu, form toast) render through the `Portal` primitive, so transformed ancestors (e.g. `Reveal`) can't re-anchor them
 - `useBodyScrollLock` runs before paint and measures the scrollbar before hiding it, so locking never shifts the page sideways
 - Photo viewer (`src/components/gallery/`): `Gallery` (grid) opens `Lightbox`. The photo grows out of its thumbnail and shrinks back into it (Web Animations on transform + clip-path; geometry in `geometry.ts`, unit-tested), shows the thumbnail's already-loaded file at once and fades in the full-size one (`lightbox` image preset) when it arrives; thumbnails download that file on hover/focus/press, and the two photos on each side stay mounted so they are ready. `useLightboxGestures` handles swipe (follows the finger, flick or 18 %), pull up/down to close, double-tap / click / pinch / trackpad-pinch zoom up to the photo's natural size, pan while zoomed, and two-finger trackpad swipes. Only transform and opacity animate; there is no backdrop blur. A history entry makes the phone Back button close it
@@ -262,7 +265,7 @@ Setup:
 
 Current suite:
 
-- 103 tests: component snapshots (layout, navigation, cards, form, gallery), photo viewer (navigation, closing, Back button, focus return, zoom and open/close geometry), contact form behaviour, validation, the mail API route (paragraphs, spam checks, error codes), contacts page, media-query hook, message catalogues in sync across languages, stored content translations complete, translation order (stored → DeepL → Latvian), rich-text formatting kept
+- 113 tests: component snapshots (layout, navigation, cards, form, gallery), photo viewer (navigation, closing, Back button, focus return, zoom and open/close geometry), contact form behaviour, validation, the mail API route (paragraphs, spam checks, error codes), contacts page, media-query hook, message catalogues in sync across languages, stored content translations complete, translation order (stored → DeepL → Latvian), rich-text formatting kept, meadow growth and scene colours, forest outline, services list
 - `npm run check` runs type-check + lint + tests; CI runs the same on every push
 
 ## Environment variables
@@ -311,10 +314,11 @@ Required for on-demand ISR:
 - Every route is statically prerendered in all three languages with ISR; webhook revalidation is available.
 - "Editorial calm" visual direction implemented on a token-based design system (`src/design-system/`): semantic tokens, themes, fluid type, one prop convention, SVG icons, ESLint guardrails and a dev-only `/design-system` reference page.
 - Typography: Source Serif 4 (headings, one static weight) and Nunito (text). Both draw Latvian and Cyrillic correctly; Newsreader was replaced because it misplaces Latvian macrons and has no Cyrillic.
-- Performance: self-hosted preloaded fonts, inlined CSS, preloaded hero images, route prefetching, idle-time image warm-up, on-demand reCAPTCHA.
+- Performance: self-hosted preloaded fonts, inlined CSS, preloaded cover images, route prefetching, idle-time image warm-up, on-demand reCAPTCHA.
 - SEO: per-page metadata and link previews, sitemap, robots, JSON-LD for the business and detail pages.
 - Languages: Latvian (default, no URL prefix), English (`/en`) and Russian (`/ru`) with a switcher top right. Interface text lives in message catalogues; all current Contentful content has stored English and Russian translations; DeepL (optional) covers new text until it is added.
 - Accessibility: skip link, focus-trapped dialogs, keyboard-operable gallery, labels in the page's language.
+- Home page: a drawn morning meadow grows in and sways in the wind, then runs down into the dark "how we work" section; services as a reading list with a photo that follows the pointer; one panoramic project with two below. The same meadow closes every page above the footer. 60 fps in headless Chrome, also with the processor slowed 4×.
 - Photo viewer: opens out of the thumbnail and closes back into it, instant (thumbnail first, full size preloaded on hover), swipe / pull-to-close / pinch and double-tap zoom / trackpad gestures, phone Back button closes it.
 - Navigation: clicking the current page's nav item, logo or footer link scrolls back to the top.
 - Content features: project categories with a shareable filter (a swipeable chip row on phones), project facts (category, services), client quotes (home + project), "similar projects" by category, service pages list other services then their projects, contact details and the About photo from Contentful.

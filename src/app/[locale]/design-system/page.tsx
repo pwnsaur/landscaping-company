@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import styled from 'styled-components';
 
 import Logo from '@/components/brand/Logo';
+import Meadow from '@/components/meadow/Meadow';
 import {
   Button,
   ButtonLink,
@@ -66,7 +67,7 @@ const flatten = (
       : flatten(value, refs[key] as Tree, [...path, key])
   );
 
-const colorGroups = ['bg', 'text', 'border', 'action', 'accent', 'focus'] as const;
+const colorGroups = ['bg', 'text', 'border', 'action', 'accent', 'focus', 'scene'] as const;
 const swatches = (themeColors: Tree) =>
   flatten(themeColors, vars.color).filter(({ name }) =>
     colorGroups.some((group) => name.startsWith(`${group}.`))
@@ -251,6 +252,15 @@ const DesignSystemPage = () => {
             </Stack>
           </Section>
 
+          <Section
+            title='Meadow'
+            note='Drawn on a canvas in src/components/meadow; plants, heights and colours per scene are in scenes.ts. The home hero uses the “hero” scene, the footer below uses “footer”. Move the pointer through it.'
+          >
+            <MeadowSample>
+              <Meadow scene='footer' />
+            </MeadowSample>
+          </Section>
+
           <Section title='Space'>
             <Stack gap={3}>
               {spaceSteps.map(([step, value]) => (
@@ -379,4 +389,9 @@ const Panel = styled.div`
 const InversePanel = styled(Panel)`
   ${theme.inverse}
   background: ${color.gradient.deep};
+`;
+
+const MeadowSample = styled.div`
+  height: 9rem;
+  border-bottom: 1px solid ${color.border.subtle};
 `;

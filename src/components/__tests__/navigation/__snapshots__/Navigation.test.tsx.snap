@@ -21,9 +21,8 @@ exports[`Navigation component matches the snapshot 1`] = `
   color: var(--color-text-strong);
   cursor: pointer;
   transition: background-color var(--motion-duration-base) var(--motion-easing-standard),border-color var(--motion-duration-base) var(--motion-easing-standard),box-shadow var(--motion-duration-base) var(--motion-easing-standard),transform var(--motion-duration-base) var(--motion-easing-standard),opacity var(--motion-duration-base) var(--motion-easing-standard);
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-surface);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
 }
 
 .c5:disabled {
@@ -81,7 +80,7 @@ exports[`Navigation component matches the snapshot 1`] = `
   align-items: center;
   white-space: nowrap;
   color: var(--color-text-link);
-  transition: color var(--motion-duration-base) var(--motion-easing-standard),background-color var(--motion-duration-base) var(--motion-easing-standard),border-color var(--motion-duration-base) var(--motion-easing-standard);
+  transition: color var(--motion-duration-base) var(--motion-easing-standard),text-decoration-color var(--motion-duration-base) var(--motion-easing-standard);
   font-family: var(--text-label-family);
   font-size: var(--text-label-size);
   line-height: var(--text-label-line-height);
@@ -90,11 +89,11 @@ exports[`Navigation component matches the snapshot 1`] = `
   justify-content: center;
   min-height: 2.5rem;
   padding: var(--space-2) var(--space-3);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--color-border-default);
-  background: var(--color-action-selected);
+  border-radius: var(--radius-sm);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.45em;
+  text-decoration-color: var(--color-accent-default);
 }
 
 .c15 {
@@ -102,7 +101,7 @@ exports[`Navigation component matches the snapshot 1`] = `
   align-items: center;
   white-space: nowrap;
   color: var(--color-text-strong);
-  transition: color var(--motion-duration-base) var(--motion-easing-standard),background-color var(--motion-duration-base) var(--motion-easing-standard),border-color var(--motion-duration-base) var(--motion-easing-standard);
+  transition: color var(--motion-duration-base) var(--motion-easing-standard),text-decoration-color var(--motion-duration-base) var(--motion-easing-standard);
   font-family: var(--text-label-family);
   font-size: var(--text-label-size);
   line-height: var(--text-label-line-height);
@@ -111,11 +110,11 @@ exports[`Navigation component matches the snapshot 1`] = `
   justify-content: center;
   min-height: 2.5rem;
   padding: var(--space-2) var(--space-3);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  border-radius: var(--radius-pill);
-  border: 1px solid transparent;
-  background: transparent;
+  border-radius: var(--radius-sm);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.45em;
+  text-decoration-color: transparent;
 }
 
 .c11 {
@@ -161,11 +160,14 @@ exports[`Navigation component matches the snapshot 1`] = `
   top: 0;
   z-index: var(--z-nav);
   width: 100%;
+  border-bottom: 1px solid var(--color-border-subtle);
   background: var(--color-bg-glass);
   backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--color-border-subtle);
+  border-color: transparent;
+  background: transparent;
+  backdrop-filter: none;
   transform: translateY(0);
-  transition: transform var(--motion-duration-slow) var(--motion-easing-emphasized);
+  transition: transform var(--motion-duration-slow) var(--motion-easing-emphasized),background-color var(--motion-duration-slow) var(--motion-easing-emphasized),border-color var(--motion-duration-slow) var(--motion-easing-emphasized);
 }
 
 .c0:has(:focus-visible) {
@@ -183,11 +185,12 @@ exports[`Navigation component matches the snapshot 1`] = `
 .c3 {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-1);
 }
 
 .c4 {
   display: none;
+  margin-left: calc(var(--space-3) * -1);
 }
 
 .c16 {
@@ -204,15 +207,13 @@ exports[`Navigation component matches the snapshot 1`] = `
 
 @media (hover:hover) {
   .c5:hover:not(:disabled) {
-    border-color: var(--color-border-strong);
     background: var(--color-action-ghost-hover);
   }
 }
 
 @media (hover:hover) {
   .c14:hover:not(:disabled) {
-    border-color: var(--color-border-default);
-    background: var(--color-action-ghost-hover);
+    text-decoration-color: var(--color-accent-default);
   }
 }
 
@@ -224,8 +225,7 @@ exports[`Navigation component matches the snapshot 1`] = `
 
 @media (hover:hover) {
   .c15:hover:not(:disabled) {
-    border-color: var(--color-border-default);
-    background: var(--color-action-ghost-hover);
+    text-decoration-color: var(--color-accent-default);
   }
 }
 

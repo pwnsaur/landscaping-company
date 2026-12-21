@@ -13,6 +13,7 @@ const HamburgerIcon = ({ isOpen, onClick }: HamburgerIconProps) => {
 
   return (
     <IconButton
+      variant='ghost'
       onClick={onClick}
       aria-label={t('openMenu')}
       aria-expanded={isOpen}

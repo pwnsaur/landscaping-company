@@ -71,15 +71,14 @@ const desktopLink = css<{ $active: boolean }>`
   justify-content: center;
   min-height: 2.5rem;
   padding: ${space[2]} ${space[3]};
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  border-radius: ${radius.pill};
-  border: 1px solid ${({ $active }) => ($active ? color.border.default : 'transparent')};
-  background: ${({ $active }) => ($active ? color.action.selected : 'transparent')};
+  border-radius: ${radius.sm};
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.45em;
+  text-decoration-color: ${({ $active }) => ($active ? color.accent.default : 'transparent')};
 
   ${hover`
-    border-color: ${color.border.default};
-    background: ${color.action.ghostHover};
+    text-decoration-color: ${color.accent.default};
   `}
 `;
 
@@ -104,7 +103,7 @@ const StyledLink = styled(Link)<{ $active: boolean; $mobile?: boolean }>`
   align-items: center;
   white-space: nowrap;
   color: ${({ $active }) => ($active ? color.text.link : color.text.strong)};
-  ${transition(['color', 'background-color', 'border-color'])}
+  ${transition(['color', 'text-decoration-color'])}
   ${({ $mobile }) => ($mobile ? mobileLink : desktopLink)}
 
   ${hover`

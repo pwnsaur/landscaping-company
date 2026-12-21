@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import styled from 'styled-components';
+import styled, { css } from 'styled-components';
 
 import {
   color,
@@ -22,11 +22,14 @@ import useIsMobile from '@utils/hooks/useIsMobile';
 
 const MOBILE_NAV_ANIMATION_MS = 300;
 const NAV_VISIBILITY_SCROLL_THRESHOLD = 100;
+/** Up to here the bar is part of the page: no fill, no line. */
+const TOP_THRESHOLD = 8;
 
 const Navigation = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const [isNavBarVisible, setIsNavBarVisible] = useState(true);
+  const [isAtTop, setIsAtTop] = useState(true);
   const menuVisibilityTimeoutRef = useRef<number | null>(null);
   const prevScrollPosRef = useRef(0);
   const startUpwardsScrollPosRef = useRef<number | null>(null);
@@ -84,6 +87,8 @@ const Navigation = () => {
       const prevScrollPos = prevScrollPosRef.current;
       const startUpwardsScrollPos = startUpwardsScrollPosRef.current;
 
+      setIsAtTop(currentScrollPos <= TOP_THRESHOLD);
+
       if (currentScrollPos <= NAV_VISIBILITY_SCROLL_THRESHOLD) {
         setIsNavBarVisible(true);
         startUpwardsScrollPosRef.current = null;
@@ -105,6 +110,7 @@ const Navigation = () => {
     };
 
     prevScrollPosRef.current = window.scrollY;
+    setIsAtTop(window.scrollY <= TOP_THRESHOLD);
     window.addEventListener('scroll', handleScroll, { passive: true });
 
     return () => window.removeEventListener('scroll', handleScroll);
@@ -112,7 +118,7 @@ const Navigation = () => {
 
   return (
     <>
-      <Bar $isNavBarVisible={isNavBarVisible}>
+      <Bar $isNavBarVisible={isNavBarVisible} $isAtTop={isAtTop}>
         <Header>
           <BrandRow>
             <HamburgerWrapper>
@@ -140,16 +146,23 @@ const Navigation = () => {
 
 export default Navigation;
 
-const Bar = styled.div<{ $isNavBarVisible: boolean }>`
+const Bar = styled.div<{ $isNavBarVisible: boolean; $isAtTop: boolean }>`
   position: sticky;
   top: 0;
   z-index: ${z.nav};
   width: 100%;
+  border-bottom: 1px solid ${color.border.subtle};
   background: ${color.bg.glass};
   backdrop-filter: blur(14px);
-  border-bottom: 1px solid ${color.border.subtle};
+  ${({ $isAtTop }) =>
+    $isAtTop &&
+    css`
+      border-color: transparent;
+      background: transparent;
+      backdrop-filter: none;
+    `}
   transform: translateY(${({ $isNavBarVisible }) => ($isNavBarVisible ? '0' : '-100%')});
-  ${transition('transform', 'slow', 'emphasized')}
+  ${transition(['transform', 'background-color', 'border-color'], 'slow', 'emphasized')}
 
   /* Tabbing into the bar while it is tucked away brings it back. */
   &:has(:focus-visible) {
@@ -168,11 +181,13 @@ const Header = styled(Container).attrs({ as: 'header' })`
 const BrandRow = styled.div`
   display: flex;
   align-items: center;
-  gap: ${space[3]};
+  gap: ${space[1]};
 `;
 
+/** Pulled out by the button's own padding, so the icon lines up with the page edge. */
 const HamburgerWrapper = styled.div`
   display: none;
+  margin-left: calc(${space[3]} * -1);
 
   ${media.down('lg')`
     display: flex;

@@ -73,7 +73,7 @@ exports[`MobileNav component matches the snapshot 1`] = `
   align-items: center;
   white-space: nowrap;
   color: var(--color-text-link);
-  transition: color var(--motion-duration-base) var(--motion-easing-standard),background-color var(--motion-duration-base) var(--motion-easing-standard),border-color var(--motion-duration-base) var(--motion-easing-standard);
+  transition: color var(--motion-duration-base) var(--motion-easing-standard),text-decoration-color var(--motion-duration-base) var(--motion-easing-standard);
   font-family: var(--text-heading-family);
   font-size: var(--text-heading-size);
   line-height: var(--text-heading-line-height);
@@ -98,7 +98,7 @@ exports[`MobileNav component matches the snapshot 1`] = `
   align-items: center;
   white-space: nowrap;
   color: var(--color-text-strong);
-  transition: color var(--motion-duration-base) var(--motion-easing-standard),background-color var(--motion-duration-base) var(--motion-easing-standard),border-color var(--motion-duration-base) var(--motion-easing-standard);
+  transition: color var(--motion-duration-base) var(--motion-easing-standard),text-decoration-color var(--motion-duration-base) var(--motion-easing-standard);
   font-family: var(--text-heading-family);
   font-size: var(--text-heading-size);
   line-height: var(--text-heading-line-height);

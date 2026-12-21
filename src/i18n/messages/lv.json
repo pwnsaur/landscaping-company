@@ -12,7 +12,6 @@
     "viewProjects": "Skatīt projektus",
     "allProjects": "Visi projekti",
     "allServices": "Visi pakalpojumi",
-    "learnMore": "Uzzināt vairāk",
     "description": "Apraksts"
   },
   "nav": {
@@ -48,6 +47,15 @@
     "approachEyebrow": "Pieeja",
     "approachTitle": "No pirmās apskates līdz pabeigtam darbam strādā viena komanda.",
     "approachText": "Tu redzi skaidru gaitu, termiņu un rezultātu bez liekas improvizācijas. Plānojam teritoriju, ierīkojam apstādījumus, segumus un mazo arhitektūru, un palīdzam to uzturēt arī pēc darbu pabeigšanas.",
+    "visitName": "Apskate",
+    "visitText": "Atbraucam, izstaigājam teritoriju kopā ar tevi un uzklausām, kā gribi to lietot.",
+    "planName": "Plāns",
+    "planText": "Tu saņem skaidru plānu, darbu secību un budžetu. Visu saskaņojam, pirms ķeramies pie darba.",
+    "buildName": "Darbi",
+    "buildText": "Sagatavojam augsni, ieklājam segumus un stādām. Tu vienmēr zini, kas notiek un kas sekos.",
+    "careName": "Kopšana",
+    "careText": "Esam tuvumā arī pēc darbu pabeigšanas, lai dārzs ar katru gadu kļūtu skaistāks.",
+    "servicesTitle": "Viss, kas dārzam vajadzīgs",
     "projectsEyebrow": "Projekti",
     "projectsTitle": "Darbi, kurus vari apskatīt",
     "testimonialsEyebrow": "Atsauksmes",

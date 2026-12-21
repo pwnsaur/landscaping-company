@@ -2,7 +2,7 @@
 
 exports[`ServiceCard renders correctly 1`] = `
 <DocumentFragment>
-  .c6 {
+  .c7 {
   font-family: var(--text-eyebrow-family);
   font-size: var(--text-eyebrow-size);
   line-height: var(--text-eyebrow-line-height);
@@ -12,7 +12,7 @@ exports[`ServiceCard renders correctly 1`] = `
   color: var(--color-text-accent);
 }
 
-.c7 {
+.c8 {
   font-family: var(--text-subheading-family);
   font-size: var(--text-subheading-size);
   line-height: var(--text-subheading-line-height);
@@ -21,7 +21,7 @@ exports[`ServiceCard renders correctly 1`] = `
   color: var(--color-text-strong);
 }
 
-.c9 {
+.c10 {
   font-family: var(--text-body-family);
   font-size: var(--text-body-size);
   line-height: var(--text-body-line-height);
@@ -55,69 +55,54 @@ exports[`ServiceCard renders correctly 1`] = `
   border-radius: var(--radius-lg);
 }
 
-.c4 {
+.c5 {
   transition: transform var(--motion-duration-slower) var(--motion-easing-emphasized);
 }
 
-.c5 {
+.c6 {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  flex: 1;
   gap: var(--space-2);
-  padding: var(--space-5) var(--space-1) 0;
+  padding-top: var(--space-5);
 }
 
-.c8 {
+.c9 {
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
-}
-
-.c10 {
-  flex: 1;
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.22em;
+  transition: text-decoration-color var(--motion-duration-slow) var(--motion-easing-standard);
 }
 
 .c11 {
-  font-family: var(--text-label-family);
-  font-size: var(--text-label-size);
-  line-height: var(--text-label-line-height);
-  font-weight: var(--text-label-weight);
-  letter-spacing: var(--text-label-tracking);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-top: var(--space-2);
-  color: var(--color-text-link);
-  transition: gap var(--motion-duration-base) var(--motion-easing-standard);
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
-.c11::after {
-  content: '';
-  display: inline-block;
-  flex-shrink: 0;
-  width: 1.1em;
-  height: 1.1em;
-  background: currentColor;
-  mask: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%2012h14M13%206l6%206-6%206%22%2F%3E%3C%2Fsvg%3E') center/contain no-repeat;
+@media (width < 768px) {
+  .c4 {
+    aspect-ratio: 4/3;
+  }
 }
 
 @media (hover: hover) {
-  .c1:hover .c4 {
+  .c1:hover .c5 {
     transform: scale(1.04);
   }
 }
 
 @media (hover: hover) {
-  .c1:hover .c11 {
-    gap: var(--space-3);
+  .c1:hover .c9 {
+    text-decoration-color: var(--color-accent-default);
   }
 }
 
@@ -129,38 +114,33 @@ exports[`ServiceCard renders correctly 1`] = `
       href="/services/service"
     >
       <div
-        class="c3"
+        class="c3 c4"
       >
         <img
           alt="Service"
-          class="c4"
+          class="c5"
           sizes="(max-width: 640px) 94vw, (max-width: 920px) 46vw, (max-width: 1240px) 31vw, 24rem"
           src="https://images.ctfassets.net/sandie-clarke-q13Zq1Jufks-unsplash.jpg"
         />
       </div>
       <div
-        class="c5"
+        class="c6"
       >
         <p
-          class="c6"
+          class="c7"
         >
           Pakalpojums
         </p>
         <h2
-          class="c7 c8"
+          class="c8 c9"
         >
           Service
         </h2>
         <p
-          class="c9 c10"
+          class="c10 c11"
         >
           service
         </p>
-        <span
-          class="c11"
-        >
-          Uzzināt vairāk
-        </span>
       </div>
     </a>
   </div>

@@ -2,7 +2,7 @@
 
 exports[`Layout component matches the snapshot 1`] = `
 <DocumentFragment>
-  .c27 {
+  .c29 {
   font-family: var(--text-body-family);
   font-size: var(--text-body-size);
   line-height: var(--text-body-line-height);
@@ -12,7 +12,7 @@ exports[`Layout component matches the snapshot 1`] = `
   max-width: var(--text-body-measure);
 }
 
-.c32 {
+.c34 {
   font-family: var(--text-small-family);
   font-size: var(--text-small-size);
   line-height: var(--text-small-line-height);
@@ -40,9 +40,8 @@ exports[`Layout component matches the snapshot 1`] = `
   color: var(--color-text-strong);
   cursor: pointer;
   transition: background-color var(--motion-duration-base) var(--motion-easing-standard),border-color var(--motion-duration-base) var(--motion-easing-standard),box-shadow var(--motion-duration-base) var(--motion-easing-standard),transform var(--motion-duration-base) var(--motion-easing-standard),opacity var(--motion-duration-base) var(--motion-easing-standard);
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-surface);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
 }
 
 .c7:disabled {
@@ -58,28 +57,28 @@ exports[`Layout component matches the snapshot 1`] = `
   padding-inline: var(--layout-gutter);
 }
 
-.c23 {
+.c25 {
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: var(--space-10);
 }
 
-.c25 {
+.c27 {
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: var(--space-3);
 }
 
-.c30 {
+.c32 {
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: var(--space-5);
 }
 
-.c24 {
+.c26 {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
@@ -87,7 +86,7 @@ exports[`Layout component matches the snapshot 1`] = `
   gap: var(--space-10);
 }
 
-.c28 {
+.c30 {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -95,7 +94,7 @@ exports[`Layout component matches the snapshot 1`] = `
   gap: var(--space-8);
 }
 
-.c31 {
+.c33 {
   width: 100%;
   height: 0;
   border: none;
@@ -113,7 +112,7 @@ exports[`Layout component matches the snapshot 1`] = `
   white-space: nowrap;
 }
 
-.c26 {
+.c28 {
   display: inline-block;
   font-family: var(--font-display);
   font-weight: var(--font-weight-regular);
@@ -139,7 +138,15 @@ exports[`Layout component matches the snapshot 1`] = `
   fill: var(--color-accent-default);
 }
 
+.c23 {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 .c22 {
+  position: relative;
   width: 100%;
   padding: var(--space-16) 0 var(--space-8);
   --color-bg-canvas: #153021;
@@ -167,7 +174,14 @@ exports[`Layout component matches the snapshot 1`] = `
   background: var(--color-gradient-deep);
 }
 
-.c29 {
+.c24 {
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: 0;
+  height: clamp(5.5rem,11vw,9rem);
+}
+
+.c31 {
   font-family: var(--text-label-family);
   font-size: var(--text-label-size);
   line-height: var(--text-label-line-height);
@@ -196,7 +210,7 @@ exports[`Layout component matches the snapshot 1`] = `
   align-items: center;
   white-space: nowrap;
   color: var(--color-text-link);
-  transition: color var(--motion-duration-base) var(--motion-easing-standard),background-color var(--motion-duration-base) var(--motion-easing-standard),border-color var(--motion-duration-base) var(--motion-easing-standard);
+  transition: color var(--motion-duration-base) var(--motion-easing-standard),text-decoration-color var(--motion-duration-base) var(--motion-easing-standard);
   font-family: var(--text-label-family);
   font-size: var(--text-label-size);
   line-height: var(--text-label-line-height);
@@ -205,11 +219,11 @@ exports[`Layout component matches the snapshot 1`] = `
   justify-content: center;
   min-height: 2.5rem;
   padding: var(--space-2) var(--space-3);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--color-border-default);
-  background: var(--color-action-selected);
+  border-radius: var(--radius-sm);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.45em;
+  text-decoration-color: var(--color-accent-default);
 }
 
 .c17 {
@@ -217,7 +231,7 @@ exports[`Layout component matches the snapshot 1`] = `
   align-items: center;
   white-space: nowrap;
   color: var(--color-text-strong);
-  transition: color var(--motion-duration-base) var(--motion-easing-standard),background-color var(--motion-duration-base) var(--motion-easing-standard),border-color var(--motion-duration-base) var(--motion-easing-standard);
+  transition: color var(--motion-duration-base) var(--motion-easing-standard),text-decoration-color var(--motion-duration-base) var(--motion-easing-standard);
   font-family: var(--text-label-family);
   font-size: var(--text-label-size);
   line-height: var(--text-label-line-height);
@@ -226,11 +240,11 @@ exports[`Layout component matches the snapshot 1`] = `
   justify-content: center;
   min-height: 2.5rem;
   padding: var(--space-2) var(--space-3);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  border-radius: var(--radius-pill);
-  border: 1px solid transparent;
-  background: transparent;
+  border-radius: var(--radius-sm);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.45em;
+  text-decoration-color: transparent;
 }
 
 .c13 {
@@ -276,11 +290,14 @@ exports[`Layout component matches the snapshot 1`] = `
   top: 0;
   z-index: var(--z-nav);
   width: 100%;
+  border-bottom: 1px solid var(--color-border-subtle);
   background: var(--color-bg-glass);
   backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--color-border-subtle);
+  border-color: transparent;
+  background: transparent;
+  backdrop-filter: none;
   transform: translateY(0);
-  transition: transform var(--motion-duration-slow) var(--motion-easing-emphasized);
+  transition: transform var(--motion-duration-slow) var(--motion-easing-emphasized),background-color var(--motion-duration-slow) var(--motion-easing-emphasized),border-color var(--motion-duration-slow) var(--motion-easing-emphasized);
 }
 
 .c2:has(:focus-visible) {
@@ -298,11 +315,12 @@ exports[`Layout component matches the snapshot 1`] = `
 .c5 {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-1);
 }
 
 .c6 {
   display: none;
+  margin-left: calc(var(--space-3) * -1);
 }
 
 .c18 {
@@ -353,21 +371,19 @@ exports[`Layout component matches the snapshot 1`] = `
 
 @media (hover:hover) {
   .c7:hover:not(:disabled) {
-    border-color: var(--color-border-strong);
     background: var(--color-action-ghost-hover);
   }
 }
 
 @media (hover:hover) {
-  .c29:hover:not(:disabled) {
+  .c31:hover:not(:disabled) {
     text-decoration-color: var(--color-border-strong);
   }
 }
 
 @media (hover:hover) {
   .c16:hover:not(:disabled) {
-    border-color: var(--color-border-default);
-    background: var(--color-action-ghost-hover);
+    text-decoration-color: var(--color-accent-default);
   }
 }
 
@@ -379,8 +395,7 @@ exports[`Layout component matches the snapshot 1`] = `
 
 @media (hover:hover) {
   .c17:hover:not(:disabled) {
-    border-color: var(--color-border-default);
-    background: var(--color-action-ghost-hover);
+    text-decoration-color: var(--color-accent-default);
   }
 }
 
@@ -602,21 +617,25 @@ exports[`Layout component matches the snapshot 1`] = `
     <footer
       class="c22"
     >
+      <canvas
+        aria-hidden="true"
+        class="c23 c24"
+      />
       <div
         class="c3"
       >
         <div
-          class="c23"
+          class="c25"
         >
           <div
-            class="c24"
+            class="c26"
           >
             <div
-              class="c25"
+              class="c27"
             >
               <span
                 aria-label="Brasika"
-                class="c26"
+                class="c28"
                 role="img"
               >
                 <span
@@ -640,7 +659,7 @@ exports[`Layout component matches the snapshot 1`] = `
                 </span>
               </span>
               <p
-                class="c27"
+                class="c29"
               >
                 Ainavu darbi, kur funkcionalitāte un estētika strādā kopā ilgtermiņā.
               </p>
@@ -649,11 +668,11 @@ exports[`Layout component matches the snapshot 1`] = `
               aria-label="Kājene"
             >
               <ul
-                class="c28"
+                class="c30"
               >
                 <li>
                   <a
-                    class="c29"
+                    class="c31"
                     href="/services"
                   >
                     Pakalpojumi
@@ -661,7 +680,7 @@ exports[`Layout component matches the snapshot 1`] = `
                 </li>
                 <li>
                   <a
-                    class="c29"
+                    class="c31"
                     href="/projects"
                   >
                     Projekti
@@ -669,7 +688,7 @@ exports[`Layout component matches the snapshot 1`] = `
                 </li>
                 <li>
                   <a
-                    class="c29"
+                    class="c31"
                     href="/about"
                   >
                     Par mums
@@ -677,7 +696,7 @@ exports[`Layout component matches the snapshot 1`] = `
                 </li>
                 <li>
                   <a
-                    class="c29"
+                    class="c31"
                     href="/contacts"
                   >
                     Kontakti
@@ -687,13 +706,13 @@ exports[`Layout component matches the snapshot 1`] = `
             </nav>
           </div>
           <div
-            class="c30"
+            class="c32"
           >
             <hr
-              class="c31"
+              class="c33"
             />
             <p
-              class="c32"
+              class="c34"
             >
               © 2026 Brasika
             </p>

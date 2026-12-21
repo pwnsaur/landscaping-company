@@ -9,6 +9,11 @@ export const IMAGE_PRESETS = {
     sizes: '(max-width: 640px) 94vw, (max-width: 920px) 46vw, (max-width: 1240px) 31vw, 24rem',
     quality: 65,
   },
+  // Two cards per row (home page).
+  cardLarge: {
+    sizes: '(max-width: 768px) 94vw, (max-width: 1280px) 47vw, 36rem',
+    quality: 70,
+  },
   cover: {
     sizes: '(max-width: 1280px) 96vw, 75rem',
     quality: 75,
@@ -21,9 +26,11 @@ export const IMAGE_PRESETS = {
     sizes: '(max-width: 920px) 94vw, 40vw',
     quality: 70,
   },
-  homeHero: {
-    sizes: '100vw',
-    quality: 50,
+  // Home page: portrait crop beside the services list. Landscape photos are cropped to it,
+  // so ask for about twice the width it is shown at.
+  serviceIndex: {
+    sizes: '(max-width: 1240px) 68vw, 52rem',
+    quality: 65,
   },
   // Photo viewer: the whole screen. Thumbnails warm it on hover/press, so it opens sharp.
   lightbox: {

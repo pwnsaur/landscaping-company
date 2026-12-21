@@ -12,7 +12,6 @@ const ServiceCard = ({
   priority: boolean;
 }) => {
   const t = useTranslations('services');
-  const common = useTranslations('common');
   const { coverImage, slug, title, excerpt } = service.fields;
   const coverImageData = getAssetImageData(coverImage);
 
@@ -24,7 +23,6 @@ const ServiceCard = ({
       meta={t('cardMeta')}
       title={title}
       excerpt={excerpt || t('cardFallbackExcerpt')}
-      actionLabel={common('learnMore')}
     />
   );
 };

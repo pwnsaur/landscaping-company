@@ -6,7 +6,6 @@ import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 
-import heroImage from '@/assets/bacgroundImageThree.jpg';
 import AppShell from '@/components/AppShell';
 import ImageWarmup from '@/components/ImageWarmup';
 import Providers from '@/components/Providers';
@@ -57,7 +56,6 @@ const getWarmImages = async (): Promise<WarmImage[]> => {
   return [
     ...cardImages,
     ...(settings.aboutImage ? [{ src: settings.aboutImage.src, preset: 'aboutHero' } as const] : []),
-    { src: heroImage, preset: 'homeHero' },
   ];
 };
 

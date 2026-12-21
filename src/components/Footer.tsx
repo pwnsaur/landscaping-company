@@ -3,6 +3,7 @@ import styled from 'styled-components';
 
 import Logo from '@/components/brand/Logo';
 import ContactDetails from '@/components/ContactDetails';
+import Meadow from '@/components/meadow/Meadow';
 import {
   color,
   Container,
@@ -32,6 +33,7 @@ const Footer = () => {
 
   return (
     <FooterShell>
+      <Edge scene='footer' />
       <Container>
         <Stack gap={10}>
           <Inline justify='between' align='start' gap={10}>
@@ -68,10 +70,19 @@ const Footer = () => {
 export default Footer;
 
 const FooterShell = styled.footer`
+  position: relative;
   width: 100%;
   padding: ${space[16]} 0 ${space[8]};
   ${theme.inverse}
   background: ${color.gradient.deep};
+`;
+
+/** Every page ends in a low meadow growing out of the footer. */
+const Edge = styled(Meadow)`
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: 0;
+  height: clamp(5.5rem, 11vw, 9rem);
 `;
 
 const FooterLink = styled(Link)`

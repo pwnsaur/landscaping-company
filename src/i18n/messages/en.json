@@ -12,7 +12,6 @@
     "viewProjects": "View projects",
     "allProjects": "All projects",
     "allServices": "All services",
-    "learnMore": "Learn more",
     "description": "Overview"
   },
   "nav": {
@@ -48,6 +47,15 @@
     "approachEyebrow": "Our approach",
     "approachTitle": "One team, from the first site visit to the finished garden.",
     "approachText": "You see a clear process, timeline and result, with no guesswork along the way. We plan the site, lay out planting, paving and garden structures, and help you look after it once the work is done.",
+    "visitName": "Visit",
+    "visitText": "We come to you, walk the site together and listen to how you want to use it.",
+    "planName": "Plan",
+    "planText": "You get a clear plan, order of works and budget, all agreed before we start.",
+    "buildName": "Build",
+    "buildText": "We prepare the soil, lay the paving and plant. You always know what’s happening and what comes next.",
+    "careName": "Care",
+    "careText": "We stay close after the work is done, so the garden gets better every year.",
+    "servicesTitle": "Everything a garden needs",
     "projectsEyebrow": "Projects",
     "projectsTitle": "Work you can see for yourself",
     "testimonialsEyebrow": "Testimonials",

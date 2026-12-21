@@ -1,4 +1,4 @@
-import { ButtonLink, Container, Reveal, Rule, Stack, Text } from '@/design-system';
+import { ButtonLink, Container, Reveal, Stack, Text } from '@/design-system';
 
 type ClosingCtaProps = {
   title: string;
@@ -13,7 +13,6 @@ const ClosingCta = ({ title, text, href, label }: ClosingCtaProps) => {
     <Container size='narrow'>
       <Reveal>
         <Stack as='section' align='center' gap={6}>
-          <Rule />
           <Text variant='title' align='center'>
             {title}
           </Text>

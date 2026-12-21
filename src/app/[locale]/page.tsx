@@ -1,10 +1,13 @@
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
+import styled from 'styled-components';
 
-import HomePageClient from '@/app/[locale]/page-client';
+import Hero from '@/components/home/Hero';
 import HomeSections from '@/components/home/HomeSections';
-import { getProjects, getTestimonials } from '@/lib/contentfulData';
+import { Page } from '@/design-system';
+import { getProjects, getServices, getTestimonials } from '@/lib/contentfulData';
 import { pageMetadata } from '@/lib/site';
+import { getAssetImageData } from '@/utils/contentfulAsset';
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const locale = await getLocale();
@@ -24,17 +27,26 @@ export const revalidate = 900;
 const FEATURED_PROJECT_COUNT = 3;
 const TESTIMONIAL_COUNT = 3;
 
-const HomePage = async () => {
+const Home = async () => {
   const locale = await getLocale();
-  const [projects, testimonials] = await Promise.all([
+  const [projects, services, testimonials] = await Promise.all([
     getProjects(locale),
+    getServices(locale),
     getTestimonials(locale),
   ]);
   const projectSlugs = new Map(projects.map((project) => [project.sys.id, project.fields.slug]));
 
   return (
-    <HomePageClient>
+    <HomePage flush>
+      <Hero />
       <HomeSections
+        services={services.map(({ sys, fields }) => ({
+          id: sys.id,
+          title: fields.title,
+          excerpt: fields.excerpt,
+          href: `/services/${fields.slug}`,
+          imageSrc: getAssetImageData(fields.coverImage)?.src,
+        }))}
         featuredProjects={projects.slice(0, FEATURED_PROJECT_COUNT)}
         testimonials={testimonials.slice(0, TESTIMONIAL_COUNT).map((testimonial) => {
           const slug = testimonial.fields.project && projectSlugs.get(testimonial.fields.project.sys.id);
@@ -47,8 +59,13 @@ const HomePage = async () => {
           };
         })}
       />
-    </HomePageClient>
+    </HomePage>
   );
 };
 
-export default HomePage;
+export default Home;
+
+/** Sections on this page set their own spacing. */
+const HomePage = styled(Page)`
+  gap: 0;
+`;

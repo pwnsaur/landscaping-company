@@ -10,7 +10,7 @@ Live reference (dev only): **http://localhost:4000/design-system**
 
 ## Direction — "editorial calm"
 
-Warm linen paper, deep pine greens, one clay accent used sparingly. Serif headlines (Source Serif 4) over a friendly sans (Nunito); both draw Latvian and Cyrillic properly, so every language looks the same. Photography carries the weight; text sits directly on the page with generous, fluid spacing. Boxes are reserved for interactive groups. Motion is slow and quiet.
+Warm linen paper, deep pine greens, one clay accent used sparingly. Serif headlines (Source Serif 4) over a friendly sans (Nunito); both draw Latvian and Cyrillic properly, so every language looks the same. Photography carries the weight; text sits directly on the page with generous, fluid spacing. Boxes are reserved for interactive groups. Motion is slow and quiet: a drawn meadow opens the home page and closes every page, and nothing else competes with it.
 
 ## Principles
 
@@ -42,11 +42,12 @@ Tokens are CSS variables, so there is no ThemeProvider: they work in server and 
 | `color.border` | Lines | `subtle` (hairlines), `default` (controls), `strong` (hover, underlines) |
 | `color.action` | Interactive fills | `primary`, `primaryHover`, `onPrimary`, `ghostHover`, `selected` |
 | `color.accent` | Clay highlights | `default`, `soft` |
-| `color.focus`, `color.feedback`, `color.overlay`, `color.gradient` | Focus ring/halo, errors, scrims and photo shade, `deep` brand band | |
+| `color.focus`, `color.feedback`, `color.overlay`, `color.gradient` | Focus ring/halo, errors, scrims, `deep` brand band | |
+| `color.scene` | The drawn landscape only (sky, hills, grass, flowers) | Plain hex values: the canvas reads them from `tokens`, not from CSS variables |
 | `space[n]` | Gaps and padding | 4px steps: `space[4]` = 1rem, `space[8]` = 2rem, up to `space[32]` |
 | `layout` | Page rhythm (fluid) | `gutter`, `pageTop`, `pageBottom`, `section`, `sectionHead`, `navHeight`, container widths, `cardMin` |
 | `radius` | Corners | `sm`, `md` (fields, gallery), `lg` (media, panels), `pill` (buttons) |
-| `shadow` | Elevation (layered, one light source) | `sm`, `md`, `lg`, `lift` (primary hover), `drawer`, `textOnImage` |
+| `shadow` | Elevation (layered, one light source) | `sm`, `md`, `lg`, `lift` (primary hover), `drawer` |
 | `motion` | Timing | `duration.fast/base/slow/slower`, `easing.standard/emphasized/out` |
 | `z` | Stacking | `raised` (local), `nav`, `overlay`, `toast` |
 | `breakpoints` | Layout changes only | `sm` 640, `md` 768, `lg` 1024, `xl` 1280 — via `media` |
@@ -62,7 +63,7 @@ const Footer = styled.footer`
 `;
 ```
 
-`theme.inverse` re-declares the colour variables for the element, so text, links, buttons, dividers and the focus ring inside render for a dark surface. Used by the home hero, the footer and the toast. To adjust the dark look, edit `themes.inverse` in `tokens.ts`.
+`theme.inverse` re-declares the colour variables for the element, so text, links, buttons, dividers and the focus ring inside render for a dark surface. Used by the process section on the home page, the footer and the toast. To adjust the dark look, edit `themes.inverse` in `tokens.ts`.
 
 ## Typography roles
 
@@ -70,7 +71,7 @@ Use `<Text variant>` (or `${text.role}` inside a styled component). Sizes are fl
 
 | Variant | Element | Measure | Use |
 |---|---|---|---|
-| `display` | h1 | 14ch | Home hero only |
+| `display` | h1 | 17ch | Home hero only; also scales with the screen height |
 | `headline` | h1 | 18ch | Page titles |
 | `title` | h2 | 22ch | Big statements, closing CTAs |
 | `heading` | h2 | 26ch | Section headings |

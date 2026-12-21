@@ -45,6 +45,23 @@ export const palette = {
     700: '#2f362a',
     800: '#1e2a21',
   },
+  /** The drawn landscape only (see `color.scene`). */
+  meadow: {
+    dawn: '#f3dcc3',
+    sun: '#fffaf0',
+    hillFar: '#d5dfd2',
+    hillMid: '#b3c7b3',
+    hillNear: '#8dab90',
+    grassFar: '#7c9e7f',
+    grassMid: '#4a7552',
+    grassMidLight: '#628a63',
+    grassMidDark: '#335c3e',
+    cream: '#fbf6ea',
+    creamShade: '#e6dcc6',
+    ochre: '#c98f4a',
+    terracotta: '#c4785a',
+    lupin: '#9d9fb9',
+  },
   red: {
     600: '#b3412e',
     700: '#8e2a1d',
@@ -91,11 +108,12 @@ export type TextStyle = {
 const textStyles = {
   display: {
     family: 'display',
-    size: fluid(2.6, 5.75),
+    // Also follows the screen height, so the home hero fits on short laptop screens.
+    size: `min(${fluid(2.6, 5.75)}, max(2.6rem, 12.5svh))`,
     lineHeight: '1.02',
     weight: 'regular',
     tracking: '-0.02em',
-    measure: '14ch',
+    measure: '17ch',
   },
   headline: {
     family: 'display',
@@ -257,12 +275,35 @@ export const tokens = {
       scrim: shade(0.5),
       /** Photo viewer stage: near-black pine, so photos read true and still feel on-brand. */
       stage: palette.pine[950],
-      /** Darkening gradient over hero photography (keeps text legible). */
-      heroShade: `linear-gradient(180deg, ${shade(0.45)} 0%, ${shade(0.1)} 30%, ${shade(0.2)} 55%, ${shade(0.75)} 100%)`,
+    },
+    /**
+     * The drawn landscape: the home hero and the meadow above the footer. Plain hex values
+     * only, because the canvas reads them straight from `tokens` (a canvas can't use CSS
+     * variables). `ground` and `footer` must match the section the plants grow out of.
+     */
+    scene: {
+      dawn: palette.meadow.dawn,
+      sun: palette.meadow.sun,
+      hillFar: palette.meadow.hillFar,
+      hillMid: palette.meadow.hillMid,
+      hillNear: palette.meadow.hillNear,
+      grassFar: palette.meadow.grassFar,
+      grassMid: palette.meadow.grassMid,
+      grassMidLight: palette.meadow.grassMidLight,
+      grassMidDark: palette.meadow.grassMidDark,
+      /** Foreground plants; same as the dark section below the hero (`themes.inverse.bg.canvas`). */
+      ground: palette.pine[800],
+      /** Plants above the footer; same as the top of `gradient.deep`. */
+      footer: palette.pine[700],
+      petal: palette.meadow.cream,
+      petalShade: palette.meadow.creamShade,
+      heart: palette.meadow.ochre,
+      poppy: palette.meadow.terracotta,
+      lupin: palette.meadow.lupin,
     },
     gradient: {
-      /** Dark brand band (footer). */
-      deep: `linear-gradient(160deg, ${palette.pine[700]} 0%, ${palette.pine[800]} 100%)`,
+      /** Dark brand band (footer). Vertical, so its top edge is one colour for the meadow above. */
+      deep: `linear-gradient(180deg, ${palette.pine[700]} 0%, ${palette.pine[800]} 100%)`,
       /** Stand-in for a missing image. */
       placeholder: `linear-gradient(160deg, ${palette.pine[600]} 0%, ${palette.pine[900]} 100%)`,
     },
@@ -313,11 +354,16 @@ export const tokens = {
   layout: {
     gutter: fluid(1, 2),
     pageTop: fluid(5.5, 8),
-    pageBottom: fluid(5, 8),
+    /** Leaves room for the meadow that grows out of the footer. */
+    pageBottom: fluid(9, 13),
     /** Between major sections of a page. */
     section: fluid(4.5, 7.5),
     /** Between a section heading and its content. */
     sectionHead: fluid(1.75, 2.5),
+    /** Room below the home hero's text where the low part of the meadow stands. */
+    heroMeadow: 'clamp(8rem, 22svh, 15rem)',
+    /** The same on phones, where the meadow stands under the text instead of beside it. */
+    heroMeadowPhone: '17rem',
     navHeight: '4.5rem',
     containerNarrow: '42rem',
     containerContent: '62rem',
@@ -342,8 +388,6 @@ export const tokens = {
     lift: `0 2px 4px ${alpha(palette.pine[700], 0.12)}, 0 10px 24px ${alpha(palette.pine[700], 0.18)}`,
     /** Edge shadow for the slide-in drawer. */
     drawer: `-24px 0 48px ${shade(0.2)}`,
-    /** Soft glow that lifts large text off photography. */
-    textOnImage: `0 2px 30px ${shade(0.25)}`,
   },
 
   motion: {
@@ -378,7 +422,7 @@ type DeepPartial<T> = { [K in keyof T]?: T[K] extends string ? string : DeepPart
  * values, so nothing needs an "on dark" variant.
  */
 export const themes = {
-  /** Dark brand surfaces: the home hero, the footer, toasts. */
+  /** Dark brand surfaces: the home page's process section, the footer, toasts. */
   inverse: {
     bg: {
       canvas: palette.pine[800],
