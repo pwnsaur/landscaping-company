@@ -105,7 +105,7 @@ Space `d0htnyx1pfqm`, environment `master`, one locale (`en-US`; the copy itself
 
 - `project.category` is a dropdown: `Privātie dārzi`, `Terases un atpūtas zonas`, `Segumi un celiņi`, `Apstādījumi`, `Uzņēmumu teritorijas`, `Publiskās teritorijas`. The same list (in display order) is `PROJECT_CATEGORIES` in `contentfulTypes.ts`; change both together.
 - Slugs are validated as lowercase ASCII with hyphens (`gimenes-darzs-adazos`).
-- Gallery alt text comes from the asset's Contentful description, or falls back to "{project title} foto N no M".
+- Gallery alt text comes from the asset's Contentful description, or falls back to "{project title} — foto N no M". A description is also shown as a caption in the photo viewer.
 - All current content is realistic placeholder copy (fictional projects, clients and contact details over stock photos), tagged `placeholder` in Contentful (private tag; filter by it in the entry list). Replace and untag before launch.
 - Content-model changes through the MCP connector: `update_content_type` replaces the whole field list, so always send every existing field too. `patch_entry` can't add a field that has no value yet; use `update_entry` for that.
 
@@ -213,8 +213,8 @@ All visual decisions live in `src/design-system/` — see [src/design-system/REA
 
 - skip link ("Pāriet uz saturu" / "Skip to content" / "Перейти к содержанию") targets `<main id="main">` (set by the `Page` primitive)
 - the language switcher is a labelled group; each option has `lang`, `hreflang` and its full name as the accessible name
-- lightbox and mobile menu trap focus (`useFocusTrap`), close on Escape and return focus to the opener
-- gallery thumbnails are buttons; the lightbox works on touch with swipe left/right and swipe down to close
+- photo viewer and mobile menu trap focus (`useFocusTrap`) and close on Escape; the viewer returns focus to the thumbnail of the photo shown last, announces "Foto 3 no 8" on change, and exposes only the current photo
+- gallery thumbnails are buttons; the viewer works with keyboard (←/→, Esc), mouse, touch and trackpad, and the browser Back button closes it
 
 ## Monitoring and CI
 
@@ -229,7 +229,9 @@ All visual decisions live in `src/design-system/` — see [src/design-system/REA
 - Shared card/template abstractions for listings/details to reduce duplication
 - Home parallax loop is `requestAnimationFrame` + `IntersectionObserver` throttled to reduce unnecessary scroll work
 - Home hero anchors the headline bottom-left over the photo, with safe-area-aware bottom padding; the scroll hint is an animated line that fades once the user scrolls
-- Fixed overlays (lightbox, mobile menu, form toast) render through the `Portal` primitive, so transformed ancestors (e.g. `Reveal`) can't re-anchor them
+- Fixed overlays (photo viewer, mobile menu, form toast) render through the `Portal` primitive, so transformed ancestors (e.g. `Reveal`) can't re-anchor them
+- `useBodyScrollLock` runs before paint and measures the scrollbar before hiding it, so locking never shifts the page sideways
+- Photo viewer (`src/components/gallery/`): `Gallery` (grid) opens `Lightbox`. The photo grows out of its thumbnail and shrinks back into it (Web Animations on transform + clip-path; geometry in `geometry.ts`, unit-tested), shows the thumbnail's already-loaded file at once and fades in the full-size one (`lightbox` image preset) when it arrives; thumbnails download that file on hover/focus/press, and the two photos on each side stay mounted so they are ready. `useLightboxGestures` handles swipe (follows the finger, flick or 18 %), pull up/down to close, double-tap / click / pinch / trackpad-pinch zoom up to the photo's natural size, pan while zoomed, and two-finger trackpad swipes. Only transform and opacity animate; there is no backdrop blur. A history entry makes the phone Back button close it
 - Contact form loads reCAPTCHA on first interaction; its action row reflows on small screens
 - Contact details reach client components through `SiteSettingsProvider` (`useSiteSettings()`), filled once in the root layout; `ContactDetails` renders only the fields that exist
 - Project filter: cards are server-rendered with `data-category`; `ProjectFilter` hides non-matching ones with CSS and mirrors the choice in `?kategorija=`, so the page stays static
@@ -246,14 +248,15 @@ Framework:
 Setup:
 
 - `jest.setup.js` loads `.env.local` in quiet mode for tests
-- `next/image` is mocked in tests for stable snapshots and cleaner output
+- `next/image` is mocked in tests for stable snapshots and cleaner output (`getImageProps` included, for image warm-up)
+- jsdom has no layout or Web Animations: the photo viewer skips its animations there, so tests see the end state at once
 - `src/utils/test-utils.tsx` renders components inside `NextIntlClientProvider` with the Latvian messages; `jest.config.mjs` lets Jest transform the ESM-only next-intl packages
 - `jest.mock()` paths must be relative: SWC rewrites `@/` aliases in imports only
 - components that render through `Portal` snapshot `baseElement` (the whole `<body>`), since their output is not inside the render container
 
 Current suite:
 
-- 77 tests: component snapshots (layout, navigation, cards, form, gallery, lightbox), contact form behaviour, validation, contacts page, media-query hook, message catalogues in sync across languages, stored content translations complete, translation order (stored → DeepL → Latvian), rich-text formatting kept
+- 82 tests: component snapshots (layout, navigation, cards, form, gallery), photo viewer (navigation, closing, Back button, focus return, zoom and open/close geometry), contact form behaviour, validation, contacts page, media-query hook, message catalogues in sync across languages, stored content translations complete, translation order (stored → DeepL → Latvian), rich-text formatting kept
 - `npm run check` runs type-check + lint + tests; CI runs the same on every push
 
 ## Environment variables
@@ -305,7 +308,7 @@ Required for on-demand ISR:
 - SEO: per-page metadata and link previews, sitemap, robots, JSON-LD for the business and detail pages.
 - Languages: Latvian (default, no URL prefix), English (`/en`) and Russian (`/ru`) with a switcher top right. Interface text lives in message catalogues; all current Contentful content has stored English and Russian translations; DeepL (optional) covers new text until it is added.
 - Accessibility: skip link, focus-trapped dialogs, keyboard-operable gallery, labels in the page's language.
-- Lightbox works on desktop and touch (swipe), always fills the viewport.
+- Photo viewer: opens out of the thumbnail and closes back into it, instant (thumbnail first, full size preloaded on hover), swipe / pull-to-close / pinch and double-tap zoom / trackpad gestures, phone Back button closes it.
 - Navigation: clicking the current page's nav item, logo or footer link scrolls back to the top.
 - Content features: project categories with a shareable filter (a swipeable chip row on phones), project facts (category, services), client quotes (home + project), "similar projects" by category, service pages list other services then their projects, contact details and the About photo from Contentful.
 - Content: 15 realistic placeholder projects across Latvia, 5 services in process order, 4 client quotes and placeholder contact details, all tagged `placeholder` in Contentful.

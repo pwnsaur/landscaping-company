@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 
-import ImageContainer from '@/components/ImageContainer';
+import Gallery from '@/components/gallery/Gallery';
 import DetailPageTemplate from '@/components/page/DetailPageTemplate';
 import type { Fact } from '@/components/page/FactList';
 import ProjectCard from '@/components/ProjectCard';
@@ -129,7 +129,7 @@ const ProjectPage = async ({ params }: Props) => {
   if (projectImages.length > 0) {
     sections.push({
       title: t('gallery'),
-      content: <ImageContainer images={projectImages} label={title} />,
+      content: <Gallery images={projectImages} label={title} />,
     });
   }
 

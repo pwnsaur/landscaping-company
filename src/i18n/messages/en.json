@@ -80,6 +80,7 @@
     "photoAlt": "{title} — photo {index} of {total}",
     "photoAltUntitled": "Project photo {index} of {total}",
     "openPhoto": "Open photo {index} of {total}",
+    "photoPosition": "Photo {index} of {total}",
     "lightbox": "Project photo",
     "closePhoto": "Close photo",
     "previousPhoto": "Previous photo",

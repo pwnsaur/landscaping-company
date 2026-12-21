@@ -25,6 +25,13 @@ export const IMAGE_PRESETS = {
     sizes: '100vw',
     quality: 50,
   },
+  // Photo viewer: the whole screen. Thumbnails warm it on hover/press, so it opens sharp.
+  lightbox: {
+    sizes: '100vw',
+    quality: 75,
+    // Zoomed in: ask for the largest file (matters on phones, where 100vw is small).
+    zoomedSizes: '400vw',
+  },
 } as const;
 
 export type ImagePreset = keyof typeof IMAGE_PRESETS;

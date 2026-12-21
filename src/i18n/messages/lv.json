@@ -80,6 +80,7 @@
     "photoAlt": "{title} — foto {index} no {total}",
     "photoAltUntitled": "Projekta foto {index} no {total}",
     "openPhoto": "Atvērt attēlu {index} no {total}",
+    "photoPosition": "Foto {index} no {total}",
     "lightbox": "Projekta attēls",
     "closePhoto": "Aizvērt attēlu",
     "previousPhoto": "Iepriekšējais attēls",

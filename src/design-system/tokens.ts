@@ -255,8 +255,8 @@ export const tokens = {
     overlay: {
       /** Behind drawers and dialogs. */
       scrim: shade(0.5),
-      /** Light, frosted full-screen backdrop (lightbox). */
-      frost: alpha(palette.sand[100], 0.94),
+      /** Photo viewer stage: near-black pine, so photos read true and still feel on-brand. */
+      stage: palette.pine[950],
       /** Darkening gradient over hero photography (keeps text legible). */
       heroShade: `linear-gradient(180deg, ${shade(0.45)} 0%, ${shade(0.1)} 30%, ${shade(0.2)} 55%, ${shade(0.75)} 100%)`,
     },
