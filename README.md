@@ -20,7 +20,7 @@ It is optimized for:
 - TypeScript 7 (native compiler) via the side-by-side setup Next.js documents: `@typescript/native` is `typescript@7` and provides `tsc` (also used by `next build`); the `typescript` package is aliased to `@typescript/typescript6` so typescript-eslint still has the TS 6 compiler API (`tsc6` runs TS 6). Drop the alias once typescript-eslint supports TS 7 natively
 - styled-components 6
 - Contentful delivery API
-- next-intl 4 (Latvian, English, Russian) + DeepL API for translating CMS content
+- next-intl 4 (Latvian, English, Russian); CMS content translations stored in the repo, DeepL API for anything not stored yet
 - Nodemailer 10 + reCAPTCHA v3 for contact form delivery
 - Jest + Testing Library + jest-styled-components
 
@@ -35,6 +35,7 @@ It is optimized for:
 - `npm run build` - production build
 - `npm run start` - build + start production server on port `4001`
 - `npm run analyze` - interactive bundle analyzer (Turbopack)
+- `npm run translations` - compares Contentful with the stored English/Russian translations (`--missing`, `--merge <file>`, `--prune`; see Languages)
 - `npm run lint` - ESLint
 - `npm run lint:fix` - ESLint with autofix
 - `npm run check` - generate Next types (`next typegen`, needed on a clean checkout/CI) + type-check + lint + tests (run before committing)
@@ -67,7 +68,7 @@ API routes:
 Static-first:
 
 - Latvian pages are statically generated at build time; dynamic route variants (`[slug]`) are prebuilt using `generateStaticParams`
-- English and Russian pages are generated on their first visit and then cached like the Latvian ones (the `[locale]` layout's `generateStaticParams` returns only `lv`), so a build never spends DeepL quota
+- English and Russian pages are generated on their first visit and then cached like the Latvian ones (the `[locale]` layout's `generateStaticParams` returns only `lv`), so a build never calls DeepL
 - content pages use ISR (`revalidate = 900`) for periodic cache refresh capability
 
 Practical implication:
@@ -126,7 +127,7 @@ Latvian is the source language. English and Russian come from two places:
 | What | Where | How it is translated |
 |---|---|---|
 | Interface text (navigation, headings, buttons, form messages, page metadata) | `src/i18n/messages/{lv,en,ru}.json` | Written by hand: whoever adds a Latvian string adds the English and Russian one in the same change. A test fails if a key or placeholder is missing in any language. |
-| Contentful content (projects, services, client quotes, service area, opening hours, photo descriptions) | Contentful, Latvian only | Machine-translated by DeepL when an `/en` or `/ru` page is first rendered, then cached |
+| Contentful content (projects, services, client quotes, service area, opening hours, photo descriptions) | Contentful, Latvian only | Stored translations in `src/i18n/content-translations.json` (reviewed, written by Claude); anything not stored yet (new or edited content) is machine-translated by DeepL and cached |
 
 Pieces:
 
@@ -135,14 +136,23 @@ Pieces:
 - `src/i18n/request.ts` - loads the message catalogue for the request's locale (`next/root-params`)
 - `src/proxy.ts` - next-intl middleware. It ignores the browser's `Accept-Language`, so a first visit to `/` is always Latvian; the `NEXT_LOCALE` cookie (set when someone picks a language in the switcher or opens an `/en` or `/ru` page) is what redirects `/` to `/en` or `/ru` later
 - `src/components/navigation/LanguageSwitcher.tsx` - "LV EN RU" in the header (top right on every screen size)
-- `src/lib/translation/deepl.ts` - DeepL client: batches of 50, `source_lang: LV`, British English, formal Russian, "Brasika" protected from translation. Results are cached with `unstable_cache` (tag `translations`, no expiry), keyed by the Latvian text, so an edit in Contentful translates only the changed text. If DeepL is unreachable, unconfigured or out of quota, visitors see the Latvian text and nothing is cached
-- `src/lib/translation/localizeContent.ts` - picks the translatable fields of each entry. Rich text is translated paragraph by paragraph with bold/italic/links kept
-- `src/i18n/content-overrides.ts` - pin a better translation for any Contentful text DeepL gets wrong (keyed by the exact Latvian text)
+- `src/i18n/content-translations.json` - English and Russian for every Contentful text, keyed by the exact Latvian text (one field, or one rich-text paragraph, heading or list item). Always wins over DeepL; edit an entry to fix a translation. Because keys are the Latvian text, editing a text in Contentful never shows a stale translation: the new text is simply missing until added
+- `src/lib/translation/units.ts` - which fields are translated and how they split into units; shared with the script, so it has no runtime imports (Node runs it directly)
+- `src/lib/translation/deepl.ts` - stored translation → DeepL → Latvian. DeepL: batches of 50, `source_lang: LV`, British English, formal Russian, "Brasika" protected from translation, results cached with `unstable_cache` (tag `translations`, no expiry). If DeepL is unconfigured, unreachable or out of quota, visitors see the Latvian text and nothing is cached
+- `src/lib/translation/localizeContent.ts` - applies translations to copies of the entries. Rich text keeps bold/italic/links (formatted runs travel as `<t0>…</t0>` markers)
+- `scripts/translations.mjs` (`npm run translations`) - fetches published content and reports what has no stored translation
 - `src/i18n/categories.ts` - project categories come from the message catalogue, not DeepL, so filter chips read the same everywhere
 - SEO: each page has `hreflang` alternates for all three languages plus `x-default`, `<html lang>`, Open Graph locale, and the sitemap lists every page in every language
 - The contact form sends the visitor's language with the request; the email to the owner stays in Latvian and states which language the visitor used
 
-DeepL API Free allows 500,000 characters a month. All site content is about 25,000 characters per language, and only new or changed text is sent again.
+Keeping content translated after editing Contentful:
+
+1. `npm run translations` - says how many texts are missing
+2. `npm run translations -- --missing > missing.json` - the missing texts with empty `en`/`ru`
+3. Fill them in (Claude does this), then `npm run translations -- --merge missing.json`. Formatting markers must match the source; the merge refuses anything else
+4. `npm run translations -- --prune` drops translations of text that no longer exists
+
+Until then, DeepL covers the gap if `DEEPL_API_KEY` is set (API Free: 500,000 characters a month; all content is about 12,000 characters per language), otherwise those texts show in Latvian.
 
 ## Contact flow
 
@@ -243,7 +253,7 @@ Setup:
 
 Current suite:
 
-- 70 tests: component snapshots (layout, navigation, cards, form, gallery, lightbox), contact form behaviour, validation, contacts page, media-query hook, message catalogues in sync across languages, content translation (rich-text marks kept, fallback when DeepL drops markup)
+- 77 tests: component snapshots (layout, navigation, cards, form, gallery, lightbox), contact form behaviour, validation, contacts page, media-query hook, message catalogues in sync across languages, stored content translations complete, translation order (stored → DeepL → Latvian), rich-text formatting kept
 - `npm run check` runs type-check + lint + tests; CI runs the same on every push
 
 ## Environment variables
@@ -272,7 +282,7 @@ Recommended for SEO (canonical URLs, sitemap, link previews):
 
 - `NEXT_PUBLIC_SITE_URL` (e.g. `https://brasika.lv`); falls back to Vercel's production domain, then `http://localhost:4000`
 
-Required for English and Russian content (without it, those pages show Contentful text in Latvian):
+Optional, for Contentful text that has no stored translation yet (without it, such text shows in Latvian until it is added to `content-translations.json`):
 
 - `DEEPL_API_KEY` - DeepL API Free key (ends in `:fx`; the Pro endpoint is used automatically for other keys)
 
@@ -293,7 +303,7 @@ Required for on-demand ISR:
 - "Editorial calm" visual direction implemented on a token-based design system (`src/design-system/`): semantic tokens, themes, fluid type, one prop convention, SVG icons, ESLint guardrails and a dev-only `/design-system` reference page.
 - Performance: self-hosted preloaded fonts, inlined CSS, preloaded hero images, route prefetching, idle-time image warm-up, on-demand reCAPTCHA.
 - SEO: per-page metadata and link previews, sitemap, robots, JSON-LD for the business and detail pages.
-- Languages: Latvian (default, no URL prefix), English (`/en`) and Russian (`/ru`) with a switcher top right. Interface text is translated by hand in message catalogues; Contentful content is machine-translated by DeepL and cached, with manual overrides possible.
+- Languages: Latvian (default, no URL prefix), English (`/en`) and Russian (`/ru`) with a switcher top right. Interface text lives in message catalogues; all current Contentful content has stored English and Russian translations; DeepL (optional) covers new text until it is added.
 - Accessibility: skip link, focus-trapped dialogs, keyboard-operable gallery, labels in the page's language.
 - Lightbox works on desktop and touch (swipe), always fills the viewport.
 - Navigation: clicking the current page's nav item, logo or footer link scrolls back to the top.
@@ -301,7 +311,7 @@ Required for on-demand ISR:
 - Content: 15 realistic placeholder projects across Latvia, 5 services in process order, 4 client quotes and placeholder contact details, all tagged `placeholder` in Contentful.
 - Monitoring: Vercel Analytics + Speed Insights wired in (need enabling in the dashboard); GitHub Actions check on push.
 - Brand: leaf wordmark logo (leaf leaning left), matching favicon and Apple touch icon (also used as the logo in structured data).
-- Open items that need owner input: DeepL API Free key (`DEEPL_API_KEY` in `.env.local` and Vercel); production domain (`NEXT_PUBLIC_SITE_URL`); replace everything tagged `placeholder` in Contentful (projects and photos, client quotes, contact details, About photo) before launch.
+- Open items that need owner input: optionally a DeepL API Free key (`DEEPL_API_KEY`) so new content is translated automatically; production domain (`NEXT_PUBLIC_SITE_URL`); replace everything tagged `placeholder` in Contentful (projects and photos, client quotes, contact details, About photo) before launch.
 
 ## Living document protocol
 

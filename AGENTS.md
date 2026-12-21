@@ -38,7 +38,7 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 | `src/design-system/` | **All visual decisions.** Tokens, primitives, mixins. Read its README before styling anything. |
 | `src/app/[locale]/` | Routes. Pages compose templates + design-system primitives. `api/`, `sitemap.ts`, `robots.ts` and icons stay at `src/app/`. |
 | `src/i18n/` | Locales and routing, locale-aware `Link`/router, message catalogues (`messages/{lv,en,ru}.json`), manual translation overrides for CMS text. |
-| `src/lib/translation/` | DeepL client and the per-entry field picker that machine-translates Contentful content for `en`/`ru`. |
+| `src/lib/translation/` | Translation of Contentful content for `en`/`ru`: which fields (`units.ts`), stored translations then DeepL (`deepl.ts`), applying them (`localizeContent.ts`). |
 | `src/components/brand/` | `Logo` wordmark and the leaf path. Favicon source: `src/app/icon.svg` (`npm run icons` rebuilds the PNG/ICO). |
 | `src/components/page/` | Page templates: `PageIntro`, `ListingPageTemplate`, `DetailPageTemplate`, `ClosingCta`. |
 | `src/components/` | Feature components (navigation, cards, contact form, gallery, lightbox). |
@@ -63,7 +63,7 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 1. Never hard-code visitor-facing text. Add a key to `src/i18n/messages/lv.json` **and** write the English (`en.json`, British) and Russian (`ru.json`, polite «Вы») versions in the same change. `messages.test.ts` fails if keys or `{placeholders}` differ.
 2. Read text with `useTranslations('namespace')` (client components and non-async server components) or `await getTranslations('namespace')` / `await getLocale()` (async server components and `generateMetadata`).
 3. Links: `Link`/`useRouter`/`usePathname` from `@/i18n/navigation` (ESLint enforces it); `ButtonLink`/`TextLink` are already locale-aware. Write paths without a locale (`/projects`); for absolute URLs, JSON-LD and breadcrumbs use `localizedPath(locale, path)`.
-4. Contentful data: call `getProjects(locale)` etc. Content is translated by DeepL automatically; fix a bad translation in `src/i18n/content-overrides.ts`, not in code. Category names come from the `categories` messages.
+4. Contentful data: call `getProjects(locale)` etc. Translations of CMS text live in `src/i18n/content-translations.json` (keyed by the Latvian text); DeepL fills gaps at runtime if configured. After content changes in Contentful, run `npm run translations`; if texts are missing, `--missing` lists them, translate them yourself to the same standard and `--merge` the file. New translatable fields go in `src/lib/translation/units.ts`. Category names come from the `categories` messages.
 5. Latvian copy uses the informal «tu»; English and Russian are polite and plain.
 
 ## Verifying changes

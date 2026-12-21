@@ -3,15 +3,13 @@
 import { BLOCKS, MARKS } from '@contentful/rich-text-types';
 
 import { createMockProject } from '@/components/__mocks__/mockProject';
-import { fromXml, toXml, translateTexts } from '@/lib/translation/deepl';
+import { translateTexts } from '@/lib/translation/deepl';
 import { localizeProject, localizeSiteSettings } from '@/lib/translation/localizeContent';
+import { fromXml, toXml, unitKey, unitXml } from '@/lib/translation/units';
 
 // Aliases aren't resolved inside jest.mock (SWC rewrites only imports), so use a relative path.
 jest.mock('next/cache', () => ({ unstable_cache: (fn: unknown) => fn }));
-jest.mock('../deepl', () => {
-  const actual = jest.requireActual('../deepl');
-  return { ...actual, translateTexts: jest.fn() };
-});
+jest.mock('../deepl', () => ({ translateTexts: jest.fn() }));
 
 const mockedTranslate = translateTexts as jest.MockedFunction<typeof translateTexts>;
 
@@ -31,6 +29,12 @@ describe('toXml / fromXml', () => {
     const source = 'Brasika & draugi <3';
     expect(toXml(source)).toBe('<keep>Brasika</keep> &amp; draugi &lt;3');
     expect(fromXml(toXml(source))).toBe(source);
+  });
+
+  test('stored units keep their run markers but escape the text', () => {
+    const xml = '<t0>Ļoti &amp; </t0><t1>skaists</t1>';
+    expect(unitKey(xml)).toBe('<t0>Ļoti & </t0><t1>skaists</t1>');
+    expect(unitXml('<t0>Very & </t0><t1>nice</t1>')).toBe('<t0>Very &amp; </t0><t1>nice</t1>');
   });
 });
 

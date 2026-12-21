@@ -1,20 +1,24 @@
 import { unstable_cache } from 'next/cache';
 
-import { CONTENT_OVERRIDES } from '@/i18n/content-overrides';
+import STORED from '@/i18n/content-translations.json';
 import type { TranslatedLocale } from '@/i18n/routing';
+import { unitKey, unitXml } from '@/lib/translation/units';
 
 /**
- * Machine translation of Contentful text (Latvian → English / Russian) with DeepL.
+ * Translations of Contentful text (Latvian → English / Russian), in order of preference:
  *
- * - Results are cached in the Next.js data cache, keyed by the exact source texts, so a
- *   text is translated once and again only when it changes. On Vercel the cache survives
- *   deploys (`revalidate: false`, tag `translations`).
- * - Inputs are XML (see `toXml`): `<keep>` protects the brand name, `<t0>`… mark rich-text
- *   runs so formatting survives. Callers pass XML and get XML back.
- * - Without `DEEPL_API_KEY`, or when DeepL fails, the Latvian source is returned and nothing
- *   is cached, so the next request tries again.
- * - `src/i18n/content-overrides.ts` pins manual fixes for individual texts.
+ * 1. `src/i18n/content-translations.json`: reviewed translations kept in the repo, keyed by
+ *    the Latvian text (`npm run translations` lists what is missing). Edit one there to fix it.
+ * 2. DeepL, for text that isn't stored yet (new or edited content). Results are cached in the
+ *    Next.js data cache, keyed by the source texts, so each text is sent once; on Vercel the
+ *    cache survives deploys (`revalidate: false`, tag `translations`).
+ * 3. The Latvian source, when DeepL isn't configured or fails. Nothing is cached then, so the
+ *    next render tries again.
+ *
+ * Inputs and outputs are XML units (see `units.ts`).
  */
+
+const STORED_TRANSLATIONS = STORED as Record<string, Partial<Record<TranslatedLocale, string>>>;
 
 const TARGET_LANG: Record<TranslatedLocale, string> = { en: 'EN-GB', ru: 'RU' };
 const MAX_TEXTS_PER_REQUEST = 50;
@@ -75,12 +79,15 @@ let warned = false;
 const warnOnce = (message: string, error?: unknown) => {
   if (warned) return;
   warned = true;
-  console.warn(`[translation] ${message} Showing Latvian content instead.`, error ?? '');
+  console.warn(
+    `[translation] ${message} Showing Latvian text instead; run \`npm run translations\` to list it.`,
+    error ?? ''
+  );
 };
 
 /**
- * Translates XML-escaped Latvian texts. Returns one result per input, in order;
- * on any failure the inputs come back unchanged.
+ * Translates XML units. Returns one result per input, in order; units nobody could
+ * translate come back unchanged (Latvian).
  */
 export const translateTexts = async (
   texts: string[],
@@ -88,14 +95,19 @@ export const translateTexts = async (
 ): Promise<string[]> => {
   if (texts.length === 0) return [];
 
-  const pinned = texts.map((text) => CONTENT_OVERRIDES[fromXml(text)]?.[locale]);
-  const missing = [...new Set(texts.filter((text, index) => pinned[index] === undefined))];
+  const stored = texts.map((text) => {
+    const translation = STORED_TRANSLATIONS[unitKey(text)]?.[locale];
+    return translation ? unitXml(translation) : undefined;
+  });
+  const missing = [...new Set(texts.filter((_, index) => stored[index] === undefined))];
+  const withStored = (fallback: (text: string) => string) =>
+    texts.map((text, index) => stored[index] ?? fallback(text));
 
-  if (missing.length === 0) return pinned.map((text) => toXml(text!));
+  if (missing.length === 0) return stored as string[];
 
   if (!process.env.DEEPL_API_KEY) {
-    warnOnce('DEEPL_API_KEY is not set.');
-    return texts.map((text, index) => (pinned[index] !== undefined ? toXml(pinned[index]!) : text));
+    warnOnce('Some Contentful text has no stored translation and DEEPL_API_KEY is not set.');
+    return withStored((text) => text);
   }
 
   const flightKey = `${locale}\u0000${missing.join('\u0000')}`;
@@ -108,31 +120,9 @@ export const translateTexts = async (
   try {
     const translated = await request;
     const bySource = new Map(missing.map((text, index) => [text, translated[index]]));
-    return texts.map((text, index) =>
-      pinned[index] !== undefined ? toXml(pinned[index]!) : (bySource.get(text) ?? text)
-    );
+    return withStored((text) => bySource.get(text) ?? text);
   } catch (error) {
     warnOnce('DeepL request failed.', error);
-    return texts.map((text, index) => (pinned[index] !== undefined ? toXml(pinned[index]!) : text));
+    return withStored((text) => text);
   }
 };
-
-const BRAND = /\bBrasika\b/g;
-
-/** Plain text → DeepL XML input: escapes markup characters and protects the brand name. */
-export const toXml = (text: string) =>
-  text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(BRAND, '<keep>Brasika</keep>');
-
-/** DeepL XML output → plain text. */
-export const fromXml = (xml: string) =>
-  xml
-    .replace(/<\/?keep>/g, '')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'")
-    .replace(/&amp;/g, '&');
