@@ -1,4 +1,4 @@
-import { resolveRecaptchaSiteKey } from '@/app/contacts/page';
+import { resolveRecaptchaSiteKey } from '@/lib/recaptchaKey';
 
 describe('resolveRecaptchaSiteKey', () => {
   const originalPublicKey = process.env.NEXT_PUBLIC_GOOGLE_RECAPTCHA_SITE_KEY;

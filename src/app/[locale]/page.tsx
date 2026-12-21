@@ -1,17 +1,23 @@
 import type { Metadata } from 'next';
+import { getLocale, getTranslations } from 'next-intl/server';
 
-import HomePageClient from '@/app/page-client';
+import HomePageClient from '@/app/[locale]/page-client';
 import HomeSections from '@/components/home/HomeSections';
 import { getProjects, getTestimonials } from '@/lib/contentfulData';
 import { pageMetadata } from '@/lib/site';
 
-export const metadata: Metadata = pageMetadata({
-  title: 'Brasika — ainavas, kas izskatās dabiski un kalpo ilgi',
-  description:
-    'Ainavu darbu uzņēmums Brasika — projektēšana, ierīkošana un kopšana. Ilgtspējīgas ainavas, kas kalpo ilgi.',
-  path: '/',
-  absoluteTitle: true,
-});
+export const generateMetadata = async (): Promise<Metadata> => {
+  const locale = await getLocale();
+  const t = await getTranslations('home');
+
+  return pageMetadata({
+    locale,
+    title: t('metaTitle'),
+    description: t('metaDescription'),
+    path: '/',
+    absoluteTitle: true,
+  });
+};
 
 export const revalidate = 900;
 
@@ -19,7 +25,11 @@ const FEATURED_PROJECT_COUNT = 3;
 const TESTIMONIAL_COUNT = 3;
 
 const HomePage = async () => {
-  const [projects, testimonials] = await Promise.all([getProjects(), getTestimonials()]);
+  const locale = await getLocale();
+  const [projects, testimonials] = await Promise.all([
+    getProjects(locale),
+    getTestimonials(locale),
+  ]);
   const projectSlugs = new Map(projects.map((project) => [project.sys.id, project.fields.slug]));
 
   return (

@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import styled, { keyframes } from 'styled-components';
@@ -34,6 +35,9 @@ type HomePageClientProps = {
 };
 
 const HomePageClient = ({ children }: HomePageClientProps) => {
+  const t = useTranslations('home');
+  const nav = useTranslations('nav');
+  const common = useTranslations('common');
   const heroRef = useRef<HTMLElement>(null);
   const parallaxLayerRef = useRef<HTMLDivElement>(null);
   const [isScrollHintVisible, setIsScrollHintVisible] = useState(true);
@@ -155,23 +159,18 @@ const HomePageClient = ({ children }: HomePageClientProps) => {
 
         <HeroContent>
           <Stack gap={5}>
-            <Text variant='eyebrow'>Brasika · ainavu darbi</Text>
+            <Text variant='eyebrow'>{t('heroEyebrow')}</Text>
             <Title variant='display' measure>
-              Ainavas, kas izskatās dabiski un kalpo ilgi
+              {t('heroTitle')}
             </Title>
           </Stack>
           <HeroFooter>
             <Text variant='lead' tone='primary' measure>
-              Projektējam, veidojam un kopjam teritorijas ar skaidru plānu, tīru
-              izpildi un minimālu troksni klienta ikdienā.
+              {t('heroLead')}
             </Text>
             <Inline gap={7} wrap={false}>
-              <ButtonLink href='/projects'>
-                Skatīt projektus
-              </ButtonLink>
-              <TextLink href='/services'>
-                Pakalpojumi
-              </TextLink>
+              <ButtonLink href='/projects'>{common('viewProjects')}</ButtonLink>
+              <TextLink href='/services'>{nav('services')}</TextLink>
             </Inline>
           </HeroFooter>
         </HeroContent>

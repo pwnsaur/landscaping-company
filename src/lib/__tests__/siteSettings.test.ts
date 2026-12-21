@@ -34,15 +34,26 @@ test('socialLinks lists only filled profiles', () => {
 });
 
 describe('businessSchema', () => {
+  const copy = { description: 'Ainavu darbi', country: 'Latvija', serviceType: 'Ainavu darbi' };
+
   test('adds contact fields only when they exist', () => {
-    const empty = businessSchema();
+    const empty = businessSchema('lv', copy);
     expect(empty).not.toHaveProperty('telephone');
     expect(empty.areaServed).toEqual({ '@type': 'Country', name: 'Latvija' });
 
-    const filled = businessSchema({ phone: '+371 20 000 000', serviceArea: 'Rīga un Pierīga' });
+    const filled = businessSchema('lv', copy, {
+      phone: '+371 20 000 000',
+      serviceArea: 'Rīga un Pierīga',
+    });
     expect(filled).toMatchObject({
       telephone: '+371 20 000 000',
       areaServed: { '@type': 'Place', name: 'Rīga un Pierīga' },
     });
+  });
+
+  test('uses the localized home page and copy', () => {
+    const english = businessSchema('en', { ...copy, description: 'Landscaping', country: 'Latvia' });
+    expect(english).toMatchObject({ description: 'Landscaping', url: expect.stringMatching(/\/en$/) });
+    expect(english.areaServed).toEqual({ '@type': 'Country', name: 'Latvia' });
   });
 });

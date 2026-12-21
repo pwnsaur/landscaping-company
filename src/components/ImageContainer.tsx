@@ -2,6 +2,7 @@
 
 import { Asset } from 'contentful';
 import Image from 'next/image';
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import styled from 'styled-components';
 
@@ -27,14 +28,17 @@ type ImageWithData = {
   };
 };
 
-const describe = (asset: Asset, label: string | undefined, index: number, total: number) => {
-  const description = asset.fields.description;
-  if (typeof description === 'string' && description.trim()) return description.trim();
-  return `${label ?? 'Projekta'} foto ${index + 1} no ${total}`;
-};
-
 const ImageContainer = ({ images, label }: Props) => {
+  const t = useTranslations('projects');
   const [zoomedImageIndex, setZoomedImageIndex] = useState<number | null>(null);
+
+  /** Alt text: the asset's description from Contentful, else "{title} — photo 2 of 5". */
+  const describe = (asset: Asset, index: number, total: number) => {
+    const description = asset.fields.description;
+    if (typeof description === 'string' && description.trim()) return description.trim();
+    const position = { index: index + 1, total };
+    return label ? t('photoAlt', { title: label, ...position }) : t('photoAltUntitled', position);
+  };
   const withData = (images ?? [])
     .map((asset) => ({ asset, imageData: getAssetImageData(asset) }))
     .filter((item): item is { asset: Asset; imageData: NonNullable<typeof item.imageData> } =>
@@ -42,7 +46,7 @@ const ImageContainer = ({ images, label }: Props) => {
     );
   const imagesWithData: ImageWithData[] = withData.map(({ asset, imageData }, index) => ({
     id: asset.sys.id,
-    alt: describe(asset, label, index, withData.length),
+    alt: describe(asset, index, withData.length),
     imageData,
   }));
 
@@ -127,7 +131,7 @@ const ImageContainer = ({ images, label }: Props) => {
             key={image.id}
             as='button'
             type='button'
-            aria-label={`Atvērt attēlu ${index + 1} no ${imagesWithData.length}`}
+            aria-label={t('openPhoto', { index: index + 1, total: imagesWithData.length })}
             ratio='3 / 2'
             radius='md'
             onClick={() => handleClick(index)}

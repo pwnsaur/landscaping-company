@@ -68,7 +68,7 @@ describe('ContactForm component', () => {
     jest.spyOn(Date, 'now').mockImplementation(() => now);
     mockedSubmitEmail.mockResolvedValue({
       isSuccessful: false,
-      message: 'Ziņojumu neizdevās nosūtīt.',
+      status: 'failed',
     });
 
     render(<ContactForm recaptchaKey='test-site-key' />);
@@ -90,7 +90,7 @@ describe('ContactForm component', () => {
       now = 2000;
       return {
         isSuccessful: true,
-        message: 'Ziņojums nosūtīts.',
+        status: 'sent',
       };
     });
 

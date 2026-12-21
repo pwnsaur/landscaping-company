@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { MouseEvent, useEffect, useRef } from 'react';
 import styled, { keyframes } from 'styled-components';
 
@@ -49,6 +50,7 @@ const MobileNav = ({
   currentPath,
   onClose,
 }: MobileNavProps) => {
+  const t = useTranslations('nav');
   const panelRef = useRef<HTMLElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
@@ -75,13 +77,13 @@ const MobileNav = ({
         <StyledMobileNav
           ref={panelRef}
           id='mobile-nav'
-          aria-label='Navigācija'
+          aria-label={t('menu')}
           $isOpen={isOpen}
           data-testid='mobile-nav'
         >
           <PanelHeader>
             <Logo />
-            <IconButton ref={closeButtonRef} onClick={onClose} aria-label='Aizvērt navigāciju'>
+            <IconButton ref={closeButtonRef} onClick={onClose} aria-label={t('closeMenu')}>
               <Icon name='close' />
             </IconButton>
           </PanelHeader>

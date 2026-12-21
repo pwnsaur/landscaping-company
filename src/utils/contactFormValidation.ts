@@ -49,41 +49,42 @@ export const normalizeContactFormFields = (
   };
 };
 
+/** Returns an error code per invalid field (see ContactFormErrorCode); the UI translates it. */
 export const validateContactFormFields = (
   values: ContactFormFields
 ): ContactFormErrors => {
   const errors: ContactFormErrors = {};
 
   if (!values.name) {
-    errors.name = 'Lūdzu ievadiet vārdu.';
+    errors.name = 'required';
   } else if (values.name.length < CONTACT_FORM_LIMITS.nameMin) {
-    errors.name = 'Vārdam jābūt vismaz 2 rakstzīmēm.';
+    errors.name = 'tooShort';
   } else if (values.name.length > CONTACT_FORM_LIMITS.nameMax) {
-    errors.name = 'Vārds ir pārāk garš.';
+    errors.name = 'tooLong';
   }
 
   if (!values.email) {
-    errors.email = 'Lūdzu ievadiet e-pastu.';
+    errors.email = 'required';
   } else if (!EMAIL_PATTERN.test(values.email)) {
-    errors.email = 'Ievadiet derīgu e-pasta adresi.';
+    errors.email = 'invalid';
   }
 
   if (!values.phone) {
-    errors.phone = 'Lūdzu ievadiet tālruni.';
+    errors.phone = 'required';
   } else if (
     values.phone.length < CONTACT_FORM_LIMITS.phoneMin ||
     values.phone.length > CONTACT_FORM_LIMITS.phoneMax ||
     !PHONE_PATTERN.test(values.phone)
   ) {
-    errors.phone = 'Ievadiet derīgu tālruņa numuru.';
+    errors.phone = 'invalid';
   }
 
   if (!values.message) {
-    errors.message = 'Lūdzu ievadiet ziņojumu.';
+    errors.message = 'required';
   } else if (values.message.length < CONTACT_FORM_LIMITS.messageMin) {
-    errors.message = 'Ziņojumam jābūt vismaz 10 rakstzīmēm.';
+    errors.message = 'tooShort';
   } else if (values.message.length > CONTACT_FORM_LIMITS.messageMax) {
-    errors.message = 'Ziņojums ir pārāk garš.';
+    errors.message = 'tooLong';
   }
 
   return errors;

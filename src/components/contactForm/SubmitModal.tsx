@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import styled from 'styled-components';
 
@@ -23,6 +24,7 @@ interface ModalProps {
 }
 
 const Modal = ({ isOpen, message, isError, onClose }: ModalProps) => {
+  const t = useTranslations('form');
   useEffect(() => {
     if (isOpen) {
       const timer = setTimeout(() => {
@@ -50,7 +52,7 @@ const Modal = ({ isOpen, message, isError, onClose }: ModalProps) => {
           variant='ghost'
           size='sm'
           onClick={onClose}
-          aria-label='Aizvērt paziņojumu'
+          aria-label={t('closeNotice')}
         >
           <Icon name='close' />
         </IconButton>

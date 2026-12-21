@@ -1,8 +1,16 @@
-import { absoluteUrl, getSiteUrl, SITE_DESCRIPTION, SITE_NAME } from '@/lib/site';
+import { localizedPath, routing, type Locale } from '@/i18n/routing';
+import { absoluteUrl, getSiteUrl, SITE_NAME } from '@/lib/site';
 import { EMPTY_SITE_SETTINGS, socialLinks, type SiteSettings } from '@/lib/siteSettings';
 
+/** Translated words the schemas need (from the `metadata` message namespace). */
+export type SchemaCopy = { description: string; country: string; serviceType: string };
+
 /** The business itself, rendered once in the root layout. Contact fields come from Contentful "Site Settings". */
-export const businessSchema = (settings: SiteSettings = EMPTY_SITE_SETTINGS) => {
+export const businessSchema = (
+  locale: Locale,
+  copy: SchemaCopy,
+  settings: SiteSettings = EMPTY_SITE_SETTINGS
+) => {
   const sameAs = socialLinks(settings).map((link) => link.href);
 
   return {
@@ -10,8 +18,8 @@ export const businessSchema = (settings: SiteSettings = EMPTY_SITE_SETTINGS) => 
     '@type': 'HomeAndConstructionBusiness',
     '@id': `${getSiteUrl()}/#business`,
     name: SITE_NAME,
-    description: SITE_DESCRIPTION,
-    url: getSiteUrl(),
+    description: copy.description,
+    url: absoluteUrl(localizedPath(locale, '/')),
     logo: absoluteUrl('/apple-icon.png'),
     ...(settings.phone && { telephone: settings.phone }),
     ...(settings.email && { email: settings.email }),
@@ -20,12 +28,13 @@ export const businessSchema = (settings: SiteSettings = EMPTY_SITE_SETTINGS) => 
     }),
     areaServed: settings.serviceArea
       ? { '@type': 'Place', name: settings.serviceArea }
-      : { '@type': 'Country', name: 'Latvija' },
+      : { '@type': 'Country', name: copy.country },
     ...(sameAs.length > 0 && { sameAs }),
-    knowsLanguage: 'lv',
+    knowsLanguage: [...routing.locales],
   };
 };
 
+/** `path` is the full, already-localized path (e.g. `/en/projects`). */
 type Crumb = { name: string; path: string };
 
 export const breadcrumbSchema = (crumbs: Crumb[]) => ({
@@ -44,11 +53,16 @@ export const serviceSchema = ({
   description,
   path,
   image,
+  locale,
+  copy,
 }: {
   name: string;
   description?: string;
+  /** Full, already-localized path. */
   path: string;
   image?: string;
+  locale: Locale;
+  copy: SchemaCopy;
 }) => ({
   '@context': 'https://schema.org',
   '@type': 'Service',
@@ -56,9 +70,10 @@ export const serviceSchema = ({
   description,
   url: absoluteUrl(path),
   image,
-  serviceType: 'Ainavu darbi',
+  inLanguage: locale,
+  serviceType: copy.serviceType,
   provider: { '@id': `${getSiteUrl()}/#business` },
-  areaServed: { '@type': 'Country', name: 'Latvija' },
+  areaServed: { '@type': 'Country', name: copy.country },
 });
 
 export const projectSchema = ({
@@ -67,12 +82,15 @@ export const projectSchema = ({
   path,
   image,
   date,
+  locale,
 }: {
   name: string;
   description?: string;
+  /** Full, already-localized path. */
   path: string;
   image?: string;
   date?: string;
+  locale: Locale;
 }) => ({
   '@context': 'https://schema.org',
   '@type': 'CreativeWork',
@@ -80,6 +98,7 @@ export const projectSchema = ({
   description,
   url: absoluteUrl(path),
   image,
+  inLanguage: locale,
   dateCreated: date,
   creator: { '@id': `${getSiteUrl()}/#business` },
 });

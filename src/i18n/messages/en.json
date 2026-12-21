@@ -1,0 +1,201 @@
+{
+  "metadata": {
+    "siteDescription": "Brasika is a landscaping company in Latvia. Garden design, planting, paving and maintenance, done to a clear plan and built to last.",
+    "ogImageAlt": "Brasika — landscapes that look natural and last for years",
+    "serviceType": "Landscaping",
+    "country": "Latvia"
+  },
+  "common": {
+    "skipToContent": "Skip to content",
+    "contactUs": "Get in touch",
+    "viewProject": "View project",
+    "viewProjects": "View projects",
+    "allProjects": "All projects",
+    "allServices": "All services",
+    "learnMore": "Learn more",
+    "description": "Overview"
+  },
+  "nav": {
+    "home": "Home",
+    "services": "Services",
+    "projects": "Projects",
+    "about": "About",
+    "contacts": "Contact",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "menu": "Menu",
+    "footer": "Footer",
+    "language": "Language"
+  },
+  "footer": {
+    "tagline": "Landscaping where function and beauty work together for the long run.",
+    "copyright": "© {year} Brasika"
+  },
+  "contactDetails": {
+    "phone": "Phone",
+    "email": "Email",
+    "address": "Address",
+    "serviceArea": "Where we work",
+    "hours": "Hours",
+    "social": "Follow us"
+  },
+  "home": {
+    "metaTitle": "Brasika — landscapes that look natural and last for years",
+    "metaDescription": "Brasika is a landscaping company in Latvia: garden design, construction and maintenance. Sustainable landscapes built to last.",
+    "heroEyebrow": "Brasika · landscaping",
+    "heroTitle": "Landscapes that look natural and last for years",
+    "heroLead": "We design, build and look after outdoor spaces with a clear plan, clean workmanship and as little disruption to your day as possible.",
+    "approachEyebrow": "Our approach",
+    "approachTitle": "One team, from the first site visit to the finished garden.",
+    "approachText": "You see a clear process, timeline and result, with no guesswork along the way. We plan the site, lay out planting, paving and garden structures, and help you look after it once the work is done.",
+    "projectsEyebrow": "Projects",
+    "projectsTitle": "Work you can see for yourself",
+    "testimonialsEyebrow": "Testimonials",
+    "testimonialsTitle": "What our clients say",
+    "ctaTitle": "Tell us about your outdoor space",
+    "ctaText": "Write to us, and we’ll work out the next step together."
+  },
+  "projects": {
+    "metaTitle": "Projects",
+    "metaDescription": "Completed landscaping projects: private gardens, terraces, paving and planting. Take a look at our work.",
+    "eyebrow": "Projects",
+    "title": "Real places, transformed",
+    "lead": "From private gardens to larger grounds. Every project is shaped around the site, how it’s used and how it will be looked after.",
+    "empty": "We’re adding projects to the gallery. If you’d like to see similar work, get in touch.",
+    "ctaTitle": "Looking for something similar?",
+    "ctaText": "Describe your site and we’ll put together a recommended plan of work.",
+    "filterLabel": "Project categories",
+    "filterAll": "All",
+    "shown": "{count, plural, one {Showing # project} other {Showing # projects}}",
+    "cardMeta": "Project",
+    "cardFallbackExcerpt": "A balance of function, composition and easy long-term care.",
+    "notFound": "Project not found",
+    "fallbackDescription": "{title}, a landscaping project by Brasika.",
+    "category": "Category",
+    "services": "Services",
+    "gallery": "Gallery",
+    "testimonial": "In the client’s words",
+    "similar": "Similar projects",
+    "other": "More projects",
+    "photoAlt": "{title} — photo {index} of {total}",
+    "photoAltUntitled": "Project photo {index} of {total}",
+    "openPhoto": "Open photo {index} of {total}",
+    "lightbox": "Project photo",
+    "closePhoto": "Close photo",
+    "previousPhoto": "Previous photo",
+    "nextPhoto": "Next photo"
+  },
+  "categories": {
+    "privatie-darzi": "Private gardens",
+    "terases-un-atputas-zonas": "Terraces and outdoor living",
+    "segumi-un-celini": "Paving and paths",
+    "apstadijumi": "Planting",
+    "uznemumu-teritorijas": "Commercial grounds",
+    "publiskas-teritorijas": "Public spaces"
+  },
+  "services": {
+    "metaTitle": "Services",
+    "metaDescription": "Landscaping services: garden design, hard landscaping, planting, lawns and garden maintenance.",
+    "eyebrow": "Services",
+    "title": "Landscaping from first idea to finished result",
+    "lead": "We plan, build and tidy up outdoor spaces so the result is beautiful, sustainable and easy to look after.",
+    "empty": "We’re updating our services. Write to us and we’ll suggest the best approach for your site.",
+    "ctaTitle": "Need advice before you start?",
+    "ctaText": "Write to us, and we’ll agree on the best approach for your site.",
+    "cardMeta": "Service",
+    "cardFallbackExcerpt": "A practical, low-maintenance solution shaped around your site and how you use it.",
+    "notFound": "Service not found",
+    "fallbackDescription": "{title}, a landscaping service by Brasika.",
+    "other": "Other services",
+    "completedWork": "Completed work"
+  },
+  "about": {
+    "metaTitle": "About us",
+    "metaDescription": "Meet the Brasika landscaping team: a clear plan, clean workmanship and results that last.",
+    "eyebrow": "About us",
+    "title": "A landscaping team focused on results that last",
+    "lead": "We plan, build and develop outdoor spaces so they look clear and calm, work well every day and are easy to look after for years.",
+    "imageAlt": "The Brasika team at work",
+    "whatTitle": "What we do",
+    "whatText": "From the first idea to the finished site: planning, planting, paving, garden structures and a complete look without unnecessary complexity.",
+    "howTitle": "How we work",
+    "howText": "We start by assessing the site, then set out a clear sequence of work and a solution that fits your budget. Every step is agreed with you before we move on to the next.",
+    "valuesTitle": "What we stand by",
+    "practicalName": "Practicality",
+    "practicalText": "Design isn’t just about looks. Every decision is based on how the space will really be used and maintained.",
+    "qualityName": "Quality",
+    "qualityText": "We choose materials and techniques that work for years, not just for the first season.",
+    "clarityName": "Clear collaboration",
+    "clarityText": "You always know what is being done, in what order and what to expect at each stage."
+  },
+  "contacts": {
+    "metaTitle": "Contact",
+    "metaDescription": "Get in touch with the Brasika landscaping team. Describe your site and we’ll put together a recommended plan of work.",
+    "eyebrow": "Contact",
+    "title": "Tell us about your site, and we’ll suggest the next steps",
+    "lead": "Fill in the form with a short description. The more specific you are, the sooner we can give you an accurate recommendation.",
+    "stepsTitle": "How we work together",
+    "step1": "We receive your request and look into your situation.",
+    "step2": "We get back to you with a suggested approach and sequence of work.",
+    "step3": "We agree on the next step: a consultation or the start of the project.",
+    "formTitle": "Send us a message",
+    "notice": "We reply as quickly as we can during working hours. This form is protected from spam by reCAPTCHA, and Google’s <privacy>Privacy Policy</privacy> and <terms>Terms of Service</terms> apply.",
+    "formUnavailable": "The form isn’t available right now. Please contact us by phone or email."
+  },
+  "form": {
+    "name": "Name",
+    "namePlaceholder": "First and last name",
+    "email": "Email",
+    "emailPlaceholder": "Email",
+    "phone": "Phone",
+    "phonePlaceholder": "Phone",
+    "message": "Message",
+    "messagePlaceholder": "Describe the site, what you’d like and roughly how large the area is",
+    "submit": "Send",
+    "sending": "Sending…",
+    "consent": "By pressing “Send”, you agree that we may use your details to contact you about your request.",
+    "honeypot": "Website",
+    "closeNotice": "Close message",
+    "errors": {
+      "name": {
+        "required": "Please enter your name.",
+        "tooShort": "Your name must be at least {min} characters long.",
+        "tooLong": "Your name is too long."
+      },
+      "email": {
+        "required": "Please enter your email.",
+        "invalid": "Please enter a valid email address."
+      },
+      "phone": {
+        "required": "Please enter your phone number.",
+        "invalid": "Please enter a valid phone number."
+      },
+      "message": {
+        "required": "Please enter a message.",
+        "tooShort": "Your message must be at least {min} characters long.",
+        "tooLong": "Your message is too long."
+      }
+    },
+    "status": {
+      "fixFields": "Please correct the highlighted fields and try again.",
+      "securityCheckFailed": "We couldn’t complete the security check. Please try again in a moment.",
+      "sent": "Message sent. We’ll get back to you soon.",
+      "invalid_request": "We couldn’t process the request. Please try again.",
+      "invalid_fields": "Please check the information you entered.",
+      "security_failed": "The security check failed. Please try again.",
+      "unavailable": "We couldn’t send your message right now. Please try again in a moment or call us.",
+      "timeout": "The request took too long. Please try again.",
+      "failed": "Your message couldn’t be sent. Please try again."
+    }
+  },
+  "notFound": {
+    "eyebrow": "Error 404",
+    "title": "This page could not be found",
+    "lead": "The link may be out of date, or the page may have moved.",
+    "home": "Back to home"
+  },
+  "error": {
+    "title": "The page failed to load.",
+    "retry": "Try again"
+  }
+}

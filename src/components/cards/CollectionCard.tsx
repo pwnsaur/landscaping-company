@@ -1,7 +1,6 @@
 'use client';
 
 import Image from 'next/image';
-import Link from 'next/link';
 import styled from 'styled-components';
 
 import {
@@ -16,6 +15,7 @@ import {
   text,
   transition,
 } from '@/design-system';
+import { Link } from '@/i18n/navigation';
 import { IMAGE_PRESETS } from '@/lib/imagePresets';
 import { warmImage } from '@/utils/imageWarmup';
 

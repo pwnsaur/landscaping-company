@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import React from 'react';
 import styled from 'styled-components';
 
@@ -11,10 +12,12 @@ type Props = {
 };
 
 const Layout = ({ children }: Props) => {
+  const t = useTranslations('common');
+
   return (
     <Shell>
       <SamePageLinkScroll />
-      <SkipLink href='#main'>Pāriet uz saturu</SkipLink>
+      <SkipLink href='#main'>{t('skipToContent')}</SkipLink>
       <Navigation />
       <Content>{children}</Content>
       <Footer />

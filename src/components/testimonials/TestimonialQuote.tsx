@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import styled from 'styled-components';
 
 import { color, space, Stack, Text, text, TextLink } from '@/design-system';
@@ -19,29 +20,31 @@ const TestimonialQuote = ({
   context,
   projectHref,
   size = 'md',
-}: TestimonialQuoteProps) => (
-  <Figure>
-    <Mark aria-hidden='true'>“</Mark>
-    <Stack gap={6}>
-      <Text as='blockquote' variant={size === 'lg' ? 'title' : 'subheading'} tone='strong' measure>
-        {quote}
-      </Text>
-      <Stack as='figcaption' gap={1}>
-        <Text variant='label' tone='strong'>
-          {author}
+}: TestimonialQuoteProps) => {
+  const t = useTranslations('common');
+
+  return (
+    <Figure>
+      <Mark aria-hidden='true'>“</Mark>
+      <Stack gap={6}>
+        <Text as='blockquote' variant={size === 'lg' ? 'title' : 'subheading'} tone='strong' measure>
+          {quote}
         </Text>
-        {context && (
-          <Text variant='small' tone='muted'>
-            {context}
+        <Stack as='figcaption' gap={1}>
+          <Text variant='label' tone='strong'>
+            {author}
           </Text>
-        )}
-        {projectHref && (
-          <Link href={projectHref}>Skatīt projektu</Link>
-        )}
+          {context && (
+            <Text variant='small' tone='muted'>
+              {context}
+            </Text>
+          )}
+          {projectHref && <Link href={projectHref}>{t('viewProject')}</Link>}
+        </Stack>
       </Stack>
-    </Stack>
-  </Figure>
-);
+    </Figure>
+  );
+};
 
 export default TestimonialQuote;
 

@@ -1,0 +1,137 @@
+import { Analytics } from '@vercel/analytics/next';
+import { SpeedInsights } from '@vercel/speed-insights/next';
+import type { Metadata } from 'next';
+import { Newsreader, Nunito } from 'next/font/google';
+import { notFound } from 'next/navigation';
+import { hasLocale, NextIntlClientProvider } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
+
+import heroImage from '@/assets/bacgroundImageThree.jpg';
+import AppShell from '@/components/AppShell';
+import ImageWarmup from '@/components/ImageWarmup';
+import Providers from '@/components/Providers';
+import JsonLd from '@/components/seo/JsonLd';
+import { SiteSettingsProvider } from '@/components/SiteSettingsProvider';
+import { LOCALE_TAGS, routing } from '@/i18n/routing';
+import { getProjects, getServices, getSiteSettings } from '@/lib/contentfulData';
+import { getSchemaCopy } from '@/lib/schemaCopy';
+import { defaultOgImage, getSiteUrl, SITE_NAME } from '@/lib/site';
+import { businessSchema } from '@/lib/structuredData';
+import { getAssetImageData } from '@/utils/contentfulAsset';
+import type { WarmImage } from '@/utils/imageWarmup';
+
+const nunito = Nunito({
+  subsets: ['latin', 'latin-ext'],
+  display: 'swap',
+  variable: '--font-nunito',
+});
+
+const newsreader = Newsreader({
+  subsets: ['latin', 'latin-ext'],
+  display: 'swap',
+  variable: '--font-newsreader',
+});
+
+// Listing pages show 3 cards per row; warm the first two rows.
+const WARM_CARD_COUNT = 6;
+
+const getWarmImages = async (): Promise<WarmImage[]> => {
+  const [projects, services, settings] = await Promise.all([
+    getProjects(),
+    getServices(),
+    getSiteSettings(),
+  ]);
+  const cardImages = [...projects.slice(0, WARM_CARD_COUNT), ...services.slice(0, WARM_CARD_COUNT)]
+    .map((entry) => getAssetImageData(entry.fields.coverImage)?.src)
+    .filter((src): src is string => Boolean(src))
+    .map((src): WarmImage => ({ src, preset: 'card' }));
+
+  return [
+    ...cardImages,
+    ...(settings.aboutImage ? [{ src: settings.aboutImage.src, preset: 'aboutHero' } as const] : []),
+    { src: heroImage, preset: 'homeHero' },
+  ];
+};
+
+type Props = {
+  children: React.ReactNode;
+  params: Promise<{ locale: string }>;
+};
+
+// The layout reads Contentful (contact details, image warm-up), so every page refreshes
+// at least every 15 minutes, even pages that fetch nothing themselves (about, contacts).
+export const revalidate = 900;
+
+/**
+ * Latvian pages are built ahead of time. English and Russian pages are built on their
+ * first visit and then cached like the rest (ISR): their Contentful text is machine-
+ * translated, and building them all in parallel at deploy time would ask DeepL for the
+ * same texts many times over. See src/lib/translation.
+ */
+export const generateStaticParams = () => [{ locale: routing.defaultLocale }];
+
+export const generateMetadata = async ({ params }: Props): Promise<Metadata> => {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) return {};
+  const t = await getTranslations({ locale, namespace: 'metadata' });
+  const image = defaultOgImage(t('ogImageAlt'));
+
+  return {
+    metadataBase: new URL(getSiteUrl()),
+    title: {
+      default: SITE_NAME,
+      template: `%s | ${SITE_NAME}`,
+    },
+    description: t('siteDescription'),
+    applicationName: SITE_NAME,
+    openGraph: {
+      type: 'website',
+      locale: LOCALE_TAGS[locale].og,
+      siteName: SITE_NAME,
+      images: [image],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      images: [image.url],
+    },
+    formatDetection: {
+      telephone: false,
+    },
+  };
+};
+
+const RootLayout = async ({ children, params }: Props) => {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
+
+  const [warmImages, siteSettings, schemaCopy] = await Promise.all([
+    getWarmImages(),
+    getSiteSettings(locale),
+    getSchemaCopy(locale),
+  ]);
+
+  return (
+    <html
+      lang={locale}
+      className={`${nunito.variable} ${newsreader.variable}`}
+      data-scroll-behavior='smooth'
+    >
+      <body>
+        <JsonLd data={businessSchema(locale, schemaCopy, siteSettings)} />
+        <NextIntlClientProvider>
+          <Providers>
+            <SiteSettingsProvider value={siteSettings}>
+              <AppShell>{children}</AppShell>
+            </SiteSettingsProvider>
+            <ImageWarmup images={warmImages} />
+            {/* Cookieless page views and real-user Core Web Vitals (enable both in the Vercel dashboard). */}
+            <Analytics />
+            <SpeedInsights />
+          </Providers>
+        </NextIntlClientProvider>
+      </body>
+    </html>
+  );
+};
+
+export default RootLayout;

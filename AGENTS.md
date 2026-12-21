@@ -18,7 +18,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 # Brasika site — working guide
 
-Marketing site for a Latvian landscaping company. Next.js 16 App Router, React 19, styled-components 6, Contentful CMS, TypeScript 7. All user-facing copy is **Latvian with correct diacritics** (ā, ē, ī, ū, č, ģ, ķ, ļ, ņ, š, ž).
+Marketing site for a Latvian landscaping company. Next.js 16 App Router, React 19, styled-components 6, Contentful CMS, next-intl, TypeScript 7. The site is in **Latvian (source, correct diacritics: ā, ē, ī, ū, č, ģ, ķ, ļ, ņ, š, ž), English and Russian**.
 
 ## Commands
 
@@ -36,7 +36,9 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 | Path | What |
 |---|---|
 | `src/design-system/` | **All visual decisions.** Tokens, primitives, mixins. Read its README before styling anything. |
-| `src/app/` | Routes. Pages compose templates + design-system primitives. |
+| `src/app/[locale]/` | Routes. Pages compose templates + design-system primitives. `api/`, `sitemap.ts`, `robots.ts` and icons stay at `src/app/`. |
+| `src/i18n/` | Locales and routing, locale-aware `Link`/router, message catalogues (`messages/{lv,en,ru}.json`), manual translation overrides for CMS text. |
+| `src/lib/translation/` | DeepL client and the per-entry field picker that machine-translates Contentful content for `en`/`ru`. |
 | `src/components/brand/` | `Logo` wordmark and the leaf path. Favicon source: `src/app/icon.svg` (`npm run icons` rebuilds the PNG/ICO). |
 | `src/components/page/` | Page templates: `PageIntro`, `ListingPageTemplate`, `DetailPageTemplate`, `ClosingCta`. |
 | `src/components/` | Feature components (navigation, cards, contact form, gallery, lightbox). |
@@ -56,18 +58,27 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 6. Need a value that doesn't exist? Add a semantic token in `src/design-system/tokens.ts` (with a comment saying what it's for), then use it. Don't inline it.
 7. Text content sits on the page; `Surface` (a boxed panel) is only for interactive groups like the form.
 
+## Languages
+
+1. Never hard-code visitor-facing text. Add a key to `src/i18n/messages/lv.json` **and** write the English (`en.json`, British) and Russian (`ru.json`, polite «Вы») versions in the same change. `messages.test.ts` fails if keys or `{placeholders}` differ.
+2. Read text with `useTranslations('namespace')` (client components and non-async server components) or `await getTranslations('namespace')` / `await getLocale()` (async server components and `generateMetadata`).
+3. Links: `Link`/`useRouter`/`usePathname` from `@/i18n/navigation` (ESLint enforces it); `ButtonLink`/`TextLink` are already locale-aware. Write paths without a locale (`/projects`); for absolute URLs, JSON-LD and breadcrumbs use `localizedPath(locale, path)`.
+4. Contentful data: call `getProjects(locale)` etc. Content is translated by DeepL automatically; fix a bad translation in `src/i18n/content-overrides.ts`, not in code. Category names come from the `categories` messages.
+5. Latvian copy uses the informal «tu»; English and Russian are polite and plain.
+
 ## Verifying changes
 
-- Visual: open `http://localhost:4000/design-system` (dev only) for tokens/components, then the affected pages at desktop (1280px) and mobile (375px).
+- Visual: open `http://localhost:4000/design-system` (dev only) for tokens/components, then the affected pages at desktop (1280px) and mobile (375px), in Latvian and at least one of `/en`, `/ru` (Russian runs longest).
 - `.claude/launch.json` has `brasika-dev` (port 4000) and `brasika-prod` (production build) preview configs.
-- Pages are statically prerendered with ISR (15 min); `npx next build` shows which routes are static.
+- Latvian pages are statically prerendered with ISR (15 min); `/en` and `/ru` render on first visit and are then cached. `npx next build` shows which routes are static.
 
 ## Gotchas
 
-- Every page exports metadata via `pageMetadata()` (or `generateMetadata` returning it). Next replaces `openGraph` per page, so partial objects drop tags.
+- Every page exports `generateMetadata` returning `await pageMetadata({ locale, ... })`. Next replaces `openGraph` per page, so partial objects drop tags.
+- `jest.mock()` needs relative paths (SWC only rewrites `@/` in imports). Tests render with Latvian messages via `@/utils/test-utils`.
 
 - Contentful MCP connector: `update_content_type` replaces the whole field list (send existing fields too), and `patch_entry` can't add a field that has no value yet (use `update_entry`). Keep `src/types/contentfulTypes.ts` and the README "Content model" table in sync with any model change. Placeholder entries carry the private `placeholder` tag.
-- Language: everything a site visitor sees is Latvian; everything for developers (code, comments, logs, the `/design-system` page, Contentful field names and help text) is English.
+- Language: everything a site visitor sees comes from the message catalogues or Contentful (Latvian source); everything for developers (code, comments, logs, the `/design-system` page, Contentful field names and help text) is English. Contentful content is entered in Latvian only.
 - Fixed overlays (dialogs, drawers, toasts) must render through `Portal` from `@/design-system`. `Reveal` animates `transform`, which makes any ancestor a containing block for `position: fixed`.
 - `styled(Text)` and `as` work normally (Text is a styled component). When wrapping a plain React component with `styled()`, use `forwardedAs` instead of `as`.
 - Design-system primitives take plain props (`gap`, `variant`, `size`) and filter them from the DOM (`components/styleProps.ts`). Your own styled components use `$transient` props.

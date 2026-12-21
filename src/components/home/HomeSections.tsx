@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import styled from 'styled-components';
 
 import ClosingCta from '@/components/page/ClosingCta';
@@ -31,25 +32,24 @@ type HomeSectionsProps = {
 
 /** Everything on the home page below the hero. */
 const HomeSections = ({ featuredProjects, testimonials = [] }: HomeSectionsProps) => {
+  const t = useTranslations('home');
+  const nav = useTranslations('nav');
+  const common = useTranslations('common');
+
   return (
     <Sections gap='section'>
       <Container>
         <Reveal>
           <Split ratio={[1.15, 0.85]} align='end'>
             <Stack gap={4}>
-              <Text variant='eyebrow'>Pieeja</Text>
+              <Text variant='eyebrow'>{t('approachEyebrow')}</Text>
               <Text variant='title' as='h2'>
-                No pirmās apskates līdz pabeigtam darbam strādā viena komanda.
+                {t('approachTitle')}
               </Text>
             </Stack>
             <Stack gap={6} align='start'>
-              <Text tone='muted'>
-                Tu redzi skaidru gaitu, termiņu un rezultātu bez liekas
-                improvizācijas. Plānojam teritoriju, ierīkojam apstādījumus,
-                segumus un mazo arhitektūru, un palīdzam to uzturēt arī pēc darbu
-                pabeigšanas.
-              </Text>
-              <TextLink href='/services'>Pakalpojumi</TextLink>
+              <Text tone='muted'>{t('approachText')}</Text>
+              <TextLink href='/services'>{nav('services')}</TextLink>
             </Stack>
           </Split>
         </Reveal>
@@ -61,10 +61,10 @@ const HomeSections = ({ featuredProjects, testimonials = [] }: HomeSectionsProps
             <Reveal>
               <Inline justify='between' align='end' gap={6}>
                 <Stack gap={4}>
-                  <Text variant='eyebrow'>Projekti</Text>
-                  <Text variant='heading'>Darbi, kurus vari apskatīt</Text>
+                  <Text variant='eyebrow'>{t('projectsEyebrow')}</Text>
+                  <Text variant='heading'>{t('projectsTitle')}</Text>
                 </Stack>
-                <TextLink href='/projects'>Visi projekti</TextLink>
+                <TextLink href='/projects'>{common('allProjects')}</TextLink>
               </Inline>
             </Reveal>
             <Grid>
@@ -83,9 +83,9 @@ const HomeSections = ({ featuredProjects, testimonials = [] }: HomeSectionsProps
           <Stack gap='sectionHead'>
             <Reveal>
               <Stack gap={4}>
-                <Text variant='eyebrow'>Atsauksmes</Text>
+                <Text variant='eyebrow'>{t('testimonialsEyebrow')}</Text>
                 <Text variant='heading' as='h2'>
-                  Ko saka klienti
+                  {t('testimonialsTitle')}
                 </Text>
               </Stack>
             </Reveal>
@@ -101,10 +101,10 @@ const HomeSections = ({ featuredProjects, testimonials = [] }: HomeSectionsProps
       )}
 
       <ClosingCta
-        title='Pastāsti par savu teritoriju'
-        text='Uzraksti mums, un sakārtosim nākamo soli tavai teritorijai.'
+        title={t('ctaTitle')}
+        text={t('ctaText')}
         href='/contacts'
-        label='Sazināties'
+        label={common('contactUs')}
       />
     </Sections>
   );

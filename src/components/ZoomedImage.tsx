@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { useTranslations } from 'next-intl';
 import { type TouchEvent, useCallback, useEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
 
@@ -41,6 +42,7 @@ const ZoomedImage = ({
   zoomedImageIndex,
   imagesLength,
 }: ZoomedImageProps) => {
+  const t = useTranslations('projects');
   const leftDisabled = zoomedImageIndex === 0;
   const rightDisabled = zoomedImageIndex === imagesLength - 1;
 
@@ -96,7 +98,7 @@ const ZoomedImage = ({
           ref={dialogRef}
           role='dialog'
           aria-modal='true'
-          aria-label='Projekta attēls'
+          aria-label={t('lightbox')}
           onClick={(e) => e.stopPropagation()}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
@@ -107,7 +109,7 @@ const ZoomedImage = ({
               variant='glass'
               size='lg'
               type='button'
-              aria-label='Aizvērt attēlu'
+              aria-label={t('closePhoto')}
               ref={focusOnMount}
               onClick={close}
             >
@@ -119,7 +121,7 @@ const ZoomedImage = ({
               variant='glass'
               size='lg'
               type='button'
-              aria-label='Iepriekšējais attēls'
+              aria-label={t('previousPhoto')}
               onClick={previous}
               disabled={leftDisabled}
             >
@@ -139,7 +141,7 @@ const ZoomedImage = ({
               variant='glass'
               size='lg'
               type='button'
-              aria-label='Nākamais attēls'
+              aria-label={t('nextPhoto')}
               onClick={next}
               disabled={rightDisabled}
             >

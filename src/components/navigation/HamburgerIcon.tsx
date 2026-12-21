@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+
 import { Icon, IconButton } from '@/design-system';
 
 interface HamburgerIconProps {
@@ -6,15 +8,19 @@ interface HamburgerIconProps {
 }
 
 /** Opens the mobile menu. The drawer has its own close button. */
-const HamburgerIcon = ({ isOpen, onClick }: HamburgerIconProps) => (
-  <IconButton
-    onClick={onClick}
-    aria-label='Atvērt navigāciju'
-    aria-expanded={isOpen}
-    aria-controls='mobile-nav'
-  >
-    <Icon name='menu' />
-  </IconButton>
-);
+const HamburgerIcon = ({ isOpen, onClick }: HamburgerIconProps) => {
+  const t = useTranslations('nav');
+
+  return (
+    <IconButton
+      onClick={onClick}
+      aria-label={t('openMenu')}
+      aria-expanded={isOpen}
+      aria-controls='mobile-nav'
+    >
+      <Icon name='menu' />
+    </IconButton>
+  );
+};
 
 export default HamburgerIcon;

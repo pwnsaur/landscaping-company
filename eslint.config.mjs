@@ -39,6 +39,21 @@ const designSystemRules = [
   ),
 ];
 
+/** Links and navigation must keep the visitor's language, so they come from `@/i18n/navigation`. */
+const localeAwareNavigation = {
+  paths: [
+    {
+      name: 'next/link',
+      message: "Use `Link` from '@/i18n/navigation' (or ButtonLink/TextLink) so links keep the visitor's language.",
+    },
+    {
+      name: 'next/navigation',
+      importNames: ['useRouter', 'usePathname', 'redirect', 'permanentRedirect'],
+      message: "Use the locale-aware version from '@/i18n/navigation'.",
+    },
+  ],
+};
+
 const config = [
   ...fixupConfigRules([...nextCoreWebVitals, ...nextTypeScript]),
   {
@@ -54,6 +69,7 @@ const config = [
       'react-hooks/immutability': 'off',
       'react/display-name': 'off',
       'no-restricted-syntax': ['error', ...designSystemRules],
+      'no-restricted-imports': ['error', localeAwareNavigation],
       'import/order': [
         'warn',
         {
@@ -75,6 +91,13 @@ const config = [
     },
   },
 ];
+
+config.push({
+  files: ['src/i18n/**'],
+  rules: {
+    'no-restricted-imports': 'off',
+  },
+});
 
 config.push({
   files: ['src/design-system/**'],

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import styled from 'styled-components';
 
 import ContactDetails from '@/components/ContactDetails';
@@ -22,34 +23,32 @@ type ContactsPageClientProps = {
   recaptchaKey?: string;
 };
 
-const STEPS = [
-  'Saņemam pieprasījumu un iepazīstam situāciju.',
-  'Sazināmies ar ieteikto risinājuma virzienu un darbu secību.',
-  'Vienojamies par nākamo soli: konsultāciju vai projekta sākumu.',
-];
+const STEPS = ['step1', 'step2', 'step3'] as const;
 
 const ContactsPageClient = ({ recaptchaKey }: ContactsPageClientProps) => {
+  const t = useTranslations('contacts');
+
   return (
     <Page>
       <Container>
         <Stack gap='sectionHead'>
           <PageIntro
-            eyebrow='Kontakti'
-            title='Pastāsti par teritoriju, un mēs ieteiksim nākamos soļus'
-            lead='Aizpildi formu ar situācijas aprakstu. Jo konkrētāks ievads, jo ātrāk varam sagatavot precīzu ieteikumu.'
+            eyebrow={t('eyebrow')}
+            title={t('title')}
+            lead={t('lead')}
           />
 
           <Split ratio={[0.8, 1.2]}>
             <Stack gap={10}>
               <Stack gap={4}>
-                <Text variant='eyebrow'>Kā notiek sadarbība</Text>
+                <Text variant='eyebrow'>{t('stepsTitle')}</Text>
                 <ol>
                   {STEPS.map((step, index) => (
                     <Step key={step}>
                       <StepNumber aria-hidden='true'>
                         {String(index + 1).padStart(2, '0')}
                       </StepNumber>
-                      <Text variant='prose'>{step}</Text>
+                      <Text variant='prose'>{t(step)}</Text>
                     </Step>
                   ))}
                 </ol>
@@ -60,28 +59,27 @@ const ContactsPageClient = ({ recaptchaKey }: ContactsPageClientProps) => {
             <Surface as='section'>
               <Stack gap={3}>
                 <Text variant='heading' as='h2'>
-                  Nosūti ziņojumu
+                  {t('formTitle')}
                 </Text>
                 <Notice variant='small'>
-                  Atbildam iespējami ātri darba laikā. Forma izmanto reCAPTCHA
-                  aizsardzību pret spamu, uz kuru attiecas Google{' '}
-                  <a href='https://policies.google.com/privacy' target='_blank' rel='noreferrer'>
-                    privātuma politika
-                  </a>{' '}
-                  un{' '}
-                  <a href='https://policies.google.com/terms' target='_blank' rel='noreferrer'>
-                    lietošanas noteikumi
-                  </a>
-                  .
+                  {t.rich('notice', {
+                    privacy: (chunks) => (
+                      <a href='https://policies.google.com/privacy' target='_blank' rel='noreferrer'>
+                        {chunks}
+                      </a>
+                    ),
+                    terms: (chunks) => (
+                      <a href='https://policies.google.com/terms' target='_blank' rel='noreferrer'>
+                        {chunks}
+                      </a>
+                    ),
+                  })}
                 </Notice>
               </Stack>
               {recaptchaKey ? (
                 <ContactForm recaptchaKey={recaptchaKey} />
               ) : (
-                <MissingKey>
-                  Forma šobrīd nav pieejama. Lūdzu, sazinies ar mums pa tālruni vai
-                  e-pastu.
-                </MissingKey>
+                <MissingKey>{t('formUnavailable')}</MissingKey>
               )}
             </Surface>
           </Split>

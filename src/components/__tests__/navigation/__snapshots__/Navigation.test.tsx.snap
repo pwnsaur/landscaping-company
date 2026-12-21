@@ -125,6 +125,37 @@ exports[`Navigation component matches the snapshot 1`] = `
   flex: 1;
 }
 
+.c17 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.c18 {
+  font-family: var(--text-label-family);
+  font-size: var(--text-label-size);
+  line-height: var(--text-label-line-height);
+  font-weight: var(--text-label-weight);
+  letter-spacing: var(--text-label-tracking);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  border-radius: var(--radius-pill);
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.35em;
+  transition: color var(--motion-duration-base) var(--motion-easing-standard),text-decoration-color var(--motion-duration-base) var(--motion-easing-standard);
+}
+
+.c18[aria-current='true'] {
+  color: var(--color-text-strong);
+  text-decoration-color: var(--color-accent-default);
+}
+
 .c0 {
   position: sticky;
   top: 0;
@@ -153,6 +184,12 @@ exports[`Navigation component matches the snapshot 1`] = `
 
 .c4 {
   display: none;
+}
+
+.c16 {
+  display: flex;
+  padding-left: var(--space-3);
+  border-left: 1px solid var(--color-border-subtle);
 }
 
 .c7 {
@@ -200,9 +237,22 @@ exports[`Navigation component matches the snapshot 1`] = `
   }
 }
 
+@media (hover:hover) {
+  .c18:hover:not(:disabled) {
+    color: var(--color-text-link);
+  }
+}
+
 @media (width < 1024px) {
   .c4 {
     display: flex;
+  }
+}
+
+@media (width < 1024px) {
+  .c16 {
+    padding-left: 0;
+    border-left: none;
   }
 }
 
@@ -331,6 +381,47 @@ exports[`Navigation component matches the snapshot 1`] = `
           </li>
         </ul>
       </nav>
+      <div
+        class="c16"
+      >
+        <div
+          aria-label="Valoda"
+          class="c17"
+          role="group"
+        >
+          <a
+            aria-current="true"
+            aria-label="Latviešu"
+            class="c18"
+            href="/lv"
+            hreflang="lv"
+            lang="lv"
+            title="Latviešu"
+          >
+            LV
+          </a>
+          <a
+            aria-label="English"
+            class="c18"
+            href="/en"
+            hreflang="en"
+            lang="en"
+            title="English"
+          >
+            EN
+          </a>
+          <a
+            aria-label="Русский"
+            class="c18"
+            href="/ru"
+            hreflang="ru"
+            lang="ru"
+            title="Русский"
+          >
+            RU
+          </a>
+        </div>
+      </div>
     </header>
   </div>
 </DocumentFragment>

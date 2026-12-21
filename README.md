@@ -1,7 +1,7 @@
 # brasika site
 
 Living technical documentation for the Brasika web app.  
-Last updated: 2026-12-17
+Last updated: 2026-12-21
 
 ## Purpose
 
@@ -20,6 +20,7 @@ It is optimized for:
 - TypeScript 7 (native compiler) via the side-by-side setup Next.js documents: `@typescript/native` is `typescript@7` and provides `tsc` (also used by `next build`); the `typescript` package is aliased to `@typescript/typescript6` so typescript-eslint still has the TS 6 compiler API (`tsc6` runs TS 6). Drop the alias once typescript-eslint supports TS 7 natively
 - styled-components 6
 - Contentful delivery API
+- next-intl 4 (Latvian, English, Russian) + DeepL API for translating CMS content
 - Nodemailer 10 + reCAPTCHA v3 for contact form delivery
 - Jest + Testing Library + jest-styled-components
 
@@ -45,7 +46,7 @@ It is optimized for:
 
 ### Route map
 
-App Router pages:
+App Router pages live in `src/app/[locale]/`. Latvian has no prefix (`/projects`), English and Russian do (`/en/projects`, `/ru/projects`):
 
 - `/` - home (parallax hero + CTA panels)
 - `/services` - service listing
@@ -54,7 +55,7 @@ App Router pages:
 - `/projects/[slug]` - project detail
 - `/about` - company overview
 - `/contacts` - contact funnel + form
-- `/_not-found` - custom 404
+- `[...rest]` + `not-found.tsx` - translated 404 inside the normal layout
 
 API routes:
 
@@ -65,8 +66,8 @@ API routes:
 
 Static-first:
 
-- marketing pages are statically generated
-- dynamic route variants (`[slug]`) are prebuilt using `generateStaticParams`
+- Latvian pages are statically generated at build time; dynamic route variants (`[slug]`) are prebuilt using `generateStaticParams`
+- English and Russian pages are generated on their first visit and then cached like the Latvian ones (the `[locale]` layout's `generateStaticParams` returns only `lv`), so a build never spends DeepL quota
 - content pages use ISR (`revalidate = 900`) for periodic cache refresh capability
 
 Practical implication:
@@ -82,7 +83,7 @@ Practical implication:
 Core files:
 
 - `src/lib/contentfulClient.ts` - singleton Contentful client with env validation
-- `src/lib/contentfulData.ts` - fetch helpers for projects, services, testimonials, site settings and slug lookups
+- `src/lib/contentfulData.ts` - fetch helpers for projects, services, testimonials, site settings and slug lookups; each takes a `locale` and returns translated copies for `en`/`ru`
 - `src/lib/projects.ts` - pure helpers: category slugs and filter options, related projects, service ↔ project and testimonial ↔ project lookups
 - `src/lib/siteSettings.ts` - contact details as plain data (`SiteSettings`), `tel:` hrefs, social links
 - `src/types/contentfulTypes.ts` - TypeScript mirror of the content model (keep in sync)
@@ -118,11 +119,36 @@ Auth:
 
 - secret is validated from query `?secret=...` or `x-revalidate-secret` header
 
+## Languages (i18n)
+
+Latvian is the source language. English and Russian come from two places:
+
+| What | Where | How it is translated |
+|---|---|---|
+| Interface text (navigation, headings, buttons, form messages, page metadata) | `src/i18n/messages/{lv,en,ru}.json` | Written by hand: whoever adds a Latvian string adds the English and Russian one in the same change. A test fails if a key or placeholder is missing in any language. |
+| Contentful content (projects, services, client quotes, service area, opening hours, photo descriptions) | Contentful, Latvian only | Machine-translated by DeepL when an `/en` or `/ru` page is first rendered, then cached |
+
+Pieces:
+
+- `src/i18n/routing.ts` - locales, URL prefix rule (`as-needed`), `LOCALE_TAGS` (BCP 47 / Open Graph codes) and `localizedPath()`
+- `src/i18n/navigation.ts` - locale-aware `Link`, `useRouter`, `usePathname`, `redirect`. ESLint forbids `next/link` and the `next/navigation` hooks elsewhere; `ButtonLink`/`TextLink` already use this `Link`
+- `src/i18n/request.ts` - loads the message catalogue for the request's locale (`next/root-params`)
+- `src/proxy.ts` - next-intl middleware. It ignores the browser's `Accept-Language`, so a first visit to `/` is always Latvian; the `NEXT_LOCALE` cookie (set when someone picks a language in the switcher or opens an `/en` or `/ru` page) is what redirects `/` to `/en` or `/ru` later
+- `src/components/navigation/LanguageSwitcher.tsx` - "LV EN RU" in the header (top right on every screen size)
+- `src/lib/translation/deepl.ts` - DeepL client: batches of 50, `source_lang: LV`, British English, formal Russian, "Brasika" protected from translation. Results are cached with `unstable_cache` (tag `translations`, no expiry), keyed by the Latvian text, so an edit in Contentful translates only the changed text. If DeepL is unreachable, unconfigured or out of quota, visitors see the Latvian text and nothing is cached
+- `src/lib/translation/localizeContent.ts` - picks the translatable fields of each entry. Rich text is translated paragraph by paragraph with bold/italic/links kept
+- `src/i18n/content-overrides.ts` - pin a better translation for any Contentful text DeepL gets wrong (keyed by the exact Latvian text)
+- `src/i18n/categories.ts` - project categories come from the message catalogue, not DeepL, so filter chips read the same everywhere
+- SEO: each page has `hreflang` alternates for all three languages plus `x-default`, `<html lang>`, Open Graph locale, and the sitemap lists every page in every language
+- The contact form sends the visitor's language with the request; the email to the owner stays in Latvian and states which language the visitor used
+
+DeepL API Free allows 500,000 characters a month. All site content is about 25,000 characters per language, and only new or changed text is sent again.
+
 ## Contact flow
 
 Client:
 
-- `src/app/contacts/page-client.tsx`
+- `src/app/[locale]/contacts/page-client.tsx`
 - `src/components/contactForm/*`
 - loads reCAPTCHA v3 on demand via `src/utils/recaptcha.ts` with `NEXT_PUBLIC_GOOGLE_RECAPTCHA_SITE_KEY`
 - form submission is handled by `src/utils/submitEmail.ts` (plain async function, not a hook)
@@ -134,6 +160,7 @@ Server:
 - verifies reCAPTCHA token against Google (action + score threshold)
 - validates/sanitizes payload server-side before mail send
 - sends mail via Nodemailer with safe sender/reply-to handling
+- responds with a `status` code (`sent`, `invalid_fields`, `security_failed`, `unavailable`...) and per-field error codes; the form shows them in the visitor's language. Mail configuration problems are logged on the server, never shown to visitors
 
 ## Styling system
 
@@ -166,15 +193,16 @@ All visual decisions live in `src/design-system/` — see [src/design-system/REA
 
 ## SEO
 
-- every page builds its metadata with `pageMetadata()` (`src/lib/site.ts`): title, description, canonical URL, Open Graph and Twitter tags
+- every page builds its metadata with `await pageMetadata({ locale, ... })` (`src/lib/site.ts`): title, description, canonical URL, `hreflang` alternates, Open Graph (with locale) and Twitter tags
 - project/service pages use `generateMetadata` with the entry's title/excerpt; their link preview is the cover image cropped to 1200×630 by Contentful's image API
 - default preview image: `public/og-image.jpg` (home hero cropped to 1200×630)
-- `app/sitemap.ts` (static routes + all projects/services, ISR 15 min) and `app/robots.ts` (blocks `/api/` and `/design-system`)
+- `app/sitemap.ts` (static routes + all projects/services in all three languages with alternates, ISR 15 min) and `app/robots.ts` (blocks `/api/` and `/design-system`)
 - JSON-LD (`src/lib/structuredData.ts`): the business on every page, `CreativeWork`/`Service` + `BreadcrumbList` on detail pages
 
 ## Accessibility
 
-- skip link ("Pāriet uz saturu") targets `<main id="main">` (set by the `Page` primitive)
+- skip link ("Pāriet uz saturu" / "Skip to content" / "Перейти к содержанию") targets `<main id="main">` (set by the `Page` primitive)
+- the language switcher is a labelled group; each option has `lang`, `hreflang` and its full name as the accessible name
 - lightbox and mobile menu trap focus (`useFocusTrap`), close on Escape and return focus to the opener
 - gallery thumbnails are buttons; the lightbox works on touch with swipe left/right and swipe down to close
 
@@ -209,11 +237,13 @@ Setup:
 
 - `jest.setup.js` loads `.env.local` in quiet mode for tests
 - `next/image` is mocked in tests for stable snapshots and cleaner output
+- `src/utils/test-utils.tsx` renders components inside `NextIntlClientProvider` with the Latvian messages; `jest.config.mjs` lets Jest transform the ESM-only next-intl packages
+- `jest.mock()` paths must be relative: SWC rewrites `@/` aliases in imports only
 - components that render through `Portal` snapshot `baseElement` (the whole `<body>`), since their output is not inside the render container
 
 Current suite:
 
-- 42 tests: component snapshots (layout, navigation, cards, form, gallery, lightbox), contact form behaviour, validation, contacts page, media-query hook
+- 70 tests: component snapshots (layout, navigation, cards, form, gallery, lightbox), contact form behaviour, validation, contacts page, media-query hook, message catalogues in sync across languages, content translation (rich-text marks kept, fallback when DeepL drops markup)
 - `npm run check` runs type-check + lint + tests; CI runs the same on every push
 
 ## Environment variables
@@ -242,6 +272,10 @@ Recommended for SEO (canonical URLs, sitemap, link previews):
 
 - `NEXT_PUBLIC_SITE_URL` (e.g. `https://brasika.lv`); falls back to Vercel's production domain, then `http://localhost:4000`
 
+Required for English and Russian content (without it, those pages show Contentful text in Latvian):
+
+- `DEEPL_API_KEY` - DeepL API Free key (ends in `:fx`; the Pro endpoint is used automatically for other keys)
+
 Required for on-demand ISR:
 
 - `REVALIDATE_SECRET`
@@ -259,14 +293,15 @@ Required for on-demand ISR:
 - "Editorial calm" visual direction implemented on a token-based design system (`src/design-system/`): semantic tokens, themes, fluid type, one prop convention, SVG icons, ESLint guardrails and a dev-only `/design-system` reference page.
 - Performance: self-hosted preloaded fonts, inlined CSS, preloaded hero images, route prefetching, idle-time image warm-up, on-demand reCAPTCHA.
 - SEO: per-page metadata and link previews, sitemap, robots, JSON-LD for the business and detail pages.
-- Accessibility: skip link, focus-trapped dialogs, keyboard-operable gallery, Latvian labels throughout.
+- Languages: Latvian (default, no URL prefix), English (`/en`) and Russian (`/ru`) with a switcher top right. Interface text is translated by hand in message catalogues; Contentful content is machine-translated by DeepL and cached, with manual overrides possible.
+- Accessibility: skip link, focus-trapped dialogs, keyboard-operable gallery, labels in the page's language.
 - Lightbox works on desktop and touch (swipe), always fills the viewport.
 - Navigation: clicking the current page's nav item, logo or footer link scrolls back to the top.
 - Content features: project categories with a shareable filter (a swipeable chip row on phones), project facts (category, services), client quotes (home + project), "similar projects" by category, service pages list other services then their projects, contact details and the About photo from Contentful.
 - Content: 15 realistic placeholder projects across Latvia, 5 services in process order, 4 client quotes and placeholder contact details, all tagged `placeholder` in Contentful.
 - Monitoring: Vercel Analytics + Speed Insights wired in (need enabling in the dashboard); GitHub Actions check on push.
 - Brand: leaf wordmark logo (leaf leaning left), matching favicon and Apple touch icon (also used as the logo in structured data).
-- Open items that need owner input: production domain (`NEXT_PUBLIC_SITE_URL`); replace everything tagged `placeholder` in Contentful (projects and photos, client quotes, contact details, About photo) before launch.
+- Open items that need owner input: DeepL API Free key (`DEEPL_API_KEY` in `.env.local` and Vercel); production domain (`NEXT_PUBLIC_SITE_URL`); replace everything tagged `placeholder` in Contentful (projects and photos, client quotes, contact details, About photo) before launch.
 
 ## Living document protocol
 

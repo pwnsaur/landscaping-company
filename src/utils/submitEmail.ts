@@ -1,13 +1,15 @@
-import {
+import type {
   ContactFormApiResponse,
   ContactFormErrors,
   ContactFormPayload,
+  ContactFormStatus,
 } from '@/types/contactForm';
 import sendEmail from '@/utils/sendEmail';
 
 type SubmitResult = {
   isSuccessful: boolean;
-  message: string;
+  /** API status, or `timeout` / `failed` when the request itself didn't complete. */
+  status: ContactFormStatus | 'timeout' | 'failed';
   errors?: ContactFormErrors;
 };
 
@@ -19,34 +21,23 @@ export const submitEmail = async (formData: ContactFormPayload): Promise<SubmitR
 
   try {
     const req = await sendEmail(formData, controller.signal);
-    const body = (await req.json().catch(() => null)) as
-      | ContactFormApiResponse
-      | null;
+    const body = (await req.json().catch(() => null)) as ContactFormApiResponse | null;
 
     if (req.ok && body?.success) {
-      return {
-        isSuccessful: true,
-        message: body.message || 'Ziņojums nosūtīts, paldies!',
-      };
+      return { isSuccessful: true, status: 'sent' };
     }
 
     return {
       isSuccessful: false,
-      message: body?.message || 'Ziņojumu neizdevās nosūtīt.',
+      status: body?.status ?? 'failed',
       errors: body?.errors,
     };
   } catch (error) {
     if (error instanceof Error && error.name === 'AbortError') {
-      return {
-        isSuccessful: false,
-        message: 'Pieprasījums aizņēma pārāk ilgu laiku. Mēģini vēlreiz.',
-      };
+      return { isSuccessful: false, status: 'timeout' };
     }
 
-    return {
-      isSuccessful: false,
-      message: 'Ziņojumu neizdevās nosūtīt. Mēģini vēlreiz.',
-    };
+    return { isSuccessful: false, status: 'failed' };
   } finally {
     clearTimeout(timeoutId);
   }

@@ -1,5 +1,6 @@
-import Link from 'next/link';
 import styled, { css } from 'styled-components';
+
+import { Link } from '@/i18n/navigation';
 
 import { hover, icon, text, transition } from '../mixins';
 import { color, radius, shadow, space } from '../vars';

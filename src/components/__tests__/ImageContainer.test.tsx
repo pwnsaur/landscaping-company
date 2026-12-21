@@ -43,8 +43,8 @@ describe('ImageContainer component', () => {
 
   test('renders images with alt text from the label', () => {
     render(<ImageContainer images={mockImages} label='Dārzs Ādažos' />);
-    expect(screen.getByAltText('Dārzs Ādažos foto 1 no 2')).toBeInTheDocument();
-    expect(screen.getByAltText('Dārzs Ādažos foto 2 no 2')).toBeInTheDocument();
+    expect(screen.getByAltText('Dārzs Ādažos — foto 1 no 2')).toBeInTheDocument();
+    expect(screen.getByAltText('Dārzs Ādažos — foto 2 no 2')).toBeInTheDocument();
   });
 
   test('prefers the asset description as alt text', () => {

@@ -1,19 +1,23 @@
+import { useTranslations } from 'next-intl';
+
 import { ButtonLink, Container, Page, Stack, Text } from '@/design-system';
 
 const NotFound = () => {
+  const t = useTranslations('notFound');
+
   return (
     <Page>
       <Container size='narrow'>
         <Stack align='center' gap={6}>
-          <Text variant='eyebrow'>Kļūda 404</Text>
+          <Text variant='eyebrow'>{t('eyebrow')}</Text>
           <Text variant='headline' align='center'>
-            Šī lapa netika atrasta
+            {t('title')}
           </Text>
           <Text variant='lead' align='center' measure>
-            Iespējams, saite ir novecojusi vai lapa ir pārvietota.
+            {t('lead')}
           </Text>
           <ButtonLink href='/' variant='secondary'>
-            Uz sākumu
+            {t('home')}
           </ButtonLink>
         </Stack>
       </Container>

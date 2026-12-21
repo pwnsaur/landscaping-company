@@ -2,6 +2,7 @@ import { documentToReactComponents } from '@contentful/rich-text-react-renderer'
 import { Document } from '@contentful/rich-text-types';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 
 import ImageContainer from '@/components/ImageContainer';
@@ -11,6 +12,8 @@ import ProjectCard from '@/components/ProjectCard';
 import JsonLd from '@/components/seo/JsonLd';
 import TestimonialQuote from '@/components/testimonials/TestimonialQuote';
 import { Grid, Inline, TextLink } from '@/design-system';
+import { localizeCategory } from '@/i18n/categories';
+import { localizedPath } from '@/i18n/routing';
 import { getProjectBySlug, getProjects, getTestimonials } from '@/lib/contentfulData';
 import {
   categorySlug,
@@ -31,18 +34,23 @@ type Props = {
 
 export const generateMetadata = async ({ params }: Props): Promise<Metadata> => {
   const { slug } = await params;
-  const project = await getProjectBySlug(slug);
+  const locale = await getLocale();
+  const [project, t] = await Promise.all([
+    getProjectBySlug(slug, locale),
+    getTranslations('projects'),
+  ]);
 
   if (!project) {
-    return { title: 'Projekts nav atrasts' };
+    return { title: t('notFound') };
   }
 
   const { title, excerpt, coverImage } = project.fields;
   const cover = getAssetImageData(coverImage);
 
   return pageMetadata({
+    locale,
     title,
-    description: excerpt || `${title} — Brasika realizēts ainavu projekts.`,
+    description: excerpt || t('fallbackDescription', { title }),
     path: `/projects/${slug}`,
     type: 'article',
     image: cover ? { ...contentfulOgImage(cover.src), alt: title } : undefined,
@@ -63,10 +71,15 @@ export const generateStaticParams = async () => {
 
 const ProjectPage = async ({ params }: Props) => {
   const { slug } = await params;
-  const [project, projects, testimonials] = await Promise.all([
-    getProjectBySlug(slug),
-    getProjects(),
-    getTestimonials(),
+  const locale = await getLocale();
+  const [project, projects, testimonials, t, tCategory, nav, common] = await Promise.all([
+    getProjectBySlug(slug, locale),
+    getProjects(locale),
+    getTestimonials(locale),
+    getTranslations('projects'),
+    getTranslations('categories'),
+    getTranslations('nav'),
+    getTranslations('common'),
   ]);
 
   if (!project) {
@@ -80,16 +93,17 @@ const ProjectPage = async ({ params }: Props) => {
   const services = getProjectServices(project);
   const [testimonial] = getTestimonialsForProject(project.sys.id, testimonials);
   const related = getRelatedProjects(project, projects);
-  const projectDate = formatProjectDate(date);
+  const projectDate = formatProjectDate(date, 'month', locale);
+  const path = `/projects/${slug}`;
 
   const facts: Fact[] = [];
 
   if (category) {
     facts.push({
-      label: 'Kategorija',
+      label: t('category'),
       value: (
         <TextLink href={`/projects?kategorija=${categorySlug(category)}`} arrow='none'>
-          {category}
+          {localizeCategory(tCategory, category)}
         </TextLink>
       ),
     });
@@ -97,7 +111,7 @@ const ProjectPage = async ({ params }: Props) => {
 
   if (services.length > 0) {
     facts.push({
-      label: 'Pakalpojumi',
+      label: t('services'),
       value: (
         <Inline gap={4}>
           {services.map((service) => (
@@ -114,14 +128,14 @@ const ProjectPage = async ({ params }: Props) => {
 
   if (projectImages.length > 0) {
     sections.push({
-      title: 'Galerija',
+      title: t('gallery'),
       content: <ImageContainer images={projectImages} label={title} />,
     });
   }
 
   if (testimonial) {
     sections.push({
-      title: 'Klienta vārdiem',
+      title: t('testimonial'),
       content: (
         <TestimonialQuote
           size='lg'
@@ -135,7 +149,7 @@ const ProjectPage = async ({ params }: Props) => {
 
   if (related.projects.length > 0) {
     sections.push({
-      title: related.sameCategory ? 'Līdzīgi projekti' : 'Citi projekti',
+      title: related.sameCategory ? t('similar') : t('other'),
       content: (
         <Grid>
           {related.projects.map((relatedProject) => (
@@ -157,20 +171,22 @@ const ProjectPage = async ({ params }: Props) => {
           projectSchema({
             name: title,
             description: excerpt,
-            path: `/projects/${slug}`,
+            path: localizedPath(locale, path),
             image: coverImageData?.src,
             date,
+            locale,
           }),
           breadcrumbSchema([
-            { name: 'Sākums', path: '/' },
-            { name: 'Projekti', path: '/projects' },
-            { name: title, path: `/projects/${slug}` },
+            { name: nav('home'), path: localizedPath(locale, '/') },
+            { name: nav('projects'), path: localizedPath(locale, '/projects') },
+            { name: title, path: localizedPath(locale, path) },
           ]),
         ]}
       />
       <DetailPageTemplate
         backHref='/projects'
-        backLabel='Visi projekti'
+        backLabel={common('allProjects')}
+        bodyLabel={common('description')}
         title={title}
         lead={excerpt}
         meta={projectDate || undefined}

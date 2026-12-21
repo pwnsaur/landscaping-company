@@ -1,0 +1,201 @@
+{
+  "metadata": {
+    "siteDescription": "Brasika — ainavu darbu uzņēmums. Teritoriju plānošana, apstādījumi, segumi un kopšana ar skaidru plānu un ilgtspējīgu rezultātu.",
+    "ogImageAlt": "Brasika — ainavas, kas izskatās dabiski un kalpo ilgi",
+    "serviceType": "Ainavu darbi",
+    "country": "Latvija"
+  },
+  "common": {
+    "skipToContent": "Pāriet uz saturu",
+    "contactUs": "Sazināties",
+    "viewProject": "Skatīt projektu",
+    "viewProjects": "Skatīt projektus",
+    "allProjects": "Visi projekti",
+    "allServices": "Visi pakalpojumi",
+    "learnMore": "Uzzināt vairāk",
+    "description": "Apraksts"
+  },
+  "nav": {
+    "home": "Sākums",
+    "services": "Pakalpojumi",
+    "projects": "Projekti",
+    "about": "Par mums",
+    "contacts": "Kontakti",
+    "openMenu": "Atvērt navigāciju",
+    "closeMenu": "Aizvērt navigāciju",
+    "menu": "Navigācija",
+    "footer": "Kājene",
+    "language": "Valoda"
+  },
+  "footer": {
+    "tagline": "Ainavu darbi, kur funkcionalitāte un estētika strādā kopā ilgtermiņā.",
+    "copyright": "© {year} Brasika"
+  },
+  "contactDetails": {
+    "phone": "Tālrunis",
+    "email": "E-pasts",
+    "address": "Adrese",
+    "serviceArea": "Strādājam",
+    "hours": "Darba laiks",
+    "social": "Seko mums"
+  },
+  "home": {
+    "metaTitle": "Brasika — ainavas, kas izskatās dabiski un kalpo ilgi",
+    "metaDescription": "Ainavu darbu uzņēmums Brasika — projektēšana, ierīkošana un kopšana. Ilgtspējīgas ainavas, kas kalpo ilgi.",
+    "heroEyebrow": "Brasika · ainavu darbi",
+    "heroTitle": "Ainavas, kas izskatās dabiski un kalpo ilgi",
+    "heroLead": "Projektējam, veidojam un kopjam teritorijas ar skaidru plānu, tīru izpildi un minimālu troksni klienta ikdienā.",
+    "approachEyebrow": "Pieeja",
+    "approachTitle": "No pirmās apskates līdz pabeigtam darbam strādā viena komanda.",
+    "approachText": "Tu redzi skaidru gaitu, termiņu un rezultātu bez liekas improvizācijas. Plānojam teritoriju, ierīkojam apstādījumus, segumus un mazo arhitektūru, un palīdzam to uzturēt arī pēc darbu pabeigšanas.",
+    "projectsEyebrow": "Projekti",
+    "projectsTitle": "Darbi, kurus vari apskatīt",
+    "testimonialsEyebrow": "Atsauksmes",
+    "testimonialsTitle": "Ko saka klienti",
+    "ctaTitle": "Pastāsti par savu teritoriju",
+    "ctaText": "Uzraksti mums, un sakārtosim nākamo soli tavai teritorijai."
+  },
+  "projects": {
+    "metaTitle": "Projekti",
+    "metaDescription": "Realizēti ainavu projekti — privātie dārzi, terases, segumi un apstādījumi. Ieskaties mūsu darbos.",
+    "eyebrow": "Projekti",
+    "title": "Piemēri ar reāliem teritoriju pārveidojumiem",
+    "lead": "No privātiem pagalmiem līdz lielākām teritorijām. Katrs projekts tiek pielāgots vietai, lietojumam un ilgtermiņa uzturēšanai.",
+    "empty": "Pašlaik projektu galerija tiek papildināta. Ja vēlies redzēt līdzīgus darbus, sazinies ar mums.",
+    "ctaTitle": "Nepieciešams līdzīgs risinājums?",
+    "ctaText": "Apraksti situāciju, un sagatavosim ieteicamo darbu plānu.",
+    "filterLabel": "Projektu kategorijas",
+    "filterAll": "Visi",
+    "shown": "{count, plural, one {Rādīts # projekts} other {Rādīti # projekti}}",
+    "cardMeta": "Projekts",
+    "cardFallbackExcerpt": "Risinājums, kur funkcionalitāte, kompozīcija un ilgtermiņa uzturēšana ir sabalansēta.",
+    "notFound": "Projekts nav atrasts",
+    "fallbackDescription": "{title} — Brasika realizēts ainavu projekts.",
+    "category": "Kategorija",
+    "services": "Pakalpojumi",
+    "gallery": "Galerija",
+    "testimonial": "Klienta vārdiem",
+    "similar": "Līdzīgi projekti",
+    "other": "Citi projekti",
+    "photoAlt": "{title} — foto {index} no {total}",
+    "photoAltUntitled": "Projekta foto {index} no {total}",
+    "openPhoto": "Atvērt attēlu {index} no {total}",
+    "lightbox": "Projekta attēls",
+    "closePhoto": "Aizvērt attēlu",
+    "previousPhoto": "Iepriekšējais attēls",
+    "nextPhoto": "Nākamais attēls"
+  },
+  "categories": {
+    "privatie-darzi": "Privātie dārzi",
+    "terases-un-atputas-zonas": "Terases un atpūtas zonas",
+    "segumi-un-celini": "Segumi un celiņi",
+    "apstadijumi": "Apstādījumi",
+    "uznemumu-teritorijas": "Uzņēmumu teritorijas",
+    "publiskas-teritorijas": "Publiskās teritorijas"
+  },
+  "services": {
+    "metaTitle": "Pakalpojumi",
+    "metaDescription": "Ainavu pakalpojumi — projektēšana, labiekārtošana, apstādījumi, zālieni un dārza kopšana.",
+    "eyebrow": "Pakalpojumi",
+    "title": "Ainavu darbi no ieceres līdz gatavam rezultātam",
+    "lead": "Plānojam, veidojam un sakārtojam teritorijas tā, lai rezultāts būtu estētisks, ilgtspējīgs un ērti kopjams ikdienā.",
+    "empty": "Pašlaik pakalpojumu sadaļa tiek papildināta. Uzraksti mums, un ieteiksim piemērotāko risinājumu tavai teritorijai.",
+    "ctaTitle": "Vajag konsultāciju pirms projekta sākuma?",
+    "ctaText": "Uzraksti, un vienosimies par labāko risinājumu tavai teritorijai.",
+    "cardMeta": "Pakalpojums",
+    "cardFallbackExcerpt": "Praktisks un uzturams risinājums, pielāgots teritorijai un ikdienas lietojumam.",
+    "notFound": "Pakalpojums nav atrasts",
+    "fallbackDescription": "{title} — Brasika ainavu pakalpojums.",
+    "other": "Citi pakalpojumi",
+    "completedWork": "Paveiktie darbi"
+  },
+  "about": {
+    "metaTitle": "Par mums",
+    "metaDescription": "Par Brasika ainavu komandu — strādājam ar konkrētu plānu, tīru izpildi un ilgtspējīgu rezultātu.",
+    "eyebrow": "Par mums",
+    "title": "Ainavu komanda ar konkrētu, uzturamu rezultātu",
+    "lead": "Mēs plānojam, ierīkojam un attīstām teritorijas tā, lai vide būtu estētiski skaidra, ikdienā ērta un viegli uzturama ilgtermiņā.",
+    "imageAlt": "Brasika komanda darbā",
+    "whatTitle": "Ko mēs darām",
+    "whatText": "No pirmās idejas līdz realizācijai: teritorijas plānošana, apstādījumi, segumi, mazā arhitektūra un pabeigts kopskats bez liekas sarežģītības.",
+    "howTitle": "Kā mēs strādājam",
+    "howText": "Sākam ar vietas novērtējumu, tad veidojam skaidru darbu secību un budžetam atbilstošu risinājumu. Katrs solis tiek saskaņots ar klientu pirms nākamā etapa.",
+    "valuesTitle": "Principi, pie kuriem turamies",
+    "practicalName": "Praktiskums",
+    "practicalText": "Dizains nav tikai skats. Katrs lēmums tiek pieņemts pēc reālās lietošanas un uzturēšanas vajadzībām.",
+    "qualityName": "Kvalitāte",
+    "qualityText": "Izvēlamies materiālus un tehniskos risinājumus, kas strādā ilgtermiņā, nevis tikai pirmajā sezonā.",
+    "clarityName": "Skaidra sadarbība",
+    "clarityText": "Klients vienmēr zina, kas tiek darīts, kādā secībā un kāds ir sagaidāmais rezultāts katrā etapā."
+  },
+  "contacts": {
+    "metaTitle": "Kontakti",
+    "metaDescription": "Sazinies ar Brasika ainavu komandu. Apraksti situāciju, un sagatavosim ieteicamo darbu plānu.",
+    "eyebrow": "Kontakti",
+    "title": "Pastāsti par teritoriju, un mēs ieteiksim nākamos soļus",
+    "lead": "Aizpildi formu ar situācijas aprakstu. Jo konkrētāks ievads, jo ātrāk varam sagatavot precīzu ieteikumu.",
+    "stepsTitle": "Kā notiek sadarbība",
+    "step1": "Saņemam pieprasījumu un iepazīstam situāciju.",
+    "step2": "Sazināmies ar ieteikto risinājuma virzienu un darbu secību.",
+    "step3": "Vienojamies par nākamo soli: konsultāciju vai projekta sākumu.",
+    "formTitle": "Nosūti ziņojumu",
+    "notice": "Atbildam iespējami ātri darba laikā. Forma izmanto reCAPTCHA aizsardzību pret spamu, uz kuru attiecas Google <privacy>privātuma politika</privacy> un <terms>lietošanas noteikumi</terms>.",
+    "formUnavailable": "Forma šobrīd nav pieejama. Lūdzu, sazinies ar mums pa tālruni vai e-pastu."
+  },
+  "form": {
+    "name": "Vārds",
+    "namePlaceholder": "Vārds, uzvārds",
+    "email": "E-pasts",
+    "emailPlaceholder": "E-pasts",
+    "phone": "Tālrunis",
+    "phonePlaceholder": "Tālrunis",
+    "message": "Ziņojums",
+    "messagePlaceholder": "Apraksti situāciju, vēlmes un aptuveno teritorijas apjomu",
+    "submit": "Sūtīt",
+    "sending": "Sūta…",
+    "consent": "Nospiežot “Sūtīt”, tu piekrīti datu izmantošanai, lai ar tevi sazinātos par pieprasījumu.",
+    "honeypot": "Mājaslapa",
+    "closeNotice": "Aizvērt paziņojumu",
+    "errors": {
+      "name": {
+        "required": "Lūdzu, ievadi vārdu.",
+        "tooShort": "Vārdam jābūt vismaz {min} rakstzīmēm.",
+        "tooLong": "Vārds ir pārāk garš."
+      },
+      "email": {
+        "required": "Lūdzu, ievadi e-pastu.",
+        "invalid": "Ievadi derīgu e-pasta adresi."
+      },
+      "phone": {
+        "required": "Lūdzu, ievadi tālruni.",
+        "invalid": "Ievadi derīgu tālruņa numuru."
+      },
+      "message": {
+        "required": "Lūdzu, ievadi ziņojumu.",
+        "tooShort": "Ziņojumam jābūt vismaz {min} rakstzīmēm.",
+        "tooLong": "Ziņojums ir pārāk garš."
+      }
+    },
+    "status": {
+      "fixFields": "Lūdzu, izlabo atzīmētos laukus un mēģini vēlreiz.",
+      "securityCheckFailed": "Neizdevās pabeigt drošības pārbaudi. Mēģini vēlreiz pēc brīža.",
+      "sent": "Ziņojums nosūtīts. Sazināsimies ar tevi tuvākajā laikā.",
+      "invalid_request": "Pieprasījumu neizdevās apstrādāt. Mēģini vēlreiz.",
+      "invalid_fields": "Lūdzu, pārbaudi ievadīto informāciju.",
+      "security_failed": "Drošības pārbaude neizdevās. Mēģini vēlreiz.",
+      "unavailable": "Ziņojumu šobrīd neizdevās nosūtīt. Mēģini vēlreiz pēc brīža vai sazinies ar mums pa tālruni.",
+      "timeout": "Pieprasījums aizņēma pārāk ilgu laiku. Mēģini vēlreiz.",
+      "failed": "Ziņojumu neizdevās nosūtīt. Mēģini vēlreiz."
+    }
+  },
+  "notFound": {
+    "eyebrow": "Kļūda 404",
+    "title": "Šī lapa netika atrasta",
+    "lead": "Iespējams, saite ir novecojusi vai lapa ir pārvietota.",
+    "home": "Uz sākumu"
+  },
+  "error": {
+    "title": "Lapu neizdevās ielādēt.",
+    "retry": "Mēģināt vēlreiz"
+  }
+}

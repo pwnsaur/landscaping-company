@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+
 import FactList, { type Fact } from '@/components/page/FactList';
 import { useSiteSettings } from '@/components/SiteSettingsProvider';
 import { Inline, Text, TextLink } from '@/design-system';
@@ -26,6 +28,7 @@ const ALL_FIELDS: NonNullable<ContactDetailsProps['fields']> = [
  * Renders nothing until the owner fills in at least one of the requested fields.
  */
 const ContactDetails = ({ fields = ALL_FIELDS, settings }: ContactDetailsProps) => {
+  const t = useTranslations('contactDetails');
   const fromContext = useSiteSettings();
   const details = settings ?? fromContext;
   const social = socialLinks(details);
@@ -35,7 +38,7 @@ const ContactDetails = ({ fields = ALL_FIELDS, settings }: ContactDetailsProps) 
   for (const field of fields) {
     if (field === 'phone' && details.phone) {
       rows.push({
-        label: 'Tālrunis',
+        label: t('phone'),
         value: (
           <TextLink href={phoneHref(details.phone)} arrow='none'>
             {details.phone}
@@ -44,7 +47,7 @@ const ContactDetails = ({ fields = ALL_FIELDS, settings }: ContactDetailsProps) 
       });
     } else if (field === 'email' && details.email) {
       rows.push({
-        label: 'E-pasts',
+        label: t('email'),
         value: (
           <TextLink href={`mailto:${details.email}`} arrow='none'>
             {details.email}
@@ -52,14 +55,14 @@ const ContactDetails = ({ fields = ALL_FIELDS, settings }: ContactDetailsProps) 
         ),
       });
     } else if (field === 'address' && details.address) {
-      rows.push({ label: 'Adrese', value: <Text>{details.address}</Text> });
+      rows.push({ label: t('address'), value: <Text>{details.address}</Text> });
     } else if (field === 'serviceArea' && details.serviceArea) {
-      rows.push({ label: 'Strādājam', value: <Text>{details.serviceArea}</Text> });
+      rows.push({ label: t('serviceArea'), value: <Text>{details.serviceArea}</Text> });
     } else if (field === 'hours' && details.hours) {
-      rows.push({ label: 'Darba laiks', value: <Text>{details.hours}</Text> });
+      rows.push({ label: t('hours'), value: <Text>{details.hours}</Text> });
     } else if (field === 'social' && social.length > 0) {
       rows.push({
-        label: 'Seko mums',
+        label: t('social'),
         value: (
           <Inline gap={5}>
             {social.map((link) => (

@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import React, { ErrorInfo } from 'react';
 import styled from 'styled-components';
 
@@ -28,21 +29,28 @@ class ErrorBoundary extends React.Component<Props, State> {
 
   render() {
     if (this.state.hasError) {
-      return (
-        <Fallback align='center' gap={6}>
-          <Text variant='heading' as='h1' align='center'>
-            Lapu neizdevās ielādēt.
-          </Text>
-          <Button type='button' variant='secondary' onClick={() => window.location.reload()}>
-            Mēģināt vēlreiz
-          </Button>
-        </Fallback>
-      );
+      return <ErrorFallback />;
     }
 
     return this.props.children;
   }
 }
+
+/** Function component so it can use translations (class components can't use hooks). */
+const ErrorFallback = () => {
+  const t = useTranslations('error');
+
+  return (
+    <Fallback align='center' gap={6}>
+      <Text variant='heading' as='h1' align='center'>
+        {t('title')}
+      </Text>
+      <Button type='button' variant='secondary' onClick={() => window.location.reload()}>
+        {t('retry')}
+      </Button>
+    </Fallback>
+  );
+};
 
 export default ErrorBoundary;
 

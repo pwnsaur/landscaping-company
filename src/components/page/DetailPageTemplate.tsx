@@ -38,7 +38,8 @@ type DetailPageTemplateProps = {
   meta?: string;
   coverImage?: CoverImage;
   body: ReactNode;
-  bodyLabel?: string;
+  /** Eyebrow beside the description when there are no facts, e.g. "Apraksts". */
+  bodyLabel: string;
   /** Key facts shown beside the description (category, services). Replace the `bodyLabel` eyebrow. */
   facts?: Fact[];
   sections?: DetailSection[];
@@ -53,7 +54,7 @@ const DetailPageTemplate = ({
   meta,
   coverImage,
   body,
-  bodyLabel = 'Apraksts',
+  bodyLabel,
   facts = [],
   sections = [],
 }: DetailPageTemplateProps) => {

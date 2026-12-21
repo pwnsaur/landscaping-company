@@ -1,5 +1,3 @@
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
 
@@ -13,9 +11,11 @@ import {
   transition,
   z,
 } from '@/design-system';
+import { Link, usePathname } from '@/i18n/navigation';
 import Logo from '@components/brand/Logo';
 import DesktopNav from '@components/navigation/DesktopNav';
 import HamburgerIcon from '@components/navigation/HamburgerIcon';
+import LanguageSwitcher from '@components/navigation/LanguageSwitcher';
 import MobileNav from '@components/navigation/MobileNav';
 import useBodyScrollLock from '@utils/hooks/useBodyScrollLock';
 import useIsMobile from '@utils/hooks/useIsMobile';
@@ -123,6 +123,9 @@ const Navigation = () => {
             </HomeLink>
           </BrandRow>
           <DesktopNav currentPath={currentPath} />
+          <Languages>
+            <LanguageSwitcher />
+          </Languages>
         </Header>
       </Bar>
       <MobileNav
@@ -168,6 +171,18 @@ const HamburgerWrapper = styled.div`
 
   ${media.down('lg')`
     display: flex;
+  `}
+`;
+
+/** Set apart from the page links on desktop by a hairline. */
+const Languages = styled.div`
+  display: flex;
+  padding-left: ${space[3]};
+  border-left: 1px solid ${color.border.subtle};
+
+  ${media.down('lg')`
+    padding-left: 0;
+    border-left: none;
   `}
 `;
 

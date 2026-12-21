@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useState, type ReactNode } from 'react';
 import styled, { css } from 'styled-components';
 
@@ -15,18 +16,13 @@ type ProjectFilterProps = {
   children: ReactNode;
 };
 
-/** Latvian count agreement: 1, 21, 31… take the singular (but 11 doesn't). */
-const projectCount = (count: number) => {
-  const singular = count % 10 === 1 && count % 100 !== 11;
-  return `Rādīt${singular ? 's' : 'i'} ${count} projekt${singular ? 's' : 'i'}`;
-};
-
 /**
  * Category chips above the project grid. Cards stay server-rendered; the filter only
  * hides non-matching ones with CSS, and mirrors the choice in `?kategorija=` so a
  * filtered view can be shared.
  */
 const ProjectFilter = ({ categories, total, children }: ProjectFilterProps) => {
+  const t = useTranslations('projects');
   const [active, setActive] = useState<string | null>(null);
 
   // Read a shared filter from the URL once on load (the page itself is static).
@@ -51,9 +47,9 @@ const ProjectFilter = ({ categories, total, children }: ProjectFilterProps) => {
 
   return (
     <Stack gap={8}>
-      <ChipRow role='group' aria-label='Projektu kategorijas' gap={2}>
+      <ChipRow role='group' aria-label={t('filterLabel')} gap={2}>
         <Chip aria-pressed={active === null} onClick={() => select(null)}>
-          Visi <ChipCount>{total}</ChipCount>
+          {t('filterAll')} <ChipCount>{total}</ChipCount>
         </Chip>
         {categories.map((category) => (
           <Chip
@@ -65,7 +61,7 @@ const ProjectFilter = ({ categories, total, children }: ProjectFilterProps) => {
           </Chip>
         ))}
       </ChipRow>
-      <Status role='status'>{projectCount(shown)}</Status>
+      <Status role='status'>{t('shown', { count: shown })}</Status>
       <Scope $active={active}>{children}</Scope>
     </Stack>
   );

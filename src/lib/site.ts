@@ -1,9 +1,10 @@
+import { getTranslations } from 'next-intl/server';
+
+import { LOCALE_TAGS, localizedPath, routing, type Locale } from '@/i18n/routing';
+
 /** Site-wide identity used for metadata, structured data and the sitemap. */
 
 export const SITE_NAME = 'Brasika';
-
-export const SITE_DESCRIPTION =
-  'Brasika — ainavu darbu uzņēmums. Teritoriju plānošana, apstādījumi, segumi un kopšana ar skaidru plānu un ilgtspējīgu rezultātu.';
 
 /**
  * Absolute origin of the site. Set NEXT_PUBLIC_SITE_URL to the real domain;
@@ -34,17 +35,24 @@ export const contentfulOgImage = (src: string) => ({
 });
 
 /** Default preview image (public/og-image.jpg: the home hero cropped to 1200×630). */
-export const DEFAULT_OG_IMAGE = {
+export const defaultOgImage = (alt: string) => ({
   url: '/og-image.jpg',
   width: 1200,
   height: 630,
-  alt: 'Brasika — ainavas, kas izskatās dabiski un kalpo ilgi',
-};
+  alt,
+});
+
+/** hreflang links for a path: every locale plus `x-default` (Latvian). */
+export const languageAlternates = (path: string) => ({
+  ...Object.fromEntries(routing.locales.map((locale) => [locale, localizedPath(locale, path)])),
+  'x-default': path,
+});
 
 type PageMetadataInput = {
+  locale: Locale;
   title: string;
   description: string;
-  /** Path of the page, e.g. `/projects/my-project`. Used for the canonical URL. */
+  /** Path of the page without the locale, e.g. `/projects/my-project`. */
   path: string;
   /** Preview image; defaults to the site-wide image (public/og-image.jpg). */
   image?: { url: string; width: number; height: number; alt?: string };
@@ -54,33 +62,45 @@ type PageMetadataInput = {
 };
 
 /**
- * Complete metadata for a page. Next.js replaces `openGraph` wholesale per page,
+ * Complete metadata for a page in one locale: canonical URL, hreflang alternates,
+ * Open Graph and Twitter cards. Next.js replaces `openGraph` wholesale per page,
  * so every page builds the full object here instead of relying on the layout.
  */
-export const pageMetadata = ({
+export const pageMetadata = async ({
+  locale,
   title,
   description,
   path,
-  image = DEFAULT_OG_IMAGE,
+  image,
   absoluteTitle = false,
   type = 'website',
-}: PageMetadataInput) => ({
-  title: absoluteTitle ? { absolute: title } : title,
-  description,
-  alternates: { canonical: path },
-  openGraph: {
-    type,
-    locale: 'lv_LV',
-    siteName: SITE_NAME,
-    title: absoluteTitle ? title : `${title} | ${SITE_NAME}`,
+}: PageMetadataInput) => {
+  const t = await getTranslations({ locale, namespace: 'metadata' });
+  const previewImage = image ?? defaultOgImage(t('ogImageAlt'));
+  const url = localizedPath(locale, path);
+  const fullTitle = absoluteTitle ? title : `${title} | ${SITE_NAME}`;
+
+  return {
+    title: absoluteTitle ? { absolute: title } : title,
     description,
-    url: path,
-    images: [image],
-  },
-  twitter: {
-    card: 'summary_large_image' as const,
-    title: absoluteTitle ? title : `${title} | ${SITE_NAME}`,
-    description,
-    images: [image.url],
-  },
-});
+    alternates: { canonical: url, languages: languageAlternates(path) },
+    openGraph: {
+      type,
+      locale: LOCALE_TAGS[locale].og,
+      alternateLocale: routing.locales
+        .filter((other) => other !== locale)
+        .map((other) => LOCALE_TAGS[other].og),
+      siteName: SITE_NAME,
+      title: fullTitle,
+      description,
+      url,
+      images: [previewImage],
+    },
+    twitter: {
+      card: 'summary_large_image' as const,
+      title: fullTitle,
+      description,
+      images: [previewImage.url],
+    },
+  };
+};

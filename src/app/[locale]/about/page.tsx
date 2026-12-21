@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
+import { getLocale, getTranslations } from 'next-intl/server';
 import styled from 'styled-components';
 
 import {
@@ -23,43 +24,38 @@ import { getSiteSettings } from '@/lib/contentfulData';
 import { IMAGE_PRESETS } from '@/lib/imagePresets';
 import { pageMetadata } from '@/lib/site';
 
-export const metadata: Metadata = pageMetadata({
-  title: 'Par mums',
-  description:
-    'Par Brasika ainavu komandu — strādājam ar konkrētu plānu, tīru izpildi un ilgtspējīgu rezultātu.',
-  path: '/about',
-});
+export const generateMetadata = async (): Promise<Metadata> => {
+  const locale = await getLocale();
+  const t = await getTranslations('about');
+
+  return pageMetadata({
+    locale,
+    title: t('metaTitle'),
+    description: t('metaDescription'),
+    path: '/about',
+  });
+};
 
 const PILLARS = [
-  {
-    label: 'Ko mēs darām',
-    text: 'No pirmās idejas līdz realizācijai: teritorijas plānošana, apstādījumi, segumi, mazā arhitektūra un pabeigts kopskats bez liekas sarežģītības.',
-  },
-  {
-    label: 'Kā mēs strādājam',
-    text: 'Sākam ar vietas novērtējumu, tad veidojam skaidru darbu secību un budžetam atbilstošu risinājumu. Katrs solis tiek saskaņots ar klientu pirms nākamā etapa.',
-  },
-];
+  { label: 'whatTitle', text: 'whatText' },
+  { label: 'howTitle', text: 'howText' },
+] as const;
 
 const VALUES = [
-  {
-    name: 'Praktiskums',
-    text: 'Dizains nav tikai skats. Katrs lēmums tiek pieņemts pēc reālās lietošanas un uzturēšanas vajadzībām.',
-  },
-  {
-    name: 'Kvalitāte',
-    text: 'Izvēlamies materiālus un tehniskos risinājumus, kas strādā ilgtermiņā, nevis tikai pirmajā sezonā.',
-  },
-  {
-    name: 'Skaidra sadarbība',
-    text: 'Klients vienmēr zina, kas tiek darīts, kādā secībā un kāds ir sagaidāmais rezultāts katrā etapā.',
-  },
-];
+  { name: 'practicalName', text: 'practicalText' },
+  { name: 'qualityName', text: 'qualityText' },
+  { name: 'clarityName', text: 'clarityText' },
+] as const;
 
 export const revalidate = 900;
 
 const AboutPage = async () => {
-  const { aboutImage } = await getSiteSettings();
+  const locale = await getLocale();
+  const [{ aboutImage }, t, common] = await Promise.all([
+    getSiteSettings(locale),
+    getTranslations('about'),
+    getTranslations('common'),
+  ]);
 
   return (
     <Page>
@@ -69,7 +65,7 @@ const AboutPage = async () => {
             {aboutImage && (
               <Image
                 src={aboutImage.src}
-                alt='Brasika komanda darbā'
+                alt={t('imageAlt')}
                 fill
                 preload
                 quality={IMAGE_PRESETS.aboutHero.quality}
@@ -79,17 +75,16 @@ const AboutPage = async () => {
           </HeroMedia>
 
           <Stack gap={6} align='start'>
-            <Text variant='eyebrow'>Par mums</Text>
-            <Text variant='headline'>Ainavu komanda ar konkrētu, uzturamu rezultātu</Text>
+            <Text variant='eyebrow'>{t('eyebrow')}</Text>
+            <Text variant='headline'>{t('title')}</Text>
             <Text variant='lead' measure>
-              Mēs plānojam, ierīkojam un attīstām teritorijas tā, lai vide būtu
-              estētiski skaidra, ikdienā ērta un viegli uzturama ilgtermiņā.
+              {t('lead')}
             </Text>
             <Inline gap={7}>
               <ButtonLink href='/contacts' variant='primary'>
-                Sazināties
+                {common('contactUs')}
               </ButtonLink>
-              <TextLink href='/projects'>Skatīt projektus</TextLink>
+              <TextLink href='/projects'>{common('viewProjects')}</TextLink>
             </Inline>
           </Stack>
         </Split>
@@ -100,9 +95,9 @@ const AboutPage = async () => {
           <Pillars stackBelow='md' gap={0}>
             {PILLARS.map((pillar) => (
               <Pillar key={pillar.label} gap={4}>
-                <Text variant='eyebrow'>{pillar.label}</Text>
+                <Text variant='eyebrow'>{t(pillar.label)}</Text>
                 <Text variant='subheading' as='p'>
-                  {pillar.text}
+                  {t(pillar.text)}
                 </Text>
               </Pillar>
             ))}
@@ -113,15 +108,15 @@ const AboutPage = async () => {
       <Container>
         <Stack gap='sectionHead'>
           <Reveal>
-            <Text variant='heading'>Principi, pie kuriem turamies</Text>
+            <Text variant='heading'>{t('valuesTitle')}</Text>
           </Reveal>
           <Grid min='18rem' gap={12}>
             {VALUES.map((value) => (
               <Reveal key={value.name}>
                 <Stack gap={4}>
                   <Rule />
-                  <Text variant='subheading'>{value.name}</Text>
-                  <Text tone='muted'>{value.text}</Text>
+                  <Text variant='subheading'>{t(value.name)}</Text>
+                  <Text tone='muted'>{t(value.text)}</Text>
                 </Stack>
               </Reveal>
             ))}

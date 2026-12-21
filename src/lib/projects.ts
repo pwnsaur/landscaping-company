@@ -1,3 +1,4 @@
+import { LOCALE_TAGS, type Locale } from '@/i18n/routing';
 import {
   PROJECT_CATEGORIES,
   type TypeProject,
@@ -9,15 +10,21 @@ import {
 export const categorySlug = (category: string) =>
   category
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
 export type CategoryOption = { label: string; slug: string; count: number };
 
-/** Categories that have at least one project, in the order of `PROJECT_CATEGORIES` (unknown ones last). */
-export const getCategoryOptions = (projects: TypeProject[]): CategoryOption[] => {
+/**
+ * Categories that have at least one project, in the order of `PROJECT_CATEGORIES`
+ * (unknown ones last). `label` turns the Latvian category into display text.
+ */
+export const getCategoryOptions = (
+  projects: TypeProject[],
+  label: (category: string) => string = (category) => category
+): CategoryOption[] => {
   const counts = new Map<string, number>();
 
   for (const project of projects) {
@@ -32,7 +39,7 @@ export const getCategoryOptions = (projects: TypeProject[]): CategoryOption[] =>
 
   return [...counts.entries()]
     .sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b, 'lv'))
-    .map(([label, count]) => ({ label, slug: categorySlug(label), count }));
+    .map(([category, count]) => ({ label: label(category), slug: categorySlug(category), count }));
 };
 
 /** Up to `limit` other projects: same category first, then the rest in their original order. */
@@ -68,11 +75,15 @@ export const getTestimonialsForProject = (projectId: string, testimonials: TypeT
     return !!link && link.sys.id === projectId;
   });
 
-export const formatProjectDate = (date: string | undefined, style: 'year' | 'month' = 'month') => {
+export const formatProjectDate = (
+  date: string | undefined,
+  style: 'year' | 'month' = 'month',
+  locale: Locale = 'lv'
+) => {
   if (!date) return null;
   const parsed = new Date(date);
   if (Number.isNaN(parsed.getTime())) return null;
   return style === 'year'
     ? String(parsed.getFullYear())
-    : parsed.toLocaleDateString('lv-LV', { year: 'numeric', month: 'long' });
+    : parsed.toLocaleDateString(LOCALE_TAGS[locale].intl, { year: 'numeric', month: 'long' });
 };

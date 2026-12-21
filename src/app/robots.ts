@@ -6,7 +6,7 @@ const robots = (): MetadataRoute.Robots => ({
   rules: {
     userAgent: '*',
     allow: '/',
-    disallow: ['/api/', '/design-system'],
+    disallow: ['/api/', '/design-system', '/en/design-system', '/ru/design-system'],
   },
   sitemap: absoluteUrl('/sitemap.xml'),
 });

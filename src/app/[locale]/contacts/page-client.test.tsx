@@ -1,7 +1,7 @@
-import ContactsPageClient from '@/app/contacts/page-client';
+import ContactsPageClient from '@/app/[locale]/contacts/page-client';
 import { render, screen } from '@/utils/test-utils';
 
-jest.mock('../../components/contactForm/ContactForm', () => {
+jest.mock('../../../components/contactForm/ContactForm', () => {
   return function MockContactForm({ recaptchaKey }: { recaptchaKey: string }) {
     return (
       <div data-testid='contact-form' data-key={recaptchaKey}>

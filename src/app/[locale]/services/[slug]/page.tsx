@@ -2,6 +2,7 @@ import { documentToReactComponents } from '@contentful/rich-text-react-renderer'
 import { Document } from '@contentful/rich-text-types';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 
 import DetailPageTemplate from '@/components/page/DetailPageTemplate';
@@ -9,8 +10,10 @@ import ProjectCard from '@/components/ProjectCard';
 import JsonLd from '@/components/seo/JsonLd';
 import ServiceCard from '@/components/ServiceCard';
 import { Grid, Stack, TextLink } from '@/design-system';
+import { localizedPath } from '@/i18n/routing';
 import { getProjects, getServiceBySlug, getServices } from '@/lib/contentfulData';
 import { getProjectsForService } from '@/lib/projects';
+import { getSchemaCopy } from '@/lib/schemaCopy';
 import { contentfulOgImage, pageMetadata } from '@/lib/site';
 import { breadcrumbSchema, serviceSchema } from '@/lib/structuredData';
 import { getAssetImageData } from '@/utils/contentfulAsset';
@@ -23,18 +26,23 @@ type Props = {
 
 export const generateMetadata = async ({ params }: Props): Promise<Metadata> => {
   const { slug } = await params;
-  const service = await getServiceBySlug(slug);
+  const locale = await getLocale();
+  const [service, t] = await Promise.all([
+    getServiceBySlug(slug, locale),
+    getTranslations('services'),
+  ]);
 
   if (!service) {
-    return { title: 'Pakalpojums nav atrasts' };
+    return { title: t('notFound') };
   }
 
   const { title, excerpt, coverImage } = service.fields;
   const cover = getAssetImageData(coverImage);
 
   return pageMetadata({
+    locale,
     title,
-    description: excerpt || `${title} — Brasika ainavu pakalpojums.`,
+    description: excerpt || t('fallbackDescription', { title }),
     path: `/services/${slug}`,
     image: cover ? { ...contentfulOgImage(cover.src), alt: title } : undefined,
   });
@@ -54,10 +62,15 @@ export const generateStaticParams = async () => {
 
 const ServicePage = async ({ params }: Props) => {
   const { slug } = await params;
-  const [service, services, projects] = await Promise.all([
-    getServiceBySlug(slug),
-    getServices(),
-    getProjects(),
+  const locale = await getLocale();
+  const [service, services, projects, t, nav, common, schemaCopy] = await Promise.all([
+    getServiceBySlug(slug, locale),
+    getServices(locale),
+    getProjects(locale),
+    getTranslations('services'),
+    getTranslations('nav'),
+    getTranslations('common'),
+    getSchemaCopy(locale),
   ]);
 
   if (!service) {
@@ -71,12 +84,13 @@ const ServicePage = async ({ params }: Props) => {
     .filter((item) => item.fields.slug !== slug)
     .slice(0, 3);
   const serviceProjects = getProjectsForService(service.sys.id, projects);
+  const path = `/services/${slug}`;
 
   const sections: { title: string; content: ReactNode }[] = [];
 
   if (relatedServices.length > 0) {
     sections.push({
-      title: 'Citi pakalpojumi',
+      title: t('other'),
       content: (
         <Grid>
           {relatedServices.map((relatedService) => (
@@ -89,7 +103,7 @@ const ServicePage = async ({ params }: Props) => {
 
   if (serviceProjects.length > 0) {
     sections.push({
-      title: 'Paveiktie darbi',
+      title: t('completedWork'),
       content: (
         <Stack gap={8}>
           <Grid>
@@ -99,7 +113,7 @@ const ServicePage = async ({ params }: Props) => {
           </Grid>
           {serviceProjects.length > 3 && (
             <div>
-              <TextLink href='/projects'>Visi projekti</TextLink>
+              <TextLink href='/projects'>{common('allProjects')}</TextLink>
             </div>
           )}
         </Stack>
@@ -114,19 +128,22 @@ const ServicePage = async ({ params }: Props) => {
           serviceSchema({
             name: title,
             description: excerpt,
-            path: `/services/${slug}`,
+            path: localizedPath(locale, path),
             image: coverImageData?.src,
+            locale,
+            copy: schemaCopy,
           }),
           breadcrumbSchema([
-            { name: 'Sākums', path: '/' },
-            { name: 'Pakalpojumi', path: '/services' },
-            { name: title, path: `/services/${slug}` },
+            { name: nav('home'), path: localizedPath(locale, '/') },
+            { name: nav('services'), path: localizedPath(locale, '/services') },
+            { name: title, path: localizedPath(locale, path) },
           ]),
         ]}
       />
       <DetailPageTemplate
         backHref='/services'
-        backLabel='Visi pakalpojumi'
+        backLabel={common('allServices')}
+        bodyLabel={common('description')}
         title={title}
         lead={excerpt}
         coverImage={

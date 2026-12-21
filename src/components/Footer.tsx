@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import styled from 'styled-components';
 
 import Logo from '@/components/brand/Logo';
@@ -16,16 +16,19 @@ import {
   theme,
   transition,
 } from '@/design-system';
+import { Link } from '@/i18n/navigation';
 
 const FOOTER_LINKS = [
-  { href: '/services', label: 'Pakalpojumi' },
-  { href: '/projects', label: 'Projekti' },
-  { href: '/about', label: 'Par mums' },
-  { href: '/contacts', label: 'Kontakti' },
-];
+  { href: '/services', label: 'services' },
+  { href: '/projects', label: 'projects' },
+  { href: '/about', label: 'about' },
+  { href: '/contacts', label: 'contacts' },
+] as const;
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
+  const t = useTranslations('footer');
+  const nav = useTranslations('nav');
 
   return (
     <FooterShell>
@@ -35,18 +38,17 @@ const Footer = () => {
             <Stack gap={3}>
               <Logo size='lg' />
               <Text tone='muted' measure>
-                Ainavu darbi, kur funkcionalitāte un estētika strādā kopā
-                ilgtermiņā.
+                {t('tagline')}
               </Text>
             </Stack>
 
             <ContactDetails fields={['phone', 'email', 'serviceArea', 'social']} />
 
-            <nav aria-label='Kājene'>
+            <nav aria-label={nav('footer')}>
               <Inline as='ul' gap={8}>
                 {FOOTER_LINKS.map((link) => (
                   <li key={link.href}>
-                    <FooterLink href={link.href}>{link.label}</FooterLink>
+                    <FooterLink href={link.href}>{nav(link.label)}</FooterLink>
                   </li>
                 ))}
               </Inline>
@@ -55,9 +57,7 @@ const Footer = () => {
 
           <Stack gap={5}>
             <Divider />
-            <Text variant='small'>
-              © {currentYear} Brasika
-            </Text>
+            <Text variant='small'>{t('copyright', { year: currentYear })}</Text>
           </Stack>
         </Stack>
       </Container>

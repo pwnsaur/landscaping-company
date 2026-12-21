@@ -1,8 +1,9 @@
-import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { MouseEvent } from 'react';
 import styled, { css } from 'styled-components';
 
 import { color, hover, radius, space, text, transition } from '@/design-system';
+import { Link } from '@/i18n/navigation';
 
 type NavItemsProps = {
   currentPath: string;
@@ -11,12 +12,12 @@ type NavItemsProps = {
 };
 
 const links = [
-  { href: '/', label: 'Sākums' },
-  { href: '/services', label: 'Pakalpojumi' },
-  { href: '/projects', label: 'Projekti' },
-  { href: '/about', label: 'Par mums' },
-  { href: '/contacts', label: 'Kontakti' },
-];
+  { href: '/', label: 'home' },
+  { href: '/services', label: 'services' },
+  { href: '/projects', label: 'projects' },
+  { href: '/about', label: 'about' },
+  { href: '/contacts', label: 'contacts' },
+] as const;
 
 const isActivePath = (currentPath: string, href: string) => {
   if (href === '/') {
@@ -27,6 +28,8 @@ const isActivePath = (currentPath: string, href: string) => {
 };
 
 const NavItems = ({ currentPath, isMobile, onItemClick }: NavItemsProps) => {
+  const t = useTranslations('nav');
+
   return (
     <List $mobile={isMobile}>
       {links.map((link) => {
@@ -41,7 +44,7 @@ const NavItems = ({ currentPath, isMobile, onItemClick }: NavItemsProps) => {
               onClick={onItemClick}
               aria-current={isActive ? 'page' : undefined}
             >
-              {link.label}
+              {t(link.label)}
             </StyledLink>
           </Item>
         );
