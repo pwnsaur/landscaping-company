@@ -35,7 +35,7 @@ export default Logo;
 const Wordmark = styled.span<{ $size: 'md' | 'lg' }>`
   display: inline-block;
   font-family: ${font.display};
-  font-weight: ${fontWeight.medium};
+  font-weight: ${fontWeight.regular};
   font-size: ${({ $size }) => ($size === 'lg' ? '2.5rem' : '1.875rem')};
   line-height: 1;
   letter-spacing: -0.015em;

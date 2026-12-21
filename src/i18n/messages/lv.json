@@ -179,14 +179,14 @@
     },
     "status": {
       "fixFields": "Lūdzu, izlabo atzīmētos laukus un mēģini vēlreiz.",
-      "securityCheckFailed": "Neizdevās pabeigt drošības pārbaudi. Mēģini vēlreiz pēc brīža.",
+      "securityCheckFailed": "Neizdevās pabeigt drošības pārbaudi. Mēģini vēlreiz vai sazinies ar mums pa tālruni vai e-pastu.",
       "sent": "Ziņojums nosūtīts. Sazināsimies ar tevi tuvākajā laikā.",
       "invalid_request": "Pieprasījumu neizdevās apstrādāt. Mēģini vēlreiz.",
       "invalid_fields": "Lūdzu, pārbaudi ievadīto informāciju.",
-      "security_failed": "Drošības pārbaude neizdevās. Mēģini vēlreiz.",
+      "security_failed": "Drošības pārbaude neizdevās. Mēģini vēlreiz vai sazinies ar mums pa tālruni vai e-pastu.",
       "unavailable": "Ziņojumu šobrīd neizdevās nosūtīt. Mēģini vēlreiz pēc brīža vai sazinies ar mums pa tālruni.",
-      "timeout": "Pieprasījums aizņēma pārāk ilgu laiku. Mēģini vēlreiz.",
-      "failed": "Ziņojumu neizdevās nosūtīt. Mēģini vēlreiz."
+      "timeout": "Pieprasījums aizņēma pārāk ilgu laiku. Mēģini vēlreiz vai sazinies ar mums pa tālruni vai e-pastu.",
+      "failed": "Ziņojumu neizdevās nosūtīt. Mēģini vēlreiz vai sazinies ar mums pa tālruni vai e-pastu."
     }
   },
   "notFound": {

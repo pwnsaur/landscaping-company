@@ -1,7 +1,7 @@
 import { createGlobalStyle } from 'styled-components';
 
 import { text } from './mixins';
-import { color, cssVariables, fontWeight, layout } from './vars';
+import { color, cssVariables, layout } from './vars';
 
 const GlobalStyles = createGlobalStyle`
   :root {
@@ -80,8 +80,6 @@ const GlobalStyles = createGlobalStyle`
   h5,
   h6 {
     ${text.heading}
-    font-weight: ${fontWeight.medium};
-    font-optical-sizing: auto;
     color: ${color.text.strong};
     text-wrap: balance;
   }

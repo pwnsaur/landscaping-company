@@ -1,5 +1,4 @@
-import { documentToReactComponents } from '@contentful/rich-text-react-renderer';
-import { Document } from '@contentful/rich-text-types';
+import type { Document } from '@contentful/rich-text-types';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
@@ -8,6 +7,7 @@ import type { ReactNode } from 'react';
 import Gallery from '@/components/gallery/Gallery';
 import DetailPageTemplate from '@/components/page/DetailPageTemplate';
 import type { Fact } from '@/components/page/FactList';
+import RichText from '@/components/page/RichText';
 import ProjectCard from '@/components/ProjectCard';
 import JsonLd from '@/components/seo/JsonLd';
 import TestimonialQuote from '@/components/testimonials/TestimonialQuote';
@@ -198,7 +198,7 @@ const ProjectPage = async ({ params }: Props) => {
               }
             : undefined
         }
-        body={documentToReactComponents(contentDocument)}
+        body={<RichText document={contentDocument} />}
         facts={facts}
         sections={sections}
       />

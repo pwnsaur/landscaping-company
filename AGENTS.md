@@ -37,7 +37,7 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 |---|---|
 | `src/design-system/` | **All visual decisions.** Tokens, primitives, mixins. Read its README before styling anything. |
 | `src/app/[locale]/` | Routes. Pages compose templates + design-system primitives. `api/`, `sitemap.ts`, `robots.ts` and icons stay at `src/app/`. |
-| `src/i18n/` | Locales and routing, locale-aware `Link`/router, message catalogues (`messages/{lv,en,ru}.json`), manual translation overrides for CMS text. |
+| `src/i18n/` | Locales and routing, locale-aware `Link`/router, message catalogues (`messages/{lv,en,ru}.json`), stored translations of CMS text (`content-translations.json`). |
 | `src/lib/translation/` | Translation of Contentful content for `en`/`ru`: which fields (`units.ts`), stored translations then DeepL (`deepl.ts`), applying them (`localizeContent.ts`). |
 | `src/components/brand/` | `Logo` wordmark and the leaf path. Favicon source: `src/app/icon.svg` (`npm run icons` rebuilds the PNG/ICO). |
 | `src/components/page/` | Page templates: `PageIntro`, `ListingPageTemplate`, `DetailPageTemplate`, `ClosingCta`. |
@@ -70,7 +70,7 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 
 - Visual: open `http://localhost:4000/design-system` (dev only) for tokens/components, then the affected pages at desktop (1280px) and mobile (375px), in Latvian and at least one of `/en`, `/ru` (Russian runs longest).
 - `.claude/launch.json` has `brasika-dev` (port 4000) and `brasika-prod` (production build) preview configs.
-- Latvian pages are statically prerendered with ISR (15 min); `/en` and `/ru` render on first visit and are then cached. `npx next build` shows which routes are static.
+- Every page is statically prerendered in all three languages with ISR (15 min). `npx next build` shows which routes are static.
 
 ## Gotchas
 
@@ -82,5 +82,5 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 - Fixed overlays (dialogs, drawers, toasts) must render through `Portal` from `@/design-system`. `Reveal` animates `transform`, which makes any ancestor a containing block for `position: fixed`.
 - `styled(Text)` and `as` work normally (Text is a styled component). When wrapping a plain React component with `styled()`, use `forwardedAs` instead of `as`.
 - Design-system primitives take plain props (`gap`, `variant`, `size`) and filter them from the DOM (`components/styleProps.ts`). Your own styled components use `$transient` props.
-- next/font exposes `--font-nunito` / `--font-newsreader`; tokens reference them. Don't name tokens `--font-*` after those.
+- next/font exposes `--font-nunito` / `--font-source-serif`; tokens reference them. Don't name tokens `--font-*` after those. Before changing a font, look at Ā Ē Ī Ū Ģ Ķ and Cyrillic at a large size (`/design-system`, Typography): several Google serifs draw Latvian macrons wrong.
 - TypeScript 7 is installed side by side with the TS 6 API (`typescript` → `@typescript/typescript6`) because typescript-eslint needs it.

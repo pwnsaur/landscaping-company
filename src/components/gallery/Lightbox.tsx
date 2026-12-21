@@ -331,6 +331,10 @@ const Lightbox = ({ images, startIndex, getThumbnail, onClosed }: Props) => {
 
   // Back button closes the viewer instead of leaving the page.
   useEffect(() => {
+    // Leaving our entry would make the browser scroll back to where the page was when the
+    // viewer opened, undoing the scroll to the thumbnail of the photo shown last.
+    const { scrollRestoration } = window.history;
+    window.history.scrollRestoration = 'manual';
     if (!(window.history.state as { photoViewer?: boolean } | null)?.photoViewer) {
       window.history.pushState({ photoViewer: true }, '');
     }
@@ -340,7 +344,10 @@ const Lightbox = ({ images, startIndex, getThumbnail, onClosed }: Props) => {
       close();
     };
     window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
+    return () => {
+      window.removeEventListener('popstate', onPopState);
+      window.history.scrollRestoration = scrollRestoration;
+    };
   }, [close]);
 
   useEffect(() => {

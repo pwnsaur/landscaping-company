@@ -15,7 +15,8 @@ export type ContactFormErrors = Partial<Record<ContactFormFieldName, ContactForm
 export type ContactFormPayload = ContactFormFields & {
   recaptcha: string;
   website: string;
-  formStartedAt: number;
+  /** How long the form was open, measured in the browser (a spam signal). */
+  fillTimeMs: number;
   /** Site language the visitor used, so the reply can be in the same language. */
   locale?: string;
 };

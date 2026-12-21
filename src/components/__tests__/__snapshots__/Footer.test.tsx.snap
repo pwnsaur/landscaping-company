@@ -75,7 +75,7 @@ exports[`Footer Component matches the snapshot 1`] = `
 .c5 {
   display: inline-block;
   font-family: var(--font-display);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-regular);
   font-size: 2.5rem;
   line-height: 1;
   letter-spacing: -0.015em;

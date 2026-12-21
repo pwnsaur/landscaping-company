@@ -42,7 +42,7 @@ exports[`Navigation component matches the snapshot 1`] = `
 .c8 {
   display: inline-block;
   font-family: var(--font-display);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-regular);
   font-size: 1.875rem;
   line-height: 1;
   letter-spacing: -0.015em;
@@ -166,6 +166,10 @@ exports[`Navigation component matches the snapshot 1`] = `
   border-bottom: 1px solid var(--color-border-subtle);
   transform: translateY(0);
   transition: transform var(--motion-duration-slow) var(--motion-easing-emphasized);
+}
+
+.c0:has(:focus-visible) {
+  transform: none;
 }
 
 .c2 {

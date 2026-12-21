@@ -1,6 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
+import { useState } from 'react';
 import styled from 'styled-components';
 
 import { color, hover, radius, space, text, transition } from '@/design-system';
@@ -10,19 +11,32 @@ import { LOCALE_TAGS, routing } from '@/i18n/routing';
 /**
  * "LV · EN · RU" in the header. Each link points to the same page in another language
  * and stores the choice (NEXT_LOCALE cookie), so `/` opens in that language next time.
+ * The page keeps its scroll position and project filter (`?kategorija=`). Known limit: the
+ * first switch with a filter active lands at the top of the (then short) list.
  */
 const LanguageSwitcher = () => {
   const locale = useLocale();
   const pathname = usePathname();
   const t = useTranslations('nav');
 
+  // The query is only known in the browser (pages are static), so it joins the links when
+  // the pointer or focus reaches them, before any click.
+  const [query, setQuery] = useState('');
+  const readQuery = () => setQuery(window.location.search);
+
   return (
-    <Switcher role='group' aria-label={t('language')}>
+    <Switcher
+      role='group'
+      aria-label={t('language')}
+      onPointerEnter={readQuery}
+      onFocus={readQuery}
+    >
       {routing.locales.map((option) => (
         <LocaleLink
           key={option}
-          href={pathname}
+          href={`${pathname}${query}`}
           locale={option}
+          scroll={false}
           hrefLang={option}
           lang={option}
           title={LOCALE_TAGS[option].label}

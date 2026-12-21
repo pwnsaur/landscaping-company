@@ -18,8 +18,24 @@ describe('contactFormValidation', () => {
       name: 'Janis Berzins',
       email: 'test@mail.lv',
       phone: '+371 22 22 22 22',
-      message: 'Sveiki! Vajag konsultaciju.',
+      message: 'Sveiki!\n\nVajag konsultaciju.',
     });
+  });
+
+  test('keeps the line breaks of a message, whatever the platform', () => {
+    const { message } = normalizeContactFormFields({
+      message: 'Labdien!\r\nMums ir dārzs:\n- 600 m²\n\n\n\nPaldies,\rAnna',
+    });
+    expect(message).toBe('Labdien!\nMums ir dārzs:\n- 600 m²\n\nPaldies,\nAnna');
+  });
+
+  test('single-line fields never carry a line break (they end up in mail headers)', () => {
+    const { name, email } = normalizeContactFormFields({
+      name: 'Anna\r\nBcc: spam@example.com',
+      email: 'anna@example.com\n',
+    });
+    expect(name).toBe('Anna Bcc: spam@example.com');
+    expect(email).toBe('anna@example.com');
   });
 
   test('returns validation errors for invalid payload', () => {

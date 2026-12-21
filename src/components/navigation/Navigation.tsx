@@ -150,6 +150,11 @@ const Bar = styled.div<{ $isNavBarVisible: boolean }>`
   border-bottom: 1px solid ${color.border.subtle};
   transform: translateY(${({ $isNavBarVisible }) => ($isNavBarVisible ? '0' : '-100%')});
   ${transition('transform', 'slow', 'emphasized')}
+
+  /* Tabbing into the bar while it is tucked away brings it back. */
+  &:has(:focus-visible) {
+    transform: none;
+  }
 `;
 
 const Header = styled(Container).attrs({ as: 'header' })`

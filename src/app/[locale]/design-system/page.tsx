@@ -225,6 +225,18 @@ const DesignSystemPage = () => {
             note='Sizes scale fluidly between 360px and 1280px wide screens. Text measure caps the line length per role. The sample uses Latvian to show diacritics.'
           >
             <Stack gap={8}>
+              <Stack gap={2}>
+                <Text variant='caption'>
+                  Check before changing a font: marks centred over Ā Ē Ī Ū, no dot under the
+                  macron of ī, comma below Ģ Ķ Ļ Ņ, and Cyrillic in the same typeface.
+                </Text>
+                <Text variant='headline' as='p'>
+                  Ā Ē Ī Ū ā ē ī ū Č Š Ž Ģ Ķ Ļ Ņ ģ ķ ļ ņ
+                </Text>
+                <Text variant='headline' as='p' lang='ru'>
+                  Ландшафты, ёлки, цветущий луг
+                </Text>
+              </Stack>
               {textRoles.map((role) => (
                 <Split key={role} ratio={[0.35, 1.65]} align='center' gap={8} stackBelow='md'>
                   <Stack gap={1}>

@@ -42,10 +42,10 @@ const ContactForm = ({ recaptchaKey }: ContactFormProps) => {
   const [formErrors, setFormErrors] = useState<ContactFormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [website, setWebsite] = useState('');
-  const formStartedAtRef = useRef(0);
+  const openedAtRef = useRef(0);
 
   useEffect(() => {
-    formStartedAtRef.current = Date.now();
+    openedAtRef.current = performance.now();
   }, []);
 
   const { formData, handleChange, resetForm } = useContactForm();
@@ -160,7 +160,7 @@ const ContactForm = ({ recaptchaKey }: ContactFormProps) => {
         ...normalized,
         recaptcha: recaptchaToken,
         website,
-        formStartedAt: formStartedAtRef.current,
+        fillTimeMs: Math.round(performance.now() - openedAtRef.current),
         locale,
       });
 
@@ -174,7 +174,7 @@ const ContactForm = ({ recaptchaKey }: ContactFormProps) => {
       openModal(t(`status.${result.status}`), !result.isSuccessful);
 
       if (result.isSuccessful) {
-        formStartedAtRef.current = Date.now();
+        openedAtRef.current = performance.now();
         resetForm();
         setFormErrors({});
         setWebsite('');

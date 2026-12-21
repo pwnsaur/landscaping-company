@@ -16,20 +16,23 @@ export const CONTACT_FORM_LIMITS = {
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i;
 const PHONE_PATTERN = /^[+\d][\d\s().-]{6,31}$/;
 const CONTROL_CHAR_PATTERN = /[\u0000-\u001f\u007f]/g;
+/** Same, but keeps tabs and line breaks. */
+const MULTILINE_CONTROL_CHAR_PATTERN = /[\u0000-\u0008\u000b-\u001f\u007f]/g;
 
 const sanitizeSingleLine = (value: string) => {
   return value
-    .replace(CONTROL_CHAR_PATTERN, '')
+    .replace(CONTROL_CHAR_PATTERN, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 };
 
+/** Tidies whitespace but keeps the paragraphs the visitor wrote. */
 const sanitizeMultiline = (value: string) => {
   return value
-    .replace(CONTROL_CHAR_PATTERN, '')
-    .replace(/\r\n/g, '\n')
-    .replace(/[ \t]{2,}/g, ' ')
-    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\r\n?/g, '\n')
+    .replace(MULTILINE_CONTROL_CHAR_PATTERN, '')
+    .replace(/[ \t]+/g, ' ')
+    .replace(/ ?\n ?/g, '\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 };

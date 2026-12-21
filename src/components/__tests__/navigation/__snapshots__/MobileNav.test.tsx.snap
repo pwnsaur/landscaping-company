@@ -34,7 +34,7 @@ exports[`MobileNav component matches the snapshot 1`] = `
 .c4 {
   display: inline-block;
   font-family: var(--font-display);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-regular);
   font-size: 1.875rem;
   line-height: 1;
   letter-spacing: -0.015em;

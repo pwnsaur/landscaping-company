@@ -6,7 +6,10 @@ import {
   IDENTITY,
   panLimits,
   type Point,
+  releaseVelocity,
   rubberBand,
+  type Sample,
+  VELOCITY_WINDOW_MS,
   type ZoomState,
   zoomAround,
 } from './geometry';
@@ -40,8 +43,6 @@ type Gesture =
   | { kind: 'pan'; start: Point; zoom: ZoomState }
   | { kind: 'pinch'; distance: number; centre: Point; zoom: ZoomState };
 
-type Sample = Point & { t: number };
-
 /** Movement before a press counts as a drag. */
 const DRAG_SLOP_PX = 6;
 const DOUBLE_TAP_MS = 300;
@@ -52,8 +53,6 @@ const SWIPE_DISTANCE = 0.18;
 const DISMISS_DISTANCE = 0.16;
 /** px per ms. */
 const FLICK_VELOCITY = 0.4;
-/** Velocity is measured over the last part of a drag. */
-const VELOCITY_WINDOW_MS = 100;
 /** A trackpad swipe of this many px moves one photo. */
 const WHEEL_SWIPE_PX = 60;
 /** Wheel events stop for this long between two trackpad gestures. */
@@ -63,13 +62,6 @@ const ZOOMED = 1.01;
 
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 const midpoint = (a: Point, b: Point): Point => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
-
-const velocity = (samples: Sample[]): Point => {
-  const first = samples[0];
-  const last = samples[samples.length - 1];
-  const dt = last && first ? last.t - first.t : 0;
-  return dt > 0 ? { x: (last.x - first.x) / dt, y: (last.y - first.y) / dt } : { x: 0, y: 0 };
-};
 
 const contains = (element: HTMLElement | null, point: Point) => {
   const rect = element?.getBoundingClientRect();
@@ -279,7 +271,7 @@ const useLightboxGestures = (stageRef: RefObject<HTMLElement | null>, controls: 
       const point = { x: event.clientX, y: event.clientY };
       const dx = point.x - gesture.start.x;
       const dy = point.y - gesture.start.y;
-      const flick = velocity(samples);
+      const flick = releaseVelocity(samples, event.timeStamp);
 
       switch (gesture.kind) {
         case 'press':

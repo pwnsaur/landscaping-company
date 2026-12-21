@@ -10,7 +10,7 @@ Live reference (dev only): **http://localhost:4000/design-system**
 
 ## Direction — "editorial calm"
 
-Warm linen paper, deep pine greens, one clay accent used sparingly. Serif headlines (Newsreader) over a friendly sans (Nunito). Photography carries the weight; text sits directly on the page with generous, fluid spacing. Boxes are reserved for interactive groups. Motion is slow and quiet.
+Warm linen paper, deep pine greens, one clay accent used sparingly. Serif headlines (Source Serif 4) over a friendly sans (Nunito); both draw Latvian and Cyrillic properly, so every language looks the same. Photography carries the weight; text sits directly on the page with generous, fluid spacing. Boxes are reserved for interactive groups. Motion is slow and quiet.
 
 ## Principles
 

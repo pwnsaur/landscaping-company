@@ -93,7 +93,7 @@ const textStyles = {
     family: 'display',
     size: fluid(2.6, 5.75),
     lineHeight: '1.02',
-    weight: 'medium',
+    weight: 'regular',
     tracking: '-0.02em',
     measure: '14ch',
   },
@@ -101,7 +101,7 @@ const textStyles = {
     family: 'display',
     size: fluid(2.2, 3.9),
     lineHeight: '1.06',
-    weight: 'medium',
+    weight: 'regular',
     tracking: '-0.02em',
     measure: '18ch',
   },
@@ -109,7 +109,7 @@ const textStyles = {
     family: 'display',
     size: fluid(1.8, 2.8),
     lineHeight: '1.12',
-    weight: 'medium',
+    weight: 'regular',
     tracking: '-0.015em',
     measure: '22ch',
   },
@@ -117,7 +117,7 @@ const textStyles = {
     family: 'display',
     size: fluid(1.4, 2),
     lineHeight: '1.18',
-    weight: 'medium',
+    weight: 'regular',
     tracking: '-0.01em',
     measure: '26ch',
   },
@@ -125,7 +125,7 @@ const textStyles = {
     family: 'display',
     size: fluid(1.25, 1.5),
     lineHeight: '1.25',
-    weight: 'medium',
+    weight: 'regular',
     tracking: '-0.005em',
     measure: '34ch',
   },
@@ -207,8 +207,8 @@ export const tokens = {
       strong: palette.ink[800],
       /** Secondary copy, leads, descriptions. */
       muted: palette.ink[600],
-      /** Captions, meta, placeholders. */
-      subtle: alpha(palette.ink[700], 0.66),
+      /** Captions, meta, placeholders. The lightest tone that still reads (4.8:1 or more). */
+      subtle: alpha(palette.ink[700], 0.72),
       /** Eyebrows and small highlights. */
       accent: palette.clay[600],
       /** Links and interactive text. */
@@ -268,12 +268,13 @@ export const tokens = {
     },
   },
 
-  /** `--font-nunito` / `--font-newsreader` are set on <html> by next/font in app/layout.tsx. */
+  /** `--font-nunito` / `--font-source-serif` are set on <html> by next/font in app/[locale]/layout.tsx. */
   font: {
     sans: 'var(--font-nunito), system-ui, sans-serif',
-    display: 'var(--font-newsreader), Georgia, serif',
+    display: 'var(--font-source-serif), Georgia, serif',
   },
 
+  /** The heading serif ships in `regular` only; `medium` and `bold` are for the sans. */
   fontWeight: {
     regular: '400',
     medium: '500',

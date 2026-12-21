@@ -39,5 +39,5 @@ export const Chip = styled.button.attrs({ type: 'button' })`
 /** Small count inside a chip ("Apstādījumi 4"). */
 export const ChipCount = styled.span`
   font-variant-numeric: tabular-nums;
-  opacity: 0.6;
+  opacity: 0.75;
 `;

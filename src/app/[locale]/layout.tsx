@@ -1,7 +1,7 @@
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import type { Metadata } from 'next';
-import { Newsreader, Nunito } from 'next/font/google';
+import { Nunito, Source_Serif_4 } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
@@ -15,7 +15,7 @@ import { SiteSettingsProvider } from '@/components/SiteSettingsProvider';
 import { LOCALE_TAGS, routing } from '@/i18n/routing';
 import { getProjects, getServices, getSiteSettings } from '@/lib/contentfulData';
 import { getSchemaCopy } from '@/lib/schemaCopy';
-import { defaultOgImage, getSiteUrl, SITE_NAME } from '@/lib/site';
+import { defaultOgImage, getSiteUrl, isLaunched, SITE_NAME } from '@/lib/site';
 import { businessSchema } from '@/lib/structuredData';
 import { getAssetImageData } from '@/utils/contentfulAsset';
 import type { WarmImage } from '@/utils/imageWarmup';
@@ -26,10 +26,18 @@ const nunito = Nunito({
   variable: '--font-nunito',
 });
 
-const newsreader = Newsreader({
+/**
+ * Headings. Whatever replaces it must draw Latvian and Cyrillic correctly: many serifs on
+ * Google Fonts don't (Newsreader and EB Garamond misplace the macrons of Ā, Ē, Ī, Ū).
+ * The "Typography" section of /design-system shows the letters to check. One static weight
+ * is about 40 KB; the variable file with optical sizes is 220 KB. Cyrillic files load only
+ * on pages that use them.
+ */
+const sourceSerif = Source_Serif_4({
   subsets: ['latin', 'latin-ext'],
+  weight: '400',
   display: 'swap',
-  variable: '--font-newsreader',
+  variable: '--font-source-serif',
 });
 
 // Listing pages show 3 cards per row; warm the first two rows.
@@ -62,13 +70,8 @@ type Props = {
 // at least every 15 minutes, even pages that fetch nothing themselves (about, contacts).
 export const revalidate = 900;
 
-/**
- * Latvian pages are built ahead of time. English and Russian pages are built on their
- * first visit and then cached like the rest (ISR): their Contentful text is machine-
- * translated, and building them all in parallel at deploy time would ask DeepL for the
- * same texts many times over. See src/lib/translation.
- */
-export const generateStaticParams = () => [{ locale: routing.defaultLocale }];
+/** Every page is built ahead of time in every language. */
+export const generateStaticParams = () => routing.locales.map((locale) => ({ locale }));
 
 export const generateMetadata = async ({ params }: Props): Promise<Metadata> => {
   const { locale } = await params;
@@ -84,6 +87,7 @@ export const generateMetadata = async ({ params }: Props): Promise<Metadata> => 
     },
     description: t('siteDescription'),
     applicationName: SITE_NAME,
+    ...(!isLaunched() && { robots: { index: false, follow: false } }),
     openGraph: {
       type: 'website',
       locale: LOCALE_TAGS[locale].og,
@@ -113,7 +117,7 @@ const RootLayout = async ({ children, params }: Props) => {
   return (
     <html
       lang={locale}
-      className={`${nunito.variable} ${newsreader.variable}`}
+      className={`${nunito.variable} ${sourceSerif.variable}`}
       data-scroll-behavior='smooth'
     >
       <body>

@@ -1,6 +1,7 @@
 import {
   clampZoom,
   panLimits,
+  releaseVelocity,
   rubberBand,
   thumbnailPose,
   zoomAround,
@@ -54,6 +55,18 @@ describe('thumbnailPose', () => {
     expect(pose.scale).toBeCloseTo(312 / 900);
     expect(pose.left).toBeCloseTo(6 / pose.scale);
     expect(pose.top).toBeCloseTo(4 / pose.scale);
+  });
+});
+
+describe('releaseVelocity', () => {
+  const drag = [0, 16, 32, 48].map((t) => ({ x: -t, y: 0, t }));
+
+  test('is the speed of the finger as it lets go', () => {
+    expect(releaseVelocity(drag, 50)).toEqual({ x: -1, y: 0 });
+  });
+
+  test('is zero after the finger rested, so a drag is not mistaken for a flick', () => {
+    expect(releaseVelocity(drag, 900)).toEqual({ x: 0, y: 0 });
   });
 });
 

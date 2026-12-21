@@ -22,6 +22,16 @@ export const getSiteUrl = (): string => {
   return 'http://localhost:4000';
 };
 
+/**
+ * True once the site runs on its own domain. Until then (localhost, *.vercel.app) pages
+ * ask search engines not to index them, so placeholder content never ends up in Google.
+ * Adding the real domain in Vercel turns indexing on with the next deploy.
+ */
+export const isLaunched = (siteUrl = getSiteUrl()) => {
+  const { hostname } = new URL(siteUrl);
+  return hostname !== 'localhost' && !hostname.endsWith('.vercel.app');
+};
+
 export const absoluteUrl = (path: string) => `${getSiteUrl()}${path}`;
 
 /**

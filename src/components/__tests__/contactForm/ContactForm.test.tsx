@@ -63,9 +63,9 @@ describe('ContactForm component', () => {
     expect(screen.getByRole('button', { name: 'Sūtīt' })).toBeEnabled();
   });
 
-  test('keeps the original form start time after a failed submit', async () => {
+  test('keeps counting the fill time after a failed submit', async () => {
     let now = 1000;
-    jest.spyOn(Date, 'now').mockImplementation(() => now);
+    jest.spyOn(performance, 'now').mockImplementation(() => now);
     mockedSubmitEmail.mockResolvedValue({
       isSuccessful: false,
       status: 'failed',
@@ -74,20 +74,20 @@ describe('ContactForm component', () => {
     render(<ContactForm recaptchaKey='test-site-key' />);
 
     fillForm();
+    now = 6000;
     await submitForm();
-    now = 2000;
+    now = 9000;
     await submitForm();
 
     expect(mockedSubmitEmail).toHaveBeenCalledTimes(2);
-    expect(mockedSubmitEmail.mock.calls[0][0].formStartedAt).toBe(1000);
-    expect(mockedSubmitEmail.mock.calls[1][0].formStartedAt).toBe(1000);
+    expect(mockedSubmitEmail.mock.calls[0][0].fillTimeMs).toBe(5000);
+    expect(mockedSubmitEmail.mock.calls[1][0].fillTimeMs).toBe(8000);
   });
 
-  test('resets the form start time after a successful submit', async () => {
+  test('restarts the fill time after a successful submit', async () => {
     let now = 1000;
-    jest.spyOn(Date, 'now').mockImplementation(() => now);
+    jest.spyOn(performance, 'now').mockImplementation(() => now);
     mockedSubmitEmail.mockImplementation(async () => {
-      now = 2000;
       return {
         isSuccessful: true,
         status: 'sent',
@@ -97,12 +97,14 @@ describe('ContactForm component', () => {
     render(<ContactForm recaptchaKey='test-site-key' />);
 
     fillForm();
+    now = 6000;
     await submitForm();
     fillForm();
+    now = 8000;
     await submitForm();
 
     expect(mockedSubmitEmail).toHaveBeenCalledTimes(2);
-    expect(mockedSubmitEmail.mock.calls[0][0].formStartedAt).toBe(1000);
-    expect(mockedSubmitEmail.mock.calls[1][0].formStartedAt).toBe(2000);
+    expect(mockedSubmitEmail.mock.calls[0][0].fillTimeMs).toBe(5000);
+    expect(mockedSubmitEmail.mock.calls[1][0].fillTimeMs).toBe(2000);
   });
 });

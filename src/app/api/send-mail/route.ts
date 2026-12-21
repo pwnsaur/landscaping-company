@@ -30,8 +30,8 @@ type MailError = Error & {
 const RECAPTCHA_VERIFY_URL = 'https://www.google.com/recaptcha/api/siteverify';
 const RECAPTCHA_ACTION = 'contact_form_submit';
 const RECAPTCHA_MIN_SCORE = 0.5;
+/** Faster than any person: only scripts fill four fields in this time. */
 const MIN_FORM_FILL_TIME_MS = 1200;
-const MAX_FORM_FILL_TIME_MS = 2 * 60 * 60 * 1000;
 
 export const runtime = 'nodejs';
 
@@ -246,21 +246,9 @@ export const POST = async (request: Request) => {
     );
   }
 
-  if (
-    typeof payload.formStartedAt !== 'number' ||
-    !Number.isFinite(payload.formStartedAt)
-  ) {
-    return jsonResponse(
-      { success: false, status: 'invalid_request' },
-      400
-    );
-  }
-
-  const formFillTimeMs = Date.now() - payload.formStartedAt;
-  if (
-    formFillTimeMs < MIN_FORM_FILL_TIME_MS ||
-    formFillTimeMs > MAX_FORM_FILL_TIME_MS
-  ) {
+  // A duration, not a timestamp: a visitor whose clock is wrong, or who leaves the page
+  // open for hours before writing, must still get through.
+  if (typeof payload.fillTimeMs !== 'number' || !(payload.fillTimeMs >= MIN_FORM_FILL_TIME_MS)) {
     return jsonResponse(
       { success: false, status: 'invalid_request' },
       400

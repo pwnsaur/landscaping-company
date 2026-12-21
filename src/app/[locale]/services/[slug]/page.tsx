@@ -1,11 +1,11 @@
-import { documentToReactComponents } from '@contentful/rich-text-react-renderer';
-import { Document } from '@contentful/rich-text-types';
+import type { Document } from '@contentful/rich-text-types';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 
 import DetailPageTemplate from '@/components/page/DetailPageTemplate';
+import RichText from '@/components/page/RichText';
 import ProjectCard from '@/components/ProjectCard';
 import JsonLd from '@/components/seo/JsonLd';
 import ServiceCard from '@/components/ServiceCard';
@@ -154,7 +154,7 @@ const ServicePage = async ({ params }: Props) => {
               }
             : undefined
         }
-        body={documentToReactComponents(descriptionDocument)}
+        body={<RichText document={descriptionDocument} />}
         sections={sections}
       />
     </>

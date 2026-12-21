@@ -179,14 +179,14 @@
     },
     "status": {
       "fixFields": "Please correct the highlighted fields and try again.",
-      "securityCheckFailed": "We couldn’t complete the security check. Please try again in a moment.",
+      "securityCheckFailed": "We couldn’t complete the security check. Please try again, or call or email us.",
       "sent": "Message sent. We’ll get back to you soon.",
       "invalid_request": "We couldn’t process the request. Please try again.",
       "invalid_fields": "Please check the information you entered.",
-      "security_failed": "The security check failed. Please try again.",
+      "security_failed": "The security check failed. Please try again, or call or email us.",
       "unavailable": "We couldn’t send your message right now. Please try again in a moment or call us.",
-      "timeout": "The request took too long. Please try again.",
-      "failed": "Your message couldn’t be sent. Please try again."
+      "timeout": "The request took too long. Please try again, or call or email us.",
+      "failed": "Your message couldn’t be sent. Please try again, or call or email us."
     }
   },
   "notFound": {
