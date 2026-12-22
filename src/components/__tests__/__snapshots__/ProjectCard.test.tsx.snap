@@ -22,7 +22,7 @@ exports[`ProjectCard renders correctly 1`] = `
 
 .c3 {
   position: relative;
-  overflow: hidden;
+  overflow: clip;
   width: 100%;
   border-radius: var(--radius-lg);
   background: var(--color-bg-sunken);
@@ -82,6 +82,16 @@ exports[`ProjectCard renders correctly 1`] = `
 @media (hover: hover) {
   .c1:hover .c8 {
     text-decoration-color: var(--color-accent-default);
+  }
+}
+
+@keyframes k0 {
+  from {
+    translate: 0 -3.5%;
+  }
+
+  to {
+    translate: 0 3.5%;
   }
 }
 

@@ -28,7 +28,8 @@ export type MediaFrameProps = {
  */
 export const MediaFrame = styled.div.withConfig(styleProps('ratio', 'radius'))<MediaFrameProps>`
   position: relative;
-  overflow: hidden;
+  /* Not hidden: that would make the frame a scroller, and photos inside follow the page (throughWindow). */
+  overflow: clip;
   width: 100%;
   border-radius: ${({ radius: corner = 'lg' }) => radius[corner]};
   background: ${color.bg.sunken};

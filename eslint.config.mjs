@@ -31,7 +31,7 @@ const designSystemRules = [
   ),
   raw(
     '/z-index:\\s*-?[0-9]/',
-    'Raw z-index. Use `z.nav` / `z.overlay` / `z.toast`.'
+    'Raw z-index. Use `z.raised` / `z.nav` / `z.overlay`.'
   ),
   raw(
     '/[0-9.]+m?s\\s+(ease|linear|cubic-bezier)/',

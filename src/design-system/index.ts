@@ -27,6 +27,8 @@ export {
   transition,
   lineClamp,
   icon,
+  frosted,
+  throughWindow,
   visuallyHidden,
   clipToContainer,
 } from './mixins';

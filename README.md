@@ -1,7 +1,7 @@
 # brasika site
 
 Living technical documentation for the Brasika web app.  
-Last updated: 2026-12-22
+Last updated: 2026-12-23
 
 ## How it works
 
@@ -55,7 +55,7 @@ It is optimized for:
 
 App Router pages live in `src/app/[locale]/`. Latvian has no prefix (`/projects`), English and Russian do (`/en/projects`, `/ru/projects`):
 
-- `/` - home (drawn meadow hero, how the work goes, services, featured projects, client quotes, closing call to action)
+- `/` - home (drawn meadow hero, how the work goes as a garden that is planned and built while you scroll, services, featured projects, client quotes, closing call to action)
 - `/services` - services as chapters beside a stem that grows as you scroll, each with two finished projects
 - `/services/[slug]` - portrait photo, description beside the other services, completed work
 - `/projects` - photo mosaic with a category filter
@@ -243,7 +243,9 @@ All visual decisions live in `src/design-system/` — see [src/design-system/REA
 - Shared card/template abstractions for listings/details to reduce duplication
 - Meadow (`src/components/meadow/`): the drawn plants in the home hero and above the footer on every page. `Meadow` is a canvas; its drawing code (about 5 KB) loads when the canvas first comes on screen and runs only while it is visible. `scenes.ts` describes each scene (plant mix, heights along the width, colours, soil), `plants.ts` draws the plants (stems are quadratic Béziers, so wind, growth and the pointer brushing past are arithmetic), `sprites.ts` paints flower heads once and stamps them. Layout is seeded, so the meadow is the same on every visit. With reduced motion it is drawn once, fully grown
 - Landscapes (`src/components/landscape/`): `Landscape` is the morning in the home hero, `Horizon` the evening that closes every page (and fills the 404 page). Sky, sun, hills and forest edges are CSS and SVG in the page's HTML (`treeline.ts` draws the forests), so they show before any script runs. The headline scales with the screen height, and `layout.heroMeadow` keeps the plants clear of the text in every language
-- Scroll effects (scene depth, the shoot in `Process`, the stem in `ServiceChapters`, the opening `ProjectCover`, the setting sun in `Horizon`) are CSS scroll-driven animations: no scripts, and browsers without support show the finished state
+- Garden (`src/components/garden/`): the "how the work goes" section on the home page stays in place while the visitor scrolls 3 screens, and a canvas shows an empty plot, the plan drawing itself seen from above, the works and an evening in the finished garden. `plot.ts` lists what is in the garden, in metres; `timeline.ts` says when each thing happens and where the camera is, all from one number (`progress`); `camera.ts` projects metres to pixels; `foliage.ts` paints leaves once and stamps them; `engine.ts` draws a frame and follows the scroll with a little weight. `Process` opens the step that is happening and grows the stem beside it (`--story`). The code (about 9 KB) loads one screen ahead and runs only while visible. With reduced motion or on very low screens nothing is held in place: it shows the finished garden above the four steps (without scripts, just the steps)
+- Photos in cards and service chapters drift slightly inside their frames while they cross the screen (`throughWindow` in the design system); the header is frosted glass (`frosted`), and buttons give a little when pressed
+- Scroll effects (scene depth, the stem in `ServiceChapters`, the opening `ProjectCover`, the setting sun in `Horizon`) are CSS scroll-driven animations: no scripts, and browsers without support show the finished state
 - Page transitions: `PhotoMorph` (React `<ViewTransition>`) gives a photo the same name in a card and on the page it opens, so the photo grows into place while the rest cross-fades. Timing is in `GlobalStyles`; browsers without view transitions, the browser's own back/forward and reduced motion just switch
 - Mosaic (`src/lib/mosaic.ts`, `components/page/Mosaic.tsx`): rows of two and three photos taking turns on a 12-column grid, for any number of photos. Used for projects and galleries; two columns on tablets, one on phones (two in galleries)
 - The header is see-through at the top of a page and gets its bar once you scroll
@@ -277,7 +279,7 @@ Setup:
 
 Current suite:
 
-- 125 tests: component snapshots (layout, navigation, cards, form, gallery), mosaic layout (no row is ever left unfinished), photo viewer (navigation, closing, Back button, focus return, zoom and open/close geometry), contact form behaviour (thank-you in place, errors by the button), typographic fixes, validation, the mail API route (paragraphs, spam checks, error codes), the revalidation route, contacts page, swiping the menu, the back-to-top button, media-query hook, message catalogues in sync across languages, stored content translations complete, translation order (stored → DeepL → Latvian), rich-text formatting kept, meadow growth and scene colours, forest outline, services list
+- 136 tests: component snapshots (layout, navigation, cards, form, gallery), mosaic layout (no row is ever left unfinished), photo viewer (navigation, closing, Back button, focus return, zoom and open/close geometry), contact form behaviour (thank-you in place, errors by the button), typographic fixes, validation, the mail API route (paragraphs, spam checks, error codes), the revalidation route, contacts page, swiping the menu, the back-to-top button, media-query hook, message catalogues in sync across languages, stored content translations complete, translation order (stored → DeepL → Latvian), rich-text formatting kept, meadow growth and scene colours, forest outline, services list, the garden's timeline, camera and plot, the four steps of the process section
 - `npm run check` runs type-check + lint + tests; CI runs the same on every push
 
 ## Environment variables
@@ -331,7 +333,7 @@ Required for on-demand ISR:
 - SEO: per-page metadata and link previews, sitemap, robots, JSON-LD for the business and detail pages.
 - Languages: Latvian (default, no URL prefix), English (`/en`) and Russian (`/ru`) with a switcher top right. Interface text lives in message catalogues; all current Contentful content has stored English and Russian translations; DeepL (optional) covers new text until it is added.
 - Accessibility: skip link, focus-trapped dialogs, keyboard-operable gallery, labels in the page's language.
-- Home page: a drawn morning meadow grows in and sways in the wind, then runs down into the dark "how we work" section; services as a reading list with a photo that follows the pointer; one panoramic project with two below. Every page ends at dusk: low sun, hills and the meadow above the footer.
+- Home page: a drawn morning meadow grows in and sways in the wind, then runs down into the dark "how we work" section, where an empty plot turns into a plan and the plan into a garden as you scroll, until the lights come on in the evening; services as a reading list with a photo that follows the pointer; one panoramic project with two below. Every page ends at dusk: low sun, hills and the meadow above the footer.
 - Other pages share that language, each with one idea: a stem growing between the services, a project mosaic, a project cover that opens on scroll, a portrait photo on service pages, the meadow in front of the About photo, evening sky on contacts and the 404 page. Photos grow from their card into the page they open. 60 fps in headless Chrome, also with the processor slowed 4×.
 - Photo viewer: opens out of the thumbnail and closes back into it, instant (thumbnail first, full size preloaded on hover), swipe / pull-to-close / pinch and double-tap zoom / trackpad gestures, phone Back button closes it.
 - Contact form: a thank-you takes the form's place once a message is sent; problems are explained above the button and the text is kept.

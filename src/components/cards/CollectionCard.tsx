@@ -12,6 +12,7 @@ import {
   radius,
   space,
   Text,
+  throughWindow,
   transition,
 } from '@/design-system';
 import { Link } from '@/i18n/navigation';
@@ -147,6 +148,7 @@ const MediaPlaceholder = styled.div`
 `;
 
 const StyledImage = styled(Image)`
+  ${throughWindow}
   ${transition('transform', 'slower', 'emphasized')}
 
   ${media.canHover`

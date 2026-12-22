@@ -66,6 +66,16 @@ export const palette = {
     duskHillFar: '#cfc8bb',
     duskHillMid: '#a3ae9c',
     duskHillNear: '#64846b',
+    lawn: '#456f4d',
+    lawnLight: '#50805a',
+    leafDeep: '#2f5a3b',
+    soil: '#4a3a2c',
+    soilDeep: '#33281f',
+    water: '#2c4f4a',
+    waterLight: '#7fa39a',
+    roof: '#7c5138',
+    roofShade: '#5f3d2a',
+    lamp: '#ffd9a0',
   },
   red: {
     600: '#b3412e',
@@ -220,8 +230,8 @@ export const tokens = {
       surface: palette.sand[50],
       /** Placeholder behind media while it loads. */
       sunken: palette.sand[300],
-      /** Translucent sticky header bar. */
-      glass: alpha(palette.sand[50], 0.92),
+      /** Header bar, over the `frosted` mixin. Solid enough to read on over any photo. */
+      glass: alpha(palette.sand[50], 0.86),
     },
     text: {
       /** Body copy. */
@@ -309,6 +319,43 @@ export const tokens = {
       duskHillFar: palette.meadow.duskHillFar,
       duskHillMid: palette.meadow.duskHillMid,
       duskHillNear: palette.meadow.duskHillNear,
+    },
+    /**
+     * The garden that grows out of a plan on the home page (`components/garden`). Read by a
+     * canvas like `scene`, so plain hex values only. It stands on `themes.inverse.bg.canvas`.
+     */
+    garden: {
+      /** Pencil lines of the plan, and its measurements. */
+      line: palette.sand[100],
+      measure: palette.clay[200],
+      /** The plot before anything grows on it, and the cut through the soil below. */
+      plot: palette.pine[700],
+      soil: palette.meadow.soil,
+      soilDeep: palette.meadow.soilDeep,
+      shadow: palette.pine[950],
+      lawn: palette.meadow.lawn,
+      lawnLight: palette.meadow.lawnLight,
+      stone: palette.sand[400],
+      stoneShade: palette.sand[500],
+      water: palette.meadow.water,
+      waterLight: palette.meadow.waterLight,
+      wall: palette.sand[200],
+      wallShade: palette.sand[400],
+      roof: palette.meadow.roof,
+      roofShade: palette.meadow.roofShade,
+      wood: palette.clay[500],
+      glass: palette.pine[900],
+      /** Windows, path lights and the fire in the evening. */
+      lamp: palette.meadow.lamp,
+      ember: palette.meadow.duskSun,
+      leafDeep: palette.meadow.leafDeep,
+      leaf: palette.meadow.grassMid,
+      leafLight: palette.meadow.grassFar,
+      leafPale: palette.meadow.hillMid,
+      petal: palette.meadow.cream,
+      heart: palette.meadow.ochre,
+      poppy: palette.meadow.terracotta,
+      lupin: palette.meadow.lupin,
     },
     gradient: {
       /** Dark brand band (footer). Vertical, so its top edge is one colour for the meadow above. */

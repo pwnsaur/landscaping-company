@@ -63,12 +63,14 @@ export const buttonStyles = css<ButtonProps>`
   border-radius: ${radius.pill};
   white-space: nowrap;
   cursor: pointer;
-  ${transition(['background-color', 'border-color', 'color', 'box-shadow', 'transform'])}
+  ${transition(['background-color', 'border-color', 'color', 'box-shadow', 'transform', 'scale'])}
   ${({ size = 'md' }) => sizes[size]}
   ${({ variant = 'primary' }) => variants[variant]}
 
   &:active:not(:disabled) {
     transform: translateY(0);
+    /* Gives a little under the finger. */
+    scale: 0.97;
     box-shadow: none;
   }
 

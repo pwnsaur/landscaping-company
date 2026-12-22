@@ -11,6 +11,7 @@ import useDrawerSwipe from '@/components/navigation/useDrawerSwipe';
 import {
   color,
   Container,
+  frosted,
   layout,
   media,
   radius,
@@ -158,7 +159,7 @@ const Bar = styled.div<{ $isNavBarVisible: boolean; $isAtTop: boolean }>`
   width: 100%;
   border-bottom: 1px solid ${color.border.subtle};
   background: ${color.bg.glass};
-  backdrop-filter: blur(14px);
+  ${frosted}
   ${({ $isAtTop }) =>
     $isAtTop &&
     css`

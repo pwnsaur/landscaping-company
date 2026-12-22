@@ -1,4 +1,4 @@
-import { css } from 'styled-components';
+import { css, keyframes } from 'styled-components';
 
 import { type IconName, iconSvg } from './icons';
 import { tokens, type TextRole, type TextStyle, type ThemeName } from './tokens';
@@ -72,6 +72,30 @@ export const transition = (
     .flat()
     .map((property) => `${property} ${motion.duration[duration]} ${motion.easing[easing]}`)
     .join(', ')};
+`;
+
+/** Frosted glass: what passes behind is softened but keeps its colour. Use with `color.bg.glass`. */
+export const frosted = css`
+  backdrop-filter: blur(20px) saturate(1.3);
+`;
+
+const passBy = keyframes`
+  from { translate: 0 -3.5%; }
+  to { translate: 0 3.5%; }
+`;
+
+/**
+ * Gives a photo depth: it drifts a little inside its frame while it crosses the screen, as if
+ * seen through a window. For an image inside `MediaFrame`. CSS only; leaves `transform` free.
+ */
+export const throughWindow = css`
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      scale: 1.075;
+      animation: ${passBy} linear both;
+      animation-timeline: view();
+    }
+  }
 `;
 
 /** Truncates text to the given number of lines with an ellipsis. */

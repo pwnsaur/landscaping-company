@@ -16,6 +16,7 @@ import {
   Stack,
   Text,
   TextLink,
+  throughWindow,
   transition,
   z,
 } from '@/design-system';
@@ -174,6 +175,7 @@ const Frame = styled(MediaFrame)`
 `;
 
 const Picture = styled(Image)`
+  ${throughWindow}
   ${transition('transform', 'slower', 'emphasized')}
 
   ${media.canHover`

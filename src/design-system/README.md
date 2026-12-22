@@ -10,7 +10,7 @@ Live reference (dev only): **http://localhost:4000/design-system**
 
 ## Direction — "editorial calm"
 
-Warm linen paper, deep pine greens, one clay accent used sparingly. Serif headlines (Source Serif 4) over a friendly sans (Nunito); both draw Latvian and Cyrillic properly, so every language looks the same. Photography carries the weight; text sits directly on the page with generous, fluid spacing. Boxes are reserved for interactive groups. Motion is slow and quiet: the day starts with a drawn morning meadow on the home page and every page ends at dusk, over the same meadow. Each page adds one idea of its own (a growing stem, a mosaic, a photo that opens) and nothing competes with it.
+Warm linen paper, deep pine greens, one clay accent used sparingly. Serif headlines (Source Serif 4) over a friendly sans (Nunito); both draw Latvian and Cyrillic properly, so every language looks the same. Photography carries the weight; text sits directly on the page with generous, fluid spacing. Boxes are reserved for interactive groups. Motion is slow and quiet: the day starts with a drawn morning meadow on the home page and every page ends at dusk, over the same meadow. The home page has the one big moment: an empty plot that turns into a plan and then a garden while you scroll. Every other page adds one idea of its own (a growing stem, a mosaic, a photo that opens) and nothing competes with it.
 
 ## Principles
 
@@ -43,6 +43,7 @@ Tokens are CSS variables, so there is no ThemeProvider: they work in server and 
 | `color.action` | Interactive fills | `primary`, `primaryHover`, `onPrimary`, `ghostHover`, `selected` |
 | `color.accent` | Clay highlights | `default`, `soft` |
 | `color.focus`, `color.feedback`, `color.overlay`, `color.gradient` | Focus ring, errors, scrims, `deep` brand band | |
+| `color.garden` | The garden that grows out of a plan on the home page | Plain hex values, like `scene` |
 | `color.scene` | The drawn landscapes only (sky, hills, grass, flowers; `dusk*` for the evening) | Plain hex values: the canvas reads them from `tokens`, not from CSS variables |
 | `space[n]` | Gaps and padding | 4px steps: `space[4]` = 1rem, `space[8]` = 2rem, up to `space[32]` |
 | `layout` | Page rhythm (fluid) | `gutter`, `pageTop`, `pageBottom`, `section`, `navHeight`, container widths, `cardMin`, `heroMeadow` and `horizon` (height of the drawn scenes) |
@@ -130,6 +131,8 @@ All primitives take plain props (no `$` prefix); they never reach the DOM. Your 
 | `` hover`…` `` | Hover styles only on devices that can hover (no sticky hover after a tap). For parent-hover selectors use `` media.canHover`…` ``. |
 | `transition(props, duration?, easing?)` | Transition with motion tokens. `props` is a string or array. |
 | `lineClamp(n)` | Truncate to `n` lines. |
+| `frosted` | Frosted glass behind a translucent bar (`color.bg.glass`). |
+| `throughWindow` | A photo drifts a little inside its `MediaFrame` while it crosses the screen (CSS scroll-driven). Used by cards and service photos. |
 | `icon(name)` | Icon as a CSS mask in a pseudo-element (`&::after { ${icon('arrowRight')} }`). |
 | `visuallyHidden` | Hide visually, keep for screen readers. |
 | `clipToContainer` | `clip-path` that shows a full-width element at the width of `Container`. |
