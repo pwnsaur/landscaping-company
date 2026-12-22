@@ -1,6 +1,13 @@
 import { useTranslations } from 'next-intl';
-import { MouseEvent, useEffect, useRef } from 'react';
-import styled, { keyframes } from 'styled-components';
+import {
+  type MouseEvent,
+  type RefObject,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
+import styled, { css, keyframes } from 'styled-components';
 
 import Logo from '@/components/brand/Logo';
 import ContactDetails from '@/components/ContactDetails';
@@ -13,72 +20,62 @@ import {
   Portal,
   shadow,
   space,
+  transition,
   z,
 } from '@/design-system';
 import useFocusTrap from '@/utils/hooks/useFocusTrap';
 
-const slideIn = keyframes`
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(0);
-  }
-`;
-
-const slideOut = keyframes`
-  0% {
-    transform: translateX(0);
-    visibility: visible;
-  }
-  100% {
-    transform: translateX(-100%);
-    visibility: hidden;
-  }
-`;
-
-type MobileNavProps = {
+type DrawerProps = {
   isOpen: boolean;
-  isVisible: boolean;
+  /** Following a finger: `useDrawerSwipe` moves it, nothing animates. */
+  isDragging?: boolean;
+  drawerRef?: RefObject<HTMLDivElement | null>;
   currentPath: string;
   onClose: (event?: MouseEvent) => void;
 };
 
-const MobileNav = ({
-  isOpen,
-  isVisible,
-  currentPath,
-  onClose,
-}: MobileNavProps) => {
+/** The phone menu, on the page only while some of it can be seen. */
+const MobileNav = ({ isVisible, ...drawer }: DrawerProps & { isVisible: boolean }) =>
+  isVisible ? <Drawer {...drawer} /> : null;
+
+const Drawer = ({ isOpen, isDragging = false, drawerRef, currentPath, onClose }: DrawerProps) => {
   const t = useTranslations('nav');
+  const ownRef = useRef<HTMLDivElement>(null);
+  const rootRef = drawerRef ?? ownRef;
   const panelRef = useRef<HTMLElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
+  /** Pulled in with a finger it is already on its way; from the button it slides in by itself. */
+  const [slidesIn] = useState(!isDragging);
 
   useFocusTrap(panelRef, isOpen, onClose);
 
-  // Focus the close button when the drawer opens; return focus when it closes.
+  // While dragging the finger decides; let go, it transitions from there to open or closed.
+  useLayoutEffect(() => {
+    if (!isDragging) rootRef.current?.style.setProperty('--shown', isOpen ? '1' : '0');
+  }, [rootRef, isOpen, isDragging]);
+
+  // Move the focus into the drawer when it opens and back when it closes. After a swipe the
+  // drawer itself takes it: on the button it would show a keyboard focus ring.
   useEffect(() => {
     if (isOpen) {
       openerRef.current = document.activeElement as HTMLElement | null;
-      closeButtonRef.current?.focus({ preventScroll: true });
+      (slidesIn ? closeButtonRef : panelRef).current?.focus({ preventScroll: true });
     } else if (openerRef.current) {
       openerRef.current.focus({ preventScroll: true });
       openerRef.current = null;
     }
-  }, [isOpen]);
-
-  if (!isVisible) return null;
+  }, [isOpen, slidesIn]);
 
   return (
     <Portal>
-      <Container>
+      <Root ref={rootRef} inert={!isOpen} $isDragging={isDragging} $slidesIn={slidesIn}>
         <Backdrop onClick={onClose} />
-        <StyledMobileNav
+        <Panel
           ref={panelRef}
           id='mobile-nav'
+          tabIndex={-1}
           aria-label={t('menu')}
-          $isOpen={isOpen}
           data-testid='mobile-nav'
         >
           <PanelHeader>
@@ -91,31 +88,32 @@ const MobileNav = ({
           <DrawerContacts>
             <ContactDetails fields={['phone', 'email']} />
           </DrawerContacts>
-        </StyledMobileNav>
-      </Container>
+        </Panel>
+      </Root>
     </Portal>
   );
 };
 
 export default MobileNav;
 
-const Container = styled.div`
-  position: fixed;
-  inset: 0;
-  display: flex;
-  z-index: ${z.overlay};
+const slideIn = keyframes`
+  from { transform: translateX(-100%); }
+`;
+
+const fadeIn = keyframes`
+  from { opacity: 0; }
 `;
 
 const Backdrop = styled.div`
-  flex-grow: 1;
-  height: 100%;
+  position: absolute;
+  inset: 0;
   background: ${color.overlay.scrim};
-  backdrop-filter: blur(2px);
+  opacity: var(--shown);
 `;
 
-/** Slides in from the side its button is on. */
-const StyledMobileNav = styled.nav<{ $isOpen: boolean }>`
-  position: fixed;
+/** Comes in from the side its button is on. */
+const Panel = styled.nav`
+  position: absolute;
   top: 0;
   bottom: 0;
   left: 0;
@@ -126,8 +124,44 @@ const StyledMobileNav = styled.nav<{ $isOpen: boolean }>`
   background: ${color.bg.surface};
   border-right: 1px solid ${color.border.subtle};
   box-shadow: ${shadow.drawer};
-  animation: ${({ $isOpen }) => ($isOpen ? slideIn : slideOut)} ${motion.duration.slow}
-    ${motion.easing.out} forwards;
+  transform: translateX(calc((var(--shown) - 1) * 100%));
+
+  &:focus {
+    outline: none;
+  }
+`;
+
+/** `--shown`: 0 is tucked away, 1 is open. */
+const Root = styled.div<{ $isDragging: boolean; $slidesIn: boolean }>`
+  --shown: 0;
+  position: fixed;
+  inset: 0;
+  z-index: ${z.overlay};
+  overflow: clip;
+
+  ${({ $isDragging }) =>
+    !$isDragging &&
+    css`
+      ${Backdrop} {
+        ${transition('opacity', 'slow', 'out')}
+      }
+
+      ${Panel} {
+        ${transition('transform', 'slow', 'out')}
+      }
+    `}
+
+  ${({ $slidesIn }) =>
+    $slidesIn &&
+    css`
+      ${Backdrop} {
+        animation: ${fadeIn} ${motion.duration.slow} ${motion.easing.out};
+      }
+
+      ${Panel} {
+        animation: ${slideIn} ${motion.duration.slow} ${motion.easing.out};
+      }
+    `}
 `;
 
 /** Phone and email sit at the bottom of the drawer, in thumb reach. */

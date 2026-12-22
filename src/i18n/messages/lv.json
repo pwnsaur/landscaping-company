@@ -11,7 +11,8 @@
     "viewProject": "Skatīt projektu",
     "viewProjects": "Skatīt projektus",
     "allProjects": "Visi projekti",
-    "allServices": "Visi pakalpojumi"
+    "allServices": "Visi pakalpojumi",
+    "backToTop": "Uz lapas augšu"
   },
   "nav": {
     "home": "Sākums",
@@ -35,42 +36,42 @@
     "address": "Adrese",
     "serviceArea": "Strādājam",
     "hours": "Darba laiks",
-    "social": "Seko mums"
+    "social": "Sekojiet mums"
   },
   "home": {
     "metaTitle": "Brasika — ainavas, kas izskatās dabiski un kalpo ilgi",
     "metaDescription": "Ainavu darbu uzņēmums Brasika — projektēšana, ierīkošana un kopšana. Ilgtspējīgas ainavas, kas kalpo ilgi.",
     "heroEyebrow": "Brasika · ainavu darbi",
     "heroTitle": "Ainavas, kas izskatās dabiski un kalpo ilgi",
-    "heroLead": "Projektējam, veidojam un kopjam teritorijas pēc skaidra plāna, rūpīgi un bez lieka trokšņa tavā ikdienā.",
+    "heroLead": "Projektējam, veidojam un kopjam teritorijas pēc skaidra plāna, rūpīgi un bez lieka trokšņa jūsu ikdienā.",
     "approachEyebrow": "Pieeja",
     "approachTitle": "No pirmās apskates līdz pabeigtam darbam strādā viena komanda",
-    "approachText": "Tu jau sākumā zini darbu gaitu, termiņus un gaidāmo rezultātu. Plānojam teritoriju, ierīkojam apstādījumus, segumus un mazo arhitektūru un palīdzam visu uzturēt arī pēc darbu pabeigšanas.",
+    "approachText": "Jūs jau sākumā zināt darbu gaitu, termiņus un gaidāmo rezultātu. Plānojam teritoriju, ierīkojam apstādījumus, segumus un mazo arhitektūru un palīdzam visu uzturēt arī pēc darbu pabeigšanas.",
     "visitName": "Apskate",
-    "visitText": "Atbraucam, izstaigājam teritoriju kopā ar tevi un uzklausām, kā gribi to lietot.",
+    "visitText": "Atbraucam, izstaigājam teritoriju kopā ar jums un uzklausām, kā vēlaties to lietot.",
     "planName": "Plāns",
-    "planText": "Tu saņem skaidru plānu, darbu secību un budžetu. Visu saskaņojam, pirms ķeramies pie darba.",
+    "planText": "Jūs saņemat skaidru plānu, darbu secību un budžetu. Visu saskaņojam, pirms ķeramies pie darba.",
     "buildName": "Darbi",
-    "buildText": "Sagatavojam augsni, ieklājam segumus un stādām. Tu vienmēr zini, kas notiek un kas sekos.",
+    "buildText": "Sagatavojam augsni, ieklājam segumus un stādām. Jūs vienmēr zināt, kas notiek un kas sekos.",
     "careName": "Kopšana",
     "careText": "Esam tuvumā arī pēc darbu pabeigšanas, lai dārzs ar katru gadu kļūtu skaistāks.",
     "servicesTitle": "Viss, kas dārzam vajadzīgs",
     "projectsEyebrow": "Projekti",
-    "projectsTitle": "Darbi, kurus vari apskatīt",
+    "projectsTitle": "Darbi, kurus varat apskatīt",
     "testimonialsEyebrow": "Atsauksmes",
     "testimonialsTitle": "Ko saka klienti",
-    "ctaTitle": "Pastāsti par savu teritoriju",
-    "ctaText": "Uzraksti mums, un kopā izdomāsim nākamo soli."
+    "ctaTitle": "Pastāstiet par savu teritoriju",
+    "ctaText": "Uzrakstiet mums, un kopā izdomāsim nākamo soli."
   },
   "projects": {
     "metaTitle": "Projekti",
-    "metaDescription": "Realizēti ainavu projekti — privātie dārzi, terases, segumi un apstādījumi. Ieskaties mūsu darbos.",
+    "metaDescription": "Realizēti ainavu projekti — privātie dārzi, terases, segumi un apstādījumi. Ieskatieties mūsu darbos.",
     "eyebrow": "Projekti",
     "title": "Dārzi, kas jau aug",
     "lead": "No maziem pagalmiem līdz skolu un biroju teritorijām. Katrs veidots savai vietai.",
-    "empty": "Pašlaik projektu galerija tiek papildināta. Ja vēlies redzēt līdzīgus darbus, sazinies ar mums.",
-    "ctaTitle": "Gribi ko līdzīgu?",
-    "ctaText": "Pastāsti, kas iepatikās, un izdomāsim, kā to panākt pie tevis.",
+    "empty": "Pašlaik projektu galerija tiek papildināta. Ja vēlaties redzēt līdzīgus darbus, sazinieties ar mums.",
+    "ctaTitle": "Vēlaties ko līdzīgu?",
+    "ctaText": "Pastāstiet, kas iepatikās, un izdomāsim, kā to panākt pie jums.",
     "filterLabel": "Projektu kategorijas",
     "filterAll": "Visi",
     "shown": "{count, plural, one {Rādīts # projekts} other {Rādīti # projekti}}",
@@ -107,9 +108,9 @@
     "eyebrow": "Pakalpojumi",
     "title": "No ieceres līdz dārzam",
     "lead": "Plānojam, veidojam un kopjam teritorijas tā, lai tās būtu skaistas, kalpotu ilgi un būtu viegli uzturamas.",
-    "empty": "Pašlaik pakalpojumu sadaļa tiek papildināta. Uzraksti mums, un ieteiksim piemērotāko risinājumu tavai teritorijai.",
-    "ctaTitle": "Nezini, ar ko sākt?",
-    "ctaText": "Apraksti savu vietu, un ieteiksim pirmo soli.",
+    "empty": "Pašlaik pakalpojumu sadaļa tiek papildināta. Uzrakstiet mums, un ieteiksim piemērotāko risinājumu jūsu teritorijai.",
+    "ctaTitle": "Nezināt, ar ko sākt?",
+    "ctaText": "Aprakstiet savu vietu, un ieteiksim pirmo soli.",
     "notFound": "Pakalpojums nav atrasts",
     "fallbackDescription": "{title} — Brasika ainavu pakalpojums.",
     "other": "Citi pakalpojumi",
@@ -125,30 +126,30 @@
     "whatTitle": "Ko mēs darām",
     "whatText": "Plānojam teritorijas, ierīkojam apstādījumus, klājam segumus un veidojam mazo arhitektūru. Visu dara viena komanda.",
     "howTitle": "Kā mēs strādājam",
-    "howText": "Vispirms apskatām vietu, tad sagatavojam darbu secību un risinājumu, kas iekļaujas budžetā. Katru soli saskaņojam ar tevi, pirms ķeramies pie nākamā.",
+    "howText": "Vispirms apskatām vietu, tad sagatavojam darbu secību un risinājumu, kas iekļaujas budžetā. Katru soli saskaņojam ar jums, pirms ķeramies pie nākamā.",
     "valuesTitle": "Principi, pie kuriem turamies",
     "practicalName": "Praktiskums",
-    "practicalText": "Dārzs nav tikai skatam. Katru lēmumu pieņemam, domājot par to, kā tu to lietosi un kopsi.",
+    "practicalText": "Dārzs nav tikai skatam. Katru lēmumu pieņemam, domājot par to, kā jūs to lietosiet un kopsiet.",
     "qualityName": "Kvalitāte",
     "qualityText": "Izvēlamies materiālus un risinājumus, kas kalpo gadiem, nevis tikai pirmo sezonu.",
     "clarityName": "Skaidra sadarbība",
-    "clarityText": "Tu vienmēr zini, kas tiek darīts, kādā secībā un ko sagaidīt katrā posmā.",
+    "clarityText": "Jūs vienmēr zināt, kas tiek darīts, kādā secībā un ko sagaidīt katrā posmā.",
     "ctaTitle": "Iepazīsimies klātienē",
-    "ctaText": "Atbrauksim, izstaigāsim teritoriju kopā ar tevi un uzklausīsim, ko vēlies."
+    "ctaText": "Atbrauksim, izstaigāsim teritoriju kopā ar jums un uzklausīsim, ko vēlaties."
   },
   "contacts": {
     "metaTitle": "Kontakti",
-    "metaDescription": "Sazinies ar Brasika ainavu komandu. Pastāsti par savu dārzu vai teritoriju, un ieteiksim, ar ko sākt.",
+    "metaDescription": "Sazinieties ar Brasika ainavu komandu. Pastāstiet par savu dārzu vai teritoriju, un ieteiksim, ar ko sākt.",
     "eyebrow": "Kontakti",
     "title": "Ar ko sāksim?",
-    "lead": "Uzraksti dažus vārdus par vietu un to, ko tajā gribi redzēt. Vai vienkārši piezvani.",
+    "lead": "Uzrakstiet dažus vārdus par vietu un to, ko tajā vēlaties redzēt. Vai vienkārši piezvaniet.",
     "stepsTitle": "Kas notiks tālāk",
-    "step1": "Izlasām ziņojumu un iepazīstam tavu situāciju.",
-    "step2": "Sazināmies ar tevi un piedāvājam, ko darīt un kādā secībā.",
+    "step1": "Izlasām ziņojumu un iepazīstam jūsu situāciju.",
+    "step2": "Sazināmies ar jums un piedāvājam, ko darīt un kādā secībā.",
     "step3": "Vienojamies par nākamo soli: konsultāciju vai darbu sākumu.",
-    "formTitle": "Nosūti ziņojumu",
+    "formTitle": "Nosūtiet ziņojumu",
     "notice": "Atbildam iespējami ātri darba laikā. Forma izmanto reCAPTCHA aizsardzību pret spamu, uz kuru attiecas Google <privacy>privātuma politika</privacy> un <terms>lietošanas noteikumi</terms>.",
-    "formUnavailable": "Forma šobrīd nav pieejama. Lūdzu, sazinies ar mums pa tālruni vai e-pastu."
+    "formUnavailable": "Forma šobrīd nav pieejama. Lūdzu, sazinieties ar mums pa tālruni vai e-pastu."
   },
   "form": {
     "name": "Vārds",
@@ -158,44 +159,43 @@
     "phone": "Tālrunis",
     "phonePlaceholder": "+371",
     "message": "Ziņojums",
-    "messagePlaceholder": "Kas tā par vietu, cik liela un ko tajā gribi redzēt?",
+    "messagePlaceholder": "Kas tā par vietu, cik liela un ko tajā vēlaties redzēt?",
     "submit": "Sūtīt",
     "sending": "Sūta…",
-    "consent": "Nospiežot „Sūtīt”, tu piekrīti datu izmantošanai, lai ar tevi sazinātos par pieprasījumu.",
+    "consent": "Nospiežot „Sūtīt”, jūs piekrītat datu izmantošanai, lai ar jums sazinātos par pieprasījumu.",
     "honeypot": "Mājaslapa",
-    "closeNotice": "Aizvērt paziņojumu",
     "errors": {
       "name": {
-        "required": "Lūdzu, ievadi vārdu.",
+        "required": "Lūdzu, ievadiet vārdu.",
         "tooShort": "Vārdam jābūt vismaz {min} rakstzīmēm.",
         "tooLong": "Vārds ir pārāk garš."
       },
       "email": {
-        "required": "Lūdzu, ievadi e-pastu.",
-        "invalid": "Ievadi derīgu e-pasta adresi."
+        "required": "Lūdzu, ievadiet e-pastu.",
+        "invalid": "Ievadiet derīgu e-pasta adresi."
       },
       "phone": {
-        "required": "Lūdzu, ievadi tālruni.",
-        "invalid": "Ievadi derīgu tālruņa numuru."
+        "required": "Lūdzu, ievadiet tālruni.",
+        "invalid": "Ievadiet derīgu tālruņa numuru."
       },
       "message": {
-        "required": "Lūdzu, ievadi ziņojumu.",
+        "required": "Lūdzu, ievadiet ziņojumu.",
         "tooShort": "Ziņojumam jābūt vismaz {min} rakstzīmēm.",
         "tooLong": "Ziņojums ir pārāk garš."
       }
     },
     "status": {
-      "fixFields": "Lūdzu, izlabo atzīmētos laukus un mēģini vēlreiz.",
-      "securityCheckFailed": "Neizdevās pabeigt drošības pārbaudi. Mēģini vēlreiz vai sazinies ar mums pa tālruni vai e-pastu.",
-      "invalid_request": "Pieprasījumu neizdevās apstrādāt. Mēģini vēlreiz.",
-      "invalid_fields": "Lūdzu, pārbaudi ievadīto informāciju.",
-      "security_failed": "Drošības pārbaude neizdevās. Mēģini vēlreiz vai sazinies ar mums pa tālruni vai e-pastu.",
-      "unavailable": "Ziņojumu šobrīd neizdevās nosūtīt. Mēģini vēlreiz pēc brīža vai sazinies ar mums pa tālruni.",
-      "timeout": "Pieprasījums aizņēma pārāk ilgu laiku. Mēģini vēlreiz vai sazinies ar mums pa tālruni vai e-pastu.",
-      "failed": "Ziņojumu neizdevās nosūtīt. Mēģini vēlreiz vai sazinies ar mums pa tālruni vai e-pastu."
+      "fixFields": "Lūdzu, izlabojiet atzīmētos laukus un mēģiniet vēlreiz.",
+      "securityCheckFailed": "Neizdevās pabeigt drošības pārbaudi. Mēģiniet vēlreiz vai sazinieties ar mums pa tālruni vai e-pastu.",
+      "invalid_request": "Pieprasījumu neizdevās apstrādāt. Mēģiniet vēlreiz.",
+      "invalid_fields": "Lūdzu, pārbaudiet ievadīto informāciju.",
+      "security_failed": "Drošības pārbaude neizdevās. Mēģiniet vēlreiz vai sazinieties ar mums pa tālruni vai e-pastu.",
+      "unavailable": "Ziņojumu šobrīd neizdevās nosūtīt. Mēģiniet vēlreiz pēc brīža vai sazinieties ar mums pa tālruni.",
+      "timeout": "Pieprasījums aizņēma pārāk ilgu laiku. Mēģiniet vēlreiz vai sazinieties ar mums pa tālruni vai e-pastu.",
+      "failed": "Ziņojumu neizdevās nosūtīt. Mēģiniet vēlreiz vai sazinieties ar mums pa tālruni vai e-pastu."
     },
     "sentTitle": "Paldies, ziņojums nosūtīts",
-    "sentText": "Sazināsimies ar tevi tuvākajā laikā.",
+    "sentText": "Sazināsimies ar jums tuvākajā laikā.",
     "sendAnother": "Rakstīt vēlreiz"
   },
   "notFound": {

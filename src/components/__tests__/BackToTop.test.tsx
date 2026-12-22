@@ -1,0 +1,28 @@
+import BackToTop from '@/components/BackToTop';
+import { fireEvent, render, screen } from '@/utils/test-utils';
+
+const scrollTo = (y: number) => {
+  Object.defineProperty(window, 'scrollY', { value: y, configurable: true });
+  fireEvent.scroll(window);
+};
+
+afterEach(() => scrollTo(0));
+
+test('appears further down the page and goes back to the top', () => {
+  window.scrollTo = jest.fn();
+  render(
+    <>
+      <main id='main' tabIndex={-1} />
+      <BackToTop />
+    </>
+  );
+  const button = screen.getByLabelText('Uz lapas augšu');
+  expect(button).not.toBeVisible();
+
+  scrollTo(window.innerHeight * 2);
+  expect(button).toBeVisible();
+
+  fireEvent.click(button);
+  expect(window.scrollTo).toHaveBeenCalledWith({ top: 0 });
+  expect(screen.getByRole('main')).toHaveFocus();
+});

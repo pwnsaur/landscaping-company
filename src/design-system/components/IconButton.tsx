@@ -9,7 +9,7 @@ import { styleProps } from './styleProps';
 export type IconButtonProps = {
   /**
    * `outline`: bordered square for UI chrome. `glass`: round, floating over media.
-   * `ghost`: borderless round, for toasts and dense rows.
+   * `ghost`: borderless round, for dense rows.
    */
   variant?: 'outline' | 'glass' | 'ghost';
   /** `sm` 2rem · `md` 2.75rem (default) · `lg` 3.25rem (2.75rem on phones). */

@@ -249,6 +249,8 @@ All visual decisions live in `src/design-system/` — see [src/design-system/REA
 - Contact details reach client components through `SiteSettingsProvider` (`useSiteSettings()`), filled once in the root layout; `ContactDetails` renders only the fields that exist
 - Project filter: cards are server-rendered with `data-category`; `ProjectFilter` hides non-matching ones with CSS and mirrors the choice in `?kategorija=`, so the page stays static. Each card knows its place in the full mosaic and in its own category's, and cards glide between them (`document.startViewTransition`)
 - The root layout sets `revalidate = 900`, so pages without their own data (about, contacts) still pick up contact details
+- Phone menu swipe (`components/navigation/useDrawerSwipe.ts`): the drawer follows the finger through one CSS variable (`--shown`, 0 to 1), then settles open or closed by distance or flick. It starts anywhere on the page, since phones keep the screen edge for their own back gesture; form fields, the photo viewer and rows that scroll sideways keep their own gestures. `touch-action: pan-y` leaves vertical scrolling to the browser, so no listener blocks it
+- Back to top (`components/BackToTop.tsx`): shows after 1.5 screens; the ring around it is a CSS scroll-driven animation
 - Clicking a link to the current page (nav item, logo, footer link) scrolls back to the top: `src/components/SamePageLinkScroll.tsx` intercepts it in the capture phase, before `next/link`
 
 ## Testing
@@ -269,7 +271,7 @@ Setup:
 
 Current suite:
 
-- 123 tests: component snapshots (layout, navigation, cards, form, gallery), mosaic layout (no row is ever left unfinished), photo viewer (navigation, closing, Back button, focus return, zoom and open/close geometry), contact form behaviour (thank-you in place, errors by the button), typographic fixes, validation, the mail API route (paragraphs, spam checks, error codes), the revalidation route, contacts page, media-query hook, message catalogues in sync across languages, stored content translations complete, translation order (stored → DeepL → Latvian), rich-text formatting kept, meadow growth and scene colours, forest outline, services list
+- 125 tests: component snapshots (layout, navigation, cards, form, gallery), mosaic layout (no row is ever left unfinished), photo viewer (navigation, closing, Back button, focus return, zoom and open/close geometry), contact form behaviour (thank-you in place, errors by the button), typographic fixes, validation, the mail API route (paragraphs, spam checks, error codes), the revalidation route, contacts page, swiping the menu, the back-to-top button, media-query hook, message catalogues in sync across languages, stored content translations complete, translation order (stored → DeepL → Latvian), rich-text formatting kept, meadow growth and scene colours, forest outline, services list
 - `npm run check` runs type-check + lint + tests; CI runs the same on every push
 
 ## Environment variables
@@ -327,7 +329,7 @@ Required for on-demand ISR:
 - Other pages share that language, each with one idea: a stem growing between the services, a project mosaic, a project cover that opens on scroll, a portrait photo on service pages, the meadow in front of the About photo, evening sky on contacts and the 404 page. Photos grow from their card into the page they open. 60 fps in headless Chrome, also with the processor slowed 4×.
 - Photo viewer: opens out of the thumbnail and closes back into it, instant (thumbnail first, full size preloaded on hover), swipe / pull-to-close / pinch and double-tap zoom / trackpad gestures, phone Back button closes it.
 - Contact form: a thank-you takes the form's place once a message is sent; problems are explained above the button and the text is kept.
-- Navigation: clicking the current page's nav item, logo or footer link scrolls back to the top.
+- Navigation: clicking the current page's nav item, logo or footer link scrolls back to the top, and so does a floating button that appears further down the page. On phones and tablets a swipe right brings the menu in and a swipe left closes it.
 - Content features: project categories with a shareable filter (a swipeable row on phones), project facts (category, date, services), client quotes (home + project), "similar projects" by category, service pages list other services then their projects, contact details and the About photo from Contentful.
 - Content: 15 realistic placeholder projects across Latvia, 5 services in process order, 4 client quotes and placeholder contact details, all tagged `placeholder` in Contentful.
 - Monitoring: Vercel Analytics + Speed Insights wired in (need enabling in the dashboard); GitHub Actions check on push.

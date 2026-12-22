@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import styled, { css } from 'styled-components';
 
 import Logo from '@/components/brand/Logo';
@@ -6,6 +7,7 @@ import DesktopNav from '@/components/navigation/DesktopNav';
 import HamburgerIcon from '@/components/navigation/HamburgerIcon';
 import LanguageSwitcher from '@/components/navigation/LanguageSwitcher';
 import MobileNav from '@/components/navigation/MobileNav';
+import useDrawerSwipe from '@/components/navigation/useDrawerSwipe';
 import {
   color,
   Container,
@@ -27,10 +29,13 @@ const TOP_THRESHOLD = 8;
 
 const Navigation = () => {
   const [isOpen, setIsOpen] = useState(false);
+  /** The menu is being pulled in or pushed back with a finger. */
+  const [isDragging, setIsDragging] = useState(false);
+  /** Stays true while the menu slides away. */
   const [isVisible, setIsVisible] = useState(false);
   const [isNavBarVisible, setIsNavBarVisible] = useState(true);
   const [isAtTop, setIsAtTop] = useState(true);
-  const menuVisibilityTimeoutRef = useRef<number | null>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
   const prevScrollPosRef = useRef(0);
   const startUpwardsScrollPosRef = useRef<number | null>(null);
   const isMobile = useIsMobile();
@@ -47,6 +52,17 @@ const Navigation = () => {
     setIsOpen((current) => !current);
   };
 
+  useDrawerSwipe({
+    isEnabled: isMobile,
+    isOpen,
+    drawerRef,
+    onDragStart: () => flushSync(() => setIsDragging(true)),
+    onDragEnd: (open) => {
+      setIsDragging(false);
+      setIsOpen(open);
+    },
+  });
+
   useEffect(() => {
     closeMenu();
   }, [pathname]);
@@ -58,28 +74,15 @@ const Navigation = () => {
   }, [isMobile, isOpen]);
 
   useEffect(() => {
-    if (menuVisibilityTimeoutRef.current !== null) {
-      window.clearTimeout(menuVisibilityTimeoutRef.current);
-      menuVisibilityTimeoutRef.current = null;
-    }
-
-    if (isOpen) {
+    if (isOpen || isDragging) {
       setIsVisible(true);
       return;
     }
 
-    menuVisibilityTimeoutRef.current = window.setTimeout(() => {
-      setIsVisible(false);
-      menuVisibilityTimeoutRef.current = null;
-    }, MOBILE_NAV_ANIMATION_MS);
+    const timeout = window.setTimeout(() => setIsVisible(false), MOBILE_NAV_ANIMATION_MS);
 
-    return () => {
-      if (menuVisibilityTimeoutRef.current !== null) {
-        window.clearTimeout(menuVisibilityTimeoutRef.current);
-        menuVisibilityTimeoutRef.current = null;
-      }
-    };
-  }, [isOpen]);
+    return () => window.clearTimeout(timeout);
+  }, [isOpen, isDragging]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -135,9 +138,11 @@ const Navigation = () => {
         </Header>
       </Bar>
       <MobileNav
+        drawerRef={drawerRef}
         currentPath={currentPath}
-        isVisible={isVisible}
+        isVisible={isVisible || isDragging}
         isOpen={isOpen}
+        isDragging={isDragging}
         onClose={closeMenu}
       />
     </>

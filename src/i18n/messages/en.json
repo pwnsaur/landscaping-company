@@ -11,7 +11,8 @@
     "viewProject": "View project",
     "viewProjects": "View projects",
     "allProjects": "All projects",
-    "allServices": "All services"
+    "allServices": "All services",
+    "backToTop": "Back to top"
   },
   "nav": {
     "home": "Home",
@@ -163,7 +164,6 @@
     "sending": "Sending…",
     "consent": "By pressing “Send”, you agree that we may use your details to contact you about your request.",
     "honeypot": "Website",
-    "closeNotice": "Close message",
     "errors": {
       "name": {
         "required": "Please enter your name.",

@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl';
 import React from 'react';
 import styled from 'styled-components';
 
+import BackToTop from '@/components/BackToTop';
 import Footer from '@/components/Footer';
 import Navigation from '@/components/navigation/Navigation';
 import SamePageLinkScroll from '@/components/SamePageLinkScroll';
@@ -21,6 +22,7 @@ const Layout = ({ children }: Props) => {
       <Navigation />
       <Content>{children}</Content>
       <Footer />
+      <BackToTop />
     </Shell>
   );
 };
@@ -46,7 +48,7 @@ const SkipLink = styled.a`
   position: absolute;
   top: ${space[2]};
   left: ${space[2]};
-  z-index: ${z.toast};
+  z-index: ${z.skipLink};
   padding: ${space[3]} ${space[5]};
   border-radius: ${radius.pill};
   background: ${color.action.primary};

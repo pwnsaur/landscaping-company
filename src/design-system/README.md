@@ -49,7 +49,7 @@ Tokens are CSS variables, so there is no ThemeProvider: they work in server and 
 | `radius` | Corners | `sm`, `md` (gallery), `lg` (media, panels), `pill` (buttons) |
 | `shadow` | Elevation (layered, one light source) | `sm`, `md`, `lg`, `lift` (primary hover), `drawer` |
 | `motion` | Timing | `duration.fast/base/slow/slower`, `duration.morph` (a photo growing into its page), `easing.standard/emphasized/out` |
-| `z` | Stacking | `raised` (local), `nav`, `overlay`, `toast` |
+| `z` | Stacking | `raised` (local), `nav`, `overlay`, `skipLink` |
 | `breakpoints` | Layout changes only | `sm` 640, `md` 768, `lg` 1024, `xl` 1280 — via `media` |
 
 Translucent colours are `color-mix()` of a palette colour, so changing the palette updates them too.
@@ -104,7 +104,7 @@ All primitives take plain props (no `$` prefix); they never reach the DOM. Your 
 | `ButtonLink` / `Button` | `variant` primary · secondary, `size` sm · md | One `primary` per view. Adapts to themes. |
 | `TextLink` | `arrow` forward · back · none | Quiet links next to a button, "see all", back links. |
 | `FilterOption` / `FilterCount` | `aria-pressed` | Text toggle for filters, underlined when `aria-pressed`, with a small raised count. Group them in `<Inline role='group' aria-label=…>`. |
-| `Icon` | `name`, `label` | Inline SVG, `1em`, current colour. Names: `arrowRight`, `arrowLeft`, `chevronLeft`, `chevronRight`, `close`, `menu`. |
+| `Icon` | `name`, `label` | Inline SVG, `1em`, current colour. Names: `arrowRight`, `arrowLeft`, `arrowUp`, `chevronLeft`, `chevronRight`, `close`, `menu`. |
 | `IconButton` | `variant` outline · glass · ghost, `size` sm · md · lg | Holds an `<Icon>`. Always set `aria-label`. |
 | `Page` | `flush` | Route `<main>` with page padding; children are spaced by `layout.section`. |
 | `Container` | `size` narrow · content · wide | Max width + gutter. Every section starts with one. |
@@ -117,7 +117,7 @@ All primitives take plain props (no `$` prefix); they never reach the DOM. Your 
 | `Rule` / `Divider` | — | Short accent line / full hairline. |
 | `Field`, `FieldLabel`, `FieldInput`, `FieldTextarea`, `FieldMeta`, `FieldError`, `FieldHint` | — | Form controls: a line to write on that thickens in focus and turns red with `aria-invalid`. |
 | `Reveal` | — | Fade-up on scroll (CSS scroll-driven, no JS, respects reduced motion). |
-| `Portal` | — | Renders children at the end of `<body>`. **Every `position: fixed` overlay (dialog, drawer, toast) must use it**: an ancestor with `transform`/animation (e.g. `Reveal`) would otherwise pin the overlay to that section instead of the screen. |
+| `Portal` | — | Renders children at the end of `<body>`. **Every `position: fixed` overlay (dialog, drawer, floating button) must use it**: an ancestor with `transform`/animation (e.g. `Reveal`) would otherwise pin the overlay to that section instead of the screen. |
 
 `gap` accepts a spacing step (`4`, `8`, …) or `'section'`.
 

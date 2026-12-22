@@ -7,6 +7,7 @@
 export const iconPaths = {
   arrowRight: 'M5 12h14M13 6l6 6-6 6',
   arrowLeft: 'M19 12H5M11 6l-6 6 6 6',
+  arrowUp: 'M12 19V5M6 11l6-6 6 6',
   chevronLeft: 'M15 5l-7 7 7 7',
   chevronRight: 'M9 5l7 7-7 7',
   close: 'M6 6l12 12M18 6L6 18',

@@ -272,7 +272,6 @@ export const tokens = {
       errorText: palette.red[700],
       errorSurface: alpha(palette.red[600], 0.07),
       errorBorder: alpha(palette.red[600], 0.32),
-      success: palette.pine[500],
     },
     overlay: {
       /** Behind drawers and dialogs. */
@@ -421,7 +420,8 @@ export const tokens = {
     raised: '1',
     nav: '10',
     overlay: '20',
-    toast: '30',
+    /** The skip link, above everything when it has focus. */
+    skipLink: '30',
   },
 } as const;
 
