@@ -14,6 +14,13 @@ export const iconPaths = {
   menu: 'M4 7h16M4 12h16M4 17h16',
 } as const;
 
+/**
+ * The Brasika leaf: a single leaf rising to the left, drawn in a 24×24 box, its stem end in the
+ * lower right corner. The dot of the "i" in the wordmark, the favicon (`src/app/icon.svg`
+ * repeats this path, keep them in sync) and the `leaf` mixin.
+ */
+export const LEAF_PATH = 'M20.5 20.5C21 11 14.5 3.5 3.5 3.5C3 13.5 10.5 21 20.5 20.5Z';
+
 export type IconName = keyof typeof iconPaths;
 
 export const ICON_STROKE = 1.75;

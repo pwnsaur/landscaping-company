@@ -84,7 +84,7 @@ const Drawer = ({ isOpen, isDragging = false, drawerRef, currentPath, onClose }:
               <Icon name='close' />
             </CloseButton>
           </PanelHeader>
-          <NavItems currentPath={currentPath} isMobile onItemClick={onClose} />
+          <NavItems currentPath={currentPath} isMobile arrives={slidesIn} onItemClick={onClose} />
           <DrawerContacts>
             <ContactDetails fields={['phone', 'email']} />
           </DrawerContacts>

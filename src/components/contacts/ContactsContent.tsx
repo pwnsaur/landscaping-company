@@ -1,13 +1,16 @@
 import { useTranslations } from 'next-intl';
-import styled from 'styled-components';
+import styled, { keyframes } from 'styled-components';
 
 import ContactDetails from '@/components/ContactDetails';
 import ContactForm from '@/components/contactForm/ContactForm';
 import Horizon from '@/components/landscape/Horizon';
+import Arrival from '@/components/page/Arrival';
+import Words from '@/components/page/Words';
 import {
   color,
   Container,
   hover,
+  leaf,
   media,
   Page,
   radius,
@@ -19,6 +22,7 @@ import {
   Text,
   text,
   transition,
+  unfoldInView,
 } from '@/design-system';
 import { phoneHref } from '@/lib/siteSettings';
 
@@ -40,20 +44,26 @@ const ContactsContent = ({ recaptchaKey, phone, email }: ContactsContentProps) =
         <Split ratio={[1.05, 0.95]}>
           <Stack gap={10}>
             <Stack gap={5}>
-              <Text variant='eyebrow'>{t('eyebrow')}</Text>
+              <Arrival>
+                <Text variant='eyebrow'>{t('eyebrow')}</Text>
+              </Arrival>
               <Text variant='headline' measure>
-                {t('title')}
+                <Words effect='arrive'>{t('title')}</Words>
               </Text>
-              <Lead variant='lead' measure>
-                {t('lead')}
-              </Lead>
+              <Arrival turn={3}>
+                <Lead variant='lead' measure>
+                  {t('lead')}
+                </Lead>
+              </Arrival>
             </Stack>
 
             {(phone || email) && (
-              <Stack gap={2} align='start'>
-                {phone && <Direct href={phoneHref(phone)}>{phone}</Direct>}
-                {email && <Direct href={`mailto:${email}`}>{email}</Direct>}
-              </Stack>
+              <Arrival turn={4}>
+                <Stack gap={2} align='start'>
+                  {phone && <Direct href={phoneHref(phone)}>{phone}</Direct>}
+                  {email && <Direct href={`mailto:${email}`}>{email}</Direct>}
+                </Stack>
+              </Arrival>
             )}
 
             <Details>
@@ -189,11 +199,54 @@ const Steps = styled.ol`
   `}
 `;
 
+const drawAcross = keyframes`
+  from { scale: 0 1; }
+`;
+
+/** Each step continues the line of the one before, with a leaf where it begins. */
 const Step = styled.li`
+  position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: ${space[5]};
   align-items: baseline;
+
+  ${media.up('md')`
+    padding-top: ${space[8]};
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: calc(100% + ${space[12]});
+      height: 1px;
+      background: ${color.border.strong};
+      transform-origin: left;
+    }
+
+    &:last-of-type::before {
+      width: 100%;
+    }
+
+    &::after {
+      ${leaf}
+      ${unfoldInView}
+      position: absolute;
+      bottom: 100%;
+      left: 0;
+    }
+
+    @supports (animation-timeline: view()) {
+      @media (prefers-reduced-motion: no-preference) {
+        &::before {
+          animation: ${drawAcross} linear both;
+          animation-timeline: view();
+          animation-range: entry 100% cover 32%;
+        }
+      }
+    }
+  `}
 `;
 
 const StepNumber = styled.span`

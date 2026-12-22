@@ -2,12 +2,14 @@ import { useTranslations } from 'next-intl';
 import { MouseEvent } from 'react';
 import styled, { css } from 'styled-components';
 
-import { color, hover, radius, space, text, transition } from '@/design-system';
+import { arrive, color, drawnLine, drawnLineShown, hover, radius, space, text, transition } from '@/design-system';
 import { Link } from '@/i18n/navigation';
 
 type NavItemsProps = {
   currentPath: string;
   isMobile?: boolean;
+  /** The links settle one after another (the phone menu sliding in). */
+  arrives?: boolean;
   onItemClick?: (event: MouseEvent<HTMLElement>) => void;
 };
 
@@ -27,16 +29,16 @@ const isActivePath = (currentPath: string, href: string) => {
   return currentPath.startsWith(href);
 };
 
-const NavItems = ({ currentPath, isMobile, onItemClick }: NavItemsProps) => {
+const NavItems = ({ currentPath, isMobile, arrives = false, onItemClick }: NavItemsProps) => {
   const t = useTranslations('nav');
 
   return (
     <List $mobile={isMobile}>
-      {links.map((link) => {
+      {links.map((link, index) => {
         const isActive = isActivePath(currentPath, link.href);
 
         return (
-          <Item key={link.href}>
+          <Item key={link.href} $arrives={arrives} style={arrives ? { animationDelay: `${index * 55}ms` } : undefined}>
             <StyledLink
               href={link.href}
               $active={isActive}
@@ -62,8 +64,9 @@ const List = styled.ul<{ $mobile?: boolean }>`
   gap: ${({ $mobile }) => ($mobile ? space[0] : space[1])};
 `;
 
-const Item = styled.li`
+const Item = styled.li<{ $arrives: boolean }>`
   display: flex;
+  ${({ $arrives }) => $arrives && arrive}
 `;
 
 const desktopLink = css<{ $active: boolean }>`
@@ -72,13 +75,11 @@ const desktopLink = css<{ $active: boolean }>`
   min-height: 2.5rem;
   padding: ${space[2]} ${space[3]};
   border-radius: ${radius.sm};
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.45em;
-  text-decoration-color: ${({ $active }) => ($active ? color.accent.default : 'transparent')};
+  ${drawnLine}
+  ${({ $active }) => $active && drawnLineShown}
 
   ${hover`
-    text-decoration-color: ${color.accent.default};
+    ${drawnLineShown}
   `}
 `;
 
@@ -87,6 +88,7 @@ const mobileLink = css<{ $active: boolean }>`
   width: 100%;
   padding: ${space[3]} 0;
   border-bottom: 1px solid ${color.border.subtle};
+  ${transition('color')}
 
   &::after {
     content: '';
@@ -103,7 +105,6 @@ const StyledLink = styled(Link)<{ $active: boolean; $mobile?: boolean }>`
   align-items: center;
   white-space: nowrap;
   color: ${({ $active }) => ($active ? color.text.link : color.text.strong)};
-  ${transition(['color', 'text-decoration-color'])}
   ${({ $mobile }) => ($mobile ? mobileLink : desktopLink)}
 
   ${hover`

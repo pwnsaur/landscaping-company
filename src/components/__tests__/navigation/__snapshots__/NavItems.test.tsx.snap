@@ -18,7 +18,6 @@ exports[`NavItems component matches the snapshot 1`] = `
   align-items: center;
   white-space: nowrap;
   color: var(--color-text-link);
-  transition: color var(--motion-duration-base) var(--motion-easing-standard),text-decoration-color var(--motion-duration-base) var(--motion-easing-standard);
   font-family: var(--text-label-family);
   font-size: var(--text-label-size);
   line-height: var(--text-label-line-height);
@@ -28,10 +27,10 @@ exports[`NavItems component matches the snapshot 1`] = `
   min-height: 2.5rem;
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-sm);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.45em;
-  text-decoration-color: var(--color-accent-default);
+  background: linear-gradient(var(--color-accent-default),var(--color-accent-default)) 100% 100%/0 1px no-repeat content-box;
+  transition: color var(--motion-duration-slower) var(--motion-easing-out),background-size var(--motion-duration-slower) var(--motion-easing-out);
+  background-position: 0 100%;
+  background-size: 100% 1px;
 }
 
 .c3 {
@@ -39,7 +38,6 @@ exports[`NavItems component matches the snapshot 1`] = `
   align-items: center;
   white-space: nowrap;
   color: var(--color-text-strong);
-  transition: color var(--motion-duration-base) var(--motion-easing-standard),text-decoration-color var(--motion-duration-base) var(--motion-easing-standard);
   font-family: var(--text-label-family);
   font-size: var(--text-label-size);
   line-height: var(--text-label-line-height);
@@ -49,15 +47,14 @@ exports[`NavItems component matches the snapshot 1`] = `
   min-height: 2.5rem;
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-sm);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.45em;
-  text-decoration-color: transparent;
+  background: linear-gradient(var(--color-accent-default),var(--color-accent-default)) 100% 100%/0 1px no-repeat content-box;
+  transition: color var(--motion-duration-slower) var(--motion-easing-out),background-size var(--motion-duration-slower) var(--motion-easing-out);
 }
 
 @media (hover:hover) {
   .c2:hover:not(:disabled) {
-    text-decoration-color: var(--color-accent-default);
+    background-position: 0 100%;
+    background-size: 100% 1px;
   }
 }
 
@@ -69,7 +66,8 @@ exports[`NavItems component matches the snapshot 1`] = `
 
 @media (hover:hover) {
   .c3:hover:not(:disabled) {
-    text-decoration-color: var(--color-accent-default);
+    background-position: 0 100%;
+    background-size: 100% 1px;
   }
 }
 

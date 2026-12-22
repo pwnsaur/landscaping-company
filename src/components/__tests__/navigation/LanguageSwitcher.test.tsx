@@ -26,4 +26,23 @@ describe('LanguageSwitcher', () => {
       '/en/projects?kategorija=apstadijumi'
     );
   });
+
+  test('puts the visitor back where they were once the page is there in the other language', async () => {
+    const scrollTo = jest.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    Object.defineProperty(window, 'scrollY', { value: 640, configurable: true });
+
+    const { unmount } = render(<LanguageSwitcher />);
+    const english = screen.getByRole('link', { name: 'English' });
+    english.addEventListener('click', (event) => event.preventDefault());
+    fireEvent.click(english);
+    expect(scrollTo).not.toHaveBeenCalled();
+
+    // The whole page is replaced, the switcher included.
+    unmount();
+    render(<LanguageSwitcher />);
+    await Promise.resolve();
+    expect(scrollTo).toHaveBeenCalledWith(0, 640);
+
+    jest.restoreAllMocks();
+  });
 });

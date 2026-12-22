@@ -4,6 +4,7 @@ import styled from 'styled-components';
 
 import BackToTop from '@/components/BackToTop';
 import Footer from '@/components/Footer';
+import LeafShade from '@/components/landscape/LeafShade';
 import Navigation from '@/components/navigation/Navigation';
 import SamePageLinkScroll from '@/components/SamePageLinkScroll';
 import { color, radius, space, text, z } from '@/design-system';
@@ -17,6 +18,7 @@ const Layout = ({ children }: Props) => {
 
   return (
     <Shell>
+      <LeafShade />
       <SamePageLinkScroll />
       <SkipLink href='#main'>{t('skipToContent')}</SkipLink>
       <Navigation />
@@ -30,6 +32,9 @@ const Layout = ({ children }: Props) => {
 export default Layout;
 
 const Shell = styled.div`
+  position: relative;
+  /* Keeps LeafShade between this background and the page. */
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   min-height: 100vh;

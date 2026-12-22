@@ -2,6 +2,8 @@
 
 import { useEffect } from 'react';
 
+import { scrollToTop } from '@/utils/scrollToTop';
+
 /**
  * Clicking a link to the page you're already on (nav item, logo, footer link, button)
  * scrolls back to the top. Next treats it as a no-op otherwise.
@@ -9,7 +11,6 @@ import { useEffect } from 'react';
  * Listens on `window` in the capture phase so it runs before `next/link`, which skips
  * its own navigation when the click is already `defaultPrevented`. Links with a hash,
  * a different query, a target or a download attribute keep their normal behaviour.
- * Smoothness comes from `scroll-behavior` in GlobalStyles (off for reduced motion).
  */
 const SamePageLinkScroll = () => {
   useEffect(() => {
@@ -43,7 +44,7 @@ const SamePageLinkScroll = () => {
       }
 
       event.preventDefault();
-      window.scrollTo({ top: 0 });
+      scrollToTop();
     };
 
     window.addEventListener('click', handleClick, { capture: true });

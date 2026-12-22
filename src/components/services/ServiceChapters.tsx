@@ -1,15 +1,15 @@
 'use client';
 
-import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import styled, { css, keyframes } from 'styled-components';
 
-import { LEAF_PATH } from '@/components/brand/leaf';
+import Photo from '@/components/page/Photo';
 import PhotoMorph from '@/components/page/PhotoMorph';
 import {
   color,
   icon,
   layout,
+  LEAF_PATH,
   media,
   MediaFrame,
   space,
@@ -18,10 +18,10 @@ import {
   TextLink,
   throughWindow,
   transition,
+  unveil,
   z,
 } from '@/design-system';
 import { Link } from '@/i18n/navigation';
-import { IMAGE_PRESETS } from '@/lib/imagePresets';
 import { warmImage } from '@/utils/imageWarmup';
 
 export type ServiceChapter = {
@@ -51,22 +51,20 @@ const ServiceChapters = ({ services }: { services: ServiceChapter[] }) => {
 
         return (
           <Chapter key={slug}>
-            <Photo $side={isPhotoLeft ? 'left' : 'right'}>
+            <PhotoSide $side={isPhotoLeft ? 'left' : 'right'}>
               <PhotoMorph name={`service-${slug}`}>
-                <Frame ratio='5 / 4'>
+                <Frame ratio='5 / 4' $opens={index > 0}>
                   {imageSrc && (
                     <Picture
                       src={imageSrc}
                       alt=''
-                      fill
+                      preset='cardLarge'
                       preload={index === 0}
-                      sizes={IMAGE_PRESETS.cardLarge.sizes}
-                      quality={IMAGE_PRESETS.cardLarge.quality}
                     />
                   )}
                 </Frame>
               </PhotoMorph>
-            </Photo>
+            </PhotoSide>
 
             <Stem $side={isPhotoLeft ? 'right' : 'left'} $isLast={isLast} aria-hidden='true' />
             {!isLast && (
@@ -163,18 +161,20 @@ const Chapter = styled.li`
   `}
 `;
 
-const Photo = styled.div<{ $side: 'left' | 'right' }>`
+const PhotoSide = styled.div<{ $side: 'left' | 'right' }>`
   grid-row: 1;
   grid-column: ${({ $side }) => ($side === 'left' ? '1 / 8' : '6 / 13')};
 `;
 
-const Frame = styled(MediaFrame)`
+/** The first one is there when the page opens, in line with the words above it. */
+const Frame = styled(MediaFrame)<{ $opens: boolean }>`
+  ${({ $opens }) => $opens && unveil}
   ${media.down('lg')`
     aspect-ratio: 3 / 2;
   `}
 `;
 
-const Picture = styled(Image)`
+const Picture = styled(Photo)`
   ${throughWindow}
   ${transition('transform', 'slower', 'emphasized')}
 
@@ -206,9 +206,12 @@ const Title = styled(Link)`
 
   &::after {
     ${icon('arrowRight')}
-    width: 0.6em;
-    height: 0.6em;
+    --size: 0.6em;
+    width: var(--size);
+    height: var(--size);
     margin-left: ${space[3]};
+    /* Takes up no room, so it never drops to a line of its own after a long word. */
+    margin-right: calc(-1 * (var(--size) + ${space[3]}));
     color: ${color.text.link};
     opacity: 0.45;
     ${transition(['opacity', 'translate'], 'slow', 'out')}

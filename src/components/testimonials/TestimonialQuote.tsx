@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl';
 import styled from 'styled-components';
 
+import Words from '@/components/page/Words';
 import { color, space, Split, Stack, Text, text, TextLink, vars } from '@/design-system';
 
 type TestimonialQuoteProps = {
@@ -43,7 +44,7 @@ const TestimonialQuote = ({
         <LargeMark aria-hidden='true'>“</LargeMark>
         <Stack gap={8}>
           <LargeQuote as='blockquote' variant='title'>
-            {quote}
+            <Words effect='light'>{quote}</Words>
           </LargeQuote>
           {attribution}
         </Stack>

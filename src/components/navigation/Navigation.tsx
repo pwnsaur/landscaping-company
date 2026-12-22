@@ -22,6 +22,7 @@ import {
 import { Link, usePathname } from '@/i18n/navigation';
 import useBodyScrollLock from '@/utils/hooks/useBodyScrollLock';
 import useIsMobile from '@/utils/hooks/useIsMobile';
+import { isRestoringPage, notePage } from '@/utils/pageReturn';
 
 const MOBILE_NAV_ANIMATION_MS = 300;
 const NAV_VISIBILITY_SCROLL_THRESHOLD = 100;
@@ -39,6 +40,8 @@ const Navigation = () => {
   const drawerRef = useRef<HTMLDivElement>(null);
   const prevScrollPosRef = useRef(0);
   const startUpwardsScrollPosRef = useRef<number | null>(null);
+  /** Whether the bar was showing, by page. */
+  const barStatesRef = useRef(new Map<string, boolean>());
   const isMobile = useIsMobile();
   const pathname = usePathname();
   const currentPath = pathname || '/';
@@ -68,6 +71,24 @@ const Navigation = () => {
     closeMenu();
   }, [pathname]);
 
+  // Back and Forward: the bar is where it was when the visitor left that page.
+  useEffect(() => {
+    const restoreBar = () => {
+      if (isRestoringPage()) {
+        setIsNavBarVisible(barStatesRef.current.get(window.location.pathname) ?? true);
+      }
+    };
+
+    window.addEventListener('popstate', restoreBar);
+    return () => window.removeEventListener('popstate', restoreBar);
+  }, []);
+
+  useEffect(notePage, [pathname]);
+
+  useEffect(() => {
+    barStatesRef.current.set(window.location.pathname, isNavBarVisible);
+  }, [pathname, isNavBarVisible]);
+
   useEffect(() => {
     if (!isMobile && isOpen) {
       closeMenu();
@@ -88,6 +109,15 @@ const Navigation = () => {
   useEffect(() => {
     const handleScroll = () => {
       const currentScrollPos = window.scrollY;
+
+      if (isRestoringPage()) {
+        // Nobody is scrolling: the page jumps back to where it was, and the bar with it.
+        flushSync(() => setIsAtTop(currentScrollPos <= TOP_THRESHOLD));
+        prevScrollPosRef.current = currentScrollPos;
+        startUpwardsScrollPosRef.current = null;
+        return;
+      }
+
       const prevScrollPos = prevScrollPosRef.current;
       const startUpwardsScrollPos = startUpwardsScrollPosRef.current;
 

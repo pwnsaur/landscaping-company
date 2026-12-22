@@ -15,6 +15,7 @@
     "lint": "eslint .",
     "analyze": "next experimental-analyze",
     "icons": "node scripts/generate-icons.mjs",
+    "shade": "node scripts/generate-leaf-shade.mjs",
     "translations": "node --no-warnings=ExperimentalWarning scripts/translations.mjs",
     "test": "jest",
     "watch": "jest --watch",

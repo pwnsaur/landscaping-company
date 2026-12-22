@@ -1,7 +1,9 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import styled from 'styled-components';
+
+import useDrawing, { lazyEngine } from '@/utils/hooks/useDrawing';
 
 import type { SceneName } from './scenes';
 
@@ -9,6 +11,8 @@ type MeadowProps = {
   scene: SceneName;
   className?: string;
 };
+
+const engine = lazyEngine(() => import('./engine'));
 
 /**
  * Drawn meadow that grows in and sways in the wind. Decorative, so hidden from assistive
@@ -18,28 +22,9 @@ type MeadowProps = {
 const Meadow = ({ scene, className }: MeadowProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas || typeof IntersectionObserver === 'undefined') return;
-
-    let isMounted = true;
-    let stop: (() => void) | undefined;
-
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry?.isIntersecting) return;
-      observer.disconnect();
-      void import('./engine').then(({ growMeadow }) => {
-        if (isMounted) stop = growMeadow(canvas, scene);
-      });
-    });
-    observer.observe(canvas);
-
-    return () => {
-      isMounted = false;
-      observer.disconnect();
-      stop?.();
-    };
-  }, [scene]);
+  useDrawing(canvasRef, engine, ({ growMeadow }, canvas, isReturning) =>
+    growMeadow(canvas, scene, { isGrown: isReturning })
+  );
 
   return <Canvas ref={canvasRef} className={className} aria-hidden='true' />;
 };

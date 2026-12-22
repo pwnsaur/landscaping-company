@@ -76,6 +76,12 @@ export const palette = {
     roof: '#7c5138',
     roofShade: '#5f3d2a',
     lamp: '#ffd9a0',
+    blossom: '#e8b7a6',
+    blossomLight: '#f7dfd3',
+    gold: '#dcae5f',
+    frost: '#dde3e2',
+    frostShade: '#c3cfce',
+    bark: '#5b4a3a',
   },
   red: {
     600: '#b3412e',
@@ -357,6 +363,61 @@ export const tokens = {
       poppy: palette.meadow.terracotta,
       lupin: palette.meadow.lupin,
     },
+    /**
+     * One tree through the year on the About page (`components/seasons`). Read by a canvas like
+     * `scene`, so plain hex values only. Leaves go from the shaded to the lit side of the crown.
+     */
+    seasons: {
+      bark: palette.meadow.bark,
+      snow: palette.white,
+      sun: palette.meadow.sun,
+      spring: {
+        sky: palette.meadow.hillFar,
+        hill: palette.meadow.hillMid,
+        ground: palette.meadow.grassFar,
+        shade: palette.meadow.grassFar,
+        leaf: palette.meadow.blossom,
+        lit: palette.meadow.blossomLight,
+        glint: palette.meadow.cream,
+        flower: palette.meadow.cream,
+        flowerAlt: palette.meadow.gold,
+      },
+      summer: {
+        sky: palette.meadow.dawn,
+        hill: palette.meadow.hillNear,
+        ground: palette.meadow.grassMid,
+        shade: palette.meadow.leafDeep,
+        leaf: palette.meadow.grassMid,
+        lit: palette.meadow.grassMidLight,
+        glint: palette.meadow.grassFar,
+        flower: palette.meadow.cream,
+        flowerAlt: palette.meadow.terracotta,
+      },
+      autumn: {
+        sky: palette.meadow.duskSky,
+        hill: palette.meadow.duskHillMid,
+        ground: palette.meadow.grassFar,
+        shade: palette.clay[600],
+        leaf: palette.meadow.terracotta,
+        lit: palette.meadow.ochre,
+        glint: palette.meadow.gold,
+        flower: palette.meadow.ochre,
+        flowerAlt: palette.meadow.terracotta,
+      },
+      winter: {
+        sky: palette.meadow.frost,
+        hill: palette.meadow.frostShade,
+        ground: palette.white,
+      },
+    },
+    /** Morning sun through a tree, at the top of the inner pages (`LeafShade`). */
+    light: {
+      /** Warm wash where the sun comes in. */
+      sun: alpha(palette.meadow.dawn, 0.5),
+      /** Shadows of the twigs close to the page and of the bough above them. */
+      shadeNear: alpha(palette.pine[500], 0.13),
+      shadeFar: alpha(palette.pine[500], 0.1),
+    },
     gradient: {
       /** Dark brand band (footer). Vertical, so its top edge is one colour for the meadow above. */
       deep: `linear-gradient(180deg, ${palette.pine[700]} 0%, ${palette.pine[800]} 100%)`,
@@ -454,15 +515,21 @@ export const tokens = {
       morph: '480ms',
       /** Image zooms and other large, gentle movements. */
       slower: '700ms',
+      /** Words and leaves that arrive when a page opens. */
+      arrival: '1100ms',
     },
     easing: {
       standard: 'ease',
       emphasized: 'cubic-bezier(0.2, 0, 0, 1)',
       out: 'cubic-bezier(0.16, 1, 0.3, 1)',
+      /** Back and forth without end, like a branch in the wind. */
+      sway: 'ease-in-out',
     },
   },
 
   z: {
+    /** Behind the page's content, in front of its background (`LeafShade`). */
+    behind: '-1',
     /** Above siblings inside a local stacking context (e.g. text over a hero image). */
     raised: '1',
     nav: '10',

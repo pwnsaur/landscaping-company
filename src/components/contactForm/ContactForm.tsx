@@ -180,6 +180,9 @@ const ContactForm = ({ recaptchaKey }: ContactFormProps) => {
     }
   };
 
+  const currentErrors = validateContactFormFields(normalizeContactFormFields(formData));
+  const isDone = (field: ContactFormFieldName) => !currentErrors[field] && !formErrors[field];
+
   if (isSent) return <FormSent onSendAnother={startAgain} />;
 
   return (
@@ -213,6 +216,7 @@ const ContactForm = ({ recaptchaKey }: ContactFormProps) => {
           autoComplete='name'
           maxLength={CONTACT_FORM_LIMITS.nameMax}
           error={errorMessage('name', formErrors.name)}
+          isDone={isDone('name')}
           required
         />
         <Input
@@ -226,6 +230,7 @@ const ContactForm = ({ recaptchaKey }: ContactFormProps) => {
           autoComplete='email'
           inputMode='email'
           error={errorMessage('email', formErrors.email)}
+          isDone={isDone('email')}
           required
         />
       </Row>
@@ -241,6 +246,7 @@ const ContactForm = ({ recaptchaKey }: ContactFormProps) => {
         inputMode='tel'
         maxLength={CONTACT_FORM_LIMITS.phoneMax}
         error={errorMessage('phone', formErrors.phone)}
+        isDone={isDone('phone')}
         required
       />
       <Textarea
@@ -252,6 +258,7 @@ const ContactForm = ({ recaptchaKey }: ContactFormProps) => {
         placeholder={t('messagePlaceholder')}
         maxLength={CONTACT_FORM_LIMITS.messageMax}
         error={errorMessage('message', formErrors.message)}
+        isDone={isDone('message')}
         required
       />
       <Problem role='alert'>{problem}</Problem>

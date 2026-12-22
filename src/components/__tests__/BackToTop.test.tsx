@@ -10,6 +10,7 @@ afterEach(() => scrollTo(0));
 
 test('appears further down the page and goes back to the top', () => {
   window.scrollTo = jest.fn();
+  window.matchMedia = jest.fn().mockReturnValue({ matches: false });
   render(
     <>
       <main id='main' tabIndex={-1} />
@@ -23,6 +24,6 @@ test('appears further down the page and goes back to the top', () => {
   expect(button).toBeVisible();
 
   fireEvent.click(button);
-  expect(window.scrollTo).toHaveBeenCalledWith({ top: 0 });
+  expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
   expect(screen.getByRole('main')).toHaveFocus();
 });

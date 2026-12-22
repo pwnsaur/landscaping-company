@@ -1,7 +1,7 @@
 import { createPlant, drawPlants, growthAt, type Plant, type PlantKind, type Pose } from './plants';
 import { between, createRandom, type Random } from './random';
 import { SCENES, type LayerSpec, type SceneName, type SceneSpec } from './scenes';
-import { createSprites } from './sprites';
+import { createSprites, type Sprites } from './sprites';
 
 type Layer = { spec: LayerSpec; plants: Plant[] };
 
@@ -16,6 +16,11 @@ const MAX_PIXEL_RATIO = 2;
 const MAX_SPRING_STEP_S = 0.05;
 const MAX_STEP_MS = 250;
 const FULLY_GROWN_MS = 60_000;
+/** Flowers a visitor can plant; after that the oldest makes room. */
+const MAX_PLANTED = 40;
+/** A press that moves further or lasts longer than this is something else. */
+const PRESS_MOVE = 10;
+const PRESS_MS = 600;
 
 const heightAt = (profile: SceneSpec['wide'], position: number) => {
   const next = profile.findIndex(([at]) => at >= position);
@@ -82,10 +87,15 @@ const windAt = (x: number, phase: number, seconds: number) => {
 };
 
 /**
- * Grows a meadow on the canvas and keeps it moving in the wind while it is on screen.
- * With reduced motion it draws the grown meadow once. Returns a cleanup function.
+ * Grows a meadow on the canvas and keeps it moving in the wind while it is on screen. Press it
+ * and a flower grows up to that point.
+ * `isGrown` skips the growing. With reduced motion it draws the grown meadow once. Returns a cleanup function.
  */
-export const growMeadow = (canvas: HTMLCanvasElement, sceneName: SceneName): (() => void) => {
+export const growMeadow = (
+  canvas: HTMLCanvasElement,
+  sceneName: SceneName,
+  { isGrown = false }: { isGrown?: boolean } = {}
+): (() => void) => {
   const ctx = canvas.getContext('2d');
   if (!ctx) return () => {};
 
@@ -95,14 +105,17 @@ export const growMeadow = (canvas: HTMLCanvasElement, sceneName: SceneName): (()
   let width = 0;
   let height = 0;
   let layers: Layer[] = [];
+  let planted: Plant[] = [];
+  let plantedSprites: Sprites | undefined;
   let seeds: Seed[] = [];
   let frame = 0;
   let isOnScreen = true;
-  let elapsed = isStill ? FULLY_GROWN_MS : 0;
+  let elapsed = isStill || isGrown ? FULLY_GROWN_MS : 0;
   let last = 0;
 
   const plantAll = () => {
     const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
+    if (canvas.clientHeight !== height || canvas.clientWidth < width) planted = [];
     width = canvas.clientWidth;
     height = canvas.clientHeight;
     canvas.width = Math.round(width * ratio);
@@ -169,10 +182,44 @@ export const growMeadow = (canvas: HTMLCanvasElement, sceneName: SceneName): (()
       drawSoil(spec.soil);
       if (index === layers.length - 2) drawSeeds(seconds);
     });
+
+    if (scene.planted && planted.length) {
+      const poses = planted.map((plant) => ({
+        plant,
+        growth: growthAt(plant, elapsed),
+        bend: plant.curl + (isStill ? 0 : windAt(plant.x, plant.phase, seconds)) * plant.flex + plant.push,
+      }));
+      drawPlants(ctx, poses, { ...scene.planted, scale: scene.planted.scale * size });
+    }
+  };
+
+  /** Plants a flower that grows up to the point that was pressed. */
+  const plantAt = (x: number, y: number) => {
+    if (!scene.planted) return;
+    const base = height + 4;
+    const sprites = (plantedSprites ??= createSprites({
+      ...scene.planted.colors,
+      stem: scene.planted.colors.stems[0]!,
+    }));
+    const plant = createPlant({
+      kind: pickKind(Math.random, scene.planted.mix),
+      x,
+      base,
+      height: Math.max(base - y, height * 0.22),
+      random: Math.random,
+      sprites,
+      tones: 1,
+      start: isStill ? 0 : elapsed,
+    });
+    // Upright enough to end at the finger.
+    plant.lean *= 0.5;
+    plant.curl = -plant.lean;
+    planted = [...planted.slice(1 - MAX_PLANTED), plant];
+    if (isStill) draw();
   };
 
   const settlePush = (step: number) => {
-    for (const { plants } of layers) {
+    for (const plants of [...layers.map((layer) => layer.plants), planted]) {
       for (const plant of plants) {
         if (plant.push || plant.pushSpeed) {
           plant.pushSpeed += (-26 * plant.push - 3.4 * plant.pushSpeed) * step;
@@ -204,6 +251,22 @@ export const growMeadow = (canvas: HTMLCanvasElement, sceneName: SceneName): (()
   const pause = () => {
     window.cancelAnimationFrame(frame);
     frame = 0;
+  };
+
+  let press: { x: number; y: number; at: number } | null = null;
+
+  const pressStart = (event: PointerEvent) => {
+    const isOnControl = event.target instanceof Element && event.target.closest('a, button, input, textarea, [role="dialog"]');
+    press = isOnControl || !event.isPrimary ? null : { x: event.clientX, y: event.clientY, at: event.timeStamp };
+  };
+
+  /** Not `click`: phones only send it for links and buttons. A swipe ends in `pointercancel` instead. */
+  const pressEnd = (event: PointerEvent) => {
+    if (!press || event.timeStamp - press.at > PRESS_MS) return;
+    if (Math.hypot(event.clientX - press.x, event.clientY - press.y) > PRESS_MOVE) return;
+    const box = canvas.getBoundingClientRect();
+    const [x, y] = [event.clientX - box.left, event.clientY - box.top];
+    if (x >= 0 && x <= width && y >= 0 && y <= height) plantAt(x, y);
   };
 
   let pointerX: number | null = null;
@@ -245,11 +308,17 @@ export const growMeadow = (canvas: HTMLCanvasElement, sceneName: SceneName): (()
   visibility.observe(canvas);
   resize.observe(canvas);
   if (!isStill) window.addEventListener('pointermove', brush, { passive: true });
+  if (scene.planted) {
+    window.addEventListener('pointerdown', pressStart, { passive: true });
+    window.addEventListener('pointerup', pressEnd, { passive: true });
+  }
 
   return () => {
     pause();
     visibility.disconnect();
     resize.disconnect();
     window.removeEventListener('pointermove', brush);
+    window.removeEventListener('pointerdown', pressStart);
+    window.removeEventListener('pointerup', pressEnd);
   };
 };

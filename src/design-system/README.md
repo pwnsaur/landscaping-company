@@ -10,7 +10,7 @@ Live reference (dev only): **http://localhost:4000/design-system**
 
 ## Direction — "editorial calm"
 
-Warm linen paper, deep pine greens, one clay accent used sparingly. Serif headlines (Source Serif 4) over a friendly sans (Nunito); both draw Latvian and Cyrillic properly, so every language looks the same. Photography carries the weight; text sits directly on the page with generous, fluid spacing. Boxes are reserved for interactive groups. Motion is slow and quiet: the day starts with a drawn morning meadow on the home page and every page ends at dusk, over the same meadow. The home page has the one big moment: an empty plot that turns into a plan and then a garden while you scroll. Every other page adds one idea of its own (a growing stem, a mosaic, a photo that opens) and nothing competes with it.
+Warm linen paper, deep pine greens, one clay accent used sparingly. Serif headlines (Source Serif 4) over a friendly sans (Nunito); both draw Latvian and Cyrillic properly, so every language looks the same. Photography carries the weight; text sits directly on the page with generous, fluid spacing. Boxes are reserved for interactive groups. Motion is slow and quiet: the day starts with a drawn morning meadow on the home page and every page ends at dusk, over the same meadow. The home page has the one big moment: an empty plot that turns into a plan and then a garden while you scroll. Every other page opens under the soft moving shade of leaves, its title arriving word by word, and adds one idea of its own (a growing stem, a mosaic, a photo that opens, a tree in four seasons); nothing competes with it. Small answers to the visitor are part of it too: a leaf grows on a form line that is filled in well, a flower where the meadow is touched.
 
 ## Principles
 
@@ -25,10 +25,10 @@ Warm linen paper, deep pine greens, one clay accent used sparingly. Serif headli
 |---|---|
 | `tokens.ts` | **Source of truth.** `palette` (raw scales) → `tokens` (semantic roles) → `themes` (colour overrides for a region). Also `fluid()`. |
 | `vars.ts` | Turns tokens into CSS custom properties and typed references (`color.text.muted` → `var(--color-text-muted)`). |
-| `mixins.ts` | `text.*`, `theme.*`, `hover`, `transition()`, `lineClamp()`, `icon()`, `visuallyHidden`, `clipToContainer`. |
+| `mixins.ts` | `text.*`, `theme.*`, `hover`, `transition()`, `lineClamp()`, `icon()`, `leaf`, the motion mixins (`arrive`, `unveil`, `unfoldInView`…), `visuallyHidden`, `clipToContainer`. |
 | `media.ts` | `media.down(bp)` / `media.up(bp)` / `media.canHover` blocks and raw `media.query.*` strings for `matchMedia`. |
-| `icons.ts` | The icon paths (24×24, 1.75 stroke), shared by `<Icon>` and the `icon()` mixin. |
-| `GlobalStyles.ts` | Declares the CSS variables on `:root`, reset, element defaults, the global focus ring, page and filter transitions (`::view-transition-*`). |
+| `icons.ts` | The icon paths (24×24, 1.75 stroke), shared by `<Icon>` and the `icon()` mixin, and `LEAF_PATH`, the Brasika leaf. |
+| `GlobalStyles.tsx` | One plain `<style>` that React keeps in the head (so it must stay flat CSS, without nesting). Declares the CSS variables on `:root`, reset, element defaults, the global focus ring, page and filter transitions (`::view-transition-*`). |
 | `components/` | Primitives (below). |
 
 Tokens are CSS variables, so there is no ThemeProvider: they work in server and client components alike, are inspectable in devtools, and can be re-pointed for a subtree (that's how themes work).
@@ -44,13 +44,15 @@ Tokens are CSS variables, so there is no ThemeProvider: they work in server and 
 | `color.accent` | Clay highlights | `default`, `soft` |
 | `color.focus`, `color.feedback`, `color.overlay`, `color.gradient` | Focus ring, errors, scrims, `deep` brand band | |
 | `color.garden` | The garden that grows out of a plan on the home page | Plain hex values, like `scene` |
+| `color.light` | The leaf shade on inner pages: warm light and two strengths of shade | |
+| `color.seasons` | The tree in four seasons on the About page | Plain hex values, like `scene` |
 | `color.scene` | The drawn landscapes only (sky, hills, grass, flowers; `dusk*` for the evening) | Plain hex values: the canvas reads them from `tokens`, not from CSS variables |
 | `space[n]` | Gaps and padding | 4px steps: `space[4]` = 1rem, `space[8]` = 2rem, up to `space[32]` |
 | `layout` | Page rhythm (fluid) | `gutter`, `pageTop`, `pageBottom`, `section`, `navHeight`, container widths, `cardMin`, `heroMeadow` and `horizon` (height of the drawn scenes) |
 | `radius` | Corners | `sm`, `md` (gallery), `lg` (media, panels), `pill` (buttons) |
 | `shadow` | Elevation (layered, one light source) | `sm`, `md`, `lg`, `lift` (primary hover), `drawer` |
-| `motion` | Timing | `duration.fast/base/slow/slower`, `duration.morph` (a photo growing into its page), `easing.standard/emphasized/out` |
-| `z` | Stacking | `raised` (local), `nav`, `overlay`, `skipLink` |
+| `motion` | Timing | `duration.fast/base/slow/slower`, `duration.morph` (a photo growing into its page), `duration.arrival` (a page's opening words), `easing.standard/emphasized/out`, `easing.sway` (back and forth) |
+| `z` | Stacking | `behind` (under the page's content), `raised` (local), `nav`, `overlay`, `skipLink` |
 | `breakpoints` | Layout changes only | `sm` 640, `md` 768, `lg` 1024, `xl` 1280 — via `media` |
 
 Translucent colours are `color-mix()` of a palette colour, so changing the palette updates them too.
@@ -117,6 +119,7 @@ All primitives take plain props (no `$` prefix); they never reach the DOM. Your 
 | `MediaFrame` | `ratio`, `radius` | Rounded image frame with loading tone; put `next/image fill` inside. |
 | `Rule` / `Divider` | — | Short accent line / full hairline. |
 | `Field`, `FieldLabel`, `FieldInput`, `FieldTextarea`, `FieldMeta`, `FieldError`, `FieldHint` | — | Form controls: a line to write on that thickens in focus and turns red with `aria-invalid`. |
+| `FieldControl`, `FieldLeaf` | — | Wrap the control in `FieldControl` and add `FieldLeaf` once it is filled in well: a small leaf unfolds at the end of the line (decoration, hidden from screen readers). |
 | `Reveal` | — | Fade-up on scroll (CSS scroll-driven, no JS, respects reduced motion). |
 | `Portal` | — | Renders children at the end of `<body>`. **Every `position: fixed` overlay (dialog, drawer, floating button) must use it**: an ancestor with `transform`/animation (e.g. `Reveal`) would otherwise pin the overlay to that section instead of the screen. |
 
@@ -133,6 +136,10 @@ All primitives take plain props (no `$` prefix); they never reach the DOM. Your 
 | `lineClamp(n)` | Truncate to `n` lines. |
 | `frosted` | Frosted glass behind a translucent bar (`color.bg.glass`). |
 | `throughWindow` | A photo drifts a little inside its `MediaFrame` while it crosses the screen (CSS scroll-driven). Used by cards and service photos. |
+| `unveil` | A photo opens like a shutter as it scrolls in. |
+| `arrive` | Entrance of a page's first words. Leave it out on a page put back by the Back button: use `Arrival`/`Words` from `components/page`, which do. |
+| `drawnLine` / `drawnLineShown` | A clay underline that draws itself (navigation, filters). |
+| `leaf` | The Brasika leaf in a pseudo-element, growing from its stem. With `unfoldInView` it unfolds while scrolling in, with `unfoldNow` right away. |
 | `icon(name)` | Icon as a CSS mask in a pseudo-element (`&::after { ${icon('arrowRight')} }`). |
 | `visuallyHidden` | Hide visually, keep for screen readers. |
 | `clipToContainer` | `clip-path` that shows a full-width element at the width of `Container`. |

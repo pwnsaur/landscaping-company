@@ -93,7 +93,7 @@ const Scene = styled.div`
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    ${color.bg.canvas} 0%,
+    transparent 0%,
     ${color.scene.dawn} 48%,
     ${color.scene.duskSky} 100%
   );

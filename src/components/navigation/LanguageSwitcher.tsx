@@ -1,18 +1,21 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import styled from 'styled-components';
 
 import { color, hover, radius, space, text, transition } from '@/design-system';
 import { Link, usePathname } from '@/i18n/navigation';
 import { LOCALE_TAGS, routing } from '@/i18n/routing';
+import { holdStill, keepPage } from '@/utils/pageReturn';
+
+/** Where the visitor was when they changed the language. The whole page is replaced, this component included. */
+let keptScroll: number | undefined;
 
 /**
  * "LV · EN · RU" in the header. Each link points to the same page in another language
  * and stores the choice (NEXT_LOCALE cookie), so `/` opens in that language next time.
- * The page keeps its scroll position and project filter (`?kategorija=`). Known limit: the
- * first switch with a filter active lands at the top of the (then short) list.
+ * The page keeps its scroll position and project filter (`?kategorija=`).
  */
 const LanguageSwitcher = () => {
   const locale = useLocale();
@@ -23,6 +26,17 @@ const LanguageSwitcher = () => {
   // the pointer or focus reaches them, before any click.
   const [query, setQuery] = useState('');
   const readQuery = () => setQuery(window.location.search);
+
+  // `scroll={false}` keeps the position, except that Next jumps to the top when the address has
+  // a query. That happens in a layout effect further up, so after this one. A microtask runs once
+  // they are all done and before the page transition takes its picture of the new page.
+  useLayoutEffect(() => {
+    if (keptScroll === undefined) return;
+    const top = keptScroll;
+    keptScroll = undefined;
+    holdStill();
+    queueMicrotask(() => window.scrollTo(0, top));
+  }, []);
 
   return (
     <Switcher
@@ -42,6 +56,11 @@ const LanguageSwitcher = () => {
           title={LOCALE_TAGS[option].label}
           aria-label={LOCALE_TAGS[option].label}
           aria-current={option === locale ? 'true' : undefined}
+          onClick={() => {
+            if (option === locale) return;
+            keptScroll = window.scrollY;
+            keepPage();
+          }}
         >
           {option.toUpperCase()}
         </LocaleLink>

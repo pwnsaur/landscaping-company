@@ -137,6 +137,25 @@
     "ctaTitle": "Let’s meet in person",
     "ctaText": "We’ll come over, walk the site with you and hear what you have in mind."
   },
+  "seasons": {
+    "title": "A year in your garden",
+    "spring": {
+      "name": "Spring",
+      "text": "We plant, sow and tidy up after the winter."
+    },
+    "summer": {
+      "name": "Summer",
+      "text": "We lay paths and terraces, water and mow."
+    },
+    "autumn": {
+      "name": "Autumn",
+      "text": "We plant trees and shrubs and get the garden ready for winter."
+    },
+    "winter": {
+      "name": "Winter",
+      "text": "We prune the trees and plan the season ahead."
+    }
+  },
   "contacts": {
     "metaTitle": "Contact",
     "metaDescription": "Get in touch with the Brasika landscaping team. Tell us about your garden or grounds and we’ll suggest where to start.",
@@ -202,7 +221,8 @@
     "eyebrow": "Error 404",
     "title": "Nothing grows here yet",
     "lead": "The link may be out of date, or the page may have moved.",
-    "home": "Back to home"
+    "home": "Back to home",
+    "hint": "Touch the meadow and something will grow."
   },
   "error": {
     "title": "The page failed to load.",

@@ -1,7 +1,11 @@
 'use client';
 
-import { type RefObject, useEffect, useRef } from 'react';
+import { type RefObject, useRef } from 'react';
 import styled from 'styled-components';
+
+import useDrawing, { lazyEngine } from '@/utils/hooks/useDrawing';
+
+const engine = lazyEngine(() => import('./engine'));
 
 type GardenProps = {
   /** The tall element that is scrolled through while the garden stays in place. */
@@ -21,33 +25,16 @@ type GardenProps = {
 const Garden = ({ trackRef, textRef, onStory, className }: GardenProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const track = trackRef.current;
-    const text = textRef.current;
-    if (!canvas || !track || !text || typeof IntersectionObserver === 'undefined') return;
-
-    let isMounted = true;
-    let stop: (() => void) | undefined;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) return;
-        observer.disconnect();
-        void import('./engine').then(({ growGarden }) => {
-          if (isMounted) stop = growGarden(canvas, { track, text, onStory });
-        });
-      },
-      { rootMargin: '100% 0px' }
-    );
-    observer.observe(canvas);
-
-    return () => {
-      isMounted = false;
-      observer.disconnect();
-      stop?.();
-    };
-  }, [trackRef, textRef, onStory]);
+  useDrawing(
+    canvasRef,
+    engine,
+    ({ growGarden }, canvas) => {
+      const track = trackRef.current;
+      const text = textRef.current;
+      return track && text ? growGarden(canvas, { track, text, onStory }) : undefined;
+    },
+    { rootMargin: '100% 0px' }
+  );
 
   return <Canvas ref={canvasRef} className={className} aria-hidden='true' />;
 };

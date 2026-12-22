@@ -1,6 +1,6 @@
 import { css, keyframes } from 'styled-components';
 
-import { type IconName, iconSvg } from './icons';
+import { type IconName, iconSvg, LEAF_PATH } from './icons';
 import { tokens, type TextRole, type TextStyle, type ThemeName } from './tokens';
 import { color, layout, motion, radius, themeVariables, vars } from './vars';
 
@@ -98,6 +98,50 @@ export const throughWindow = css`
   }
 `;
 
+const uncover = keyframes`
+  from { clip-path: inset(9% 7% round ${radius.lg}); }
+  to { clip-path: inset(0 round ${radius.lg}); }
+`;
+
+/** Opens a large photo like a shutter while it comes up the screen. For a `MediaFrame`. CSS only. */
+export const unveil = css`
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: ${uncover} linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
+`;
+
+const appear = keyframes`
+  from { opacity: 0.3; translate: 0 0.75rem; }
+`;
+
+/**
+ * Plays once when a page opens: starts faint, not invisible, so words are readable (and counted
+ * as painted) from the first frame. Leave it out on a page put back by the Back button
+ * (`isReturningVisit`); `Arrival` does that for you.
+ */
+export const arrive = css`
+  animation: ${appear} ${motion.duration.arrival} ${motion.easing.out} backwards;
+`;
+
+/**
+ * A thin clay line under a word that draws itself from the left and leaves to the right.
+ * `drawnLine` goes on the element, `drawnLineShown` on its hovered or current state.
+ */
+export const drawnLine = css`
+  background: linear-gradient(${color.accent.default}, ${color.accent.default}) 100% 100% / 0 1px
+    no-repeat content-box;
+  ${transition(['color', 'background-size'], 'slower', 'out')}
+`;
+
+export const drawnLineShown = css`
+  background-position: 0 100%;
+  background-size: 100% 1px;
+`;
+
 /** Truncates text to the given number of lines with an ellipsis. */
 export const lineClamp = (lines: number) => css`
   display: -webkit-box;
@@ -122,6 +166,41 @@ export const icon = (name: IconName) => css`
   background: currentColor;
   mask: url('data:image/svg+xml,${encodeURIComponent(iconSvg(name, 'black'))}') center / contain
     no-repeat;
+`;
+
+const unfold = keyframes`
+  from { scale: 0; }
+`;
+
+/**
+ * The Brasika leaf in clay, for a pseudo-element or an empty element. It scales from its stem, the
+ * lower right corner. Give it a place.
+ */
+export const leaf = css`
+  content: '';
+  width: 1rem;
+  height: 1rem;
+  background: ${color.accent.default};
+  mask: url('data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="${LEAF_PATH}"/></svg>`
+  )}') center / contain no-repeat;
+  transform-origin: 85% 85%;
+`;
+
+/** Lets a `leaf` unfold when it comes up the screen. CSS only. */
+export const unfoldInView = css`
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: ${unfold} linear both;
+      animation-timeline: view();
+      animation-range: entry 100% cover 28%;
+    }
+  }
+`;
+
+/** Lets a `leaf` unfold as soon as it appears. */
+export const unfoldNow = css`
+  animation: ${unfold} ${motion.duration.slower} ${motion.easing.out} backwards;
 `;
 
 /** Hides content visually while keeping it available to screen readers. */

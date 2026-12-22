@@ -121,11 +121,7 @@ const RootLayout = async ({ children, params }: Props) => {
   ]);
 
   return (
-    <html
-      lang={locale}
-      className={`${nunito.variable} ${sourceSerif.variable}`}
-      data-scroll-behavior='smooth'
-    >
+    <html lang={locale} className={`${nunito.variable} ${sourceSerif.variable}`}>
       <body>
         <JsonLd data={businessSchema(locale, schemaCopy, siteSettings)} />
         <NextIntlClientProvider>

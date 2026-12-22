@@ -20,14 +20,19 @@ const HILLS = [
   },
 ];
 
+type LandscapeProps = {
+  /** Everything already in its place: no sunrise, no hills settling in. */
+  isSettled?: boolean;
+};
+
 /**
  * The home page scene: morning sky, a low sun, forest edges fading into haze and a meadow in
  * front. Sky and hills are plain SVG in the page's HTML, so they show at once; the meadow
  * grows in on a canvas. Scrolling separates the layers a little (CSS only).
  */
-const Landscape = () => (
+const Landscape = ({ isSettled = false }: LandscapeProps) => (
   <Scene aria-hidden='true'>
-    <Sun />
+    <Sun $isSettled={isSettled} />
     <Hills
       viewBox={`0 0 ${LANDSCAPE_WIDTH} ${LANDSCAPE_HEIGHT}`}
       preserveAspectRatio='xMidYMax slice'
@@ -43,7 +48,7 @@ const Landscape = () => (
         ))}
       </defs>
       {HILLS.map(({ path }, index) => (
-        <Hill key={index} $depth={index} d={path} fill={`url(#hill-${index})`} />
+        <Hill key={index} $depth={index} $isSettled={isSettled} d={path} fill={`url(#hill-${index})`} />
       ))}
     </Hills>
     <Mist />
@@ -100,7 +105,7 @@ const Scene = styled.div`
   );
 `;
 
-const Sun = styled.div`
+const Sun = styled.div<{ $isSettled: boolean }>`
   position: absolute;
   top: 36%;
   left: 64%;
@@ -113,7 +118,8 @@ const Sun = styled.div`
     content: '';
     position: absolute;
     border-radius: 50%;
-    animation: ${sunrise} 2600ms ${motion.easing.out} backwards;
+    animation: ${({ $isSettled }) =>
+      $isSettled ? 'none' : css`${sunrise} 2600ms ${motion.easing.out} backwards`};
   }
 
   /* Glow */
@@ -153,8 +159,9 @@ const Hills = styled.svg`
   `}
 `;
 
-const Hill = styled.path<{ $depth: number }>`
-  animation: ${settle} 1800ms ${motion.easing.out} backwards;
+const Hill = styled.path<{ $depth: number; $isSettled: boolean }>`
+  animation: ${({ $isSettled }) =>
+    $isSettled ? 'none' : css`${settle} 1800ms ${motion.easing.out} backwards`};
   animation-delay: ${({ $depth }) => $depth * 120}ms;
 `;
 

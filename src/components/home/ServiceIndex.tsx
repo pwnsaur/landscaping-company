@@ -1,9 +1,9 @@
 'use client';
 
-import Image from 'next/image';
 import { useState } from 'react';
 import styled from 'styled-components';
 
+import Photo from '@/components/page/Photo';
 import {
   color,
   icon,
@@ -15,7 +15,6 @@ import {
   transition,
 } from '@/design-system';
 import { Link } from '@/i18n/navigation';
-import { IMAGE_PRESETS } from '@/lib/imagePresets';
 
 export type ServiceIndexItem = {
   id: string;
@@ -34,13 +33,11 @@ const ServiceIndex = ({ services }: { services: ServiceIndexItem[] }) => {
       <Photos ratio='4 / 5' aria-hidden='true'>
         {services.map(({ id, imageSrc }) =>
           imageSrc ? (
-            <Photo
+            <Picture
               key={id}
               src={imageSrc}
               alt=''
-              fill
-              sizes={IMAGE_PRESETS.serviceIndex.sizes}
-              quality={IMAGE_PRESETS.serviceIndex.quality}
+              preset='serviceIndex'
               $active={id === activeId}
             />
           ) : null
@@ -89,7 +86,7 @@ const Photos = styled(MediaFrame)`
   `}
 `;
 
-const Photo = styled(Image)<{ $active: boolean }>`
+const Picture = styled(Photo)<{ $active: boolean }>`
   opacity: ${({ $active }) => ($active ? 1 : 0)};
   scale: ${({ $active }) => ($active ? 1 : 1.04)};
   ${transition(['opacity', 'scale'], 'slower', 'out')}

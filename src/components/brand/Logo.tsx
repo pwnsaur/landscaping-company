@@ -1,8 +1,6 @@
 import styled from 'styled-components';
 
-import { color, font, fontWeight } from '@/design-system';
-
-import { LEAF_PATH } from './leaf';
+import { color, font, fontWeight, LEAF_PATH } from '@/design-system';
 
 type LogoProps = {
   /** `md` for the header and menu, `lg` for the footer. */

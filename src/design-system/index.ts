@@ -29,10 +29,17 @@ export {
   icon,
   frosted,
   throughWindow,
+  unveil,
+  arrive,
+  drawnLine,
+  drawnLineShown,
+  leaf,
+  unfoldInView,
+  unfoldNow,
   visuallyHidden,
   clipToContainer,
 } from './mixins';
-export { iconPaths } from './icons';
+export { iconPaths, LEAF_PATH } from './icons';
 export type { IconName } from './icons';
 export { default as GlobalStyles } from './GlobalStyles';
 
@@ -50,7 +57,9 @@ export { Surface, MediaFrame, Rule, Divider } from './components/Surface';
 export type { MediaFrameProps } from './components/Surface';
 export {
   Field,
+  FieldControl,
   FieldLabel,
+  FieldLeaf,
   FieldInput,
   FieldTextarea,
   FieldMeta,

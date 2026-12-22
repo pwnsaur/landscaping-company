@@ -19,6 +19,9 @@ const NotFound = () => {
               {t('lead')}
             </Text>
             <ButtonLink href='/'>{t('home')}</ButtonLink>
+            <Text variant='small' tone='primary' align='center'>
+              {t('hint')}
+            </Text>
           </Stack>
         </Container>
       </Horizon>

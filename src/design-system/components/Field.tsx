@@ -1,7 +1,7 @@
 import styled, { css } from 'styled-components';
 
 import { media } from '../media';
-import { text, transition } from '../mixins';
+import { leaf, text, transition, unfoldNow } from '../mixins';
 import { color, space } from '../vars';
 
 /** Wraps label + control + hint/error. */
@@ -20,7 +20,7 @@ export const FieldLabel = styled.label`
 const controlStyles = css`
   ${text.prose}
   width: 100%;
-  padding: ${space[2]} 0 ${space[3]};
+  padding: ${space[2]} ${space[7]} ${space[3]} 0;
   border: none;
   border-bottom: 1px solid ${color.border.control};
   border-radius: 0;
@@ -69,6 +69,24 @@ export const FieldTextarea = styled.textarea`
   max-height: 24rem;
   resize: vertical;
   field-sizing: content;
+`;
+
+/** Holds a control, so a `FieldLeaf` can stand on its line. */
+export const FieldControl = styled.div`
+  position: relative;
+  display: grid;
+`;
+
+/** Unfolds at the end of the line once the field is filled in well. Only a kind word: errors are told in text. */
+export const FieldLeaf = styled.span.attrs({ 'aria-hidden': true })`
+  ${leaf}
+  ${unfoldNow}
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 1.15rem;
+  height: 1.15rem;
+  pointer-events: none;
 `;
 
 /** Row under a control: error on the left, counter/hint on the right. */

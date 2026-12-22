@@ -2,14 +2,15 @@
 
 import { useTranslations } from 'next-intl';
 import { useCallback, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import styled, { css } from 'styled-components';
 
-import { LEAF_PATH } from '@/components/brand/leaf';
 import Garden from '@/components/garden/Garden';
 import Band from '@/components/page/Band';
 import {
   color,
   Container,
+  LEAF_PATH,
   media,
   Reveal,
   space,
@@ -38,10 +39,18 @@ const Process = () => {
   const trackRef = useRef<HTMLDivElement>(null);
   const stepsRef = useRef<HTMLOListElement>(null);
   const [active, setActive] = useState(0);
+  const isFollowing = useRef(false);
 
   const followStory = useCallback((story: number) => {
     stepsRef.current?.style.setProperty('--story', String(story));
-    setActive(Math.min(STEPS.length - 1, Math.floor(story)));
+    const follow = () => setActive(Math.min(STEPS.length - 1, Math.floor(story)));
+    if (isFollowing.current) {
+      follow();
+    } else {
+      // Arriving in the middle (Back button): open the right step in the same frame as the garden.
+      isFollowing.current = true;
+      flushSync(follow);
+    }
   }, []);
 
   return (

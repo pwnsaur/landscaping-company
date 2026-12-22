@@ -1,14 +1,16 @@
 import type { Document } from '@contentful/rich-text-types';
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import styled from 'styled-components';
 
+import Arrival from '@/components/page/Arrival';
 import ClosingCta from '@/components/page/ClosingCta';
 import LinkList from '@/components/page/LinkList';
+import Photo from '@/components/page/Photo';
 import PhotoMorph from '@/components/page/PhotoMorph';
 import Prose from '@/components/page/Prose';
+import Words from '@/components/page/Words';
 import ProjectMosaic from '@/components/projects/ProjectMosaic';
 import JsonLd from '@/components/seo/JsonLd';
 import {
@@ -28,7 +30,6 @@ import {
 } from '@/design-system';
 import { localizedPath } from '@/i18n/routing';
 import { getProjects, getServiceBySlug, getServices } from '@/lib/contentfulData';
-import { IMAGE_PRESETS } from '@/lib/imagePresets';
 import { getProjectsForService } from '@/lib/projects';
 import { getSchemaCopy } from '@/lib/schemaCopy';
 import { contentfulOgImage, pageMetadata } from '@/lib/site';
@@ -131,26 +132,25 @@ const ServicePage = async ({ params }: Props) => {
                 {common('allServices')}
               </TextLink>
               <Stack gap={6} align='start'>
-                <Text variant='headline'>{title}</Text>
+                <Text variant='headline'>
+                  <Words effect='arrive'>{title}</Words>
+                </Text>
                 {excerpt && (
-                  <Lead variant='lead' measure>
-                    {excerpt}
-                  </Lead>
+                  <Arrival turn={3}>
+                    <Lead variant='lead' measure>
+                      {excerpt}
+                    </Lead>
+                  </Arrival>
                 )}
-                <ButtonLink href='/contacts'>{common('contactUs')}</ButtonLink>
+                <Arrival turn={4}>
+                  <ButtonLink href='/contacts'>{common('contactUs')}</ButtonLink>
+                </Arrival>
               </Stack>
             </Intro>
             {coverImageData && (
               <PhotoMorph name={`service-${slug}`}>
                 <Portrait ratio='4 / 5'>
-                  <Image
-                    src={coverImageData.src}
-                    alt={title}
-                    fill
-                    preload
-                    quality={IMAGE_PRESETS.portrait.quality}
-                    sizes={IMAGE_PRESETS.portrait.sizes}
-                  />
+                  <Photo src={coverImageData.src} alt={title} preset='portrait' preload />
                 </Portrait>
               </PhotoMorph>
             )}

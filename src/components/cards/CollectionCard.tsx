@@ -1,8 +1,8 @@
 'use client';
 
-import Image from 'next/image';
 import styled, { css } from 'styled-components';
 
+import Photo from '@/components/page/Photo';
 import PhotoMorph from '@/components/page/PhotoMorph';
 import {
   color,
@@ -16,7 +16,6 @@ import {
   transition,
 } from '@/design-system';
 import { Link } from '@/i18n/navigation';
-import { IMAGE_PRESETS } from '@/lib/imagePresets';
 import { warmImage } from '@/utils/imageWarmup';
 
 type CollectionCardImage = {
@@ -27,9 +26,9 @@ type CollectionCardImage = {
 export type CardSize = 'md' | 'lg' | 'xl';
 
 const PRESETS = {
-  md: IMAGE_PRESETS.card,
-  lg: IMAGE_PRESETS.cardLarge,
-  xl: IMAGE_PRESETS.panorama,
+  md: 'card',
+  lg: 'cardLarge',
+  xl: 'panorama',
 } as const;
 
 type CollectionCardProps = {
@@ -63,8 +62,6 @@ const CollectionCard = ({
   title,
   excerpt,
 }: CollectionCardProps) => {
-  const preset = PRESETS[size];
-
   return (
     <Card>
       <StyledLink
@@ -79,10 +76,8 @@ const CollectionCard = ({
               <StyledImage
                 src={image.src}
                 alt={image.alt}
-                fill
-                quality={preset.quality}
+                preset={PRESETS[size]}
                 preload={priority}
-                sizes={preset.sizes}
               />
             </Media>
           </PhotoMorph>
@@ -147,7 +142,7 @@ const MediaPlaceholder = styled.div`
   background: ${color.gradient.placeholder};
 `;
 
-const StyledImage = styled(Image)`
+const StyledImage = styled(Photo)`
   ${throughWindow}
   ${transition('transform', 'slower', 'emphasized')}
 

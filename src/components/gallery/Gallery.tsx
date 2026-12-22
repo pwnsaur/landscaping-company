@@ -1,14 +1,13 @@
 'use client';
 
 import type { Asset } from 'contentful';
-import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { useCallback, useRef, useState } from 'react';
 import styled from 'styled-components';
 
 import { Mosaic, MosaicItem } from '@/components/page/Mosaic';
+import Photo from '@/components/page/Photo';
 import { MediaFrame, media, transition } from '@/design-system';
-import { IMAGE_PRESETS } from '@/lib/imagePresets';
 import { mosaicSpans } from '@/lib/mosaic';
 import { getAssetImageData } from '@/utils/contentfulAsset';
 import { canWarmImages, warmImage } from '@/utils/imageWarmup';
@@ -53,8 +52,8 @@ const Gallery = ({ images, label }: Props) => {
   const spans = mosaicSpans(photos.length);
   const preset = (index: number) => {
     // With an odd number of photos the first one fills the row on smaller screens.
-    if (index === 0 && photos.length % 2 === 1) return IMAGE_PRESETS.cardLarge;
-    return IMAGE_PRESETS[spans[index] === 4 ? 'galleryTile' : 'galleryTileLarge'];
+    if (index === 0 && photos.length % 2 === 1) return 'cardLarge';
+    return spans[index] === 4 ? 'galleryTile' : 'galleryTileLarge';
   };
 
   const warm = (index: number) => {
@@ -91,9 +90,7 @@ const Gallery = ({ images, label }: Props) => {
               <ThumbnailImage
                 src={photo.src}
                 alt={photo.alt}
-                fill
-                quality={preset(index).quality}
-                sizes={preset(index).sizes}
+                preset={preset(index)}
               />
             </Thumbnail>
           </MosaicItem>
@@ -113,7 +110,7 @@ const Gallery = ({ images, label }: Props) => {
 
 export default Gallery;
 
-const ThumbnailImage = styled(Image)`
+const ThumbnailImage = styled(Photo)`
   ${transition('transform', 'slower', 'emphasized')}
 `;
 

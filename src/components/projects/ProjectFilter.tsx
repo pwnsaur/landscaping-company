@@ -1,7 +1,8 @@
 'use client';
 
+import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import styled, { css } from 'styled-components';
 
@@ -19,6 +20,27 @@ import type { CategoryOption } from '@/lib/projects';
 
 const PARAM = 'kategorija';
 
+const subscribeToNothing = () => () => {};
+const isInBrowser = typeof window !== 'undefined';
+
+/**
+ * The category in the address. The page is static, so its HTML has none and the first render in
+ * the browser must match that. When the visitor comes from another page (or goes back) there is
+ * no such HTML, and the right cards show from the first frame.
+ */
+const useAddressCategory = () => {
+  const isHydrating = useSyncExternalStore(subscribeToNothing, () => false, () => true);
+  // On the server this hook would turn the static page into an empty one that waits for scripts.
+  // eslint-disable-next-line react-hooks/rules-of-hooks -- never changes within one environment
+  const params = isInBrowser ? useSearchParams() : null;
+  return { isHydrating, category: isHydrating ? null : (params?.get(PARAM) ?? null) };
+};
+
+/** For the first moments of a shared link: sets the category before React runs, so no other cards flash by. */
+const earlyFilter = (slugs: string[]) =>
+  `(function(scope){var c=new URLSearchParams(location.search).get('${PARAM}');` +
+  `if(${JSON.stringify(slugs)}.includes(c))scope.dataset.filtered=c})(document.currentScript.parentNode)`;
+
 type ProjectFilterProps = {
   categories: CategoryOption[];
   total: number;
@@ -33,17 +55,18 @@ type ProjectFilterProps = {
  */
 const ProjectFilter = ({ categories, total, children }: ProjectFilterProps) => {
   const t = useTranslations('projects');
-  const [active, setActive] = useState<string | null>(null);
+  const { isHydrating, category: requested } = useAddressCategory();
+  const fromAddress = categories.some(({ slug }) => slug === requested) ? requested : null;
+  const [active, setActive] = useState(fromAddress);
+  const [address, setAddress] = useState(fromAddress);
   const scopeRef = useRef<HTMLDivElement>(null);
   const optionsRef = useRef<HTMLDivElement>(null);
 
-  // Read a shared filter from the URL once on load (the page itself is static).
-  useEffect(() => {
-    const initial = new URLSearchParams(window.location.search).get(PARAM);
-    if (initial && categories.some((category) => category.slug === initial)) {
-      setActive(initial);
-    }
-  }, [categories]);
+  // The address changed (a link to a category, Back, "Projects" in the menu): follow it.
+  if (address !== fromAddress) {
+    setAddress(fromAddress);
+    setActive(fromAddress);
+  }
 
   // On phones the options are one swipeable row: keep the chosen one in sight, without moving the page.
   useEffect(() => {
@@ -101,7 +124,15 @@ const ProjectFilter = ({ categories, total, children }: ProjectFilterProps) => {
         ))}
       </Options>
       <Status role='status'>{t('shown', { count: shown })}</Status>
-      <Scope ref={scopeRef} $active={active} data-filtered={active ?? undefined}>
+      <Scope
+        ref={scopeRef}
+        $slugs={categories.map(({ slug }) => slug)}
+        data-filtered={active ?? undefined}
+        suppressHydrationWarning
+      >
+        {isHydrating && (
+          <script dangerouslySetInnerHTML={{ __html: earlyFilter(categories.map(({ slug }) => slug)) }} />
+        )}
         {children}
       </Scope>
     </Stack>
@@ -132,17 +163,18 @@ const Status = styled.p`
   ${visuallyHidden}
 `;
 
-const Scope = styled.div<{ $active: string | null }>`
+const Scope = styled.div<{ $slugs: string[] }>`
   &[data-gliding] [data-category] {
     view-transition-name: match-element;
     view-transition-class: glide;
   }
 
-  ${({ $active }) =>
-    $active &&
-    css`
-      [data-category]:not([data-category='${$active}']) {
-        display: none;
-      }
-    `}
+  ${({ $slugs }) =>
+    $slugs.map(
+      (slug) => css`
+        &[data-filtered='${slug}'] [data-category]:not([data-category='${slug}']) {
+          display: none;
+        }
+      `
+    )}
 `;

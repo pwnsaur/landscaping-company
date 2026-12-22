@@ -2,8 +2,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 import styled, { keyframes } from 'styled-components';
 
-import { LEAF_PATH } from '@/components/brand/leaf';
-import { Button, color, media, motion, space, Stack, Text } from '@/design-system';
+import { Button, color, LEAF_PATH, media, motion, space, Stack, Text } from '@/design-system';
 
 /** Takes the form's place once the message is on its way. */
 const FormSent = ({ onSendAnother }: { onSendAnother: () => void }) => {

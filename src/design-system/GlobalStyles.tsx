@@ -1,9 +1,9 @@
-import { createGlobalStyle } from 'styled-components';
+import { css } from 'styled-components';
 
 import { clipToContainer, text } from './mixins';
 import { color, cssVariables, layout, motion, radius } from './vars';
 
-const GlobalStyles = createGlobalStyle`
+const styles = css`
   :root {
     ${cssVariables}
     color-scheme: light;
@@ -19,7 +19,7 @@ const GlobalStyles = createGlobalStyle`
   }
 
   html {
-    scroll-behavior: smooth;
+    /* No smooth scrolling here: it would animate the way back to an old scroll position (see scrollToTop). */
     /* Anchor targets (and the skip link) land below the sticky nav. */
     scroll-padding-top: ${layout.navHeight};
     background: ${color.bg.canvas};
@@ -144,6 +144,13 @@ const GlobalStyles = createGlobalStyle`
     }
   }
 
+  /* A page put back by the Back button simply stands there (utils/pageReturn). */
+  :root[data-restoring] *,
+  :root[data-restoring] *::before,
+  :root[data-restoring] *::after {
+    transition: none !important;
+  }
+
   /* Hidden per Google's guidance; the contact form shows the required notice. */
   .grecaptcha-badge {
     visibility: hidden;
@@ -159,9 +166,22 @@ const GlobalStyles = createGlobalStyle`
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
     }
   }
 `;
+
+/** Plain CSS: no nesting and no functions of props, since styled-components doesn't process it. */
+export const globalCss = [styles].flat(3).join('');
+
+/**
+ * React moves a style with `href` and `precedence` to the head and keeps it there. With
+ * `createGlobalStyle` it would be gone for a moment whenever the language changes (the root
+ * layout is replaced): no colours, and every colour transition starting from nothing.
+ */
+const GlobalStyles = () => (
+  <style href='brasika' precedence='base'>
+    {globalCss}
+  </style>
+);
 
 export default GlobalStyles;

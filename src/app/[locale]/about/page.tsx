@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import { getLocale, getTranslations } from 'next-intl/server';
 import styled from 'styled-components';
 
@@ -7,6 +6,9 @@ import Meadow from '@/components/meadow/Meadow';
 import Band from '@/components/page/Band';
 import ClosingCta from '@/components/page/ClosingCta';
 import PageIntro from '@/components/page/PageIntro';
+import Photo from '@/components/page/Photo';
+import Words from '@/components/page/Words';
+import Seasons from '@/components/seasons/Seasons';
 import {
   color,
   Container,
@@ -21,7 +23,6 @@ import {
   z,
 } from '@/design-system';
 import { getSiteSettings } from '@/lib/contentfulData';
-import { IMAGE_PRESETS } from '@/lib/imagePresets';
 import { pageMetadata } from '@/lib/site';
 
 export const generateMetadata = async (): Promise<Metadata> => {
@@ -65,37 +66,32 @@ const AboutPage = async () => {
 
       <Scene>
         {aboutImage && (
-          <Photo>
-            <Image
-              src={aboutImage.src}
-              alt={t('imageAlt')}
-              fill
-              preload
-              quality={IMAGE_PRESETS.cover.quality}
-              sizes={IMAGE_PRESETS.cover.sizes}
-            />
+          <PhotoScene>
+            <Photo src={aboutImage.src} alt={t('imageAlt')} preset='cover' preload />
             <Plants scene='photo' />
-          </Photo>
+          </PhotoScene>
         )}
         <Band crestTop={!aboutImage}>
           <Container>
             <Split gap={16}>
               {PILLARS.map((pillar) => (
-                <Reveal key={pillar.label}>
-                  <Stack gap={5}>
-                    <Text variant='eyebrow' as='h2'>
-                      {t(pillar.label)}
-                    </Text>
-                    <Text variant='heading' as='p'>
-                      {t(pillar.text)}
-                    </Text>
-                  </Stack>
-                </Reveal>
+                <Stack key={pillar.label} gap={5}>
+                  <Text variant='eyebrow' as='h2'>
+                    {t(pillar.label)}
+                  </Text>
+                  <Text variant='heading' as='p'>
+                    <Words effect='light'>{t(pillar.text)}</Words>
+                  </Text>
+                </Stack>
               ))}
             </Split>
           </Container>
         </Band>
       </Scene>
+
+      <Container as='section'>
+        <Seasons />
+      </Container>
 
       <Container as='section'>
         <Split ratio={[0.8, 1.2]}>
@@ -136,7 +132,7 @@ const Scene = styled.section`
   width: 100%;
 `;
 
-const Photo = styled.div`
+const PhotoScene = styled.div`
   position: relative;
   height: min(54vw, 78svh);
   background: ${color.bg.sunken};

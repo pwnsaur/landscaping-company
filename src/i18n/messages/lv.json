@@ -137,6 +137,25 @@
     "ctaTitle": "Iepazīsimies klātienē",
     "ctaText": "Atbrauksim, izstaigāsim teritoriju kopā ar jums un uzklausīsim, ko vēlaties."
   },
+  "seasons": {
+    "title": "Gads jūsu dārzā",
+    "spring": {
+      "name": "Pavasaris",
+      "text": "Stādām, sējam un sakārtojam dārzu pēc ziemas."
+    },
+    "summer": {
+      "name": "Vasara",
+      "text": "Klājam celiņus un terases, laistām un pļaujam."
+    },
+    "autumn": {
+      "name": "Rudens",
+      "text": "Stādām kokus un krūmus un sagatavojam dārzu ziemai."
+    },
+    "winter": {
+      "name": "Ziema",
+      "text": "Veidojam koku vainagus un plānojam nākamo sezonu."
+    }
+  },
   "contacts": {
     "metaTitle": "Kontakti",
     "metaDescription": "Sazinieties ar Brasika ainavu komandu. Pastāstiet par savu dārzu vai teritoriju, un ieteiksim, ar ko sākt.",
@@ -202,7 +221,8 @@
     "eyebrow": "Kļūda 404",
     "title": "Šeit vēl nekas neaug",
     "lead": "Iespējams, saite ir novecojusi vai lapa ir pārvietota.",
-    "home": "Uz sākumu"
+    "home": "Uz sākumu",
+    "hint": "Pieskarieties pļavai, un kaut kas izaugs."
   },
   "error": {
     "title": "Lapu neizdevās ielādēt.",
