@@ -1,8 +1,9 @@
 'use client';
 
 import Image from 'next/image';
-import styled from 'styled-components';
+import styled, { css } from 'styled-components';
 
+import PhotoMorph from '@/components/page/PhotoMorph';
 import {
   color,
   lineClamp,
@@ -27,18 +28,21 @@ export type CardSize = 'md' | 'lg' | 'xl';
 const PRESETS = {
   md: IMAGE_PRESETS.card,
   lg: IMAGE_PRESETS.cardLarge,
-  xl: IMAGE_PRESETS.cover,
+  xl: IMAGE_PRESETS.panorama,
 } as const;
 
 type CollectionCardProps = {
   href: string;
   image?: CollectionCardImage;
+  /** Name shared with the cover of the page behind the card, so the photo grows into it. */
+  morphName: string;
   priority?: boolean;
-  /** `md` in a card grid, `lg` half the page wide, `xl` the full width with a panoramic photo. */
+  /** `md` a third of the page wide, `lg` about half, `xl` the full width with a panoramic photo. */
   size?: CardSize;
   meta: string;
   title: string;
-  excerpt: string;
+  /** Leave out for a quieter card: title first, `meta` small below it. */
+  excerpt?: string;
 };
 
 const warmCover = (src?: string) => {
@@ -47,9 +51,11 @@ const warmCover = (src?: string) => {
   }
 };
 
+/** Photo, title and a line about it; the whole card is one link. In a `Mosaic` the photo takes the shape of its place. */
 const CollectionCard = ({
   href,
   image,
+  morphName,
   priority = false,
   size = 'md',
   meta,
@@ -67,28 +73,41 @@ const CollectionCard = ({
         onTouchStart={() => warmCover(image?.src)}
       >
         {image ? (
-          <Media ratio={size === 'xl' ? '21 / 9' : '4 / 3'}>
-            <StyledImage
-              src={image.src}
-              alt={image.alt}
-              fill
-              quality={preset.quality}
-              preload={priority}
-              sizes={preset.sizes}
-            />
-          </Media>
+          <PhotoMorph name={morphName}>
+            <Media $isPanorama={size === 'xl'}>
+              <StyledImage
+                src={image.src}
+                alt={image.alt}
+                fill
+                quality={preset.quality}
+                preload={priority}
+                sizes={preset.sizes}
+              />
+            </Media>
+          </PhotoMorph>
         ) : (
           <MediaPlaceholder aria-hidden='true' />
         )}
-        <Description>
-          <Text variant='eyebrow'>{meta}</Text>
-          <Title variant={size === 'xl' ? 'heading' : 'subheading'} as='h2'>
-            {title}
-          </Title>
-          <Excerpt variant='body' tone='muted'>
-            {excerpt}
-          </Excerpt>
-        </Description>
+        {excerpt ? (
+          <Description>
+            <Text variant='eyebrow'>{meta}</Text>
+            <Title variant={size === 'xl' ? 'heading' : 'subheading'} as='h2'>
+              {title}
+            </Title>
+            <Excerpt variant='body' tone='muted'>
+              {excerpt}
+            </Excerpt>
+          </Description>
+        ) : (
+          <Description>
+            <Title variant='subheading' as='h2'>
+              {title}
+            </Title>
+            <Text variant='small' tone='subtle'>
+              {meta}
+            </Text>
+          </Description>
+        )}
       </StyledLink>
     </Card>
   );
@@ -109,14 +128,20 @@ const StyledLink = styled(Link)`
 `;
 
 /** Panoramas become ordinary photos on phones. */
-const Media = styled(MediaFrame)`
-  ${media.down('md')`
-    aspect-ratio: 4 / 3;
-  `}
+const Media = styled(MediaFrame)<{ $isPanorama: boolean }>`
+  aspect-ratio: var(--mosaic-ratio, 4 / 3);
+
+  ${({ $isPanorama }) =>
+    $isPanorama &&
+    css`
+      ${media.up('md')`
+        aspect-ratio: 21 / 9;
+      `}
+    `}
 `;
 
 const MediaPlaceholder = styled.div`
-  aspect-ratio: 4 / 3;
+  aspect-ratio: var(--mosaic-ratio, 4 / 3);
   border-radius: ${radius.lg};
   background: ${color.gradient.placeholder};
 `;

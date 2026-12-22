@@ -41,8 +41,10 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 | `src/lib/translation/` | Translation of Contentful content for `en`/`ru`: which fields (`units.ts`), stored translations then DeepL (`deepl.ts`), applying them (`localizeContent.ts`). |
 | `src/components/brand/` | `Logo` wordmark and the leaf path. Favicon source: `src/app/icon.svg` (`npm run icons` rebuilds the PNG/ICO). |
 | `src/components/meadow/` | Canvas meadow (home hero, footer). Scenes in `scenes.ts`; colours from `tokens.color.scene`. |
-| `src/components/home/` | Home page sections: hero landscape, process, services list. |
-| `src/components/page/` | Page templates: `PageIntro`, `ListingPageTemplate`, `DetailPageTemplate`, `ClosingCta`. |
+| `src/components/landscape/` | Drawn landscapes: `Landscape` (morning, home hero), `Horizon` (evening, closes every page), forest edges (`treeline.ts`). |
+| `src/components/home/` | Home page sections: hero, process, services list. |
+| `src/components/services/`, `projects/`, `contacts/` | What those pages are made of: `ServiceChapters`, `ProjectMosaic`, `ProjectFilter`, `ProjectCover`, `ContactsContent`. |
+| `src/components/page/` | Shared page parts: `PageIntro`, `Prose`, `Band` (dark section), `Mosaic`, `PhotoMorph`, `FactList`, `LinkList`, `EmptyState`, `ClosingCta`. |
 | `src/components/` | Feature components (navigation, cards, contact form, gallery, lightbox). |
 | `src/lib/contentfulData.ts` | CMS queries (wrapped in React `cache`). Content model: README "Content model". |
 | `src/lib/projects.ts`, `src/lib/siteSettings.ts` | Pure helpers for categories, related content and contact details. |
@@ -83,7 +85,9 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 - Language: everything a site visitor sees comes from the message catalogues or Contentful (Latvian source); everything for developers (code, comments, logs, the `/design-system` page, Contentful field names and help text) is English. Contentful content is entered in Latvian only.
 - Fixed overlays (dialogs, drawers, toasts) must render through `Portal` from `@/design-system`. `Reveal` animates `transform`, which makes any ancestor a containing block for `position: fixed`.
 - `styled(Text)` and `as` work normally (Text is a styled component). When wrapping a plain React component with `styled()`, use `forwardedAs` instead of `as`.
-- In server components, styled-components puts `<style>` tags beside the elements: `:first-child`/`:nth-child` match the wrong thing. Use a `$prop`.
+- In server components, styled-components puts `<style>` tags beside the elements: `:first-child`/`:nth-child` match the wrong thing (use a `$prop`), and React's `<ViewTransition>` would name the tag instead of the element (use `PhotoMorph`). Styles of an extended primitive (`styled(Text)`) land in `:where()`, so element rules in `GlobalStyles` must stay in `:where()` too.
+- `ClosingCta`/`Horizon` must be the last child of `Page`: it cancels the page's bottom padding to meet the footer.
+- `PhotoMorph` names (`project-<slug>`, `service-<slug>`) may appear once per page.
 - Design-system primitives take plain props (`gap`, `variant`, `size`) and filter them from the DOM (`components/styleProps.ts`). Your own styled components use `$transient` props.
 - next/font exposes `--font-nunito` / `--font-source-serif`; tokens reference them. Don't name tokens `--font-*` after those. Before changing a font, look at Ā Ē Ī Ū Ģ Ķ and Cyrillic at a large size (`/design-system`, Typography): several Google serifs draw Latvian macrons wrong.
 - TypeScript 7 is installed side by side with the TS 6 API (`typescript` → `@typescript/typescript6`) because typescript-eslint needs it.

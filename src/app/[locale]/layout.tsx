@@ -13,9 +13,12 @@ import JsonLd from '@/components/seo/JsonLd';
 import { SiteSettingsProvider } from '@/components/SiteSettingsProvider';
 import { LOCALE_TAGS, routing } from '@/i18n/routing';
 import { getProjects, getServices, getSiteSettings } from '@/lib/contentfulData';
+import type { ImagePreset } from '@/lib/imagePresets';
+import { mosaicSpans } from '@/lib/mosaic';
 import { getSchemaCopy } from '@/lib/schemaCopy';
 import { defaultOgImage, getSiteUrl, isLaunched, SITE_NAME } from '@/lib/site';
 import { businessSchema } from '@/lib/structuredData';
+import type { TypeProject, TypeService } from '@/types/contentfulTypes';
 import { getAssetImageData } from '@/utils/contentfulAsset';
 import type { WarmImage } from '@/utils/imageWarmup';
 
@@ -39,8 +42,9 @@ const sourceSerif = Source_Serif_4({
   variable: '--font-source-serif',
 });
 
-// Listing pages show 3 cards per row; warm the first two rows.
-const WARM_CARD_COUNT = 6;
+/** What the first screens of the listing pages show: two rows of projects, two services. */
+const WARM_PROJECTS = 5;
+const WARM_SERVICES = 2;
 
 const getWarmImages = async (): Promise<WarmImage[]> => {
   const [projects, services, settings] = await Promise.all([
@@ -48,14 +52,18 @@ const getWarmImages = async (): Promise<WarmImage[]> => {
     getServices(),
     getSiteSettings(),
   ]);
-  const cardImages = [...projects.slice(0, WARM_CARD_COUNT), ...services.slice(0, WARM_CARD_COUNT)]
-    .map((entry) => getAssetImageData(entry.fields.coverImage)?.src)
-    .filter((src): src is string => Boolean(src))
-    .map((src): WarmImage => ({ src, preset: 'card' }));
+  const spans = mosaicSpans(projects.length);
+  const warm = (entry: TypeProject | TypeService, preset: ImagePreset): WarmImage[] => {
+    const image = getAssetImageData(entry.fields.coverImage);
+    return image ? [{ src: image.src, preset }] : [];
+  };
 
   return [
-    ...cardImages,
-    ...(settings.aboutImage ? [{ src: settings.aboutImage.src, preset: 'aboutHero' } as const] : []),
+    ...projects
+      .slice(0, WARM_PROJECTS)
+      .flatMap((project, index) => warm(project, spans[index] === 4 ? 'card' : 'cardLarge')),
+    ...services.slice(0, WARM_SERVICES).flatMap((service) => warm(service, 'cardLarge')),
+    ...(settings.aboutImage ? [{ src: settings.aboutImage.src, preset: 'cover' } as const] : []),
   ];
 };
 

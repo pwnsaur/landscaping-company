@@ -61,6 +61,11 @@ export const palette = {
     ochre: '#c98f4a',
     terracotta: '#c4785a',
     lupin: '#9d9fb9',
+    duskSky: '#efcfb4',
+    duskSun: '#f3b68c',
+    duskHillFar: '#cfc8bb',
+    duskHillMid: '#a3ae9c',
+    duskHillNear: '#64846b',
   },
   red: {
     600: '#b3412e',
@@ -117,8 +122,8 @@ const textStyles = {
   },
   headline: {
     family: 'display',
-    size: fluid(2.2, 3.9),
-    lineHeight: '1.06',
+    size: fluid(2.4, 4.75),
+    lineHeight: '1.04',
     weight: 'regular',
     tracking: '-0.02em',
     measure: '18ch',
@@ -239,6 +244,8 @@ export const tokens = {
       default: alpha(palette.pine[500], 0.24),
       /** Hovered controls, underlines. */
       strong: alpha(palette.pine[500], 0.42),
+      /** Line under a form field; dark enough to find the field (3:1). */
+      control: alpha(palette.ink[700], 0.58),
     },
     action: {
       /** Primary button fill. */
@@ -259,15 +266,12 @@ export const tokens = {
     },
     focus: {
       ring: palette.pine[500],
-      /** Soft glow around a focused form field. */
-      halo: alpha(palette.pine[500], 0.16),
     },
     feedback: {
       error: palette.red[600],
       errorText: palette.red[700],
       errorSurface: alpha(palette.red[600], 0.07),
       errorBorder: alpha(palette.red[600], 0.32),
-      errorHalo: alpha(palette.red[600], 0.16),
       success: palette.pine[500],
     },
     overlay: {
@@ -277,7 +281,8 @@ export const tokens = {
       stage: palette.pine[950],
     },
     /**
-     * The drawn landscape: the home hero and the meadow above the footer. Plain hex values
+     * The drawn landscape: the home hero in the morning, the end of every page at dusk and
+     * the meadow above the footer. Plain hex values
      * only, because the canvas reads them straight from `tokens` (a canvas can't use CSS
      * variables). `ground` and `footer` must match the section the plants grow out of.
      */
@@ -300,6 +305,11 @@ export const tokens = {
       heart: palette.meadow.ochre,
       poppy: palette.meadow.terracotta,
       lupin: palette.meadow.lupin,
+      duskSky: palette.meadow.duskSky,
+      duskSun: palette.meadow.duskSun,
+      duskHillFar: palette.meadow.duskHillFar,
+      duskHillMid: palette.meadow.duskHillMid,
+      duskHillNear: palette.meadow.duskHillNear,
     },
     gradient: {
       /** Dark brand band (footer). Vertical, so its top edge is one colour for the meadow above. */
@@ -364,6 +374,8 @@ export const tokens = {
     heroMeadow: 'clamp(8rem, 22svh, 15rem)',
     /** The same on phones, where the meadow stands under the text instead of beside it. */
     heroMeadowPhone: '17rem',
+    /** Below the closing text of a page: room for the evening hills and the footer's meadow. */
+    horizon: 'clamp(15rem, 27vw, 36rem)',
     navHeight: '4.5rem',
     containerNarrow: '42rem',
     containerContent: '62rem',
@@ -395,6 +407,8 @@ export const tokens = {
       fast: '150ms',
       base: '200ms',
       slow: '300ms',
+      /** A photo travelling to its place on the next page. */
+      morph: '480ms',
       /** Image zooms and other large, gentle movements. */
       slower: '700ms',
     },
@@ -442,6 +456,7 @@ export const themes = {
       subtle: alpha(palette.white, 0.18),
       default: alpha(palette.white, 0.34),
       strong: alpha(palette.white, 0.62),
+      control: alpha(palette.white, 0.6),
     },
     action: {
       primary: palette.sand[50],
@@ -455,7 +470,6 @@ export const themes = {
     },
     focus: {
       ring: palette.sand[50],
-      halo: alpha(palette.white, 0.24),
     },
   },
 } as const satisfies Record<string, DeepPartial<typeof tokens.color>>;

@@ -6,8 +6,10 @@ import { useTranslations } from 'next-intl';
 import { useCallback, useRef, useState } from 'react';
 import styled from 'styled-components';
 
-import { Grid, MediaFrame, media, transition } from '@/design-system';
+import { Mosaic, MosaicItem } from '@/components/page/Mosaic';
+import { MediaFrame, media, transition } from '@/design-system';
 import { IMAGE_PRESETS } from '@/lib/imagePresets';
+import { mosaicSpans } from '@/lib/mosaic';
 import { getAssetImageData } from '@/utils/contentfulAsset';
 import { canWarmImages, warmImage } from '@/utils/imageWarmup';
 
@@ -20,7 +22,7 @@ type Props = {
 };
 
 /**
- * Photo grid that opens the full-screen viewer. Hovering, focusing or pressing a
+ * Photo mosaic that opens the full-screen viewer. Hovering, focusing or pressing a
  * thumbnail downloads its full-size photo, so the viewer usually opens already sharp.
  */
 const Gallery = ({ images, label }: Props) => {
@@ -48,6 +50,13 @@ const Gallery = ({ images, label }: Props) => {
     };
   });
 
+  const spans = mosaicSpans(photos.length);
+  const preset = (index: number) => {
+    // With an odd number of photos the first one fills the row on smaller screens.
+    if (index === 0 && photos.length % 2 === 1) return IMAGE_PRESETS.cardLarge;
+    return IMAGE_PRESETS[spans[index] === 4 ? 'galleryTile' : 'galleryTileLarge'];
+  };
+
   const warm = (index: number) => {
     const photo = photos[index];
     if (photo && canWarmImages()) warmImage({ src: photo.src, preset: 'lightbox', decode: true });
@@ -62,34 +71,34 @@ const Gallery = ({ images, label }: Props) => {
 
   return (
     <>
-      <Grid min='20rem' gap={5}>
+      <Mosaic $dense>
         {photos.map((photo, index) => (
-          <Thumbnail
-            key={photo.id}
-            ref={(node: HTMLButtonElement | null) => {
-              thumbnails.current[index] = node;
-            }}
-            as='button'
-            type='button'
-            aria-label={t('openPhoto', { index: index + 1, total: photos.length })}
-            aria-haspopup='dialog'
-            ratio='3 / 2'
-            radius='md'
-            onPointerEnter={() => warm(index)}
-            onPointerDown={() => warm(index)}
-            onFocus={() => warm(index)}
-            onClick={() => setOpenAt(index)}
-          >
-            <ThumbnailImage
-              src={photo.src}
-              alt={photo.alt}
-              fill
-              quality={IMAGE_PRESETS.gallery.quality}
-              sizes={IMAGE_PRESETS.gallery.sizes}
-            />
-          </Thumbnail>
+          <MosaicItem key={photo.id} index={index} total={photos.length}>
+            <Thumbnail
+              ref={(node: HTMLButtonElement | null) => {
+                thumbnails.current[index] = node;
+              }}
+              as='button'
+              type='button'
+              aria-label={t('openPhoto', { index: index + 1, total: photos.length })}
+              aria-haspopup='dialog'
+              radius='md'
+              onPointerEnter={() => warm(index)}
+              onPointerDown={() => warm(index)}
+              onFocus={() => warm(index)}
+              onClick={() => setOpenAt(index)}
+            >
+              <ThumbnailImage
+                src={photo.src}
+                alt={photo.alt}
+                fill
+                quality={preset(index).quality}
+                sizes={preset(index).sizes}
+              />
+            </Thumbnail>
+          </MosaicItem>
         ))}
-      </Grid>
+      </Mosaic>
       {openAt !== null && (
         <Lightbox
           images={photos}
@@ -110,6 +119,7 @@ const ThumbnailImage = styled(Image)`
 
 const Thumbnail = styled(MediaFrame)`
   display: block;
+  aspect-ratio: var(--mosaic-ratio);
   padding: 0;
   cursor: zoom-in;
 

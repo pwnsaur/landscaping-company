@@ -20,7 +20,16 @@ export {
   fontWeight,
 } from './vars';
 export { media } from './media';
-export { text, theme, hover, transition, lineClamp, icon, visuallyHidden } from './mixins';
+export {
+  text,
+  theme,
+  hover,
+  transition,
+  lineClamp,
+  icon,
+  visuallyHidden,
+  clipToContainer,
+} from './mixins';
 export { iconPaths } from './icons';
 export type { IconName } from './icons';
 export { default as GlobalStyles } from './GlobalStyles';
@@ -29,7 +38,7 @@ export { Text } from './components/Text';
 export type { TextProps, TextTone } from './components/Text';
 export { Button, ButtonLink, TextLink, buttonStyles } from './components/Button';
 export type { ButtonProps, ButtonSize, ButtonVariant, TextLinkProps } from './components/Button';
-export { Chip, ChipCount } from './components/Chip';
+export { FilterOption, FilterCount } from './components/FilterOption';
 export { Icon } from './components/Icon';
 export { IconButton } from './components/IconButton';
 export type { IconButtonProps } from './components/IconButton';

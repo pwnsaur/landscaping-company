@@ -78,14 +78,6 @@ exports[`Layout component matches the snapshot 1`] = `
   gap: var(--space-5);
 }
 
-.c26 {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-10);
-}
-
 .c30 {
   display: flex;
   flex-wrap: wrap;
@@ -162,6 +154,7 @@ exports[`Layout component matches the snapshot 1`] = `
   --color-border-subtle: color-mix(in srgb, #ffffff 18%, transparent);
   --color-border-default: color-mix(in srgb, #ffffff 34%, transparent);
   --color-border-strong: color-mix(in srgb, #ffffff 62%, transparent);
+  --color-border-control: color-mix(in srgb, #ffffff 60%, transparent);
   --color-action-primary: #fcfbf7;
   --color-action-primary-hover: #ffffff;
   --color-action-on-primary: #1d3c27;
@@ -169,7 +162,6 @@ exports[`Layout component matches the snapshot 1`] = `
   --color-action-selected: color-mix(in srgb, #ffffff 14%, transparent);
   --color-accent-default: #e8d6c3;
   --color-focus-ring: #fcfbf7;
-  --color-focus-halo: color-mix(in srgb, #ffffff 24%, transparent);
   color: var(--color-text-primary);
   background: var(--color-gradient-deep);
 }
@@ -179,6 +171,11 @@ exports[`Layout component matches the snapshot 1`] = `
   bottom: calc(100% - 1px);
   left: 0;
   height: clamp(5.5rem,11vw,9rem);
+}
+
+.c26 {
+  display: grid;
+  gap: var(--space-10);
 }
 
 .c31 {
@@ -372,6 +369,19 @@ exports[`Layout component matches the snapshot 1`] = `
 @media (hover:hover) {
   .c7:hover:not(:disabled) {
     background: var(--color-action-ghost-hover);
+  }
+}
+
+@media (width >= 640px) {
+  .c26 {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+@media (width >= 1024px) {
+  .c26 {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    column-gap: var(--space-16);
   }
 }
 

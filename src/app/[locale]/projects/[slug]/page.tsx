@@ -2,16 +2,32 @@ import type { Document } from '@contentful/rich-text-types';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
-import type { ReactNode } from 'react';
+import styled from 'styled-components';
 
 import Gallery from '@/components/gallery/Gallery';
-import DetailPageTemplate from '@/components/page/DetailPageTemplate';
-import type { Fact } from '@/components/page/FactList';
-import RichText from '@/components/page/RichText';
-import ProjectCard from '@/components/ProjectCard';
+import Band from '@/components/page/Band';
+import ClosingCta from '@/components/page/ClosingCta';
+import FactList, { type Fact } from '@/components/page/FactList';
+import PageIntro from '@/components/page/PageIntro';
+import Prose from '@/components/page/Prose';
+import ProjectCover from '@/components/projects/ProjectCover';
+import ProjectMosaic from '@/components/projects/ProjectMosaic';
 import JsonLd from '@/components/seo/JsonLd';
 import TestimonialQuote from '@/components/testimonials/TestimonialQuote';
-import { Grid, Inline, TextLink } from '@/design-system';
+import {
+  Container,
+  Inline,
+  layout,
+  media,
+  Page,
+  Reveal,
+  space,
+  Split,
+  Stack,
+  Text,
+  TextLink,
+  visuallyHidden,
+} from '@/design-system';
 import { localizeCategory } from '@/i18n/categories';
 import { localizedPath } from '@/i18n/routing';
 import { getProjectBySlug, getProjects, getTestimonials } from '@/lib/contentfulData';
@@ -87,7 +103,6 @@ const ProjectPage = async ({ params }: Props) => {
   }
 
   const { content, coverImage, title, images, excerpt, date, category } = project.fields;
-  const contentDocument = content as Document;
   const coverImageData = getAssetImageData(coverImage);
   const projectImages = getResolvedAssets(images);
   const services = getProjectServices(project);
@@ -109,57 +124,21 @@ const ProjectPage = async ({ params }: Props) => {
     });
   }
 
+  if (projectDate) {
+    facts.push({ label: t('completed'), value: <Text>{projectDate}</Text> });
+  }
+
   if (services.length > 0) {
     facts.push({
       label: t('services'),
       value: (
-        <Inline gap={4}>
+        <Stack gap={1} align='start'>
           {services.map((service) => (
             <TextLink key={service.sys.id} href={`/services/${service.fields.slug}`} arrow='none'>
               {service.fields.title}
             </TextLink>
           ))}
-        </Inline>
-      ),
-    });
-  }
-
-  const sections: { title: string; content: ReactNode }[] = [];
-
-  if (projectImages.length > 0) {
-    sections.push({
-      title: t('gallery'),
-      content: <Gallery images={projectImages} label={title} />,
-    });
-  }
-
-  if (testimonial) {
-    sections.push({
-      title: t('testimonial'),
-      content: (
-        <TestimonialQuote
-          size='lg'
-          quote={testimonial.fields.quote}
-          author={testimonial.fields.author}
-          context={testimonial.fields.context}
-        />
-      ),
-    });
-  }
-
-  if (related.projects.length > 0) {
-    sections.push({
-      title: related.sameCategory ? t('similar') : t('other'),
-      content: (
-        <Grid>
-          {related.projects.map((relatedProject) => (
-            <ProjectCard
-              key={relatedProject.sys.id}
-              project={relatedProject}
-              priority={false}
-            />
-          ))}
-        </Grid>
+        </Stack>
       ),
     });
   }
@@ -183,27 +162,100 @@ const ProjectPage = async ({ params }: Props) => {
           ]),
         ]}
       />
-      <DetailPageTemplate
-        backHref='/projects'
-        backLabel={common('allProjects')}
-        bodyLabel={common('description')}
-        title={title}
-        lead={excerpt}
-        meta={projectDate || undefined}
-        coverImage={
-          coverImageData
-            ? {
-                src: coverImageData.src,
-                alt: title,
-              }
-            : undefined
-        }
-        body={<RichText document={contentDocument} />}
-        facts={facts}
-        sections={sections}
-      />
+      <Page>
+        <Opening>
+          <Container>
+            <Stack gap={8}>
+              <div>
+                <TextLink href='/projects' arrow='back'>
+                  {common('allProjects')}
+                </TextLink>
+              </div>
+              <PageIntro title={title} lead={excerpt} />
+            </Stack>
+          </Container>
+          {coverImageData && (
+            <ProjectCover src={coverImageData.src} alt={title} morphName={`project-${slug}`} />
+          )}
+        </Opening>
+
+        <Container>
+          <Split ratio={[0.8, 2.2]}>
+            <Facts>
+              <FactList facts={facts} />
+            </Facts>
+            <Reveal>
+              <Prose document={content as Document} />
+            </Reveal>
+          </Split>
+        </Container>
+
+        {projectImages.length > 0 && (
+          <Container as='section'>
+            <HiddenHeading>{t('gallery')}</HiddenHeading>
+            <Gallery images={projectImages} label={title} />
+          </Container>
+        )}
+
+        {testimonial && (
+          <Band crestTop>
+            <Container>
+              <HiddenHeading>{t('testimonial')}</HiddenHeading>
+              <Reveal>
+                <TestimonialQuote
+                  size='lg'
+                  quote={testimonial.fields.quote}
+                  author={testimonial.fields.author}
+                  context={testimonial.fields.context}
+                />
+              </Reveal>
+            </Container>
+          </Band>
+        )}
+
+        {related.projects.length > 0 && (
+          <Container as='section'>
+            <Stack gap={10}>
+              <Inline justify='between' align='baseline' gap={6}>
+                <Text variant='title'>{related.sameCategory ? t('similar') : t('other')}</Text>
+                <TextLink href='/projects'>{common('allProjects')}</TextLink>
+              </Inline>
+              <ProjectMosaic projects={related.projects} />
+            </Stack>
+          </Container>
+        )}
+
+        <ClosingCta
+          title={t('ctaTitle')}
+          text={t('ctaText')}
+          href='/contacts'
+          label={common('contactUs')}
+        />
+      </Page>
     </>
   );
 };
 
 export default ProjectPage;
+
+const Opening = styled.div`
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: ${space[12]};
+
+  ${media.down('md')`
+    gap: ${space[8]};
+  `}
+`;
+
+/** Stays in view beside the description on wide screens. */
+const Facts = styled.div`
+  ${media.up('lg')`
+    position: sticky;
+    top: calc(${layout.navHeight} + ${space[8]});
+  `}
+`;
+
+const HiddenHeading = styled.h2`
+  ${visuallyHidden}
+`;

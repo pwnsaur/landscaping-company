@@ -6,15 +6,15 @@ import { formatProjectDate } from '@/lib/projects';
 import { TypeProject } from '@/types/contentfulTypes';
 import { getAssetImageData } from '@/utils/contentfulAsset';
 
-const ProjectCard = ({
-  project,
-  priority,
-  size,
-}: {
+type ProjectCardProps = {
   project: TypeProject;
-  priority: boolean;
+  priority?: boolean;
   size?: CardSize;
-}) => {
+  /** Show the project's summary. Without it the photo and title speak (project mosaics). */
+  withExcerpt?: boolean;
+};
+
+const ProjectCard = ({ project, priority = false, size, withExcerpt = false }: ProjectCardProps) => {
   const t = useTranslations('projects');
   const tCategory = useTranslations('categories');
   const locale = useLocale();
@@ -31,11 +31,12 @@ const ProjectCard = ({
     <CollectionCard
       href={`/projects/${slug}`}
       image={coverImageData ? { src: coverImageData.src, alt: title } : undefined}
+      morphName={`project-${slug}`}
       priority={priority}
       size={size}
       meta={meta}
       title={title}
-      excerpt={excerpt || t('cardFallbackExcerpt')}
+      excerpt={withExcerpt ? excerpt || t('cardFallbackExcerpt') : undefined}
     />
   );
 };

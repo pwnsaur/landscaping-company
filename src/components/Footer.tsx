@@ -10,6 +10,7 @@ import {
   Divider,
   hover,
   Inline,
+  media,
   space,
   Stack,
   Text,
@@ -36,7 +37,7 @@ const Footer = () => {
       <Edge scene='footer' />
       <Container>
         <Stack gap={10}>
-          <Inline justify='between' align='start' gap={10}>
+          <Columns>
             <Stack gap={3}>
               <Logo size='lg' />
               <Text tone='muted' measure>
@@ -55,7 +56,7 @@ const Footer = () => {
                 ))}
               </Inline>
             </nav>
-          </Inline>
+          </Columns>
 
           <Stack gap={5}>
             <Divider />
@@ -83,6 +84,21 @@ const Edge = styled(Meadow)`
   bottom: calc(100% - 1px);
   left: 0;
   height: clamp(5.5rem, 11vw, 9rem);
+`;
+
+/** The tagline gives way, so a longer language never pushes the links to a second row. */
+const Columns = styled.div`
+  display: grid;
+  gap: ${space[10]};
+
+  ${media.up('sm')`
+    grid-template-columns: minmax(0, 1fr) auto;
+  `}
+
+  ${media.up('lg')`
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    column-gap: ${space[16]};
+  `}
 `;
 
 const FooterLink = styled(Link)`

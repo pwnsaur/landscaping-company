@@ -2,7 +2,8 @@ import { useTranslations } from 'next-intl';
 import styled, { css, keyframes } from 'styled-components';
 
 import { LEAF_PATH } from '@/components/brand/leaf';
-import { color, Container, layout, media, Reveal, space, Split, Stack, Text, theme } from '@/design-system';
+import Band from '@/components/page/Band';
+import { color, Container, media, Reveal, space, Split, Stack, Text } from '@/design-system';
 
 const STEPS = [
   { name: 'visitName', text: 'visitText' },
@@ -16,7 +17,7 @@ const Process = () => {
   const t = useTranslations('home');
 
   return (
-    <Section>
+    <Band>
       <Container>
         <Stack gap={16}>
           <Reveal>
@@ -49,7 +50,7 @@ const Process = () => {
           </Steps>
         </Stack>
       </Container>
-    </Section>
+    </Band>
   );
 };
 
@@ -68,12 +69,6 @@ const growDown = keyframes`
 const openBud = keyframes`
   from { scale: 0; }
   to { scale: 1; }
-`;
-
-const Section = styled.section`
-  ${theme.inverse}
-  background: ${color.bg.canvas};
-  padding: ${layout.section} 0 calc(${layout.section} + ${space[12]});
 `;
 
 /** Runs an animation over the part of the scroll that belongs to one step. */

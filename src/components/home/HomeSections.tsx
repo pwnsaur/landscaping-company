@@ -5,7 +5,6 @@ import ClosingCta from '@/components/page/ClosingCta';
 import ProjectCard from '@/components/ProjectCard';
 import TestimonialQuote from '@/components/testimonials/TestimonialQuote';
 import {
-  color,
   Container,
   Grid,
   Inline,
@@ -45,9 +44,6 @@ const HomeSections = ({ services = [], featuredProjects, testimonials = [] }: Ho
   return (
     <>
       <Process />
-      <Crest viewBox='0 0 1440 90' preserveAspectRatio='none' aria-hidden='true' focusable='false'>
-        <path d='M0 91V52C240 8 520 2 820 30S1280 82 1440 34V91Z' />
-      </Crest>
 
       <Sections gap='section'>
         {services.length > 0 && (
@@ -79,7 +75,7 @@ const HomeSections = ({ services = [], featuredProjects, testimonials = [] }: Ho
               <Showcase>
                 {featuredProjects.map((project, index) => (
                   <ShowcaseItem key={project.sys.id} $wide={index === 0}>
-                    <ProjectCard project={project} priority={false} size={index === 0 ? 'xl' : 'lg'} />
+                    <ProjectCard project={project} size={index === 0 ? 'xl' : 'lg'} withExcerpt />
                   </ShowcaseItem>
                 ))}
               </Showcase>
@@ -119,17 +115,6 @@ const HomeSections = ({ services = [], featuredProjects, testimonials = [] }: Ho
 };
 
 export default HomeSections;
-
-/** Soft hill line where the dark section gives way to the page. */
-const Crest = styled.svg`
-  --height: clamp(2.5rem, 6vw, 5.5rem);
-  position: relative;
-  width: 100%;
-  height: var(--height);
-  max-width: none;
-  margin-top: calc(var(--height) * -1);
-  fill: ${color.bg.canvas};
-`;
 
 const Sections = styled(Stack)`
   padding: calc(${layout.section} * 0.6) 0 ${layout.pageBottom};

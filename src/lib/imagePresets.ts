@@ -4,26 +4,38 @@
  * and come straight from the browser cache on navigation.
  */
 export const IMAGE_PRESETS = {
-  // CardGrid: 1 column < ~640px, 2 columns < ~920px, 3 columns capped by the 75rem container.
+  // Three pictures per row. Some are cropped square, so ask for more than the shown width.
   card: {
-    sizes: '(max-width: 640px) 94vw, (max-width: 920px) 46vw, (max-width: 1240px) 31vw, 24rem',
+    sizes: '(max-width: 640px) 94vw, (max-width: 1280px) 48vw, 34rem',
     quality: 65,
   },
-  // Two cards per row (home page).
+  // Up to 7 of 12 columns: wide mosaic pictures, services, two cards per row.
   cardLarge: {
-    sizes: '(max-width: 768px) 94vw, (max-width: 1280px) 47vw, 36rem',
+    sizes: '(max-width: 768px) 94vw, (max-width: 1280px) 57vw, 43rem',
     quality: 70,
   },
-  cover: {
+  // Gallery photos: as above, but two per row up to 1024px.
+  galleryTile: {
+    sizes: '(max-width: 1024px) 48vw, 34rem',
+    quality: 65,
+  },
+  galleryTileLarge: {
+    sizes: '(max-width: 1024px) 48vw, (max-width: 1280px) 57vw, 43rem',
+    quality: 70,
+  },
+  // The width of the page's content (panoramic card on the home page).
+  panorama: {
     sizes: '(max-width: 1280px) 96vw, 75rem',
     quality: 75,
   },
-  gallery: {
-    sizes: '(max-width: 640px) 94vw, (max-width: 920px) 46vw, (max-width: 1240px) 31vw, 24rem',
-    quality: 60,
+  // Edge to edge: project covers, the About photo.
+  cover: {
+    sizes: '100vw',
+    quality: 70,
   },
-  aboutHero: {
-    sizes: '(max-width: 920px) 94vw, 40vw',
+  // Portrait crop beside a service's title: a landscape photo is about twice as wide as shown.
+  portrait: {
+    sizes: '(max-width: 1024px) 94vw, 60rem',
     quality: 70,
   },
   // Home page: portrait crop beside the services list. Landscape photos are cropped to it,

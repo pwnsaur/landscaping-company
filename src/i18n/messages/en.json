@@ -11,8 +11,7 @@
     "viewProject": "View project",
     "viewProjects": "View projects",
     "allProjects": "All projects",
-    "allServices": "All services",
-    "description": "Overview"
+    "allServices": "All services"
   },
   "nav": {
     "home": "Home",
@@ -67,8 +66,8 @@
     "metaTitle": "Projects",
     "metaDescription": "Completed landscaping projects: private gardens, terraces, paving and planting. Take a look at our work.",
     "eyebrow": "Projects",
-    "title": "Real places, transformed",
-    "lead": "From private gardens to larger grounds. Every project is shaped around the site, how it’s used and how it will be looked after.",
+    "title": "Gardens already growing",
+    "lead": "From small backyards to school and office grounds, each one made for its place.",
     "empty": "We’re adding projects to the gallery. If you’d like to see similar work, get in touch.",
     "ctaTitle": "Looking for something similar?",
     "ctaText": "Describe your site and we’ll put together a recommended plan of work.",
@@ -92,7 +91,8 @@
     "lightbox": "Project photo",
     "closePhoto": "Close photo",
     "previousPhoto": "Previous photo",
-    "nextPhoto": "Next photo"
+    "nextPhoto": "Next photo",
+    "completed": "Completed"
   },
   "categories": {
     "privatie-darzi": "Private gardens",
@@ -106,13 +106,11 @@
     "metaTitle": "Services",
     "metaDescription": "Landscaping services: garden design, hard landscaping, planting, lawns and garden maintenance.",
     "eyebrow": "Services",
-    "title": "Landscaping from first idea to finished result",
+    "title": "From idea to garden",
     "lead": "We plan, build and tidy up outdoor spaces so the result is beautiful, sustainable and easy to look after.",
     "empty": "We’re updating our services. Write to us and we’ll suggest the best approach for your site.",
     "ctaTitle": "Need advice before you start?",
     "ctaText": "Write to us, and we’ll agree on the best approach for your site.",
-    "cardMeta": "Service",
-    "cardFallbackExcerpt": "A practical, low-maintenance solution shaped around your site and how you use it.",
     "notFound": "Service not found",
     "fallbackDescription": "{title}, a landscaping service by Brasika.",
     "other": "Other services",
@@ -122,7 +120,7 @@
     "metaTitle": "About us",
     "metaDescription": "Meet the Brasika landscaping team: a clear plan, clean workmanship and results that last.",
     "eyebrow": "About us",
-    "title": "A landscaping team focused on results that last",
+    "title": "A team that thinks in seasons",
     "lead": "We plan, build and develop outdoor spaces so they look clear and calm, work well every day and are easy to look after for years.",
     "imageAlt": "The Brasika team at work",
     "whatTitle": "What we do",
@@ -135,13 +133,15 @@
     "qualityName": "Quality",
     "qualityText": "We choose materials and techniques that work for years, not just for the first season.",
     "clarityName": "Clear collaboration",
-    "clarityText": "You always know what is being done, in what order and what to expect at each stage."
+    "clarityText": "You always know what is being done, in what order and what to expect at each stage.",
+    "ctaTitle": "Let’s meet in person",
+    "ctaText": "We’ll come over, walk the site with you and hear what you have in mind."
   },
   "contacts": {
     "metaTitle": "Contact",
     "metaDescription": "Get in touch with the Brasika landscaping team. Describe your site and we’ll put together a recommended plan of work.",
     "eyebrow": "Contact",
-    "title": "Tell us about your site, and we’ll suggest the next steps",
+    "title": "Tell us about your outdoor space",
     "lead": "Fill in the form with a short description. The more specific you are, the sooner we can give you an accurate recommendation.",
     "stepsTitle": "How we work together",
     "step1": "We receive your request and look into your situation.",
@@ -155,9 +155,9 @@
     "name": "Name",
     "namePlaceholder": "First and last name",
     "email": "Email",
-    "emailPlaceholder": "Email",
+    "emailPlaceholder": "name@example.com",
     "phone": "Phone",
-    "phonePlaceholder": "Phone",
+    "phonePlaceholder": "+371",
     "message": "Message",
     "messagePlaceholder": "Describe the site, what you’d like and roughly how large the area is",
     "submit": "Send",
@@ -199,7 +199,7 @@
   },
   "notFound": {
     "eyebrow": "Error 404",
-    "title": "This page could not be found",
+    "title": "Nothing grows here yet",
     "lead": "The link may be out of date, or the page may have moved.",
     "home": "Back to home"
   },

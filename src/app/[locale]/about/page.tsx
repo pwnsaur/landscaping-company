@@ -3,22 +3,22 @@ import Image from 'next/image';
 import { getLocale, getTranslations } from 'next-intl/server';
 import styled from 'styled-components';
 
+import Meadow from '@/components/meadow/Meadow';
+import Band from '@/components/page/Band';
+import ClosingCta from '@/components/page/ClosingCta';
+import PageIntro from '@/components/page/PageIntro';
 import {
-  ButtonLink,
   color,
   Container,
-  Grid,
-  Inline,
+  layout,
   media,
-  MediaFrame,
   Page,
   Reveal,
-  Rule,
   space,
   Split,
   Stack,
   Text,
-  TextLink,
+  z,
 } from '@/design-system';
 import { getSiteSettings } from '@/lib/contentfulData';
 import { IMAGE_PRESETS } from '@/lib/imagePresets';
@@ -60,99 +60,128 @@ const AboutPage = async () => {
   return (
     <Page>
       <Container>
-        <Split ratio={[0.9, 1.1]} align='center'>
-          <HeroMedia ratio='4 / 5'>
-            {aboutImage && (
-              <Image
-                src={aboutImage.src}
-                alt={t('imageAlt')}
-                fill
-                preload
-                quality={IMAGE_PRESETS.aboutHero.quality}
-                sizes={IMAGE_PRESETS.aboutHero.sizes}
-              />
-            )}
-          </HeroMedia>
+        <PageIntro eyebrow={t('eyebrow')} title={t('title')} lead={t('lead')} />
+      </Container>
 
-          <Stack gap={6} align='start'>
-            <Text variant='eyebrow'>{t('eyebrow')}</Text>
-            <Text variant='headline'>{t('title')}</Text>
-            <Text variant='lead' measure>
-              {t('lead')}
-            </Text>
-            <Inline gap={7}>
-              <ButtonLink href='/contacts' variant='primary'>
-                {common('contactUs')}
-              </ButtonLink>
-              <TextLink href='/projects'>{common('viewProjects')}</TextLink>
-            </Inline>
-          </Stack>
+      <Scene>
+        {aboutImage && (
+          <Photo>
+            <Image
+              src={aboutImage.src}
+              alt={t('imageAlt')}
+              fill
+              preload
+              quality={IMAGE_PRESETS.cover.quality}
+              sizes={IMAGE_PRESETS.cover.sizes}
+            />
+            <Plants scene='photo' />
+          </Photo>
+        )}
+        <Band crestTop={!aboutImage}>
+          <Container>
+            <Split gap={16}>
+              {PILLARS.map((pillar) => (
+                <Reveal key={pillar.label}>
+                  <Stack gap={5}>
+                    <Text variant='eyebrow' as='h2'>
+                      {t(pillar.label)}
+                    </Text>
+                    <Text variant='heading' as='p'>
+                      {t(pillar.text)}
+                    </Text>
+                  </Stack>
+                </Reveal>
+              ))}
+            </Split>
+          </Container>
+        </Band>
+      </Scene>
+
+      <Container as='section'>
+        <Split ratio={[0.8, 1.2]}>
+          <Heading variant='title' measure>
+            {t('valuesTitle')}
+          </Heading>
+          <Values>
+            {VALUES.map((value) => (
+              <Reveal as='li' key={value.name}>
+                <Value gap={3}>
+                  <Text variant='heading' as='h3'>
+                    {t(value.name)}
+                  </Text>
+                  <Text variant='lead' measure>
+                    {t(value.text)}
+                  </Text>
+                </Value>
+              </Reveal>
+            ))}
+          </Values>
         </Split>
       </Container>
 
-      <Container>
-        <Reveal>
-          <Pillars stackBelow='md' gap={0}>
-            {PILLARS.map((pillar) => (
-              <Pillar key={pillar.label} gap={4}>
-                <Text variant='eyebrow'>{t(pillar.label)}</Text>
-                <Text variant='subheading' as='p'>
-                  {t(pillar.text)}
-                </Text>
-              </Pillar>
-            ))}
-          </Pillars>
-        </Reveal>
-      </Container>
-
-      <Container>
-        <Stack gap='sectionHead'>
-          <Reveal>
-            <Text variant='heading'>{t('valuesTitle')}</Text>
-          </Reveal>
-          <Grid min='18rem' gap={12}>
-            {VALUES.map((value) => (
-              <Reveal key={value.name}>
-                <Stack gap={4}>
-                  <Rule />
-                  <Text variant='subheading'>{t(value.name)}</Text>
-                  <Text tone='muted'>{t(value.text)}</Text>
-                </Stack>
-              </Reveal>
-            ))}
-          </Grid>
-        </Stack>
-      </Container>
+      <ClosingCta
+        title={t('ctaTitle')}
+        text={t('ctaText')}
+        href='/contacts'
+        label={common('contactUs')}
+      />
     </Page>
   );
 };
 
 export default AboutPage;
 
-const HeroMedia = styled(MediaFrame)`
-  ${media.down('lg')`
-    aspect-ratio: 4 / 3;
-  `}
+/** The photo and the dark section are one picture: the plants in front root in the section below. */
+const Scene = styled.section`
+  width: 100%;
 `;
 
-const Pillars = styled(Split)`
-  border-top: 1px solid ${color.border.subtle};
-`;
+const Photo = styled.div`
+  position: relative;
+  height: min(54vw, 78svh);
+  background: ${color.bg.sunken};
 
-const Pillar = styled(Stack)`
-  padding: ${space[10]} ${space[12]} 0 0;
+  img {
+    object-fit: cover;
+  }
 
-  & + & {
-    padding: ${space[10]} 0 0 ${space[12]};
-    border-left: 1px solid ${color.border.subtle};
+  /* Low evening haze, so the plants in front stand out from the photo. */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 45% 0 0;
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, ${color.scene.duskSky} 62%, transparent),
+      transparent
+    );
   }
 
   ${media.down('md')`
-    padding: ${space[8]} 0 0;
-
-    & + & {
-      padding: ${space[8]} 0 0;
-      border-left: none;
-    }
+    height: 62svh;
   `}
+`;
+
+const Plants = styled(Meadow)`
+  position: absolute;
+  z-index: ${z.raised};
+  bottom: -1px;
+  left: 0;
+  height: clamp(9rem, 24vw, 19rem);
+`;
+
+const Heading = styled(Text)`
+  ${media.up('lg')`
+    position: sticky;
+    top: calc(${layout.navHeight} + ${space[8]});
+  `}
+`;
+
+const Values = styled.ul`
+  border-top: 1px solid ${color.border.subtle};
+`;
+
+const Value = styled(Stack)`
+  padding: ${space[8]} 0;
+  border-bottom: 1px solid ${color.border.subtle};
 `;

@@ -1,7 +1,7 @@
-import ContactsPageClient from '@/app/[locale]/contacts/page-client';
+import ContactsContent from '@/components/contacts/ContactsContent';
 import { render, screen } from '@/utils/test-utils';
 
-jest.mock('../../../components/contactForm/ContactForm', () => {
+jest.mock('../../contactForm/ContactForm', () => {
   return function MockContactForm({ recaptchaKey }: { recaptchaKey: string }) {
     return (
       <div data-testid='contact-form' data-key={recaptchaKey}>
@@ -11,13 +11,13 @@ jest.mock('../../../components/contactForm/ContactForm', () => {
   };
 });
 
-describe('ContactsPageClient', () => {
+describe('ContactsContent', () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
   test('renders the contact form when a reCAPTCHA key is provided', () => {
-    render(<ContactsPageClient recaptchaKey='public-site-key' />);
+    render(<ContactsContent recaptchaKey='public-site-key' />);
 
     expect(screen.getByTestId('contact-form')).toHaveAttribute(
       'data-key',
@@ -27,7 +27,7 @@ describe('ContactsPageClient', () => {
   });
 
   test('renders the missing key state when no reCAPTCHA key is provided', () => {
-    render(<ContactsPageClient />);
+    render(<ContactsContent />);
 
     expect(screen.getByText(/Forma šobrīd nav pieejama/i)).toBeInTheDocument();
     expect(screen.queryByTestId('contact-form')).not.toBeInTheDocument();

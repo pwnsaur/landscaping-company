@@ -1,7 +1,7 @@
 import { createGlobalStyle } from 'styled-components';
 
-import { text } from './mixins';
-import { color, cssVariables, layout } from './vars';
+import { clipToContainer, text } from './mixins';
+import { color, cssVariables, layout, motion, radius } from './vars';
 
 const GlobalStyles = createGlobalStyle`
   :root {
@@ -73,12 +73,11 @@ const GlobalStyles = createGlobalStyle`
     list-style: none;
   }
 
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
+  /*
+   * :where() keeps these weaker than any component. In server components styled(Text) puts the
+   * Text styles in :where() too, and a plain h2 rule would win over them.
+   */
+  :where(h1, h2, h3, h4, h5, h6) {
     ${text.heading}
     color: ${color.text.strong};
     text-wrap: balance;
@@ -90,7 +89,7 @@ const GlobalStyles = createGlobalStyle`
 
   /*
    * One focus indicator for everything. It follows the theme, so it stays
-   * visible on dark sections. Form fields replace it with a halo (see Field).
+   * visible on dark sections. Form fields replace it with a thicker line (see Field).
    */
   :focus-visible {
     outline: 2px solid ${color.focus.ring};
@@ -102,6 +101,49 @@ const GlobalStyles = createGlobalStyle`
     color: ${color.text.strong};
   }
 
+  /*
+   * Page changes: the pressed photo grows into the cover of its page (PhotoMorph) while the
+   * rest cross-fades. The project filter glides cards to their new places (glide).
+   */
+  ::view-transition {
+    pointer-events: none;
+  }
+
+  ::view-transition-group(*) {
+    animation-duration: ${motion.duration.morph};
+    animation-timing-function: ${motion.easing.emphasized};
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: ${motion.duration.slow};
+  }
+
+  /* Both pictures fill the moving frame, so a different crop never stretches the photo. */
+  ::view-transition-old(.photo),
+  ::view-transition-new(.photo) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    overflow: clip;
+    border-radius: ${radius.lg};
+  }
+
+  /* A cover is full-width but shown at the width of the text (ProjectCover): arrive like that. */
+  ::view-transition-image-pair(.cover) {
+    animation: clip-cover ${motion.duration.morph} ${motion.easing.emphasized} both;
+  }
+
+  @keyframes clip-cover {
+    from {
+      clip-path: inset(0 0 round ${radius.lg});
+    }
+
+    to {
+      clip-path: ${clipToContainer};
+    }
+  }
+
   /* Hidden per Google's guidance; the contact form shows the required notice. */
   .grecaptcha-badge {
     visibility: hidden;
@@ -110,7 +152,10 @@ const GlobalStyles = createGlobalStyle`
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
-    *::after {
+    *::after,
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;

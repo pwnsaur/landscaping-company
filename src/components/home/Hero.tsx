@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import styled, { keyframes } from 'styled-components';
 
+import Landscape from '@/components/landscape/Landscape';
 import {
   ButtonLink,
   color,
@@ -17,7 +18,7 @@ import {
   z,
 } from '@/design-system';
 
-import Landscape from './Landscape';
+
 
 /** Opening screen: the headline in the morning sky above a meadow that grows in. */
 const Hero = () => {

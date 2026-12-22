@@ -11,8 +11,7 @@
     "viewProject": "Skatīt projektu",
     "viewProjects": "Skatīt projektus",
     "allProjects": "Visi projekti",
-    "allServices": "Visi pakalpojumi",
-    "description": "Apraksts"
+    "allServices": "Visi pakalpojumi"
   },
   "nav": {
     "home": "Sākums",
@@ -67,8 +66,8 @@
     "metaTitle": "Projekti",
     "metaDescription": "Realizēti ainavu projekti — privātie dārzi, terases, segumi un apstādījumi. Ieskaties mūsu darbos.",
     "eyebrow": "Projekti",
-    "title": "Piemēri ar reāliem teritoriju pārveidojumiem",
-    "lead": "No privātiem pagalmiem līdz lielākām teritorijām. Katrs projekts tiek pielāgots vietai, lietojumam un ilgtermiņa uzturēšanai.",
+    "title": "Dārzi, kas jau aug",
+    "lead": "No maziem pagalmiem līdz skolu un biroju teritorijām. Katrs veidots savai vietai.",
     "empty": "Pašlaik projektu galerija tiek papildināta. Ja vēlies redzēt līdzīgus darbus, sazinies ar mums.",
     "ctaTitle": "Nepieciešams līdzīgs risinājums?",
     "ctaText": "Apraksti situāciju, un sagatavosim ieteicamo darbu plānu.",
@@ -92,7 +91,8 @@
     "lightbox": "Projekta attēls",
     "closePhoto": "Aizvērt attēlu",
     "previousPhoto": "Iepriekšējais attēls",
-    "nextPhoto": "Nākamais attēls"
+    "nextPhoto": "Nākamais attēls",
+    "completed": "Pabeigts"
   },
   "categories": {
     "privatie-darzi": "Privātie dārzi",
@@ -106,13 +106,11 @@
     "metaTitle": "Pakalpojumi",
     "metaDescription": "Ainavu pakalpojumi — projektēšana, labiekārtošana, apstādījumi, zālieni un dārza kopšana.",
     "eyebrow": "Pakalpojumi",
-    "title": "Ainavu darbi no ieceres līdz gatavam rezultātam",
+    "title": "No ieceres līdz dārzam",
     "lead": "Plānojam, veidojam un sakārtojam teritorijas tā, lai rezultāts būtu estētisks, ilgtspējīgs un ērti kopjams ikdienā.",
     "empty": "Pašlaik pakalpojumu sadaļa tiek papildināta. Uzraksti mums, un ieteiksim piemērotāko risinājumu tavai teritorijai.",
     "ctaTitle": "Vajag konsultāciju pirms projekta sākuma?",
     "ctaText": "Uzraksti, un vienosimies par labāko risinājumu tavai teritorijai.",
-    "cardMeta": "Pakalpojums",
-    "cardFallbackExcerpt": "Praktisks un uzturams risinājums, pielāgots teritorijai un ikdienas lietojumam.",
     "notFound": "Pakalpojums nav atrasts",
     "fallbackDescription": "{title} — Brasika ainavu pakalpojums.",
     "other": "Citi pakalpojumi",
@@ -122,7 +120,7 @@
     "metaTitle": "Par mums",
     "metaDescription": "Par Brasika ainavu komandu — strādājam ar konkrētu plānu, tīru izpildi un ilgtspējīgu rezultātu.",
     "eyebrow": "Par mums",
-    "title": "Ainavu komanda ar konkrētu, uzturamu rezultātu",
+    "title": "Komanda, kas domā gadalaikos",
     "lead": "Mēs plānojam, ierīkojam un attīstām teritorijas tā, lai vide būtu estētiski skaidra, ikdienā ērta un viegli uzturama ilgtermiņā.",
     "imageAlt": "Brasika komanda darbā",
     "whatTitle": "Ko mēs darām",
@@ -135,13 +133,15 @@
     "qualityName": "Kvalitāte",
     "qualityText": "Izvēlamies materiālus un tehniskos risinājumus, kas strādā ilgtermiņā, nevis tikai pirmajā sezonā.",
     "clarityName": "Skaidra sadarbība",
-    "clarityText": "Klients vienmēr zina, kas tiek darīts, kādā secībā un kāds ir sagaidāmais rezultāts katrā etapā."
+    "clarityText": "Klients vienmēr zina, kas tiek darīts, kādā secībā un kāds ir sagaidāmais rezultāts katrā etapā.",
+    "ctaTitle": "Iepazīsimies klātienē",
+    "ctaText": "Atbrauksim, izstaigāsim teritoriju kopā ar tevi un uzklausīsim, ko vēlies."
   },
   "contacts": {
     "metaTitle": "Kontakti",
     "metaDescription": "Sazinies ar Brasika ainavu komandu. Apraksti situāciju, un sagatavosim ieteicamo darbu plānu.",
     "eyebrow": "Kontakti",
-    "title": "Pastāsti par teritoriju, un mēs ieteiksim nākamos soļus",
+    "title": "Pastāsti par savu teritoriju",
     "lead": "Aizpildi formu ar situācijas aprakstu. Jo konkrētāks ievads, jo ātrāk varam sagatavot precīzu ieteikumu.",
     "stepsTitle": "Kā notiek sadarbība",
     "step1": "Saņemam pieprasījumu un iepazīstam situāciju.",
@@ -155,9 +155,9 @@
     "name": "Vārds",
     "namePlaceholder": "Vārds, uzvārds",
     "email": "E-pasts",
-    "emailPlaceholder": "E-pasts",
+    "emailPlaceholder": "vards@epasts.lv",
     "phone": "Tālrunis",
-    "phonePlaceholder": "Tālrunis",
+    "phonePlaceholder": "+371",
     "message": "Ziņojums",
     "messagePlaceholder": "Apraksti situāciju, vēlmes un aptuveno teritorijas apjomu",
     "submit": "Sūtīt",
@@ -199,7 +199,7 @@
   },
   "notFound": {
     "eyebrow": "Kļūda 404",
-    "title": "Šī lapa netika atrasta",
+    "title": "Šeit vēl nekas neaug",
     "lead": "Iespējams, saite ir novecojusi vai lapa ir pārvietota.",
     "home": "Uz sākumu"
   },

@@ -8,8 +8,6 @@ import Meadow from '@/components/meadow/Meadow';
 import {
   Button,
   ButtonLink,
-  Chip,
-  ChipCount,
   color,
   Container,
   Divider,
@@ -20,6 +18,8 @@ import {
   FieldLabel,
   FieldMeta,
   FieldTextarea,
+  FilterCount,
+  FilterOption,
   Grid,
   Icon,
   IconButton,
@@ -127,13 +127,13 @@ const Actions = () => (
         Disabled
       </Button>
     </Inline>
-    <Inline role='group' aria-label='Chip example' gap={2}>
-      <Chip aria-pressed='true'>
-        All <ChipCount>15</ChipCount>
-      </Chip>
-      <Chip aria-pressed='false'>
-        Planting <ChipCount>4</ChipCount>
-      </Chip>
+    <Inline role='group' aria-label='Filter example' gap={6}>
+      <FilterOption aria-pressed='true'>
+        All <FilterCount>15</FilterCount>
+      </FilterOption>
+      <FilterOption aria-pressed='false'>
+        Planting <FilterCount>4</FilterCount>
+      </FilterOption>
     </Inline>
     <Inline gap={6}>
       <TextLink href='#'>Text link</TextLink>

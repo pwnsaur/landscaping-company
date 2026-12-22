@@ -150,6 +150,41 @@ export const SCENES = {
     seeds: 0,
     seedColor: scene.petal,
   },
+  /** Dark plants in front of a photo, growing out of the `Band` below it (About page). */
+  photo: {
+    seed: 31,
+    wide: [
+      [0, 0.86],
+      [0.1, 0.7],
+      [0.26, 0.44],
+      [0.5, 0.36],
+      [0.74, 0.5],
+      [0.9, 0.78],
+      [1, 0.94],
+    ],
+    narrow: [
+      [0, 0.8],
+      [0.35, 0.45],
+      [0.7, 0.5],
+      [1, 0.85],
+    ],
+    layers: [
+      {
+        colors: silhouette(scene.ground),
+        bladeEvery: 6,
+        flowerEvery: 42,
+        reach: 1,
+        mix: { oat: 4, cattail: 2, daisy: 1.4, umbel: 3.2, fern: 1.2 },
+        stroke: 1.5,
+        scale: 0.85,
+        rise: 0,
+        delay: 200,
+        soil: { color: scene.ground, height: 0.05 },
+      },
+    ],
+    seeds: 0,
+    seedColor: scene.petal,
+  },
 } as const satisfies Record<string, SceneSpec>;
 
 export type SceneName = keyof typeof SCENES;

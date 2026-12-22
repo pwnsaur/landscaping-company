@@ -2,7 +2,7 @@ import { css } from 'styled-components';
 
 import { type IconName, iconSvg } from './icons';
 import { tokens, type TextRole, type TextStyle, type ThemeName } from './tokens';
-import { color, motion, themeVariables, vars } from './vars';
+import { color, layout, motion, radius, themeVariables, vars } from './vars';
 
 type CssArgs = Parameters<typeof css>;
 
@@ -112,3 +112,6 @@ export const visuallyHidden = css`
   white-space: nowrap;
   border: 0;
 `;
+
+/** Clips a full-width element to the width of `Container`, with rounded corners. */
+export const clipToContainer = `inset(0 max(${layout.gutter}, (100% - ${layout.containerWide}) / 2) round ${radius.lg})`;

@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 
-import ContactsPageClient from '@/app/[locale]/contacts/page-client';
+import ContactsContent from '@/components/contacts/ContactsContent';
+import { getSiteSettings } from '@/lib/contentfulData';
 import { resolveRecaptchaSiteKey } from '@/lib/recaptchaKey';
 import { pageMetadata } from '@/lib/site';
 
@@ -17,7 +18,8 @@ export const generateMetadata = async (): Promise<Metadata> => {
   });
 };
 
-const ContactsPage = () => {
+const ContactsPage = async () => {
+  const { phone, email } = await getSiteSettings(await getLocale());
   const recaptchaKey = resolveRecaptchaSiteKey();
 
   if (!recaptchaKey) {
@@ -26,7 +28,7 @@ const ContactsPage = () => {
     );
   }
 
-  return <ContactsPageClient recaptchaKey={recaptchaKey} />;
+  return <ContactsContent recaptchaKey={recaptchaKey} phone={phone} email={email} />;
 };
 
 export default ContactsPage;

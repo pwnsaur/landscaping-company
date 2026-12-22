@@ -1,13 +1,15 @@
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 
-import ListingPageTemplate from '@/components/page/ListingPageTemplate';
-import ProjectCard from '@/components/ProjectCard';
+import ClosingCta from '@/components/page/ClosingCta';
+import EmptyState from '@/components/page/EmptyState';
+import PageIntro from '@/components/page/PageIntro';
 import ProjectFilter from '@/components/projects/ProjectFilter';
-import { Grid, Reveal } from '@/design-system';
+import ProjectMosaic from '@/components/projects/ProjectMosaic';
+import { Container, Page, Stack } from '@/design-system';
 import { localizeCategory } from '@/i18n/categories';
 import { getProjects } from '@/lib/contentfulData';
-import { categorySlug, getCategoryOptions } from '@/lib/projects';
+import { getCategoryOptions } from '@/lib/projects';
 import { pageMetadata } from '@/lib/site';
 
 export const generateMetadata = async (): Promise<Metadata> => {
@@ -34,39 +36,30 @@ const ProjectsPage = async () => {
   ]);
 
   return (
-    <ListingPageTemplate
-      eyebrow={t('eyebrow')}
-      title={t('title')}
-      lead={t('lead')}
-      items={projects}
-      renderItem={(project, index) => (
-        <ProjectCard key={project.sys.id} project={project} priority={index === 0} />
-      )}
-      content={
-        <ProjectFilter
-          categories={getCategoryOptions(projects, (category) => localizeCategory(tCategory, category))}
-          total={projects.length}
-        >
-          <Grid>
-            {projects.map((project, index) => (
-              <Reveal
-                key={project.sys.id}
-                data-category={project.fields.category ? categorySlug(project.fields.category) : ''}
-              >
-                <ProjectCard project={project} priority={index === 0} />
-              </Reveal>
-            ))}
-          </Grid>
-        </ProjectFilter>
-      }
-      emptyStateText={t('empty')}
-      cta={{
-        title: t('ctaTitle'),
-        text: t('ctaText'),
-        href: '/contacts',
-        label: common('contactUs'),
-      }}
-    />
+    <Page>
+      <Container>
+        <Stack gap={14}>
+          <PageIntro eyebrow={t('eyebrow')} title={t('title')} lead={t('lead')} />
+          {projects.length > 0 && (
+            <ProjectFilter
+              categories={getCategoryOptions(projects, (category) => localizeCategory(tCategory, category))}
+              total={projects.length}
+            >
+              <ProjectMosaic projects={projects} priority />
+            </ProjectFilter>
+          )}
+        </Stack>
+      </Container>
+
+      {projects.length === 0 && <EmptyState>{t('empty')}</EmptyState>}
+
+      <ClosingCta
+        title={t('ctaTitle')}
+        text={t('ctaText')}
+        href='/contacts'
+        label={common('contactUs')}
+      />
+    </Page>
   );
 };
 

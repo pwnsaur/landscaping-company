@@ -3,16 +3,6 @@
 exports[`ProjectCard renders correctly 1`] = `
 <DocumentFragment>
   .c7 {
-  font-family: var(--text-eyebrow-family);
-  font-size: var(--text-eyebrow-size);
-  line-height: var(--text-eyebrow-line-height);
-  font-weight: var(--text-eyebrow-weight);
-  letter-spacing: var(--text-eyebrow-tracking);
-  text-transform: uppercase;
-  color: var(--color-text-accent);
-}
-
-.c8 {
   font-family: var(--text-subheading-family);
   font-size: var(--text-subheading-size);
   line-height: var(--text-subheading-line-height);
@@ -21,13 +11,13 @@ exports[`ProjectCard renders correctly 1`] = `
   color: var(--color-text-strong);
 }
 
-.c10 {
-  font-family: var(--text-body-family);
-  font-size: var(--text-body-size);
-  line-height: var(--text-body-line-height);
-  font-weight: var(--text-body-weight);
-  letter-spacing: var(--text-body-tracking);
-  color: var(--color-text-muted);
+.c9 {
+  font-family: var(--text-small-family);
+  font-size: var(--text-small-size);
+  line-height: var(--text-small-line-height);
+  font-weight: var(--text-small-weight);
+  letter-spacing: var(--text-small-tracking);
+  color: var(--color-text-subtle);
 }
 
 .c3 {
@@ -36,7 +26,6 @@ exports[`ProjectCard renders correctly 1`] = `
   width: 100%;
   border-radius: var(--radius-lg);
   background: var(--color-bg-sunken);
-  aspect-ratio: 4/3;
 }
 
 .c3 img {
@@ -55,6 +44,10 @@ exports[`ProjectCard renders correctly 1`] = `
   border-radius: var(--radius-lg);
 }
 
+.c4 {
+  aspect-ratio: var(--mosaic-ratio,4 / 3);
+}
+
 .c5 {
   transition: transform var(--motion-duration-slower) var(--motion-easing-emphasized);
 }
@@ -67,7 +60,7 @@ exports[`ProjectCard renders correctly 1`] = `
   padding-top: var(--space-5);
 }
 
-.c9 {
+.c8 {
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
@@ -80,20 +73,6 @@ exports[`ProjectCard renders correctly 1`] = `
   transition: text-decoration-color var(--motion-duration-slow) var(--motion-easing-standard);
 }
 
-.c11 {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-}
-
-@media (width < 768px) {
-  .c4 {
-    aspect-ratio: 4/3;
-  }
-}
-
 @media (hover: hover) {
   .c1:hover .c5 {
     transform: scale(1.04);
@@ -101,7 +80,7 @@ exports[`ProjectCard renders correctly 1`] = `
 }
 
 @media (hover: hover) {
-  .c1:hover .c9 {
+  .c1:hover .c8 {
     text-decoration-color: var(--color-accent-default);
   }
 }
@@ -113,33 +92,30 @@ exports[`ProjectCard renders correctly 1`] = `
       class="c1 c2"
       href="/projects/fifteenth-project"
     >
-      <div
-        class="c3 c4"
-      >
-        <img
-          alt="Fifteenth Project"
-          class="c5"
-          sizes="(max-width: 640px) 94vw, (max-width: 920px) 46vw, (max-width: 1240px) 31vw, 24rem"
-          src="https://images.ctfassets.net/sandie-clarke-q13Zq1Jufks-unsplash.jpg"
-        />
+      <div>
+        <div
+          class="c3 c4"
+        >
+          <img
+            alt="Fifteenth Project"
+            class="c5"
+            sizes="(max-width: 640px) 94vw, (max-width: 1280px) 48vw, 34rem"
+            src="https://images.ctfassets.net/sandie-clarke-q13Zq1Jufks-unsplash.jpg"
+          />
+        </div>
       </div>
       <div
         class="c6"
       >
-        <p
-          class="c7"
-        >
-          Projekts · 2023
-        </p>
         <h2
-          class="c8 c9"
+          class="c7 c8"
         >
           Fifteenth Project
         </h2>
         <p
-          class="c10 c11"
+          class="c9"
         >
-          Risinājums, kur funkcionalitāte, kompozīcija un ilgtermiņa uzturēšana ir sabalansēta.
+          Projekts · 2023
         </p>
       </div>
     </a>

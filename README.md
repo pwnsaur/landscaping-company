@@ -50,12 +50,12 @@ It is optimized for:
 App Router pages live in `src/app/[locale]/`. Latvian has no prefix (`/projects`), English and Russian do (`/en/projects`, `/ru/projects`):
 
 - `/` - home (drawn meadow hero, how the work goes, services, featured projects, client quotes, closing call to action)
-- `/services` - service listing
-- `/services/[slug]` - service detail
-- `/projects` - project listing
-- `/projects/[slug]` - project detail
-- `/about` - company overview
-- `/contacts` - contact funnel + form
+- `/services` - services as chapters beside a stem that grows as you scroll, each with two finished projects
+- `/services/[slug]` - portrait photo, description beside the other services, completed work
+- `/projects` - photo mosaic with a category filter
+- `/projects/[slug]` - cover that opens to the full screen width, facts beside the story, gallery, client quote, similar projects
+- `/about` - photo with the meadow growing in front of it, how we work, principles
+- `/contacts` - phone and e-mail, form, what happens next
 - `[...rest]` + `not-found.tsx` - translated 404 inside the normal layout
 
 API routes:
@@ -141,7 +141,7 @@ Pieces:
 - `src/lib/translation/deepl.ts` - stored translation → DeepL → Latvian. DeepL: batches of 50, `source_lang: LV`, British English, formal Russian, "Brasika" protected from translation, results cached with `unstable_cache` (tag `translations`, no expiry). If DeepL is unconfigured, unreachable or out of quota, visitors see the Latvian text and nothing is cached
 - `src/lib/translation/localizeContent.ts` - applies translations to copies of the entries. Rich text keeps bold/italic/links (formatted runs travel as `<t0>…</t0>` markers)
 - `scripts/translations.mjs` (`npm run translations`) - fetches published content and reports what has no stored translation
-- `src/i18n/categories.ts` - project categories come from the message catalogue, not DeepL, so filter chips read the same everywhere
+- `src/i18n/categories.ts` - project categories come from the message catalogue, not DeepL, so the filter reads the same everywhere
 - SEO: each page has `hreflang` alternates for all three languages plus `x-default`, `<html lang>`, Open Graph locale, and the sitemap lists every page in every language
 - The contact form sends the visitor's language with the request; the email to the owner stays in Latvian and states which language the visitor used
 
@@ -158,7 +158,7 @@ Until then, DeepL covers the gap if `DEEPL_API_KEY` is set (API Free: 500,000 ch
 
 Client:
 
-- `src/app/[locale]/contacts/page-client.tsx`
+- `src/components/contacts/ContactsContent.tsx` (rendered on the server; only the form is a client component)
 - `src/components/contactForm/*`
 - loads reCAPTCHA v3 on demand via `src/utils/recaptcha.ts` with `NEXT_PUBLIC_GOOGLE_RECAPTCHA_SITE_KEY`
 - form submission is handled by `src/utils/submitEmail.ts` (plain async function, not a hook)
@@ -186,7 +186,7 @@ All visual decisions live in `src/design-system/` — see [src/design-system/REA
 - hover styles apply only on hover-capable devices (`hover` mixin); one global `:focus-visible` ring follows the theme
 - ESLint (`no-restricted-syntax` in `eslint.config.mjs`) rejects raw colours, font sizes/families, spacing, z-indexes and durations outside `src/design-system`
 - brand: `src/components/brand/Logo.tsx` is the wordmark (live text in the display serif, with a clay leaf leaning left as the dot of the "i"; follows themes). The favicon `src/app/icon.svg` is the same "i" and leaf on a pine tile; `npm run icons` regenerates `src/app/apple-icon.png` and `public/favicon.ico` from it
-- page templates live in `src/components/page/` (`PageIntro`, `ListingPageTemplate`, `DetailPageTemplate`, `ClosingCta`)
+- shared page parts live in `src/components/page/` (`PageIntro`, `Prose`, `Band`, `Mosaic`, `PhotoMorph`, `FactList`, `LinkList`, `EmptyState`, `ClosingCta`); pages compose them directly, there are no page templates
 - agent/contributor guide: `AGENTS.md` (imported by `CLAUDE.md`)
 
 ## Performance
@@ -196,7 +196,7 @@ All visual decisions live in `src/design-system/` — see [src/design-system/REA
 - `experimental.inlineCss` inlines CSS into the HTML (no render-blocking stylesheet request)
 - LCP images use `preload` (Next 16 replacement for `priority`); hero is AVIF at quality 50
 - collection cards use default `Link` prefetching, so detail pages open instantly from listings
-- image warm-up: after any page loads and the browser is idle, `components/ImageWarmup.tsx` (mounted in the root layout) downloads the images other pages show first (first 6 project and service cards, About photo), one at a time at low priority; skipped on data-saver / 2G-3G connections
+- image warm-up: after any page loads and the browser is idle, `components/ImageWarmup.tsx` (mounted in the root layout) downloads the images other pages show first (first 5 projects, first 2 services, About photo), one at a time at low priority; skipped on data-saver / 2G-3G connections
 - hovering, focusing or touching a card downloads and decodes its detail-page cover, so it is on screen within a frame of the click
 - every image slot uses a shared preset from `src/lib/imagePresets.ts` (`sizes` + `quality`); warm-up and components must use the same preset so the warmed request is byte-identical and served from cache
 - reCAPTCHA (~850 KB of Google scripts) loads on demand when the visitor first interacts with the contact form (`src/utils/recaptcha.ts`); the floating badge is hidden and the required Google notice is shown in the form intro
@@ -234,16 +234,18 @@ All visual decisions live in `src/design-system/` — see [src/design-system/REA
 - Defensive content rendering: null-safe fetch + `notFound()` for missing slugs
 - Shared card/template abstractions for listings/details to reduce duplication
 - Meadow (`src/components/meadow/`): the drawn plants in the home hero and above the footer on every page. `Meadow` is a canvas; its drawing code (about 5 KB) loads when the canvas first comes on screen and runs only while it is visible. `scenes.ts` describes each scene (plant mix, heights along the width, colours, soil), `plants.ts` draws the plants (stems are quadratic Béziers, so wind, growth and the pointer brushing past are arithmetic), `sprites.ts` paints flower heads once and stamps them. Layout is seeded, so the meadow is the same on every visit. With reduced motion it is drawn once, fully grown
-- Home hero (`src/components/home/`): sky, sun and forest edges are CSS and SVG in the page's HTML (`Landscape.tsx`, `treeline.ts`), so they show before any script runs. The headline scales with the screen height, and `layout.heroMeadow` keeps the plants clear of the text in every language
-- Scroll effects on the home page (scene depth, the shoot in `Process`) are CSS scroll-driven animations; browsers without support show the finished state
+- Landscapes (`src/components/landscape/`): `Landscape` is the morning in the home hero, `Horizon` the evening that closes every page (and fills the 404 page). Sky, sun, hills and forest edges are CSS and SVG in the page's HTML (`treeline.ts` draws the forests), so they show before any script runs. The headline scales with the screen height, and `layout.heroMeadow` keeps the plants clear of the text in every language
+- Scroll effects (scene depth, the shoot in `Process`, the stem in `ServiceChapters`, the opening `ProjectCover`, the setting sun in `Horizon`) are CSS scroll-driven animations: no scripts, and browsers without support show the finished state
+- Page transitions: `PhotoMorph` (React `<ViewTransition>`) gives a photo the same name in a card and on the page it opens, so the photo grows into place while the rest cross-fades. Timing is in `GlobalStyles`; browsers without view transitions, the browser's own back/forward and reduced motion just switch
+- Mosaic (`src/lib/mosaic.ts`, `components/page/Mosaic.tsx`): rows of two and three photos taking turns on a 12-column grid, for any number of photos. Used for projects and galleries; two columns on tablets, one on phones (two in galleries)
 - The header is see-through at the top of a page and gets its bar once you scroll
 - Server components with styled-components emit `<style>` tags next to their elements, so `:first-child` and similar selectors don't work there; pass a prop instead
 - Fixed overlays (photo viewer, mobile menu, form toast) render through the `Portal` primitive, so transformed ancestors (e.g. `Reveal`) can't re-anchor them
 - `useBodyScrollLock` runs before paint and measures the scrollbar before hiding it, so locking never shifts the page sideways
-- Photo viewer (`src/components/gallery/`): `Gallery` (grid) opens `Lightbox`. The photo grows out of its thumbnail and shrinks back into it (Web Animations on transform + clip-path; geometry in `geometry.ts`, unit-tested), shows the thumbnail's already-loaded file at once and fades in the full-size one (`lightbox` image preset) when it arrives; thumbnails download that file on hover/focus/press, and the two photos on each side stay mounted so they are ready. `useLightboxGestures` handles swipe (follows the finger, flick or 18 %), pull up/down to close, double-tap / click / pinch / trackpad-pinch zoom up to the photo's natural size, pan while zoomed, and two-finger trackpad swipes. Only transform and opacity animate; there is no backdrop blur. A history entry makes the phone Back button close it
+- Photo viewer (`src/components/gallery/`): `Gallery` (mosaic) opens `Lightbox`. The photo grows out of its thumbnail and shrinks back into it (Web Animations on transform + clip-path; geometry in `geometry.ts`, unit-tested), shows the thumbnail's already-loaded file at once and fades in the full-size one (`lightbox` image preset) when it arrives; thumbnails download that file on hover/focus/press, and the two photos on each side stay mounted so they are ready. `useLightboxGestures` handles swipe (follows the finger, flick or 18 %), pull up/down to close, double-tap / click / pinch / trackpad-pinch zoom up to the photo's natural size, pan while zoomed, and two-finger trackpad swipes. Only transform and opacity animate; there is no backdrop blur. A history entry makes the phone Back button close it
 - Contact form loads reCAPTCHA on first interaction; its action row reflows on small screens
 - Contact details reach client components through `SiteSettingsProvider` (`useSiteSettings()`), filled once in the root layout; `ContactDetails` renders only the fields that exist
-- Project filter: cards are server-rendered with `data-category`; `ProjectFilter` hides non-matching ones with CSS and mirrors the choice in `?kategorija=`, so the page stays static
+- Project filter: cards are server-rendered with `data-category`; `ProjectFilter` hides non-matching ones with CSS and mirrors the choice in `?kategorija=`, so the page stays static. Each card knows its place in the full mosaic and in its own category's, and cards glide between them (`document.startViewTransition`)
 - The root layout sets `revalidate = 900`, so pages without their own data (about, contacts) still pick up contact details
 - Clicking a link to the current page (nav item, logo, footer link) scrolls back to the top: `src/components/SamePageLinkScroll.tsx` intercepts it in the capture phase, before `next/link`
 
@@ -265,7 +267,7 @@ Setup:
 
 Current suite:
 
-- 113 tests: component snapshots (layout, navigation, cards, form, gallery), photo viewer (navigation, closing, Back button, focus return, zoom and open/close geometry), contact form behaviour, validation, the mail API route (paragraphs, spam checks, error codes), contacts page, media-query hook, message catalogues in sync across languages, stored content translations complete, translation order (stored → DeepL → Latvian), rich-text formatting kept, meadow growth and scene colours, forest outline, services list
+- 114 tests: component snapshots (layout, navigation, cards, form, gallery), mosaic layout (no row is ever left unfinished), photo viewer (navigation, closing, Back button, focus return, zoom and open/close geometry), contact form behaviour, validation, the mail API route (paragraphs, spam checks, error codes), contacts page, media-query hook, message catalogues in sync across languages, stored content translations complete, translation order (stored → DeepL → Latvian), rich-text formatting kept, meadow growth and scene colours, forest outline, services list
 - `npm run check` runs type-check + lint + tests; CI runs the same on every push
 
 ## Environment variables
@@ -318,10 +320,11 @@ Required for on-demand ISR:
 - SEO: per-page metadata and link previews, sitemap, robots, JSON-LD for the business and detail pages.
 - Languages: Latvian (default, no URL prefix), English (`/en`) and Russian (`/ru`) with a switcher top right. Interface text lives in message catalogues; all current Contentful content has stored English and Russian translations; DeepL (optional) covers new text until it is added.
 - Accessibility: skip link, focus-trapped dialogs, keyboard-operable gallery, labels in the page's language.
-- Home page: a drawn morning meadow grows in and sways in the wind, then runs down into the dark "how we work" section; services as a reading list with a photo that follows the pointer; one panoramic project with two below. The same meadow closes every page above the footer. 60 fps in headless Chrome, also with the processor slowed 4×.
+- Home page: a drawn morning meadow grows in and sways in the wind, then runs down into the dark "how we work" section; services as a reading list with a photo that follows the pointer; one panoramic project with two below. Every page ends at dusk: low sun, hills and the meadow above the footer.
+- Other pages share that language, each with one idea: a stem growing between the services, a project mosaic, a project cover that opens on scroll, a portrait photo on service pages, the meadow in front of the About photo, evening sky on contacts and the 404 page. Photos grow from their card into the page they open. 60 fps in headless Chrome, also with the processor slowed 4×.
 - Photo viewer: opens out of the thumbnail and closes back into it, instant (thumbnail first, full size preloaded on hover), swipe / pull-to-close / pinch and double-tap zoom / trackpad gestures, phone Back button closes it.
 - Navigation: clicking the current page's nav item, logo or footer link scrolls back to the top.
-- Content features: project categories with a shareable filter (a swipeable chip row on phones), project facts (category, services), client quotes (home + project), "similar projects" by category, service pages list other services then their projects, contact details and the About photo from Contentful.
+- Content features: project categories with a shareable filter (a swipeable row on phones), project facts (category, date, services), client quotes (home + project), "similar projects" by category, service pages list other services then their projects, contact details and the About photo from Contentful.
 - Content: 15 realistic placeholder projects across Latvia, 5 services in process order, 4 client quotes and placeholder contact details, all tagged `placeholder` in Contentful.
 - Monitoring: Vercel Analytics + Speed Insights wired in (need enabling in the dashboard); GitHub Actions check on push.
 - Brand: leaf wordmark logo (leaf leaning left), matching favicon and Apple touch icon (also used as the logo in structured data).

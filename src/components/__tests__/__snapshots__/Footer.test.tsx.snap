@@ -49,14 +49,6 @@ exports[`Footer Component matches the snapshot 1`] = `
   gap: var(--space-5);
 }
 
-.c5 {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-10);
-}
-
 .c11 {
   display: flex;
   flex-wrap: wrap;
@@ -122,6 +114,7 @@ exports[`Footer Component matches the snapshot 1`] = `
   --color-border-subtle: color-mix(in srgb, #ffffff 18%, transparent);
   --color-border-default: color-mix(in srgb, #ffffff 34%, transparent);
   --color-border-strong: color-mix(in srgb, #ffffff 62%, transparent);
+  --color-border-control: color-mix(in srgb, #ffffff 60%, transparent);
   --color-action-primary: #fcfbf7;
   --color-action-primary-hover: #ffffff;
   --color-action-on-primary: #1d3c27;
@@ -129,7 +122,6 @@ exports[`Footer Component matches the snapshot 1`] = `
   --color-action-selected: color-mix(in srgb, #ffffff 14%, transparent);
   --color-accent-default: #e8d6c3;
   --color-focus-ring: #fcfbf7;
-  --color-focus-halo: color-mix(in srgb, #ffffff 24%, transparent);
   color: var(--color-text-primary);
   background: var(--color-gradient-deep);
 }
@@ -139,6 +131,11 @@ exports[`Footer Component matches the snapshot 1`] = `
   bottom: calc(100% - 1px);
   left: 0;
   height: clamp(5.5rem,11vw,9rem);
+}
+
+.c5 {
+  display: grid;
+  gap: var(--space-10);
 }
 
 .c12 {
@@ -152,6 +149,19 @@ exports[`Footer Component matches the snapshot 1`] = `
   text-decoration-color: transparent;
   text-underline-offset: 0.3em;
   transition: text-decoration-color var(--motion-duration-base) var(--motion-easing-standard);
+}
+
+@media (width >= 640px) {
+  .c5 {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+@media (width >= 1024px) {
+  .c5 {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    column-gap: var(--space-16);
+  }
 }
 
 @media (hover:hover) {

@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 import styled from 'styled-components';
 
-import { color, space, Stack, Text, text, TextLink } from '@/design-system';
+import { color, space, Split, Stack, Text, text, TextLink, vars } from '@/design-system';
 
 type TestimonialQuoteProps = {
   quote: string;
@@ -9,7 +9,7 @@ type TestimonialQuoteProps = {
   context?: string;
   /** Link to the project the quote is about. */
   projectHref?: string;
-  /** `lg` for a single quote on a project page, `md` in a grid. */
+  /** `lg` for a single quote in its own section, `md` in a grid. */
   size?: 'md' | 'lg';
 };
 
@@ -23,24 +23,42 @@ const TestimonialQuote = ({
 }: TestimonialQuoteProps) => {
   const t = useTranslations('common');
 
+  const attribution = (
+    <Stack as='figcaption' gap={1}>
+      <Text variant='label' tone='strong'>
+        {author}
+      </Text>
+      {context && (
+        <Text variant='small' tone='muted'>
+          {context}
+        </Text>
+      )}
+      {projectHref && <Link href={projectHref}>{t('viewProject')}</Link>}
+    </Stack>
+  );
+
+  if (size === 'lg') {
+    return (
+      <Split as='figure' ratio={[0.8, 2.2]}>
+        <LargeMark aria-hidden='true'>“</LargeMark>
+        <Stack gap={8}>
+          <LargeQuote as='blockquote' variant='title'>
+            {quote}
+          </LargeQuote>
+          {attribution}
+        </Stack>
+      </Split>
+    );
+  }
+
   return (
     <Figure>
       <Mark aria-hidden='true'>“</Mark>
       <Stack gap={6}>
-        <Text as='blockquote' variant={size === 'lg' ? 'title' : 'subheading'} tone='strong' measure>
+        <Text as='blockquote' variant='subheading' measure>
           {quote}
         </Text>
-        <Stack as='figcaption' gap={1}>
-          <Text variant='label' tone='strong'>
-            {author}
-          </Text>
-          {context && (
-            <Text variant='small' tone='muted'>
-              {context}
-            </Text>
-          )}
-          {projectHref && <Link href={projectHref}>{t('viewProject')}</Link>}
-        </Stack>
+        {attribution}
       </Stack>
     </Figure>
   );
@@ -66,4 +84,14 @@ const Mark = styled.span`
 
 const Link = styled(TextLink)`
   margin-top: ${space[3]};
+`;
+
+const LargeQuote = styled(Text)`
+  max-width: 32ch;
+  text-wrap: pretty;
+`;
+
+const LargeMark = styled(Mark)`
+  height: 0.4em;
+  font-size: calc(${vars.text.display.size} * 1.6);
 `;
