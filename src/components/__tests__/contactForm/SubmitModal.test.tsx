@@ -3,7 +3,8 @@ import { render } from '@/utils/test-utils';
 
 describe('SubmitModal component', () => {
   test('matches the snapshot on success', () => {
-    const { asFragment } = render(
+    // Rendered through a Portal into <body>, so snapshot the whole body.
+    const { baseElement } = render(
       <SubmitModal
         isOpen={true}
         message={''}
@@ -13,11 +14,12 @@ describe('SubmitModal component', () => {
         }}
       />
     );
-    expect(asFragment()).toMatchSnapshot();
+    expect(baseElement).toMatchSnapshot();
   });
 
   test('matches the snapshot snapshot on error', () => {
-    const { asFragment } = render(
+    // Rendered through a Portal into <body>, so snapshot the whole body.
+    const { baseElement } = render(
       <SubmitModal
         isOpen={true}
         message={''}
@@ -27,6 +29,6 @@ describe('SubmitModal component', () => {
         }}
       />
     );
-    expect(asFragment()).toMatchSnapshot();
+    expect(baseElement).toMatchSnapshot();
   });
 });

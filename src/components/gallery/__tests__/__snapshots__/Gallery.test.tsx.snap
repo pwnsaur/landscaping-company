@@ -1,0 +1,127 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`Gallery matches the snapshot 1`] = `
+<DocumentFragment>
+  .c2 {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-sunken);
+}
+
+.c2 img {
+  object-fit: cover;
+}
+
+.c0 {
+  display: grid;
+  grid-template-columns: repeat(12,minmax(0,1fr));
+  column-gap: 2.6%;
+  row-gap: clamp(var(--space-3), 2.6vw, var(--space-8));
+  --phone-columns: 2;
+}
+
+.c1 {
+  --span: var(--all-span);
+  --pair: var(--all-pair);
+  --mosaic-ratio: var(--all-ratio);
+  grid-column: span var(--span);
+}
+
+[data-filtered] .c1 {
+  --span: var(--own-span,var(--all-span));
+  --pair: var(--own-pair,var(--all-pair));
+  --mosaic-ratio: var(--own-ratio,var(--all-ratio));
+}
+
+.c5 {
+  transition: transform var(--motion-duration-slower) var(--motion-easing-emphasized);
+}
+
+.c3 {
+  display: block;
+  aspect-ratio: var(--mosaic-ratio);
+  padding: 0;
+  cursor: zoom-in;
+}
+
+@media (width < 1024px) {
+  .c0 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width < 1024px) {
+  .c1.c1 {
+    --mosaic-ratio: 3/2;
+    grid-column: span var(--pair);
+  }
+}
+
+@media (width < 640px) {
+  .c1.c1 {
+    grid-column: span min(var(--pair), var(--phone-columns));
+  }
+}
+
+@media (hover: hover) {
+  .c3:hover .c4 {
+    transform: scale(1.04);
+  }
+}
+
+@keyframes k0 {
+  from {
+    opacity: 0;
+    transform: translate3d(0,1.25rem,0);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+<div
+    class="c0"
+  >
+    <div
+      class="c1"
+      style="--all-span: 7; --all-ratio: 1.5; --all-pair: 1;"
+    >
+      <button
+        aria-haspopup="dialog"
+        aria-label="Atvērt attēlu 1 no 2"
+        class="c2 c3"
+        type="button"
+      >
+        <img
+          alt="Dārzs Ādažos — foto 1 no 2"
+          class="c4 c5"
+          sizes="(max-width: 1024px) 48vw, (max-width: 1280px) 57vw, 43rem"
+          src="https://images.ctfassets.net/sandie-clarke-q13Zq1Jufks-unsplash.jpg"
+        />
+      </button>
+    </div>
+    <div
+      class="c1"
+      style="--all-span: 5; --all-ratio: 1.052; --all-pair: 1;"
+    >
+      <button
+        aria-haspopup="dialog"
+        aria-label="Atvērt attēlu 2 no 2"
+        class="c2 c3"
+        type="button"
+      >
+        <img
+          alt="Dārzs Ādažos — foto 2 no 2"
+          class="c4 c5"
+          sizes="(max-width: 1024px) 48vw, (max-width: 1280px) 57vw, 43rem"
+          src="https://images.ctfassets.net/sandie-clarke-q13Zq1Jufks-unsplash.jpg"
+        />
+      </button>
+    </div>
+  </div>
+</DocumentFragment>
+`;

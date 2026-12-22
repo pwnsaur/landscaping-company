@@ -13,7 +13,7 @@ describe('Footer copyright', () => {
     render(<Footer />);
     const currentYear = new Date().getFullYear();
     const copyrightText = screen.getByText(
-      new RegExp(`Copyright ${currentYear} Brasika`, 'i')
+      `© ${currentYear} Brasika`
     );
     expect(copyrightText).toBeInTheDocument();
   });

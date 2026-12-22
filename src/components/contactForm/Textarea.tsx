@@ -1,7 +1,11 @@
-import styled from 'styled-components';
-
-import { FieldTextarea } from '@/components/ui/form/primitives';
-import { theme } from '@/styles/theme';
+import {
+  Field,
+  FieldError,
+  FieldHint,
+  FieldLabel,
+  FieldMeta,
+  FieldTextarea,
+} from '@/design-system';
 
 type TextareaProps = {
   id: string;
@@ -44,45 +48,12 @@ const Textarea = ({
         aria-invalid={Boolean(error)}
         aria-describedby={errorId}
       />
-      <FieldMetaRow>
+      <FieldMeta>
         <FieldError id={errorId}>{error}</FieldError>
-        {maxLength && <FieldCounter>{`${charCount}/${maxLength}`}</FieldCounter>}
-      </FieldMetaRow>
+        {maxLength && <FieldHint>{`${charCount}/${maxLength}`}</FieldHint>}
+      </FieldMeta>
     </Field>
   );
 };
 
 export default Textarea;
-
-const Field = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: ${theme.spacing.xxs};
-`;
-
-const FieldLabel = styled.label`
-  font-size: ${theme.typography.labelStrong};
-  text-transform: uppercase;
-  letter-spacing: ${theme.typography.trackingWide};
-  color: ${theme.semantic.text.strong};
-`;
-
-const FieldMetaRow = styled.div`
-  min-height: 1.15rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: ${theme.spacing.xs};
-`;
-
-const FieldError = styled.p`
-  margin: 0;
-  font-size: ${theme.typography.meta};
-  color: ${theme.colors.errorText};
-`;
-
-const FieldCounter = styled.span`
-  margin-left: auto;
-  font-size: ${theme.typography.meta};
-  color: ${theme.semantic.text.subtle};
-`;

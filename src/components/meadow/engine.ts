@@ -1,0 +1,255 @@
+import { createPlant, drawPlants, growthAt, type Plant, type PlantKind, type Pose } from './plants';
+import { between, createRandom, type Random } from './random';
+import { SCENES, type LayerSpec, type SceneName, type SceneSpec } from './scenes';
+import { createSprites } from './sprites';
+
+type Layer = { spec: LayerSpec; plants: Plant[] };
+
+type Seed = { x: number; y: number; radius: number; drift: number; phase: number };
+
+/** Phones: a flatter meadow with slightly smaller flowers. */
+const NARROW_BELOW = 768;
+const NARROW_SCALE = 0.85;
+/** Sharper than 2x is invisible on soft shapes and costs a lot of pixels. */
+const MAX_PIXEL_RATIO = 2;
+/** Long gaps (tab in the background) must not make the springs or the growth jump. */
+const MAX_SPRING_STEP_S = 0.05;
+const MAX_STEP_MS = 250;
+const FULLY_GROWN_MS = 60_000;
+
+const heightAt = (profile: SceneSpec['wide'], position: number) => {
+  const next = profile.findIndex(([at]) => at >= position);
+  if (next <= 0) return profile[Math.max(next, 0)]![1];
+  const [fromAt, from] = profile[next - 1]!;
+  const [toAt, to] = profile[next]!;
+  const share = (position - fromAt) / (toAt - fromAt);
+  return from + (to - from) * (0.5 - Math.cos(share * Math.PI) / 2);
+};
+
+const pickKind = (random: Random, mix: LayerSpec['mix']): PlantKind => {
+  const entries = Object.entries(mix) as [PlantKind, number][];
+  let roll = random() * entries.reduce((sum, [, odds]) => sum + odds, 0);
+  for (const [kind, odds] of entries) {
+    roll -= odds;
+    if (roll <= 0) return kind;
+  }
+  return entries[0]![0];
+};
+
+const plantLayer = (spec: LayerSpec, scene: SceneSpec, width: number, height: number, random: Random): Layer => {
+  const profile = width < NARROW_BELOW ? scene.narrow : scene.wide;
+  const sprites = createSprites({ ...spec.colors, stem: spec.colors.stems[0]! });
+  const base = height * (1 - spec.rise) + 4;
+  const plants: Plant[] = [];
+
+  const add = (kind: PlantKind, x: number, tall: number) => {
+    const position = Math.min(1, Math.max(0, x / width));
+    plants.push(
+      createPlant({
+        kind,
+        x,
+        base,
+        height: heightAt(profile, position) * height * spec.reach * tall,
+        random,
+        sprites,
+        tones: spec.colors.stems.length,
+        // Grows in a slow wave across the meadow, never all at once.
+        start: spec.delay + position * 500 + random() * 700,
+      })
+    );
+  };
+
+  for (let x = -10; x < width + 10; x += spec.bladeEvery * between(random, 0.5, 1.5)) {
+    add('blade', x, between(random, 0.35, 0.78));
+  }
+  for (let x = -10; x < width + 10; x += spec.flowerEvery * between(random, 0.45, 1.55)) {
+    const kind = pickKind(random, spec.mix);
+    add(kind, x, kind === 'fern' ? between(random, 0.5, 0.75) : between(random, 0.62, 1.04));
+  }
+
+  return { spec, plants };
+};
+
+/** Two slow waves travelling with the wind, a quicker flutter, and gusts that come and go. */
+const windAt = (x: number, phase: number, seconds: number) => {
+  const gust = 0.65 + 0.35 * Math.sin(seconds * 0.21 - x * 0.0012);
+  return (
+    gust *
+    (0.032 * Math.sin(seconds * 0.62 - x * 0.0042) +
+      0.018 * Math.sin(seconds * 1.07 - x * 0.0075 + 1.7) +
+      0.007 * Math.sin(seconds * 2.1 + phase))
+  );
+};
+
+/**
+ * Grows a meadow on the canvas and keeps it moving in the wind while it is on screen.
+ * With reduced motion it draws the grown meadow once. Returns a cleanup function.
+ */
+export const growMeadow = (canvas: HTMLCanvasElement, sceneName: SceneName): (() => void) => {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return () => {};
+
+  const scene: SceneSpec = SCENES[sceneName];
+  const isStill = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let width = 0;
+  let height = 0;
+  let layers: Layer[] = [];
+  let seeds: Seed[] = [];
+  let frame = 0;
+  let isOnScreen = true;
+  let elapsed = isStill ? FULLY_GROWN_MS : 0;
+  let last = 0;
+
+  const plantAll = () => {
+    const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+    const random = createRandom(scene.seed);
+    layers = scene.layers.map((spec) => plantLayer(spec, scene, width, height, random));
+    seeds = Array.from({ length: scene.seeds }, () => ({
+      x: random() * width,
+      y: height * between(random, 0.35, 0.85),
+      radius: between(random, 0.9, 2.1),
+      drift: between(random, 5, 13),
+      phase: random() * Math.PI * 2,
+    }));
+  };
+
+  const drawSeeds = (seconds: number) => {
+    const appear = Math.min(1, Math.max(0, (elapsed - 2200) / 2500));
+    if (!appear) return;
+
+    ctx.fillStyle = scene.seedColor;
+    for (const { x, y, radius, drift, phase } of seeds) {
+      const span = width + 40;
+      const seedX = ((x + seconds * drift) % span) - 20;
+      const seedY = y + Math.sin(seconds * 0.4 + phase) * 16;
+      ctx.globalAlpha = appear * (0.45 + 0.35 * Math.sin(seconds * 0.7 + phase));
+      ctx.beginPath();
+      ctx.arc(seedX, seedY, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  };
+
+  /** Fades in with the first plants, so the ground doesn't appear before the meadow. */
+  const drawSoil = ({ color, height: share }: LayerSpec['soil']) => {
+    const top = height * (1 - share);
+    const soil = ctx.createLinearGradient(0, top, 0, height);
+    soil.addColorStop(0, `${color}00`);
+    soil.addColorStop(0.55, `${color}8c`);
+    soil.addColorStop(1, color);
+    ctx.globalAlpha = Math.min(1, elapsed / 1400);
+    ctx.fillStyle = soil;
+    ctx.fillRect(0, top, width, height - top);
+    ctx.globalAlpha = 1;
+  };
+
+  const draw = () => {
+    const seconds = elapsed / 1000;
+    const size = width < NARROW_BELOW ? NARROW_SCALE : 1;
+    ctx.clearRect(0, 0, width, height);
+
+    layers.forEach(({ spec, plants }, index) => {
+      const poses: Pose[] = [];
+      for (const plant of plants) {
+        const growth = growthAt(plant, elapsed);
+        if (growth > 0) {
+          const wind = isStill ? 0 : windAt(plant.x, plant.phase, seconds);
+          poses.push({ plant, growth, bend: plant.curl + wind * plant.flex + plant.push });
+        }
+      }
+      drawPlants(ctx, poses, { colors: spec.colors, stroke: spec.stroke, scale: spec.scale * size });
+
+      drawSoil(spec.soil);
+      if (index === layers.length - 2) drawSeeds(seconds);
+    });
+  };
+
+  const settlePush = (step: number) => {
+    for (const { plants } of layers) {
+      for (const plant of plants) {
+        if (plant.push || plant.pushSpeed) {
+          plant.pushSpeed += (-26 * plant.push - 3.4 * plant.pushSpeed) * step;
+          plant.push += plant.pushSpeed * step;
+          if (Math.abs(plant.push) < 0.0004 && Math.abs(plant.pushSpeed) < 0.0004) {
+            plant.push = 0;
+            plant.pushSpeed = 0;
+          }
+        }
+      }
+    }
+  };
+
+  const tick = (now: number) => {
+    const step = Math.min(now - last, MAX_STEP_MS);
+    last = now;
+    elapsed += step;
+    settlePush(Math.min(step / 1000, MAX_SPRING_STEP_S));
+    draw();
+    frame = window.requestAnimationFrame(tick);
+  };
+
+  const play = () => {
+    if (isStill || frame || !isOnScreen) return;
+    last = window.performance.now();
+    frame = window.requestAnimationFrame(tick);
+  };
+
+  const pause = () => {
+    window.cancelAnimationFrame(frame);
+    frame = 0;
+  };
+
+  let pointerX: number | null = null;
+
+  /** The pointer brushes through the plants it touches and they swing back. */
+  const brush = (event: PointerEvent) => {
+    const box = canvas.getBoundingClientRect();
+    const x = event.clientX - box.left;
+    const y = event.clientY - box.top;
+    const speed = pointerX === null ? 0 : Math.max(-40, Math.min(40, x - pointerX));
+    pointerX = x;
+    if (!speed) return;
+
+    for (const { spec, plants } of layers) {
+      for (const plant of plants) {
+        const distance = Math.abs(plant.x - x);
+        if (distance < 110 && y > plant.base - plant.height * 1.1) {
+          plant.pushSpeed += speed * 0.0045 * (1 - distance / 110) ** 2 * plant.flex * spec.scale;
+          plant.pushSpeed = Math.max(-0.9, Math.min(0.9, plant.pushSpeed));
+        }
+      }
+    }
+  };
+
+  const visibility = new IntersectionObserver(([entry]) => {
+    isOnScreen = Boolean(entry?.isIntersecting);
+    if (isOnScreen) play();
+    else pause();
+  });
+
+  const resize = new ResizeObserver(() => {
+    if (canvas.clientWidth === width && canvas.clientHeight === height) return;
+    plantAll();
+    draw();
+  });
+
+  plantAll();
+  draw();
+  visibility.observe(canvas);
+  resize.observe(canvas);
+  if (!isStill) window.addEventListener('pointermove', brush, { passive: true });
+
+  return () => {
+    pause();
+    visibility.disconnect();
+    resize.disconnect();
+    window.removeEventListener('pointermove', brush);
+  };
+};

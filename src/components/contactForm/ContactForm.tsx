@@ -1,8 +1,12 @@
-import { useRef, useState } from 'react';
-import { useGoogleReCaptcha } from 'react-google-recaptcha-v3';
+'use client';
+
+import { useLocale, useTranslations } from 'next-intl';
+import { useEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
 
-import {
+import { color, media, space, text, visuallyHidden } from '@/design-system';
+import type {
+  ContactFormErrorCode,
   ContactFormErrors,
   ContactFormFieldName,
 } from '@/types/contactForm';
@@ -14,19 +18,24 @@ import {
   normalizeContactFormFields,
   validateContactFormFields,
 } from '@/utils/contactFormValidation';
+import { executeRecaptcha, loadRecaptcha } from '@/utils/recaptcha';
 import { submitEmail } from '@/utils/submitEmail';
 import Button from '@components/contactForm/Button';
 import Input from '@components/contactForm/Input';
 import SubmitModal from '@components/contactForm/SubmitModal';
 import Textarea from '@components/contactForm/Textarea';
 import useContactForm from '@utils/hooks/useContactForm';
-import { media } from '@/styles/media';
-import { theme } from '@/styles/theme';
 
 const RECAPTCHA_ACTION = 'contact_form_submit';
 const FIELD_ORDER: ContactFormFieldName[] = ['name', 'email', 'phone', 'message'];
 
-const ContactForm = () => {
+type ContactFormProps = {
+  recaptchaKey: string;
+};
+
+const ContactForm = ({ recaptchaKey }: ContactFormProps) => {
+  const t = useTranslations('form');
+  const locale = useLocale();
   const [submitResult, setSubmitResult] = useState({
     isModalOpen: false,
     message: '',
@@ -35,15 +44,30 @@ const ContactForm = () => {
   const [formErrors, setFormErrors] = useState<ContactFormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [website, setWebsite] = useState('');
-  const formStartedAtRef = useRef(Date.now());
+  const openedAtRef = useRef(0);
+
+  useEffect(() => {
+    openedAtRef.current = performance.now();
+  }, []);
 
   const { formData, handleChange, resetForm } = useContactForm();
+
+  /** Translated message for a field's error code (`required`, `tooShort`…). */
+  const errorMessage = (field: ContactFormFieldName, code?: ContactFormErrorCode) => {
+    if (!code) return undefined;
+    const min = field === 'name' ? CONTACT_FORM_LIMITS.nameMin : CONTACT_FORM_LIMITS.messageMin;
+    return t(`errors.${field}.${code}` as Parameters<typeof t>[0], { min });
+  };
 
   const closeModal = () => {
     setSubmitResult((prev) => ({ ...prev, isModalOpen: false }));
   };
 
-  const { executeRecaptcha } = useGoogleReCaptcha();
+  const warmUpRecaptcha = () => {
+    loadRecaptcha(recaptchaKey).catch(() => {
+      // Retried on submit; the submit path reports the failure.
+    });
+  };
 
   const openModal = (message: string, isError: boolean) => {
     setSubmitResult({ isModalOpen: true, message, isError });
@@ -113,7 +137,7 @@ const ContactForm = () => {
     if (hasContactFormErrors(validationErrors)) {
       setSubmitResult({
         isModalOpen: false,
-        message: 'Lūdzu izlabo atzīmētos laukus un mēģini vēlreiz.',
+        message: t('status.fixFields'),
         isError: true,
       });
       focusFirstInvalidField(validationErrors);
@@ -124,21 +148,13 @@ const ContactForm = () => {
     setIsSubmitting(true);
 
     try {
-      if (!executeRecaptcha) {
-        openModal(
-          'Drošības pārbaude nav gatava. Uzgaidi brīdi un mēģini vēlreiz.',
-          true
-        );
-        return;
-      }
-
-      const recaptchaToken = await executeRecaptcha(RECAPTCHA_ACTION);
+      const recaptchaToken = await executeRecaptcha(
+        recaptchaKey,
+        RECAPTCHA_ACTION
+      ).catch(() => '');
 
       if (!recaptchaToken) {
-        openModal(
-          'Neizdevās pabeigt drošības pārbaudi. Mēģini vēlreiz pēc brīža.',
-          true
-        );
+        openModal(t('status.securityCheckFailed'), true);
         return;
       }
 
@@ -146,7 +162,8 @@ const ContactForm = () => {
         ...normalized,
         recaptcha: recaptchaToken,
         website,
-        formStartedAt: formStartedAtRef.current,
+        fillTimeMs: Math.round(performance.now() - openedAtRef.current),
+        locale,
       });
 
       if (result.errors) {
@@ -156,16 +173,16 @@ const ContactForm = () => {
         }));
       }
 
-      openModal(result.message, !result.isSuccessful);
-      formStartedAtRef.current = Date.now();
+      openModal(t(`status.${result.status}`), !result.isSuccessful);
 
       if (result.isSuccessful) {
+        openedAtRef.current = performance.now();
         resetForm();
         setFormErrors({});
         setWebsite('');
       }
     } catch {
-      openModal('Ziņojumu neizdevās nosūtīt. Mēģini vēlreiz.', true);
+      openModal(t('status.failed'), true);
     } finally {
       setIsSubmitting(false);
     }
@@ -173,9 +190,14 @@ const ContactForm = () => {
 
   return (
     <>
-      <Form onSubmit={handleSubmit} noValidate>
+      <Form
+        onSubmit={handleSubmit}
+        onFocus={warmUpRecaptcha}
+        onPointerEnter={warmUpRecaptcha}
+        noValidate
+      >
         <HoneypotField aria-hidden='true'>
-          <label htmlFor='website'>Mājaslapa</label>
+          <label htmlFor='website'>{t('honeypot')}</label>
           <input
             id='website'
             name='website'
@@ -189,64 +211,61 @@ const ContactForm = () => {
         <Row>
           <Input
             id='name'
-            label='Vārds'
+            label={t('name')}
             type='text'
             value={formData.name}
             onChange={handleFieldChange}
             onBlur={handleFieldBlur}
-            placeholder='Vārds, uzvārds'
+            placeholder={t('namePlaceholder')}
             autoComplete='name'
             maxLength={CONTACT_FORM_LIMITS.nameMax}
-            error={formErrors.name}
+            error={errorMessage('name', formErrors.name)}
             required
           />
           <Input
             id='email'
-            label='E-pasts'
+            label={t('email')}
             type='email'
             onChange={handleFieldChange}
             onBlur={handleFieldBlur}
             value={formData.email}
-            placeholder='E-pasts'
+            placeholder={t('emailPlaceholder')}
             autoComplete='email'
             inputMode='email'
-            error={formErrors.email}
+            error={errorMessage('email', formErrors.email)}
             required
           />
         </Row>
         <Input
           id='phone'
-          label='Tālrunis'
+          label={t('phone')}
           type='tel'
           onChange={handleFieldChange}
           onBlur={handleFieldBlur}
           value={formData.phone}
-          placeholder='Tālrunis'
+          placeholder={t('phonePlaceholder')}
           autoComplete='tel'
           inputMode='tel'
           maxLength={CONTACT_FORM_LIMITS.phoneMax}
-          error={formErrors.phone}
+          error={errorMessage('phone', formErrors.phone)}
           required
         />
         <Textarea
           id='message'
-          label='Ziņojums'
+          label={t('message')}
           onChange={handleFieldChange}
           onBlur={handleFieldBlur}
           value={formData.message}
-          placeholder='Aprakstiet situāciju, vēlmes un aptuveno teritorijas apjomu'
+          placeholder={t('messagePlaceholder')}
           maxLength={CONTACT_FORM_LIMITS.messageMax}
-          error={formErrors.message}
+          error={errorMessage('message', formErrors.message)}
           required
         />
         <ActionRow>
           <Button type='submit' disabled={isSubmitting} isLoading={isSubmitting}>
-            {isSubmitting ? 'Sūta...' : 'Sūtīt'}
+            {isSubmitting ? t('sending') : t('submit')}
           </Button>
-          <FormHint>
-            Nospiežot sūtīt, piekrīti datu izmantošanai, lai ar tevi sazinātos
-            par pieprasījumu.
-          </FormHint>
+          <FormHint>{t('consent')}</FormHint>
         </ActionRow>
         <FormStatus
           role={submitResult.isError ? 'alert' : 'status'}
@@ -268,17 +287,17 @@ const ContactForm = () => {
 export default ContactForm;
 
 const Form = styled.form`
-  width: 100%;
-  margin: ${theme.spacing.lg} auto 0;
   display: flex;
   flex-direction: column;
-  gap: ${theme.spacing.md};
+  gap: ${space[5]};
+  width: 100%;
+  margin-top: ${space[8]};
 `;
 
 const Row = styled.div`
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: ${theme.spacing.md};
+  gap: ${space[5]};
 
   ${media.down('md')`
     grid-template-columns: 1fr;
@@ -286,11 +305,11 @@ const Row = styled.div`
 `;
 
 const ActionRow = styled.div`
-  margin-top: ${theme.spacing.xs};
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: ${theme.spacing.sm};
+  gap: ${space[6]};
+  margin-top: ${space[2]};
 
   ${media.down('sm')`
     flex-direction: column;
@@ -298,25 +317,19 @@ const ActionRow = styled.div`
   `}
 `;
 
+/** Spam trap: invisible to people, filled in by naive bots. */
 const HoneypotField = styled.div`
-  position: absolute;
-  left: -10000px;
-  top: auto;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
+  ${visuallyHidden}
 `;
 
 const FormHint = styled.p`
-  line-height: ${theme.typography.lineHeightBody};
-  font-size: 0.84rem;
-  max-width: 60ch;
-  color: ${theme.semantic.text.primary};
+  ${text.small}
+  max-width: 46ch;
+  color: ${color.text.muted};
 `;
 
 const FormStatus = styled.p<{ $isError: boolean }>`
+  ${text.caption}
   min-height: 1.25rem;
-  margin: 0;
-  font-size: ${theme.typography.meta};
-  color: ${({ $isError }) => ($isError ? theme.colors.errorText : theme.semantic.text.primary)};
+  color: ${({ $isError }) => ($isError ? color.feedback.errorText : color.text.muted)};
 `;

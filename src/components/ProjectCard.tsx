@@ -1,37 +1,42 @@
-import CollectionCard from '@/components/cards/CollectionCard';
+import { useLocale, useTranslations } from 'next-intl';
+
+import CollectionCard, { type CardSize } from '@/components/cards/CollectionCard';
+import { localizeCategory } from '@/i18n/categories';
+import { formatProjectDate } from '@/lib/projects';
 import { TypeProject } from '@/types/contentfulTypes';
 import { getAssetImageData } from '@/utils/contentfulAsset';
 
-const ProjectCard = ({
-  project,
-  priority,
-}: {
+type ProjectCardProps = {
   project: TypeProject;
-  priority: boolean;
-}) => {
-  const { coverImage, slug, title, excerpt, date } = project.fields;
+  priority?: boolean;
+  size?: CardSize;
+  /** Show the project's summary. Without it the photo and title speak (project mosaics). */
+  withExcerpt?: boolean;
+};
+
+const ProjectCard = ({ project, priority = false, size, withExcerpt = false }: ProjectCardProps) => {
+  const t = useTranslations('projects');
+  const tCategory = useTranslations('categories');
+  const locale = useLocale();
+  const { coverImage, slug, title, excerpt, date, category } = project.fields;
   const coverImageData = getAssetImageData(coverImage);
-  const fallbackExcerpt =
-    excerpt ||
-    'Risinajums, kur funkcionalitate, kompozicija un ilgtermina uzturesana ir sabalanseta.';
-  const projectYear = date ? new Date(date).getFullYear() : null;
+  const meta = [
+    category ? localizeCategory(tCategory, category) : t('cardMeta'),
+    formatProjectDate(date, 'year', locale),
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
     <CollectionCard
       href={`/projects/${slug}`}
-      image={
-        coverImageData
-          ? {
-              src: coverImageData.src,
-              alt: `${title} cover`,
-            }
-          : undefined
-      }
+      image={coverImageData ? { src: coverImageData.src, alt: title } : undefined}
+      morphName={`project-${slug}`}
       priority={priority}
-      meta={projectYear ? `Projekts ${projectYear}` : 'Projekts'}
+      size={size}
+      meta={meta}
       title={title}
-      excerpt={fallbackExcerpt}
-      actionLabel='Skatit vairak'
+      excerpt={withExcerpt ? excerpt || t('cardFallbackExcerpt') : undefined}
     />
   );
 };

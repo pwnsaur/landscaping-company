@@ -2,6 +2,58 @@ import { fixupConfigRules } from '@eslint/compat';
 import nextCoreWebVitals from 'eslint-config-next/core-web-vitals';
 import nextTypeScript from 'eslint-config-next/typescript';
 
+/**
+ * Design-system guardrails: visual values live in src/design-system only.
+ * Everywhere else, styled templates must use tokens (color, space, text.*, …).
+ * Each message says what to use instead.
+ */
+const raw = (pattern, message) => ({
+  selector: `TaggedTemplateExpression TemplateElement[value.raw=${pattern}]`,
+  message,
+});
+
+const designSystemRules = [
+  raw(
+    '/#[0-9a-fA-F]{3,8}\\b|rgba?\\(|hsla?\\(/',
+    'Raw colour. Use a role from `color` (e.g. color.text.muted) in @/design-system; add a token in tokens.ts if none fits.'
+  ),
+  raw(
+    '/font-size:\\s*[0-9.]/',
+    'Raw font size. Use <Text variant> or a `text.*` mixin from @/design-system.'
+  ),
+  raw(
+    '/font-family:\\s*[a-zA-Z"\']/',
+    'Raw font family. Use `font.sans` / `font.display` or a `text.*` mixin.'
+  ),
+  raw(
+    '/(margin|padding|gap)[a-z-]*:[^;]*[0-9.]+(rem|px|em)\\b/',
+    'Raw spacing. Use `space[n]` (4px steps) or `layout.*` from @/design-system, or a layout primitive (Stack, Inline, Split, Grid).'
+  ),
+  raw(
+    '/z-index:\\s*-?[0-9]/',
+    'Raw z-index. Use `z.nav` / `z.overlay` / `z.toast`.'
+  ),
+  raw(
+    '/[0-9.]+m?s\\s+(ease|linear|cubic-bezier)/',
+    'Raw duration/easing. Use the `transition()` mixin or `motion.duration.*` / `motion.easing.*`.'
+  ),
+];
+
+/** Links and navigation must keep the visitor's language, so they come from `@/i18n/navigation`. */
+const localeAwareNavigation = {
+  paths: [
+    {
+      name: 'next/link',
+      message: "Use `Link` from '@/i18n/navigation' (or ButtonLink/TextLink) so links keep the visitor's language.",
+    },
+    {
+      name: 'next/navigation',
+      importNames: ['useRouter', 'usePathname', 'redirect', 'permanentRedirect'],
+      message: "Use the locale-aware version from '@/i18n/navigation'.",
+    },
+  ],
+};
+
 const config = [
   ...fixupConfigRules([...nextCoreWebVitals, ...nextTypeScript]),
   {
@@ -16,6 +68,8 @@ const config = [
       'react-hooks/set-state-in-effect': 'off',
       'react-hooks/immutability': 'off',
       'react/display-name': 'off',
+      'no-restricted-syntax': ['error', ...designSystemRules],
+      'no-restricted-imports': ['error', localeAwareNavigation],
       'import/order': [
         'warn',
         {
@@ -37,5 +91,19 @@ const config = [
     },
   },
 ];
+
+config.push({
+  files: ['src/i18n/**'],
+  rules: {
+    'no-restricted-imports': 'off',
+  },
+});
+
+config.push({
+  files: ['src/design-system/**'],
+  rules: {
+    'no-restricted-syntax': 'off',
+  },
+});
 
 export default config;

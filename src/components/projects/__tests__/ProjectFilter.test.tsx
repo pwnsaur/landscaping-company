@@ -1,0 +1,51 @@
+import React from 'react';
+
+import ProjectFilter from '@/components/projects/ProjectFilter';
+import { fireEvent, render, screen } from '@/utils/test-utils';
+
+const categories = [
+  { label: 'Privātie dārzi', slug: 'privatie-darzi', count: 1 },
+  { label: 'Apstādījumi', slug: 'apstadijumi', count: 2 },
+];
+
+const renderFilter = () =>
+  render(
+    <ProjectFilter categories={categories} total={3}>
+      <div data-category='privatie-darzi'>A</div>
+      <div data-category='apstadijumi'>B</div>
+      <div data-category='apstadijumi'>C</div>
+    </ProjectFilter>
+  );
+
+describe('ProjectFilter', () => {
+  afterEach(() => window.history.replaceState(null, '', '/'));
+
+  test('selecting a chip marks it pressed, updates the URL and the status', () => {
+    renderFilter();
+
+    fireEvent.click(screen.getByRole('button', { name: /Apstādījumi/ }));
+
+    expect(screen.getByRole('button', { name: /Apstādījumi/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: /Visi/ })).toHaveAttribute('aria-pressed', 'false');
+    expect(window.location.search).toBe('?kategorija=apstadijumi');
+    expect(screen.getByRole('status')).toHaveTextContent('Rādīti 2 projekti');
+
+    fireEvent.click(screen.getByRole('button', { name: /Privātie dārzi/ }));
+    expect(screen.getByRole('status')).toHaveTextContent('Rādīts 1 projekts');
+  });
+
+  test('restores a shared filter from the URL', () => {
+    window.history.replaceState(null, '', '/projects?kategorija=privatie-darzi');
+    renderFilter();
+    expect(screen.getByRole('button', { name: /Privātie dārzi/ })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('shows no chips with fewer than two categories', () => {
+    render(
+      <ProjectFilter categories={categories.slice(0, 1)} total={1}>
+        <div>A</div>
+      </ProjectFilter>
+    );
+    expect(screen.queryByRole('group')).not.toBeInTheDocument();
+  });
+});

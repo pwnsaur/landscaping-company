@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
 
-import {
-  ContactFormApiErrorCode,
+import { LOCALE_TAGS, routing } from '@/i18n/routing';
+import type {
   ContactFormApiResponse,
+  ContactFormMailErrorCode,
   ContactFormPayload,
 } from '@/types/contactForm';
 import {
@@ -29,8 +30,8 @@ type MailError = Error & {
 const RECAPTCHA_VERIFY_URL = 'https://www.google.com/recaptcha/api/siteverify';
 const RECAPTCHA_ACTION = 'contact_form_submit';
 const RECAPTCHA_MIN_SCORE = 0.5;
+/** Faster than any person: only scripts fill four fields in this time. */
 const MIN_FORM_FILL_TIME_MS = 1200;
-const MAX_FORM_FILL_TIME_MS = 2 * 60 * 60 * 1000;
 
 export const runtime = 'nodejs';
 
@@ -134,9 +135,8 @@ const resolveMailConfig = () => {
   };
 };
 
-const mapMailError = (
-  error: unknown
-): { code: ContactFormApiErrorCode; message: string } => {
+/** Classifies a mail failure for the server log. Visitors only ever see "unavailable". */
+const mapMailError = (error: unknown): ContactFormMailErrorCode => {
   const typed = error as MailError;
   const code = typed?.code || '';
   const responseCode = typed?.responseCode;
@@ -147,19 +147,12 @@ const mapMailError = (
     (responseCode === 534 ||
       response.toLowerCase().includes('application-specific password required'))
   ) {
-    return {
-      code: 'mail_app_password_required',
-      message:
-        'Google kontam nepieciešama App Password parole (nevis parastā konta parole).',
-    };
+    // Gmail needs an App Password, not the account password.
+    return 'mail_app_password_required';
   }
 
   if (code === 'EAUTH' || responseCode === 535 || responseCode === 534) {
-    return {
-      code: 'mail_auth_failed',
-      message:
-        'E-pasta servera autorizācija neizdevās. Lūdzu pārbaudi Vercel e-pasta iestatījumus.',
-    };
+    return 'mail_auth_failed';
   }
 
   if (
@@ -168,17 +161,16 @@ const mapMailError = (
     code === 'ETIMEDOUT' ||
     code === 'ESOCKET'
   ) {
-    return {
-      code: 'mail_transport_unavailable',
-      message:
-        'Neizdevās sasniegt e-pasta serveri. Lūdzu mēģini vēlreiz pēc brīža.',
-    };
+    return 'mail_transport_unavailable';
   }
 
-  return {
-    code: 'mail_send_failed',
-    message: 'Ziņojumu neizdevās nosūtīt. Mēģini vēlreiz.',
-  };
+  return 'mail_send_failed';
+};
+
+/** The visitor's site language, for the email (it is written in Latvian for the owner). */
+const languageName = (locale: unknown) => {
+  const known = routing.locales.find((item) => item === locale);
+  return LOCALE_TAGS[known ?? routing.defaultLocale].label;
 };
 
 const asEmailHtml = ({
@@ -186,11 +178,13 @@ const asEmailHtml = ({
   email,
   phone,
   message,
+  language,
 }: {
   name: string;
   email: string;
   phone: string;
   message: string;
+  language: string;
 }) => {
   const safeName = escapeHtml(name);
   const safeEmail = escapeHtml(email);
@@ -202,6 +196,7 @@ const asEmailHtml = ({
       <p><strong>Vārds:</strong> ${safeName}</p>
       <p><strong>E-pasts:</strong> ${safeEmail}</p>
       <p><strong>Tālrunis:</strong> ${safePhone}</p>
+      <p><strong>Valoda:</strong> ${escapeHtml(language)}</p>
       <p><strong>Ziņojums:</strong></p>
       <p>${safeMessage}</p>
     </div>
@@ -213,16 +208,19 @@ const asEmailText = ({
   email,
   phone,
   message,
+  language,
 }: {
   name: string;
   email: string;
   phone: string;
   message: string;
+  language: string;
 }) => {
   return [
     `Vārds: ${name}`,
     `E-pasts: ${email}`,
     `Tālrunis: ${phone}`,
+    `Valoda: ${language}`,
     '',
     'Ziņojums:',
     message,
@@ -236,71 +234,41 @@ export const POST = async (request: Request) => {
     payload = (await request.json()) as Partial<ContactFormPayload>;
   } catch {
     return jsonResponse(
-      {
-        success: false,
-        message: 'Nederīgs pieprasījuma formāts.',
-      },
+      { success: false, status: 'invalid_request' },
       400
     );
   }
 
   if (typeof payload.website === 'string' && payload.website.trim() !== '') {
     return jsonResponse(
-      {
-        success: false,
-        message: 'Pieprasījumu neizdevās apstrādāt.',
-      },
+      { success: false, status: 'invalid_request' },
       400
     );
   }
 
-  if (
-    typeof payload.formStartedAt !== 'number' ||
-    !Number.isFinite(payload.formStartedAt)
-  ) {
+  // A duration, not a timestamp: a visitor whose clock is wrong, or who leaves the page
+  // open for hours before writing, must still get through.
+  if (typeof payload.fillTimeMs !== 'number' || !(payload.fillTimeMs >= MIN_FORM_FILL_TIME_MS)) {
     return jsonResponse(
-      {
-        success: false,
-        message: 'Pieprasījumu neizdevās apstrādāt.',
-      },
-      400
-    );
-  }
-
-  const formFillTimeMs = Date.now() - payload.formStartedAt;
-  if (
-    formFillTimeMs < MIN_FORM_FILL_TIME_MS ||
-    formFillTimeMs > MAX_FORM_FILL_TIME_MS
-  ) {
-    return jsonResponse(
-      {
-        success: false,
-        message: 'Pieprasījumu neizdevās apstrādāt.',
-      },
+      { success: false, status: 'invalid_request' },
       400
     );
   }
 
   const normalizedFields = normalizeContactFormFields(payload);
+  const language = languageName(payload.locale);
   const validationErrors = validateContactFormFields(normalizedFields);
 
   if (hasContactFormErrors(validationErrors)) {
     return jsonResponse(
-      {
-        success: false,
-        message: 'Lūdzu pārbaudi ievadīto informāciju.',
-        errors: validationErrors,
-      },
+      { success: false, status: 'invalid_fields', errors: validationErrors },
       422
     );
   }
 
   if (!payload.recaptcha || typeof payload.recaptcha !== 'string') {
     return jsonResponse(
-      {
-        success: false,
-        message: 'Drošības pārbaude neizdevās. Mēģini vēlreiz.',
-      },
+      { success: false, status: 'security_failed' },
       400
     );
   }
@@ -312,24 +280,16 @@ export const POST = async (request: Request) => {
 
   if (!recaptchaIsValid) {
     return jsonResponse(
-      {
-        success: false,
-        message: 'Drošības pārbaude neizdevās. Mēģini vēlreiz.',
-      },
+      { success: false, status: 'security_failed' },
       400
     );
   }
 
   const mailConfig = resolveMailConfig();
   if (!mailConfig) {
-    console.error('[send-mail] Missing email env configuration');
+    console.error('[send-mail] Missing email env configuration', { code: 'mail_config_missing' });
     return jsonResponse(
-      {
-        success: false,
-        message:
-          'Servera e-pasta konfigurācija nav pilnīga. Lūdzu mēģini vēlāk.',
-        code: 'mail_config_missing',
-      },
+      { success: false, status: 'unavailable' },
       500
     );
   }
@@ -352,22 +312,19 @@ export const POST = async (request: Request) => {
       to: mailConfig.to,
       replyTo: normalizedFields.email,
       subject: `Jauns pieprasījums no ${normalizedFields.name}`,
-      text: asEmailText(normalizedFields),
-      html: asEmailHtml(normalizedFields),
+      text: asEmailText({ ...normalizedFields, language }),
+      html: asEmailHtml({ ...normalizedFields, language }),
     });
 
     return jsonResponse(
-      {
-        success: true,
-        message: 'Ziņojums nosūtīts. Sazināsimies ar jums tuvākajā laikā.',
-      },
+      { success: true, status: 'sent' },
       200
     );
   } catch (error: unknown) {
-    const mapped = mapMailError(error);
+    const mappedCode = mapMailError(error);
     const typedError = error as MailError;
     console.error('[send-mail] Failed to send email', {
-      mappedCode: mapped.code,
+      mappedCode,
       code: typedError?.code,
       responseCode: typedError?.responseCode,
       command: typedError?.command,
@@ -376,11 +333,7 @@ export const POST = async (request: Request) => {
     });
 
     return jsonResponse(
-      {
-        success: false,
-        message: mapped.message,
-        code: mapped.code,
-      },
+      { success: false, status: 'unavailable' },
       500
     );
   }

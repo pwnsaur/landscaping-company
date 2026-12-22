@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Brasika mark: the "i" from the wordmark with its leaf. Leaf path: src/components/brand/leaf.ts -->
+  <rect width="32" height="32" rx="7.5" fill="#2b5437"/>
+  <rect x="17.95" y="16" width="5.75" height="12.65" rx="2.875" fill="#f8f5ee"/>
+  <path d="M20.5 20.5C21 11 14.5 3.5 3.5 3.5C3 13.5 10.5 21 20.5 20.5Z" transform="translate(5.97 0.48) scale(0.667)" fill="#e8d6c3"/>
+</svg>

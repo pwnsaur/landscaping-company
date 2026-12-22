@@ -8,7 +8,7 @@ import { createElement } from 'react';
 dotenv.config({ path: '.env.local', quiet: true });
 
 jest.mock('next/image', () => {
-  return function MockNextImage({ alt, src, ...props }) {
+  function MockNextImage({ alt, src, ...props }) {
     const normalizedSrc =
       typeof src === 'string'
         ? src
@@ -18,6 +18,7 @@ jest.mock('next/image', () => {
 
     delete props.fill;
     delete props.priority;
+    delete props.preload;
     delete props.quality;
     delete props.placeholder;
     delete props.blurDataURL;
@@ -29,5 +30,12 @@ jest.mock('next/image', () => {
       src: normalizedSrc,
       ...props,
     });
+  }
+
+  return {
+    __esModule: true,
+    default: MockNextImage,
+    // Used by image warm-up: the real one builds srcset/sizes; the URL is enough here.
+    getImageProps: ({ src }) => ({ props: { src: typeof src === 'string' ? src : src.src } }),
   };
 });

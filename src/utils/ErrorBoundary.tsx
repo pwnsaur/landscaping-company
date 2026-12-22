@@ -1,7 +1,8 @@
+import { useTranslations } from 'next-intl';
 import React, { ErrorInfo } from 'react';
 import styled from 'styled-components';
 
-import { theme } from '@/styles/theme';
+import { Button, space, Stack, Text } from '@/design-system';
 
 interface Props {
   children: React.ReactNode;
@@ -28,49 +29,33 @@ class ErrorBoundary extends React.Component<Props, State> {
 
   render() {
     if (this.state.hasError) {
-      return (
-        <Fallback>
-          <FallbackTitle>Lapu neizdevās ielādēt.</FallbackTitle>
-          <ReloadButton onClick={() => window.location.reload()}>
-            Mēģināt vēlreiz
-          </ReloadButton>
-        </Fallback>
-      );
+      return <ErrorFallback />;
     }
 
     return this.props.children;
   }
 }
 
+/** Function component so it can use translations (class components can't use hooks). */
+const ErrorFallback = () => {
+  const t = useTranslations('error');
+
+  return (
+    <Fallback align='center' gap={6}>
+      <Text variant='heading' as='h1' align='center'>
+        {t('title')}
+      </Text>
+      <Button type='button' variant='secondary' onClick={() => window.location.reload()}>
+        {t('retry')}
+      </Button>
+    </Fallback>
+  );
+};
+
 export default ErrorBoundary;
 
-const Fallback = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+const Fallback = styled(Stack)`
   justify-content: center;
-  gap: ${theme.spacing.md};
   min-height: 50vh;
-  padding: ${theme.spacing.xl};
-  text-align: center;
-`;
-
-const FallbackTitle = styled.h1`
-  font-size: ${theme.fontSizes.larger};
-  color: ${theme.colors.title};
-`;
-
-const ReloadButton = styled.button`
-  padding: ${theme.spacing.sm} ${theme.spacing.lg};
-  border: 1px solid ${theme.semantic.border.strong};
-  border-radius: ${theme.radii.md};
-  background: ${theme.gradients.panelLight};
-  color: ${theme.colors.text};
-  cursor: pointer;
-  font-size: ${theme.fontSizes.normal};
-  transition: background ${theme.motion.normal} ${theme.motion.easing};
-
-  &:hover {
-    background: ${theme.colors.interactiveSoft};
-  }
+  padding: ${space[8]};
 `;

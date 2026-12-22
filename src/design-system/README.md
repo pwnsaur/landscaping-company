@@ -1,0 +1,153 @@
+# Design system
+
+Everything visual in the site comes from here. Import from `@/design-system`:
+
+```tsx
+import { Text, ButtonLink, Stack, color, space, media } from '@/design-system';
+```
+
+Live reference (dev only): **http://localhost:4000/design-system**
+
+## Direction — "editorial calm"
+
+Warm linen paper, deep pine greens, one clay accent used sparingly. Serif headlines (Source Serif 4) over a friendly sans (Nunito); both draw Latvian and Cyrillic properly, so every language looks the same. Photography carries the weight; text sits directly on the page with generous, fluid spacing. Boxes are reserved for interactive groups. Motion is slow and quiet: the day starts with a drawn morning meadow on the home page and every page ends at dusk, over the same meadow. Each page adds one idea of its own (a growing stem, a mosaic, a photo that opens) and nothing competes with it.
+
+## Principles
+
+1. **Say what a value is for.** Components use semantic roles (`color.text.muted`, `layout.section`), never palette values or raw numbers.
+2. **Context, not variants.** Dark sections apply `theme.inverse`, and everything inside adapts. No component has an "on dark" prop.
+3. **Fluid first.** Type and page rhythm scale smoothly between 360px and 1280px (`fluid(min, max)`), so breakpoints are only for real layout changes.
+4. **One way to do each thing.** Primitives take plain props (`gap={4}`, `variant='secondary'`). Hover lives in `hover`. Focus is global. Icons come from one set.
+
+## Files
+
+| File | Role |
+|---|---|
+| `tokens.ts` | **Source of truth.** `palette` (raw scales) → `tokens` (semantic roles) → `themes` (colour overrides for a region). Also `fluid()`. |
+| `vars.ts` | Turns tokens into CSS custom properties and typed references (`color.text.muted` → `var(--color-text-muted)`). |
+| `mixins.ts` | `text.*`, `theme.*`, `hover`, `transition()`, `lineClamp()`, `icon()`, `visuallyHidden`, `clipToContainer`. |
+| `media.ts` | `media.down(bp)` / `media.up(bp)` / `media.canHover` blocks and raw `media.query.*` strings for `matchMedia`. |
+| `icons.ts` | The icon paths (24×24, 1.75 stroke), shared by `<Icon>` and the `icon()` mixin. |
+| `GlobalStyles.ts` | Declares the CSS variables on `:root`, reset, element defaults, the global focus ring, page and filter transitions (`::view-transition-*`). |
+| `components/` | Primitives (below). |
+
+Tokens are CSS variables, so there is no ThemeProvider: they work in server and client components alike, are inspectable in devtools, and can be re-pointed for a subtree (that's how themes work).
+
+## Tokens
+
+| Group | Use for | Examples |
+|---|---|---|
+| `color.bg` | Backgrounds | `canvas` (page), `surface` (panels, fields), `sunken` (media placeholder), `glass` (sticky bar) |
+| `color.text` | Text | `primary`, `strong` (headings), `muted` (leads), `subtle` (captions), `accent` (eyebrows), `link` |
+| `color.border` | Lines | `subtle` (hairlines), `default` (controls), `strong` (hover, underlines), `control` (the line under a form field, 3:1 contrast) |
+| `color.action` | Interactive fills | `primary`, `primaryHover`, `onPrimary`, `ghostHover`, `selected` |
+| `color.accent` | Clay highlights | `default`, `soft` |
+| `color.focus`, `color.feedback`, `color.overlay`, `color.gradient` | Focus ring, errors, scrims, `deep` brand band | |
+| `color.scene` | The drawn landscapes only (sky, hills, grass, flowers; `dusk*` for the evening) | Plain hex values: the canvas reads them from `tokens`, not from CSS variables |
+| `space[n]` | Gaps and padding | 4px steps: `space[4]` = 1rem, `space[8]` = 2rem, up to `space[32]` |
+| `layout` | Page rhythm (fluid) | `gutter`, `pageTop`, `pageBottom`, `section`, `sectionHead`, `navHeight`, container widths, `cardMin`, `heroMeadow` and `horizon` (height of the drawn scenes) |
+| `radius` | Corners | `sm`, `md` (gallery), `lg` (media, panels), `pill` (buttons) |
+| `shadow` | Elevation (layered, one light source) | `sm`, `md`, `lg`, `lift` (primary hover), `drawer` |
+| `motion` | Timing | `duration.fast/base/slow/slower`, `duration.morph` (a photo growing into its page), `easing.standard/emphasized/out` |
+| `z` | Stacking | `raised` (local), `nav`, `overlay`, `toast` |
+| `breakpoints` | Layout changes only | `sm` 640, `md` 768, `lg` 1024, `xl` 1280 — via `media` |
+
+Translucent colours are `color-mix()` of a palette colour, so changing the palette updates them too.
+
+## Themes
+
+```tsx
+const Footer = styled.footer`
+  ${theme.inverse}
+  background: ${color.gradient.deep};
+`;
+```
+
+`theme.inverse` re-declares the colour variables for the element, so text, links, buttons, dividers and the focus ring inside render for a dark surface. Used by `Band` (home, About, client quote on a project), the footer and the toast. Inside it `color.bg.canvas` is dark; for the light page colour use `tokens.color.bg.canvas`. To adjust the dark look, edit `themes.inverse` in `tokens.ts`.
+
+## Typography roles
+
+Use `<Text variant>` (or `${text.role}` inside a styled component). Sizes are fluid; no breakpoints needed. `measure` limits the line length to what suits the role.
+
+| Variant | Element | Measure | Use |
+|---|---|---|---|
+| `display` | h1 | 17ch | Home hero only; also scales with the screen height |
+| `headline` | h1 | 18ch | Page titles, closing calls to action |
+| `title` | h2 | 22ch | Section titles, large quotes |
+| `heading` | h2 | 26ch | Smaller headings, opening paragraph of long text |
+| `subheading` | h3 | 34ch | Card titles, value names |
+| `lead` | p | 58ch | Intro paragraph under a title (muted) |
+| `prose` | p | 66ch | Long-form reading text |
+| `body` | p | 64ch | Default copy |
+| `small` | p | 64ch | Notes, footer meta |
+| `label` | span | — | Buttons, form labels, nav |
+| `eyebrow` | p | — | Small uppercase kicker above a heading (clay) |
+| `caption` | span | 64ch | Errors, counters, image credits |
+
+`tone` sets colour (`primary`, `strong`, `muted`, `subtle`, `accent`, `link`, `inherit`); each variant has a sensible default, and themes re-point them. `as` overrides the element; `align` and `measure` are optional.
+
+```tsx
+<Stack gap={4}>
+  <Text variant='eyebrow'>Projekti</Text>
+  <Text variant='headline' measure>Dārzi, kas jau aug</Text>
+  <Text variant='lead' measure>…</Text>
+</Stack>
+```
+
+## Components
+
+All primitives take plain props (no `$` prefix); they never reach the DOM. Your own styled components use `$transient` props as usual.
+
+| Component | Props | Notes |
+|---|---|---|
+| `Text` | `variant`, `tone`, `as`, `align`, `measure` | All text. |
+| `ButtonLink` / `Button` | `variant` primary · secondary, `size` sm · md, `fullWidth` | One `primary` per view. Adapts to themes. |
+| `TextLink` | `arrow` forward · back · none | Quiet links next to a button, "see all", back links. |
+| `FilterOption` / `FilterCount` | `aria-pressed` | Text toggle for filters, underlined when `aria-pressed`, with a small raised count. Group them in `<Inline role='group' aria-label=…>`. |
+| `Icon` | `name`, `label` | Inline SVG, `1em`, current colour. Names: `arrowRight`, `arrowLeft`, `chevronLeft`, `chevronRight`, `close`, `menu`. |
+| `IconButton` | `variant` outline · glass · ghost, `size` sm · md · lg | Holds an `<Icon>`. Always set `aria-label`. |
+| `Page` | `flush` | Route `<main>` with page padding; children are spaced by `layout.section`. |
+| `Container` | `size` narrow · content · wide | Max width + gutter. Every section starts with one. |
+| `Stack` | `gap`, `align` | Vertical flow. Default building block. |
+| `Inline` | `gap`, `align`, `justify`, `wrap` | Horizontal, wrapping rows. |
+| `Grid` | `min`, `gap`, `rowGap` | Auto-fill grid; no breakpoints needed. |
+| `Split` | `ratio`, `gap`, `align`, `stackBelow` | Two columns that stack on smaller screens. |
+| `Surface` | `padding` | Raised panel — only for interactive groups. |
+| `MediaFrame` | `ratio`, `radius` | Rounded image frame with loading tone; put `next/image fill` inside. |
+| `Rule` / `Divider` | — | Short accent line / full hairline. |
+| `Field`, `FieldLabel`, `FieldInput`, `FieldTextarea`, `FieldMeta`, `FieldError`, `FieldHint` | — | Form controls: a line to write on that thickens in focus and turns red with `aria-invalid`. |
+| `Reveal` | — | Fade-up on scroll (CSS scroll-driven, no JS, respects reduced motion). |
+| `Portal` | — | Renders children at the end of `<body>`. **Every `position: fixed` overlay (dialog, drawer, toast) must use it**: an ancestor with `transform`/animation (e.g. `Reveal`) would otherwise pin the overlay to that section instead of the screen. |
+
+`gap` accepts a spacing step (`4`, `8`, …) or `'section'` / `'sectionHead'`.
+
+## Mixins
+
+| Mixin | Use |
+|---|---|
+| `text.role` | Full typographic style of a role on any element. |
+| `theme.inverse` | Dark-surface colours for an element and its contents. |
+| `` hover`…` `` | Hover styles only on devices that can hover (no sticky hover after a tap). For parent-hover selectors use `` media.canHover`…` ``. |
+| `transition(props, duration?, easing?)` | Transition with motion tokens. `props` is a string or array. |
+| `lineClamp(n)` | Truncate to `n` lines. |
+| `icon(name)` | Icon as a CSS mask in a pseudo-element (`&::after { ${icon('arrowRight')} }`). |
+| `visuallyHidden` | Hide visually, keep for screen readers. |
+| `clipToContainer` | `clip-path` that shows a full-width element at the width of `Container`. |
+
+Focus needs no mixin: `GlobalStyles` draws one `:focus-visible` ring for everything, in the theme's focus colour.
+
+## Rules
+
+Enforced by ESLint outside this folder (`no-restricted-syntax` in `eslint.config.mjs`):
+
+- No raw colours (`#…`, `rgb()`, `hsl()`), font sizes, font families, spacing (`margin`/`padding`/`gap` with units), z-indexes, or duration+easing pairs.
+- Dimensions of a specific element (icon box, drawer width) may be raw; anything that expresses the system (colour, type, rhythm) may not.
+
+## Changing the system
+
+- **Tweak a value**: edit `tokens.ts`. Every usage updates.
+- **Dark look**: edit `themes.inverse`. A new theme is a new key in `themes`; it becomes `theme.<name>`.
+- **New role**: add a semantic token with a comment explaining its purpose, then use it. Prefer extending an existing group over creating a new one.
+- **New icon**: add a 24×24 stroke path to `icons.ts`.
+- **New primitive**: add it to `components/` (plain props via `styleProps`), export it from `index.ts`, add it to this README and to `app/design-system/page.tsx`.
+- After visual changes: check `/design-system`, the affected pages at 1280px and 375px, and run `npx jest -u` for intended snapshot changes.

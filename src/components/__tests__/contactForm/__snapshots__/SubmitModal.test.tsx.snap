@@ -1,54 +1,98 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`SubmitModal component matches the snapshot on success 1`] = `
-<DocumentFragment>
-  .c0 {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.5rem;
-  position: fixed;
-  bottom: 1rem;
-  left: 50%;
-  transform: translateX(-50%) translateY(0);
-  width: min(32rem,calc(100vw - 2rem));
-  min-height: 3rem;
-  padding: 0.5rem 0.75rem 0.5rem;
-  background-color: #42ba96;
-  color: #fff;
-  border-radius: 0.45rem;
-  border: 1px solid rgba(26, 103, 74, 0.6);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
-  z-index: 7;
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transition: opacity 0.18s ease,transform 0.18s ease;
-}
-
-.c1 {
-  font-size: 1rem;
-  line-height: 1.35;
-  font-weight: 600;
-  margin: 0;
-  text-align: left;
-  flex: 1;
+.c3 {
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
 }
 
 .c2 {
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  background: transparent;
-  color: #fff;
-  border-radius: 999px;
-  width: 1.65rem;
-  min-width: 1.65rem;
-  height: 1.65rem;
-  cursor: pointer;
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
   font-size: 1rem;
-  line-height: 1;
+  color: var(--color-text-strong);
+  cursor: pointer;
+  transition: background-color var(--motion-duration-base) var(--motion-easing-standard),border-color var(--motion-duration-base) var(--motion-easing-standard),box-shadow var(--motion-duration-base) var(--motion-easing-standard),transform var(--motion-duration-base) var(--motion-easing-standard),opacity var(--motion-duration-base) var(--motion-easing-standard);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
 }
 
-<div
+.c2:disabled {
+  opacity: 0.35;
+  cursor: default;
+  box-shadow: none;
+}
+
+.c0 {
+  position: fixed;
+  bottom: var(--space-4);
+  left: 50%;
+  z-index: var(--z-toast);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: min(32rem,calc(100vw - var(--space-8)));
+  min-height: 3rem;
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-5);
+  border-radius: var(--radius-lg);
+  --color-bg-canvas: #153021;
+  --color-bg-surface: #1d3c27;
+  --color-bg-sunken: #0c1a12;
+  --color-bg-glass: color-mix(in srgb, #12261b 85%, transparent);
+  --color-text-primary: color-mix(in srgb, #ffffff 92%, transparent);
+  --color-text-strong: #ffffff;
+  --color-text-muted: color-mix(in srgb, #ffffff 76%, transparent);
+  --color-text-subtle: color-mix(in srgb, #ffffff 60%, transparent);
+  --color-text-accent: #e8d6c3;
+  --color-text-link: #ffffff;
+  --color-border-subtle: color-mix(in srgb, #ffffff 18%, transparent);
+  --color-border-default: color-mix(in srgb, #ffffff 34%, transparent);
+  --color-border-strong: color-mix(in srgb, #ffffff 62%, transparent);
+  --color-border-control: color-mix(in srgb, #ffffff 60%, transparent);
+  --color-action-primary: #fcfbf7;
+  --color-action-primary-hover: #ffffff;
+  --color-action-on-primary: #1d3c27;
+  --color-action-ghost-hover: color-mix(in srgb, #ffffff 10%, transparent);
+  --color-action-selected: color-mix(in srgb, #ffffff 14%, transparent);
+  --color-accent-default: #e8d6c3;
+  --color-focus-ring: #fcfbf7;
+  color: var(--color-text-primary);
+  background: var(--color-feedback-success);
+  box-shadow: var(--shadow-lg);
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity var(--motion-duration-fast) var(--motion-easing-standard),transform var(--motion-duration-fast) var(--motion-easing-standard),visibility var(--motion-duration-fast) var(--motion-easing-standard);
+}
+
+.c1 {
+  font-family: var(--text-label-family);
+  font-size: var(--text-label-size);
+  line-height: var(--text-label-line-height);
+  font-weight: var(--text-label-weight);
+  letter-spacing: var(--text-label-tracking);
+  color: var(--color-text-strong);
+  flex: 1;
+}
+
+@media (hover:hover) {
+  .c2:hover:not(:disabled) {
+    background: var(--color-action-ghost-hover);
+  }
+}
+
+<body>
+  <div />
+  <div
     aria-hidden="false"
     aria-live="polite"
     class="c0"
@@ -62,61 +106,119 @@ exports[`SubmitModal component matches the snapshot on success 1`] = `
       class="c2"
       type="button"
     >
-      ×
+      <svg
+        aria-hidden="true"
+        class="c3"
+        fill="none"
+        focusable="false"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="1.75"
+        viewBox="0 0 24 24"
+      >
+        <path
+          d="M6 6l12 12M18 6L6 18"
+        />
+      </svg>
     </button>
   </div>
-</DocumentFragment>
+</body>
 `;
 
 exports[`SubmitModal component matches the snapshot snapshot on error 1`] = `
-<DocumentFragment>
-  .c0 {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.5rem;
-  position: fixed;
-  bottom: 1rem;
-  left: 50%;
-  transform: translateX(-50%) translateY(0);
-  width: min(32rem,calc(100vw - 2rem));
-  min-height: 3rem;
-  padding: 0.5rem 0.75rem 0.5rem;
-  background-color: #ff3333;
-  color: #fff;
-  border-radius: 0.45rem;
-  border: 1px solid rgba(142, 32, 32, 0.65);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
-  z-index: 7;
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transition: opacity 0.18s ease,transform 0.18s ease;
-}
-
-.c1 {
-  font-size: 1rem;
-  line-height: 1.35;
-  font-weight: 600;
-  margin: 0;
-  text-align: left;
-  flex: 1;
+.c3 {
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
 }
 
 .c2 {
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  background: transparent;
-  color: #fff;
-  border-radius: 999px;
-  width: 1.65rem;
-  min-width: 1.65rem;
-  height: 1.65rem;
-  cursor: pointer;
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
   font-size: 1rem;
-  line-height: 1;
+  color: var(--color-text-strong);
+  cursor: pointer;
+  transition: background-color var(--motion-duration-base) var(--motion-easing-standard),border-color var(--motion-duration-base) var(--motion-easing-standard),box-shadow var(--motion-duration-base) var(--motion-easing-standard),transform var(--motion-duration-base) var(--motion-easing-standard),opacity var(--motion-duration-base) var(--motion-easing-standard);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
 }
 
-<div
+.c2:disabled {
+  opacity: 0.35;
+  cursor: default;
+  box-shadow: none;
+}
+
+.c0 {
+  position: fixed;
+  bottom: var(--space-4);
+  left: 50%;
+  z-index: var(--z-toast);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: min(32rem,calc(100vw - var(--space-8)));
+  min-height: 3rem;
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-5);
+  border-radius: var(--radius-lg);
+  --color-bg-canvas: #153021;
+  --color-bg-surface: #1d3c27;
+  --color-bg-sunken: #0c1a12;
+  --color-bg-glass: color-mix(in srgb, #12261b 85%, transparent);
+  --color-text-primary: color-mix(in srgb, #ffffff 92%, transparent);
+  --color-text-strong: #ffffff;
+  --color-text-muted: color-mix(in srgb, #ffffff 76%, transparent);
+  --color-text-subtle: color-mix(in srgb, #ffffff 60%, transparent);
+  --color-text-accent: #e8d6c3;
+  --color-text-link: #ffffff;
+  --color-border-subtle: color-mix(in srgb, #ffffff 18%, transparent);
+  --color-border-default: color-mix(in srgb, #ffffff 34%, transparent);
+  --color-border-strong: color-mix(in srgb, #ffffff 62%, transparent);
+  --color-border-control: color-mix(in srgb, #ffffff 60%, transparent);
+  --color-action-primary: #fcfbf7;
+  --color-action-primary-hover: #ffffff;
+  --color-action-on-primary: #1d3c27;
+  --color-action-ghost-hover: color-mix(in srgb, #ffffff 10%, transparent);
+  --color-action-selected: color-mix(in srgb, #ffffff 14%, transparent);
+  --color-accent-default: #e8d6c3;
+  --color-focus-ring: #fcfbf7;
+  color: var(--color-text-primary);
+  background: var(--color-feedback-error);
+  box-shadow: var(--shadow-lg);
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity var(--motion-duration-fast) var(--motion-easing-standard),transform var(--motion-duration-fast) var(--motion-easing-standard),visibility var(--motion-duration-fast) var(--motion-easing-standard);
+}
+
+.c1 {
+  font-family: var(--text-label-family);
+  font-size: var(--text-label-size);
+  line-height: var(--text-label-line-height);
+  font-weight: var(--text-label-weight);
+  letter-spacing: var(--text-label-tracking);
+  color: var(--color-text-strong);
+  flex: 1;
+}
+
+@media (hover:hover) {
+  .c2:hover:not(:disabled) {
+    background: var(--color-action-ghost-hover);
+  }
+}
+
+<body>
+  <div />
+  <div
     aria-hidden="false"
     aria-live="assertive"
     class="c0"
@@ -130,8 +232,22 @@ exports[`SubmitModal component matches the snapshot snapshot on error 1`] = `
       class="c2"
       type="button"
     >
-      ×
+      <svg
+        aria-hidden="true"
+        class="c3"
+        fill="none"
+        focusable="false"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="1.75"
+        viewBox="0 0 24 24"
+      >
+        <path
+          d="M6 6l12 12M18 6L6 18"
+        />
+      </svg>
     </button>
   </div>
-</DocumentFragment>
+</body>
 `;

@@ -1,23 +1,19 @@
 import { render, RenderOptions } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
 import { ReactElement, ReactNode } from 'react';
-import { ThemeProvider } from 'styled-components';
 
-import { theme } from '@/styles/theme';
+import messages from '@/i18n/messages/lv.json';
 
-interface TestWrapperProps {
-  children: ReactNode;
-}
+/** Components render in Latvian, as on the live site's default language. */
+const Providers = ({ children }: { children: ReactNode }) => (
+  <NextIntlClientProvider locale='lv' messages={messages} timeZone='Europe/Riga'>
+    {children}
+  </NextIntlClientProvider>
+);
 
-const TestWrapper = ({ children }: TestWrapperProps) => {
-  return <ThemeProvider theme={theme}>{children}</ThemeProvider>;
-};
-
-const customRender = (
-  ui: ReactElement,
-  options?: Omit<RenderOptions, 'queries'>
-) => {
-  return render(ui, { wrapper: TestWrapper, ...options });
-};
+// Design tokens are CSS variables, so components need no theme provider in tests.
+const customRender = (ui: ReactElement, options?: Omit<RenderOptions, 'queries'>) =>
+  render(ui, { wrapper: Providers, ...options });
 
 export * from '@testing-library/react';
 

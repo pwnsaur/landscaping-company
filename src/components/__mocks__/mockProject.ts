@@ -4,10 +4,18 @@ import { TypeProject } from '@/types/contentfulTypes';
 import { createMockAsset } from '@components/__mocks__/mockAsset';
 
 
-export const createMockProject = (): TypeProject => {
+type MockProjectOverrides = {
+  id?: string;
+  slug?: string;
+  title?: string;
+  category?: string;
+  services?: unknown[];
+};
+
+export const createMockProject = (overrides: MockProjectOverrides = {}): TypeProject => {
   return {
     sys: {
-      id: '1',
+      id: overrides.id ?? '1',
       type: 'Entry',
       createdAt: '2023-04-27T12:00:00Z',
       updatedAt: '2023-04-27T12:00:00Z',
@@ -18,8 +26,10 @@ export const createMockProject = (): TypeProject => {
       },
     },
     fields: {
-      title: 'Fifteenth Project',
-      slug: 'fifteenth-project',
+      title: overrides.title ?? 'Fifteenth Project',
+      slug: overrides.slug ?? 'fifteenth-project',
+      ...(overrides.category && { category: overrides.category }),
+      ...(overrides.services && { services: overrides.services }),
       content: {
         nodeType: BLOCKS.DOCUMENT,
         data: {},

@@ -2,56 +2,19 @@ import { revalidatePath } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
 
 type RevalidatePayload = {
+  /** Revalidate just this path instead of the whole site. */
   path?: string;
-  sys?: {
-    contentType?: {
-      sys?: {
-        id?: string;
-      };
-    };
-  };
-  fields?: {
-    slug?: string | Record<string, string | undefined>;
-  };
 };
 
-type SlugField = NonNullable<RevalidatePayload['fields']>['slug'];
-
-const DEFAULT_PATHS = ['/', '/services', '/projects', '/about', '/contacts'];
-
-const normalizePath = (path: string): string => {
-  if (!path) {
-    return '/';
-  }
-
-  return path.startsWith('/') ? path : `/${path}`;
-};
-
-const getSlugValue = (slugField: SlugField): string | null => {
-  if (!slugField) {
-    return null;
-  }
-
-  if (typeof slugField === 'string') {
-    return slugField;
-  }
-
-  const localeMatch = Object.values(slugField).find(
-    (value): value is string => typeof value === 'string' && value.length > 0
-  );
-
-  return localeMatch || null;
-};
-
-const revalidateDefaultPaths = (revalidated: Set<string>) => {
-  for (const path of DEFAULT_PATHS) {
-    revalidatePath(path);
-    revalidated.add(path);
-  }
-};
+const normalizePath = (path: string): string => (path.startsWith('/') ? path : `/${path}`);
 
 export const runtime = 'nodejs';
 
+/**
+ * Contentful webhook target. Content is cross-linked (projects ↔ services ↔ testimonials,
+ * contact details in the footer of every page), so any change revalidates the whole site.
+ * The site is small, so this stays cheap. Send `{ "path": "/projects" }` to target one page.
+ */
 export const POST = async (request: NextRequest) => {
   const secret =
     request.nextUrl.searchParams.get('secret') ||
@@ -68,46 +31,17 @@ export const POST = async (request: NextRequest) => {
     payload = {};
   }
 
-  const revalidated = new Set<string>();
-  const directPath =
-    typeof payload.path === 'string' && payload.path.length > 0
-      ? normalizePath(payload.path)
-      : null;
+  const path = typeof payload.path === 'string' && payload.path.length > 0 ? normalizePath(payload.path) : null;
 
-  if (directPath) {
-    revalidatePath(directPath);
-    revalidated.add(directPath);
+  if (path) {
+    revalidatePath(path);
   } else {
-    const contentTypeId = payload.sys?.contentType?.sys?.id;
-    const slug = getSlugValue(payload.fields?.slug);
-
-    if (contentTypeId === 'service') {
-      revalidatePath('/services');
-      revalidated.add('/services');
-      if (slug) {
-        const path = normalizePath(`/services/${slug}`);
-        revalidatePath(path);
-        revalidated.add(path);
-      }
-    } else if (contentTypeId === 'project') {
-      revalidatePath('/projects');
-      revalidated.add('/projects');
-      if (slug) {
-        const path = normalizePath(`/projects/${slug}`);
-        revalidatePath(path);
-        revalidated.add(path);
-      }
-    } else {
-      revalidateDefaultPaths(revalidated);
-    }
+    revalidatePath('/', 'layout');
   }
-
-  revalidatePath('/');
-  revalidated.add('/');
 
   return NextResponse.json({
     ok: true,
-    revalidated: Array.from(revalidated),
+    revalidated: path ?? 'all',
     timestamp: Date.now(),
   });
 };

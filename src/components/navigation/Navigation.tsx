@@ -1,125 +1,144 @@
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
-import styled from 'styled-components';
+import { useEffect, useRef, useState } from 'react';
+import styled, { css } from 'styled-components';
 
-import logoImage from '@assets/logo.png';
+import {
+  color,
+  Container,
+  layout,
+  media,
+  radius,
+  space,
+  transition,
+  z,
+} from '@/design-system';
+import { Link, usePathname } from '@/i18n/navigation';
+import Logo from '@components/brand/Logo';
 import DesktopNav from '@components/navigation/DesktopNav';
 import HamburgerIcon from '@components/navigation/HamburgerIcon';
+import LanguageSwitcher from '@components/navigation/LanguageSwitcher';
 import MobileNav from '@components/navigation/MobileNav';
+import useBodyScrollLock from '@utils/hooks/useBodyScrollLock';
 import useIsMobile from '@utils/hooks/useIsMobile';
-import { media } from '@/styles/media';
-import { theme } from '@/styles/theme';
+
+const MOBILE_NAV_ANIMATION_MS = 300;
+const NAV_VISIBILITY_SCROLL_THRESHOLD = 100;
+/** Up to here the bar is part of the page: no fill, no line. */
+const TOP_THRESHOLD = 8;
 
 const Navigation = () => {
-  const [isOpen, setIsOpen] = useState<boolean>(false);
-  const [isVisible, setIsVisible] = useState<boolean>(false);
-  const [prevScrollPos, setPrevScrollPos] = useState(0);
+  const [isOpen, setIsOpen] = useState(false);
+  const [isVisible, setIsVisible] = useState(false);
   const [isNavBarVisible, setIsNavBarVisible] = useState(true);
-
+  const [isAtTop, setIsAtTop] = useState(true);
+  const menuVisibilityTimeoutRef = useRef<number | null>(null);
+  const prevScrollPosRef = useRef(0);
+  const startUpwardsScrollPosRef = useRef<number | null>(null);
   const isMobile = useIsMobile();
   const pathname = usePathname();
   const currentPath = pathname || '/';
 
-  const [startUpwardsScrollPos, setStartUpwardsScrollPos] = useState<
-    number | null
-  >(null);
+  useBodyScrollLock(isOpen);
 
-  //mobile menu
-  const handleMenuItemClick = useCallback(() => {
+  const closeMenu = () => {
     setIsOpen(false);
-    setIsVisible(false);
-  }, []);
+  };
 
   const toggleMenu = () => {
-    setIsOpen(!isOpen);
-    setTimeout(
-      () => {
-        setIsVisible(!isOpen);
-      },
-      !isOpen ? 0 : 300,
-    );
+    setIsOpen((current) => !current);
   };
 
   useEffect(() => {
-    handleMenuItemClick();
-  }, [pathname, handleMenuItemClick]);
+    closeMenu();
+  }, [pathname]);
 
   useEffect(() => {
-    if (!isMobile && (isOpen || isVisible)) {
-      setIsOpen(false);
-      setIsVisible(false);
+    if (!isMobile && isOpen) {
+      closeMenu();
     }
-  }, [isMobile, isOpen, isVisible]);
+  }, [isMobile, isOpen]);
 
-  //navbar hide
+  useEffect(() => {
+    if (menuVisibilityTimeoutRef.current !== null) {
+      window.clearTimeout(menuVisibilityTimeoutRef.current);
+      menuVisibilityTimeoutRef.current = null;
+    }
+
+    if (isOpen) {
+      setIsVisible(true);
+      return;
+    }
+
+    menuVisibilityTimeoutRef.current = window.setTimeout(() => {
+      setIsVisible(false);
+      menuVisibilityTimeoutRef.current = null;
+    }, MOBILE_NAV_ANIMATION_MS);
+
+    return () => {
+      if (menuVisibilityTimeoutRef.current !== null) {
+        window.clearTimeout(menuVisibilityTimeoutRef.current);
+        menuVisibilityTimeoutRef.current = null;
+      }
+    };
+  }, [isOpen]);
+
   useEffect(() => {
     const handleScroll = () => {
       const currentScrollPos = window.scrollY;
+      const prevScrollPos = prevScrollPosRef.current;
+      const startUpwardsScrollPos = startUpwardsScrollPosRef.current;
 
-      if (currentScrollPos <= 100) {
+      setIsAtTop(currentScrollPos <= TOP_THRESHOLD);
+
+      if (currentScrollPos <= NAV_VISIBILITY_SCROLL_THRESHOLD) {
         setIsNavBarVisible(true);
-        setStartUpwardsScrollPos(null);
-      } else if (prevScrollPos > currentScrollPos) {
+        startUpwardsScrollPosRef.current = null;
+      } else if (currentScrollPos < prevScrollPos) {
         if (startUpwardsScrollPos === null) {
-          setStartUpwardsScrollPos(prevScrollPos);
-        } else if (startUpwardsScrollPos - currentScrollPos >= 100) {
+          startUpwardsScrollPosRef.current = prevScrollPos;
+        } else if (
+          startUpwardsScrollPos - currentScrollPos >= NAV_VISIBILITY_SCROLL_THRESHOLD
+        ) {
           setIsNavBarVisible(true);
-          setStartUpwardsScrollPos(null);
+          startUpwardsScrollPosRef.current = null;
         }
-      } else if (prevScrollPos < currentScrollPos) {
+      } else if (currentScrollPos > prevScrollPos) {
         setIsNavBarVisible(false);
-        setStartUpwardsScrollPos(null);
+        startUpwardsScrollPosRef.current = null;
       }
 
-      setPrevScrollPos(currentScrollPos);
+      prevScrollPosRef.current = currentScrollPos;
     };
 
-    window.addEventListener('scroll', handleScroll);
+    prevScrollPosRef.current = window.scrollY;
+    setIsAtTop(window.scrollY <= TOP_THRESHOLD);
+    window.addEventListener('scroll', handleScroll, { passive: true });
 
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [prevScrollPos, startUpwardsScrollPos]);
-
-  //scrollbar compensation
-  useEffect(() => {
-    if (isOpen) {
-      const scrollBarWidth =
-        window.innerWidth - document.documentElement.clientWidth;
-      document.body.style.overflow = 'hidden';
-      document.body.style.paddingRight = `${scrollBarWidth}px`;
-    } else {
-      document.body.style.overflow = '';
-      document.body.style.paddingRight = '';
-    }
-  }, [isOpen]);
+  }, []);
 
   return (
     <>
-      <Container $isNavBarVisible={isNavBarVisible}>
+      <Bar $isNavBarVisible={isNavBarVisible} $isAtTop={isAtTop}>
         <Header>
           <BrandRow>
             <HamburgerWrapper>
               <HamburgerIcon isOpen={isOpen} onClick={toggleMenu} />
             </HamburgerWrapper>
-            <LinkLogo href='/'>
-              <Logo
-                src={logoImage.src}
-                alt='logo'
-                width={120}
-                height={70}
-                decoding='async'
-              />
-              <BrandText>B R A S I K A</BrandText>
-            </LinkLogo>
+            <HomeLink href='/'>
+              <Logo />
+            </HomeLink>
           </BrandRow>
           <DesktopNav currentPath={currentPath} />
+          <Languages>
+            <LanguageSwitcher />
+          </Languages>
         </Header>
-      </Container>
+      </Bar>
       <MobileNav
         currentPath={currentPath}
         isVisible={isVisible}
         isOpen={isOpen}
-        handleItemClick={handleMenuItemClick}
+        onClose={closeMenu}
       />
     </>
   );
@@ -127,69 +146,68 @@ const Navigation = () => {
 
 export default Navigation;
 
-const Container = styled.div<{ $isNavBarVisible: boolean }>`
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  background: ${theme.gradients.nav};
-  backdrop-filter: blur(14px);
-  border-bottom: 1px solid ${theme.semantic.border.subtle};
-  z-index: ${theme.zIndex.nav};
+const Bar = styled.div<{ $isNavBarVisible: boolean; $isAtTop: boolean }>`
   position: sticky;
   top: 0;
-  transform: ${({ $isNavBarVisible }) =>
-    $isNavBarVisible
-      ? 'translateY(0)'
-      : `translateY(${theme.layout.nav.hiddenOffset})`};
-  transition: transform ${theme.motion.slow} ${theme.motion.easingEmphasized};
+  z-index: ${z.nav};
+  width: 100%;
+  border-bottom: 1px solid ${color.border.subtle};
+  background: ${color.bg.glass};
+  backdrop-filter: blur(14px);
+  ${({ $isAtTop }) =>
+    $isAtTop &&
+    css`
+      border-color: transparent;
+      background: transparent;
+      backdrop-filter: none;
+    `}
+  transform: translateY(${({ $isNavBarVisible }) => ($isNavBarVisible ? '0' : '-100%')});
+  ${transition(['transform', 'background-color', 'border-color'], 'slow', 'emphasized')}
+
+  /* Tabbing into the bar while it is tucked away brings it back. */
+  &:has(:focus-visible) {
+    transform: none;
+  }
 `;
 
-const Header = styled.header`
+const Header = styled(Container).attrs({ as: 'header' })`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: ${theme.spacing.md};
-  width: 100%;
-  max-width: ${theme.layout.container.wide};
-  padding: ${theme.spacing.sm} ${theme.spacing.md};
+  gap: ${space[4]};
+  min-height: ${layout.navHeight};
 `;
 
 const BrandRow = styled.div`
   display: flex;
   align-items: center;
+  gap: ${space[1]};
 `;
 
+/** Pulled out by the button's own padding, so the icon lines up with the page edge. */
 const HamburgerWrapper = styled.div`
   display: none;
+  margin-left: calc(${space[3]} * -1);
 
-  ${media.down('tablet')`
+  ${media.down('lg')`
     display: flex;
   `}
 `;
 
-const Logo = styled.img`
-  width: 120px;
-  height: auto;
-  flex-shrink: 0;
+/** Set apart from the page links on desktop by a hairline. */
+const Languages = styled.div`
+  display: flex;
+  padding-left: ${space[3]};
+  border-left: 1px solid ${color.border.subtle};
+
+  ${media.down('lg')`
+    padding-left: 0;
+    border-left: none;
+  `}
 `;
 
-const LinkLogo = styled(Link)`
+const HomeLink = styled(Link)`
   display: flex;
   align-items: center;
-  gap: ${theme.spacing.xs};
-  height: 100%;
-`;
-
-const BrandText = styled.span`
-  font-size: ${theme.typography.label};
-  letter-spacing: 0.16rem;
-  color: ${theme.semantic.text.muted};
-  text-transform: uppercase;
-  white-space: nowrap;
-
-  ${media.down('xs')`
-    display: none;
-  `}
+  border-radius: ${radius.sm};
 `;

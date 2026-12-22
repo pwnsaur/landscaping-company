@@ -1,8 +1,21 @@
-import { MouseEvent } from 'react';
+import { useTranslations } from 'next-intl';
+import { MouseEvent, useEffect, useRef } from 'react';
 import styled, { keyframes } from 'styled-components';
 
+import {
+  color,
+  Icon,
+  IconButton,
+  motion,
+  Portal,
+  shadow,
+  space,
+  z,
+} from '@/design-system';
+import useFocusTrap from '@/utils/hooks/useFocusTrap';
+import Logo from '@components/brand/Logo';
+import ContactDetails from '@components/ContactDetails';
 import NavItems from '@components/navigation/NavItems';
-import { theme } from '@/styles/theme';
 
 const slideIn = keyframes`
   0% {
@@ -28,122 +41,108 @@ type MobileNavProps = {
   isOpen: boolean;
   isVisible: boolean;
   currentPath: string;
-  handleItemClick: (event: MouseEvent) => void;
+  onClose: (event?: MouseEvent) => void;
 };
 
 const MobileNav = ({
   isOpen,
   isVisible,
   currentPath,
-  handleItemClick,
+  onClose,
 }: MobileNavProps) => {
+  const t = useTranslations('nav');
+  const panelRef = useRef<HTMLElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+
+  useFocusTrap(panelRef, isOpen, onClose);
+
+  // Focus the close button when the drawer opens; return focus when it closes.
+  useEffect(() => {
+    if (isOpen) {
+      openerRef.current = document.activeElement as HTMLElement | null;
+      closeButtonRef.current?.focus({ preventScroll: true });
+    } else if (openerRef.current) {
+      openerRef.current.focus({ preventScroll: true });
+      openerRef.current = null;
+    }
+  }, [isOpen]);
+
   if (!isVisible) return null;
 
   return (
-    <Container>
-      <Backdrop onClick={handleItemClick} />
-      <StyledMobileNav $isOpen={isOpen} data-testid='mobile-nav'>
-        <PanelHeader>
-          <BrandText>B R A S I K A</BrandText>
-          <CloseButton onClick={handleItemClick} aria-label='Aizvērt navigāciju' />
-        </PanelHeader>
-        <NavItems
-          currentPath={currentPath}
-          isMobile
-          onItemClick={handleItemClick}
-        />
-      </StyledMobileNav>
-    </Container>
+    <Portal>
+      <Container>
+        <Backdrop onClick={onClose} />
+        <StyledMobileNav
+          ref={panelRef}
+          id='mobile-nav'
+          aria-label={t('menu')}
+          $isOpen={isOpen}
+          data-testid='mobile-nav'
+        >
+          <PanelHeader>
+            <Logo />
+            <IconButton ref={closeButtonRef} onClick={onClose} aria-label={t('closeMenu')}>
+              <Icon name='close' />
+            </IconButton>
+          </PanelHeader>
+          <NavItems currentPath={currentPath} isMobile onItemClick={onClose} />
+          <DrawerContacts>
+            <ContactDetails fields={['phone', 'email']} />
+          </DrawerContacts>
+        </StyledMobileNav>
+      </Container>
+    </Portal>
   );
 };
 
 export default MobileNav;
 
 const Container = styled.div`
-  display: flex;
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: ${theme.zIndex.overlay};
+  inset: 0;
+  display: flex;
+  z-index: ${z.overlay};
 `;
 
 const Backdrop = styled.div`
   flex-grow: 1;
   height: 100%;
-  background-color: ${theme.colors.overlayBackdrop};
+  background: ${color.overlay.scrim};
   backdrop-filter: blur(2px);
 `;
 
 const StyledMobileNav = styled.nav<{ $isOpen: boolean }>`
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  justify-content: flex-start;
-  width: min(23.5rem, 82vw);
-  position: fixed;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  padding: ${theme.spacing.md} ${theme.spacing.md} ${theme.spacing.xl};
-  background: ${theme.gradients.nav};
-  border-left: 1px solid ${theme.colors.lineSoft};
-  box-shadow: ${theme.shadows.sidePanel};
-  animation: ${({ $isOpen }) => ($isOpen ? slideIn : slideOut)}
-    ${theme.motion.slow} ease-out forwards;
+  width: min(24rem, 86vw);
+  padding: ${space[4]} ${space[6]} ${space[8]};
+  background: ${color.bg.surface};
+  border-left: 1px solid ${color.border.subtle};
+  box-shadow: ${shadow.drawer};
+  animation: ${({ $isOpen }) => ($isOpen ? slideIn : slideOut)} ${motion.duration.slow}
+    ${motion.easing.out} forwards;
+`;
+
+/** Phone and email sit at the bottom of the drawer, in thumb reach. */
+const DrawerContacts = styled.div`
+  margin-top: auto;
+  padding-top: ${space[8]};
+
+  &:empty {
+    display: none;
+  }
 `;
 
 const PanelHeader = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: ${theme.spacing.md};
-  margin-bottom: ${theme.spacing.sm};
-  border-bottom: 1px solid ${theme.colors.lineSoft};
-`;
-
-const BrandText = styled.span`
-  font-size: ${theme.typography.label};
-  letter-spacing: 0.16rem;
-  color: ${theme.semantic.text.muted};
-  text-transform: uppercase;
-`;
-
-const CloseButton = styled.button`
-  width: 2.7rem;
-  height: 2.7rem;
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid ${theme.semantic.border.strong};
-  background: ${theme.colors.glowSoft};
-  border-radius: ${theme.radii.sm};
-  cursor: pointer;
-  flex-shrink: 0;
-  padding: 0;
-
-  &::before,
-  &::after {
-    content: '';
-    position: absolute;
-    width: 1.3rem;
-    height: 2px;
-    background: ${theme.colors.black};
-    border-radius: ${theme.radii.sm};
-  }
-
-  &::before {
-    transform: rotate(45deg);
-  }
-
-  &::after {
-    transform: rotate(-45deg);
-  }
-
-  &:focus-visible {
-    outline: 2px solid ${theme.semantic.border.strong};
-    outline-offset: 2px;
-  }
+  padding-bottom: ${space[4]};
+  margin-bottom: ${space[4]};
 `;

@@ -2,233 +2,278 @@
 
 exports[`Footer Component matches the snapshot 1`] = `
 <DocumentFragment>
-  .c12 {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-transform: uppercase;
-  font-weight: 600;
-  border: 1px solid;
-  border-radius: 999px;
-  transition: transform 0.2s ease,box-shadow 0.2s ease,background-color 0.2s ease,color 0.2s ease,border-color 0.2s ease;
-  padding: 0.75rem 1.2rem;
-  font-size: 0.84rem;
-  letter-spacing: 0.07rem;
-  background: transparent;
-  border-color: rgba(255, 255, 255, 0.6);
-  color: #fff;
+  .c10 {
+  font-family: var(--text-body-family);
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-line-height);
+  font-weight: var(--text-body-weight);
+  letter-spacing: var(--text-body-tracking);
+  color: var(--color-text-muted);
+  max-width: var(--text-body-measure);
 }
 
-.c12:hover {
-  background: #fff;
-  color: #2b5437;
-}
-
-.c12:focus-visible {
-  outline: 2px solid rgba(43, 84, 55, 0.22);
-  outline-offset: 2px;
-}
-
-.c1 {
-  width: 100%;
-  max-width: min(75rem, 96vw);
-  margin-inline: auto;
-}
-
-.c0 {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  margin: 0;
-  padding-top: 2rem;
-  background: radial-gradient(circle at 10% 0%, rgba(255, 255, 255, 0.08), transparent 32%),linear-gradient(160deg, #1d3d29 0%, #142d1f 100%);
-  z-index: 6;
-}
-
-.c2 {
-  display: grid;
-  grid-template-columns: minmax(0,1.1fr) minmax(0,0.85fr) minmax(0,1fr);
-  gap: 1rem;
-  padding-bottom: 2rem;
+.c15 {
+  font-family: var(--text-small-family);
+  font-size: var(--text-small-size);
+  line-height: var(--text-small-line-height);
+  font-weight: var(--text-small-weight);
+  letter-spacing: var(--text-small-tracking);
+  color: var(--color-text-muted);
 }
 
 .c3 {
-  padding-right: 1rem;
+  width: 100%;
+  max-width: calc(var(--layout-container-wide) + 2 * var(--layout-gutter));
+  margin-inline: auto;
+  padding-inline: var(--layout-gutter);
 }
 
 .c4 {
-  text-transform: uppercase;
-  letter-spacing: 0.12rem;
-  font-size: clamp(1.15rem, 2.4vw, 1.75rem);
-  color: #fff;
-}
-
-.c5 {
-  margin-top: 0.75rem;
-  max-width: 40ch;
-  line-height: 1.7;
-  color: rgba(255, 255, 255, 0.88);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-10);
 }
 
 .c6 {
-  display: grid;
-  align-content: start;
-  gap: 0.25rem;
-}
-
-.c7 {
-  text-transform: uppercase;
-  letter-spacing: 0.12rem;
-  font-size: 0.74rem;
-  color: rgba(255, 255, 255, 0.9);
-  margin-bottom: 0.25rem;
-}
-
-.c8 {
-  width: fit-content;
-  text-transform: uppercase;
-  letter-spacing: 0.06rem;
-  font-size: 0.82rem;
-  color: rgba(255, 255, 255, 0.94);
-  border-bottom: 1px solid transparent;
-  transition: color 0.2s ease,border-color 0.2s ease;
-}
-
-.c8:hover {
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.6);
-}
-
-.c9 {
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 0.85rem;
-  background: rgba(12, 25, 18, 0.3);
-  padding: 1.5rem 1rem;
-}
-
-.c10 {
-  text-transform: uppercase;
-  letter-spacing: 0.06rem;
-  font-size: 1rem;
-  color: #fff;
-}
-
-.c11 {
-  margin-top: 0.5rem;
-  line-height: 1.65;
-  color: rgba(255, 255, 255, 0.88);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
 }
 
 .c13 {
-  margin-top: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-5);
+}
+
+.c11 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-8);
 }
 
 .c14 {
   width: 100%;
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
-  padding: 0.75rem 1rem 1rem;
+  height: 0;
+  border: none;
+  border-top: 1px solid var(--color-border-subtle);
 }
 
-.c15 {
+.c7 {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-regular);
+  font-size: 2.5rem;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  color: var(--color-text-strong);
+  white-space: nowrap;
+}
+
+.c8 {
+  position: relative;
+}
+
+.c9 {
+  position: absolute;
+  left: 50%;
+  bottom: 0.8em;
+  width: 0.36em;
+  height: 0.36em;
+  max-width: none;
+  translate: -0.29em 0;
+  fill: var(--color-accent-default);
+}
+
+.c1 {
+  display: block;
   width: 100%;
-  color: rgba(255, 255, 255, 0.78);
-  font-size: 0.82rem;
-  letter-spacing: 0.03rem;
+  height: 100%;
+  pointer-events: none;
 }
 
-@media (max-width:980px) {
-  .c2 {
-    grid-template-columns: 1fr;
+.c0 {
+  position: relative;
+  width: 100%;
+  padding: var(--space-16) 0 var(--space-8);
+  --color-bg-canvas: #153021;
+  --color-bg-surface: #1d3c27;
+  --color-bg-sunken: #0c1a12;
+  --color-bg-glass: color-mix(in srgb, #12261b 85%, transparent);
+  --color-text-primary: color-mix(in srgb, #ffffff 92%, transparent);
+  --color-text-strong: #ffffff;
+  --color-text-muted: color-mix(in srgb, #ffffff 76%, transparent);
+  --color-text-subtle: color-mix(in srgb, #ffffff 60%, transparent);
+  --color-text-accent: #e8d6c3;
+  --color-text-link: #ffffff;
+  --color-border-subtle: color-mix(in srgb, #ffffff 18%, transparent);
+  --color-border-default: color-mix(in srgb, #ffffff 34%, transparent);
+  --color-border-strong: color-mix(in srgb, #ffffff 62%, transparent);
+  --color-border-control: color-mix(in srgb, #ffffff 60%, transparent);
+  --color-action-primary: #fcfbf7;
+  --color-action-primary-hover: #ffffff;
+  --color-action-on-primary: #1d3c27;
+  --color-action-ghost-hover: color-mix(in srgb, #ffffff 10%, transparent);
+  --color-action-selected: color-mix(in srgb, #ffffff 14%, transparent);
+  --color-accent-default: #e8d6c3;
+  --color-focus-ring: #fcfbf7;
+  color: var(--color-text-primary);
+  background: var(--color-gradient-deep);
+}
+
+.c2 {
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: 0;
+  height: clamp(5.5rem,11vw,9rem);
+}
+
+.c5 {
+  display: grid;
+  gap: var(--space-10);
+}
+
+.c12 {
+  font-family: var(--text-label-family);
+  font-size: var(--text-label-size);
+  line-height: var(--text-label-line-height);
+  font-weight: var(--text-label-weight);
+  letter-spacing: var(--text-label-tracking);
+  color: var(--color-text-primary);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color var(--motion-duration-base) var(--motion-easing-standard);
+}
+
+@media (width >= 640px) {
+  .c5 {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+@media (width >= 1024px) {
+  .c5 {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    column-gap: var(--space-16);
+  }
+}
+
+@media (hover:hover) {
+  .c12:hover:not(:disabled) {
+    text-decoration-color: var(--color-border-strong);
   }
 }
 
 <footer
     class="c0"
   >
-    <section
+    <canvas
+      aria-hidden="true"
       class="c1 c2"
+    />
+    <div
+      class="c3"
     >
-      <section
-        class="c3"
+      <div
+        class="c4"
       >
-        <h2
-          class="c4"
-        >
-          Brasika
-        </h2>
-        <p
+        <div
           class="c5"
         >
-          Ainavu darbi, kur funkcionalitate un estetika strada kopa ilgtermina.
-        </p>
-      </section>
-      <nav
-        class="c6"
-      >
-        <p
-          class="c7"
+          <div
+            class="c6"
+          >
+            <span
+              aria-label="Brasika"
+              class="c7"
+              role="img"
+            >
+              <span
+                aria-hidden="true"
+              >
+                Bras
+                <span
+                  class="c8"
+                >
+                  ı
+                  <svg
+                    class="c9"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      d="M20.5 20.5C21 11 14.5 3.5 3.5 3.5C3 13.5 10.5 21 20.5 20.5Z"
+                    />
+                  </svg>
+                </span>
+                ka
+              </span>
+            </span>
+            <p
+              class="c10"
+            >
+              Ainavu darbi, kur funkcionalitāte un estētika strādā kopā ilgtermiņā.
+            </p>
+          </div>
+          <nav
+            aria-label="Kājene"
+          >
+            <ul
+              class="c11"
+            >
+              <li>
+                <a
+                  class="c12"
+                  href="/services"
+                >
+                  Pakalpojumi
+                </a>
+              </li>
+              <li>
+                <a
+                  class="c12"
+                  href="/projects"
+                >
+                  Projekti
+                </a>
+              </li>
+              <li>
+                <a
+                  class="c12"
+                  href="/about"
+                >
+                  Par mums
+                </a>
+              </li>
+              <li>
+                <a
+                  class="c12"
+                  href="/contacts"
+                >
+                  Kontakti
+                </a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+        <div
+          class="c13"
         >
-          Lapas
-        </p>
-        <a
-          class="c8"
-          href="/services"
-        >
-          Pakalpojumi
-        </a>
-        <a
-          class="c8"
-          href="/projects"
-        >
-          Projekti
-        </a>
-        <a
-          class="c8"
-          href="/about"
-        >
-          Par mums
-        </a>
-        <a
-          class="c8"
-          href="/contacts"
-        >
-          Kontakti
-        </a>
-      </nav>
-      <section
-        class="c9"
-      >
-        <h3
-          class="c10"
-        >
-          Sac savu projektu
-        </h3>
-        <p
-          class="0 c11"
-        >
-          Uzraksti mums, un sakartosim nakamo soli tavai teritorijai.
-        </p>
-        <a
-          class="1 c12 c13"
-          href="/contacts"
-        >
-          Sazinaties
-        </a>
-      </section>
-    </section>
-    <div
-      class="2 c14"
-    >
-      <section
-        class="c1"
-      >
-        <p
-          class="4 c15"
-        >
-          Copyright 2026 Brasika
-        </p>
-      </section>
+          <hr
+            class="c14"
+          />
+          <p
+            class="c15"
+          >
+            © 2026 Brasika
+          </p>
+        </div>
+      </div>
     </div>
   </footer>
 </DocumentFragment>

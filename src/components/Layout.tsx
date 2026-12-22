@@ -1,38 +1,59 @@
+import { useTranslations } from 'next-intl';
 import React from 'react';
 import styled from 'styled-components';
 
+import { color, radius, space, text, z } from '@/design-system';
 import Footer from '@components/Footer';
 import Navigation from '@components/navigation/Navigation';
+import SamePageLinkScroll from '@components/SamePageLinkScroll';
 
 type Props = {
   children: React.ReactNode;
 };
 
 const Layout = ({ children }: Props) => {
+  const t = useTranslations('common');
+
   return (
-    <Container>
+    <Shell>
+      <SamePageLinkScroll />
+      <SkipLink href='#main'>{t('skipToContent')}</SkipLink>
       <Navigation />
       <Content>{children}</Content>
       <Footer />
-    </Container>
+    </Shell>
   );
 };
 
 export default Layout;
 
-const Container = styled.div`
+const Shell = styled.div`
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  width: 100%;
-  align-items: center;
-  justify-content: flex-start;
-  background-color: ${({ theme }) => theme.colors.surfaceSoft};
+  background: ${color.bg.canvas};
 `;
 
 const Content = styled.div`
   display: flex;
   flex: 1;
   width: 100%;
-  justify-content: center;
+`;
+
+/** First focusable element: lets keyboard users jump past the navigation. */
+const SkipLink = styled.a`
+  ${text.label}
+  position: absolute;
+  top: ${space[2]};
+  left: ${space[2]};
+  z-index: ${z.toast};
+  padding: ${space[3]} ${space[5]};
+  border-radius: ${radius.pill};
+  background: ${color.action.primary};
+  color: ${color.action.onPrimary};
+  transform: translateY(-200%);
+
+  &:focus {
+    transform: none;
+  }
 `;

@@ -1,160 +1,115 @@
-import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import styled from 'styled-components';
 
-import { ActionLink } from '@/components/ui/actions/primitives';
-import { ContentContainer } from '@/components/ui/layout/primitives';
-import { media } from '@/styles/media';
-import { theme } from '@/styles/theme';
+import Logo from '@/components/brand/Logo';
+import ContactDetails from '@/components/ContactDetails';
+import Meadow from '@/components/meadow/Meadow';
+import {
+  color,
+  Container,
+  Divider,
+  hover,
+  Inline,
+  media,
+  space,
+  Stack,
+  Text,
+  text,
+  theme,
+  transition,
+} from '@/design-system';
+import { Link } from '@/i18n/navigation';
+
+const FOOTER_LINKS = [
+  { href: '/services', label: 'services' },
+  { href: '/projects', label: 'projects' },
+  { href: '/about', label: 'about' },
+  { href: '/contacts', label: 'contacts' },
+] as const;
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
+  const t = useTranslations('footer');
+  const nav = useTranslations('nav');
 
   return (
-    <FooterContainer>
-      <FooterInner $size='wide'>
-        <BrandBlock>
-          <BrandTitle>Brasika</BrandTitle>
-          <BrandText>
-            Ainavu darbi, kur funkcionalitate un estetika strada kopa ilgtermina.
-          </BrandText>
-        </BrandBlock>
+    <FooterShell>
+      <Edge scene='footer' />
+      <Container>
+        <Stack gap={10}>
+          <Columns>
+            <Stack gap={3}>
+              <Logo size='lg' />
+              <Text tone='muted' measure>
+                {t('tagline')}
+              </Text>
+            </Stack>
 
-        <LinksColumn>
-          <LinksTitle>Lapas</LinksTitle>
-          <FooterLink href='/services'>Pakalpojumi</FooterLink>
-          <FooterLink href='/projects'>Projekti</FooterLink>
-          <FooterLink href='/about'>Par mums</FooterLink>
-          <FooterLink href='/contacts'>Kontakti</FooterLink>
-        </LinksColumn>
+            <ContactDetails fields={['phone', 'email', 'serviceArea', 'social']} />
 
-        <ActionCard>
-          <ActionTitle>Sac savu projektu</ActionTitle>
-          <ActionText>
-            Uzraksti mums, un sakartosim nakamo soli tavai teritorijai.
-          </ActionText>
-          <ActionCta href='/contacts'>Sazinaties</ActionCta>
-        </ActionCard>
-      </FooterInner>
+            <nav aria-label={nav('footer')}>
+              <Inline as='ul' gap={8}>
+                {FOOTER_LINKS.map((link) => (
+                  <li key={link.href}>
+                    <FooterLink href={link.href}>{nav(link.label)}</FooterLink>
+                  </li>
+                ))}
+              </Inline>
+            </nav>
+          </Columns>
 
-      <BottomBar>
-        <FooterBottom $size='wide'>
-          <FooterText>Copyright {currentYear} Brasika</FooterText>
-        </FooterBottom>
-      </BottomBar>
-    </FooterContainer>
+          <Stack gap={5}>
+            <Divider />
+            <Text variant='small'>{t('copyright', { year: currentYear })}</Text>
+          </Stack>
+        </Stack>
+      </Container>
+    </FooterShell>
   );
 };
 
 export default Footer;
 
-const FooterContainer = styled.footer`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+const FooterShell = styled.footer`
+  position: relative;
   width: 100%;
-  margin: 0;
-  padding-top: ${theme.spacing.xl};
-  background: ${theme.gradients.footer};
-  z-index: ${theme.zIndex.nav};
+  padding: ${space[16]} 0 ${space[8]};
+  ${theme.inverse}
+  background: ${color.gradient.deep};
 `;
 
-const FooterInner = styled(ContentContainer)`
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.85fr) minmax(0, 1fr);
-  gap: ${theme.spacing.md};
-  padding-bottom: ${theme.spacing.xl};
+/** Every page ends in a low meadow growing out of the footer. */
+const Edge = styled(Meadow)`
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: 0;
+  height: clamp(5.5rem, 11vw, 9rem);
+`;
 
-  ${media.down('tablet')`
-    grid-template-columns: 1fr;
+/** The tagline gives way, so a longer language never pushes the links to a second row. */
+const Columns = styled.div`
+  display: grid;
+  gap: ${space[10]};
+
+  ${media.up('sm')`
+    grid-template-columns: minmax(0, 1fr) auto;
+  `}
+
+  ${media.up('lg')`
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    column-gap: ${space[16]};
   `}
 `;
 
-const BrandBlock = styled.section`
-  padding-right: ${theme.spacing.md};
-`;
-
-const BrandTitle = styled.h2`
-  text-transform: uppercase;
-  letter-spacing: 0.12rem;
-  font-size: ${theme.typography.sectionHeading};
-  color: ${theme.semantic.text.onAccent};
-`;
-
-const BrandText = styled.p`
-  margin-top: ${theme.spacing.sm};
-  max-width: 40ch;
-  line-height: 1.7;
-  color: ${theme.colors.glowSurface};
-`;
-
-const LinksColumn = styled.nav`
-  display: grid;
-  align-content: start;
-  gap: ${theme.spacing.xxs};
-`;
-
-const LinksTitle = styled.p`
-  text-transform: uppercase;
-  letter-spacing: 0.12rem;
-  font-size: ${theme.typography.label};
-  color: ${theme.colors.textInverseSoft};
-  margin-bottom: ${theme.spacing.xxs};
-`;
-
 const FooterLink = styled(Link)`
-  width: fit-content;
-  text-transform: uppercase;
-  letter-spacing: 0.06rem;
-  font-size: 0.82rem;
-  color: ${theme.colors.textInverse};
-  border-bottom: 1px solid transparent;
-  transition:
-    color ${theme.motion.normal} ${theme.motion.easing},
-    border-color ${theme.motion.normal} ${theme.motion.easing};
+  ${text.label}
+  color: ${color.text.primary};
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.3em;
+  ${transition('text-decoration-color')}
 
-  &:hover {
-    color: ${theme.colors.white};
-    border-color: ${theme.colors.lineOnDarkStrong};
-  }
-`;
-
-const ActionCard = styled.section`
-  border: 1px solid ${theme.colors.lineOnDarkSoft};
-  border-radius: ${theme.radii.lg};
-  background: ${theme.colors.surfaceDarkSoft};
-  padding: ${theme.spacing.lg} ${theme.spacing.md};
-`;
-
-const ActionTitle = styled.h3`
-  text-transform: uppercase;
-  letter-spacing: 0.06rem;
-  font-size: ${theme.fontSizes.normal};
-  color: ${theme.semantic.text.onAccent};
-`;
-
-const ActionText = styled.p`
-  margin-top: ${theme.spacing.xs};
-  line-height: 1.65;
-  color: ${theme.colors.glowSurface};
-`;
-
-const ActionCta = styled(ActionLink).attrs({
-  $variant: 'inverse',
-})`
-  margin-top: ${theme.spacing.sm};
-`;
-
-const BottomBar = styled.div`
-  width: 100%;
-  border-top: 1px solid ${theme.colors.lineOnDarkMuted};
-  padding: ${theme.spacing.sm} ${theme.spacing.md} ${theme.spacing.md};
-`;
-
-const FooterBottom = styled(ContentContainer)``;
-
-const FooterText = styled.p`
-  width: 100%;
-  color: ${theme.colors.textInverseMuted};
-  font-size: 0.82rem;
-  letter-spacing: 0.03rem;
+  ${hover`
+    text-decoration-color: ${color.border.strong};
+  `}
 `;

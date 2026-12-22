@@ -1,7 +1,7 @@
 # brasika site
 
 Living technical documentation for the Brasika web app.  
-Last updated: 2026-02-22
+Last updated: 2026-12-22
 
 ## Purpose
 
@@ -15,26 +15,30 @@ It is optimized for:
 
 ## Stack
 
-- Next.js 16 (App Router, Turbopack)
-- React 19
-- TypeScript
+- Next.js 16.5 (App Router, Turbopack)
+- React 19.3
+- TypeScript 7 (native compiler) via the side-by-side setup Next.js documents: `@typescript/native` is `typescript@7` and provides `tsc` (also used by `next build`); the `typescript` package is aliased to `@typescript/typescript6` so typescript-eslint still has the TS 6 compiler API (`tsc6` runs TS 6). Drop the alias once typescript-eslint supports TS 7 natively
 - styled-components 6
 - Contentful delivery API
-- Nodemailer + reCAPTCHA v3 for contact form delivery
+- next-intl 4 (Latvian, English, Russian); CMS content translations stored in the repo, DeepL API for anything not stored yet
+- Nodemailer 10 + reCAPTCHA v3 for contact form delivery
 - Jest + Testing Library + jest-styled-components
 
 ## Runtime and toolchain
 
-- Node: `24.x` (also pinned via Volta to `24.0.0`)
-- Package manager: `npm`
+- Node: `26.x` LTS (also pinned via Volta to `26.15.0`)
+- Package manager: `npm` (npm 11.21+ blocks install scripts unless allowed; `@parcel/watcher` is denied since a prebuilt binary is used)
 
 ## Scripts
 
 - `npm run dev` - local dev server on port `4000`
 - `npm run build` - production build
-- `npm run start` - build + start production server on port `5000`
+- `npm run start` - build + start production server on port `4001`
+- `npm run analyze` - interactive bundle analyzer (Turbopack)
+- `npm run translations` - compares Contentful with the stored English/Russian translations (`--missing`, `--merge <file>`, `--prune`; see Languages)
 - `npm run lint` - ESLint
 - `npm run lint:fix` - ESLint with autofix
+- `npm run check` - generate Next types (`next typegen`, needed on a clean checkout/CI) + type-check + lint + tests (run before committing)
 - `npm run test` - Jest test run
 - `npm run watch` - Jest watch mode
 - `npm run test:coverage` - Jest coverage
@@ -43,16 +47,16 @@ It is optimized for:
 
 ### Route map
 
-App Router pages:
+App Router pages live in `src/app/[locale]/`. Latvian has no prefix (`/projects`), English and Russian do (`/en/projects`, `/ru/projects`):
 
-- `/` - home (parallax hero + CTA panels)
-- `/services` - service listing
-- `/services/[slug]` - service detail
-- `/projects` - project listing
-- `/projects/[slug]` - project detail
-- `/about` - company overview
-- `/contacts` - contact funnel + form
-- `/_not-found` - custom 404
+- `/` - home (drawn meadow hero, how the work goes, services, featured projects, client quotes, closing call to action)
+- `/services` - services as chapters beside a stem that grows as you scroll, each with two finished projects
+- `/services/[slug]` - portrait photo, description beside the other services, completed work
+- `/projects` - photo mosaic with a category filter
+- `/projects/[slug]` - cover that opens to the full screen width, facts beside the story, gallery, client quote, similar projects
+- `/about` - photo with the meadow growing in front of it, how we work, principles
+- `/contacts` - phone and e-mail, form, what happens next
+- `[...rest]` + `not-found.tsx` - translated 404 inside the normal layout
 
 API routes:
 
@@ -63,8 +67,8 @@ API routes:
 
 Static-first:
 
-- marketing pages are statically generated
-- dynamic route variants (`[slug]`) are prebuilt using `generateStaticParams`
+- every page is statically generated at build time in all three languages; dynamic route variants (`[slug]`) are prebuilt using `generateStaticParams`
+- translations come from the repo, so a build calls DeepL only for text that isn't stored yet (and only with a key)
 - content pages use ISR (`revalidate = 900`) for periodic cache refresh capability
 
 Practical implication:
@@ -80,30 +84,83 @@ Practical implication:
 Core files:
 
 - `src/lib/contentfulClient.ts` - singleton Contentful client with env validation
-- `src/lib/contentfulData.ts` - fetch helpers for services/projects and slug lookups
+- `src/lib/contentfulData.ts` - fetch helpers for projects, services, testimonials, site settings and slug lookups; each takes a `locale` and returns translated copies for `en`/`ru`
+- `src/lib/projects.ts` - pure helpers: category slugs and filter options, related projects, service ↔ project and testimonial ↔ project lookups
+- `src/lib/siteSettings.ts` - contact details as plain data (`SiteSettings`), `tel:` hrefs, social links
+- `src/types/contentfulTypes.ts` - TypeScript mirror of the content model (keep in sync)
 - `src/utils/contentfulAsset.ts` - media/asset normalization helpers
 
-If Contentful fetch fails, data helpers return safe fallbacks (`[]` or `null`) and log the error.
+If Contentful fetch fails, data helpers return safe fallbacks (`[]`, `null` or empty settings) and log the error.
+
+### Content model
+
+Space `d0htnyx1pfqm`, environment `master`, one locale (`en-US`; the copy itself is Latvian). Claude can edit it through the Contentful MCP connector. The site only reads published entries.
+
+| Type | Fields | Used for |
+|---|---|---|
+| `project` | `title`, `slug`, `content` (rich text), `excerpt`, `coverImage`, `date`, `images` (≤10), `category`, `services` (links to `service`, ≤6) | Listing with category filter, detail page with facts, gallery, quote, related projects |
+| `service` | `title`, `slug`, `description` (rich text), `excerpt`, `coverImage`, `order` | Listing (sorted by `order`, then title) and detail page; the detail page lists projects that link to it |
+| `testimonial` | `quote` (20–420 chars), `author`, `context`, `project` (optional link) | Home page quotes (newest 3); the linked project's page shows its quote |
+| `siteSettings` | `title`, `phone`, `email`, `address`, `serviceArea`, `hours`, `facebook`, `instagram`, `aboutImage` | One entry. Contact details in the footer, contacts page, mobile menu and business JSON-LD; `aboutImage` is the About page photo. Empty fields are hidden |
+
+- `project.category` is a dropdown: `Privātie dārzi`, `Terases un atpūtas zonas`, `Segumi un celiņi`, `Apstādījumi`, `Uzņēmumu teritorijas`, `Publiskās teritorijas`. The same list (in display order) is `PROJECT_CATEGORIES` in `contentfulTypes.ts`; change both together.
+- Slugs are validated as lowercase ASCII with hyphens (`gimenes-darzs-adazos`).
+- Gallery alt text comes from the asset's Contentful description, or falls back to "{project title} — foto N no M". A description is also shown as a caption in the photo viewer.
+- All current content is realistic placeholder copy (fictional projects, clients and contact details over stock photos), tagged `placeholder` in Contentful (private tag; filter by it in the entry list). Replace and untag before launch.
+- Content-model changes through the MCP connector: `update_content_type` replaces the whole field list, so always send every existing field too. `patch_entry` can't add a field that has no value yet; use `update_entry` for that.
 
 ### Revalidation flow
 
-`/api/revalidate` supports:
+`/api/revalidate` (Contentful webhook target):
 
-- full default route revalidation
-- direct path revalidation (`payload.path`)
-- model-aware revalidation for Contentful `service` and `project` entries
+- any content change revalidates the whole site (`revalidatePath('/', 'layout')`): entries are cross-linked and contact details appear on every page, and the site is small
+- `{ "path": "/projects" }` in the body revalidates just that path
 
 Auth:
 
 - secret is validated from query `?secret=...` or `x-revalidate-secret` header
 
+## Languages (i18n)
+
+Latvian is the source language. English and Russian come from two places:
+
+| What | Where | How it is translated |
+|---|---|---|
+| Interface text (navigation, headings, buttons, form messages, page metadata) | `src/i18n/messages/{lv,en,ru}.json` | Written by hand: whoever adds a Latvian string adds the English and Russian one in the same change. A test fails if a key or placeholder is missing in any language. |
+| Contentful content (projects, services, client quotes, service area, opening hours, photo descriptions) | Contentful, Latvian only | Stored translations in `src/i18n/content-translations.json` (reviewed, written by Claude); anything not stored yet (new or edited content) is machine-translated by DeepL and cached |
+
+Pieces:
+
+- `src/i18n/routing.ts` - locales, URL prefix rule (`as-needed`), `LOCALE_TAGS` (BCP 47 / Open Graph codes) and `localizedPath()`
+- `src/i18n/navigation.ts` - locale-aware `Link`, `useRouter`, `usePathname`, `redirect`. ESLint forbids `next/link` and the `next/navigation` hooks elsewhere; `ButtonLink`/`TextLink` already use this `Link`
+- `src/i18n/request.ts` - loads the message catalogue for the request's locale (`next/root-params`)
+- `src/proxy.ts` - next-intl middleware. It ignores the browser's `Accept-Language`, so a first visit to `/` is always Latvian; the `NEXT_LOCALE` cookie (set when someone picks a language in the switcher or opens an `/en` or `/ru` page) is what redirects `/` to `/en` or `/ru` later
+- `src/components/navigation/LanguageSwitcher.tsx` - "LV EN RU" in the header (top right on every screen size); keeps the scroll position and the project filter
+- `src/i18n/content-translations.json` - English and Russian for every Contentful text, keyed by the exact Latvian text (one field, or one rich-text paragraph, heading or list item). Always wins over DeepL; edit an entry to fix a translation. Because keys are the Latvian text, editing a text in Contentful never shows a stale translation: the new text is simply missing until added
+- `src/lib/translation/units.ts` - which fields are translated and how they split into units; shared with the script, so it has no runtime imports (Node runs it directly)
+- `src/lib/translation/deepl.ts` - stored translation → DeepL → Latvian. DeepL: batches of 50, `source_lang: LV`, British English, formal Russian, "Brasika" protected from translation, results cached with `unstable_cache` (tag `translations`, no expiry). If DeepL is unconfigured, unreachable or out of quota, visitors see the Latvian text and nothing is cached
+- `src/lib/translation/localizeContent.ts` - applies translations to copies of the entries. Rich text keeps bold/italic/links (formatted runs travel as `<t0>…</t0>` markers)
+- `scripts/translations.mjs` (`npm run translations`) - fetches published content and reports what has no stored translation
+- `src/i18n/categories.ts` - project categories come from the message catalogue, not DeepL, so the filter reads the same everywhere
+- SEO: each page has `hreflang` alternates for all three languages plus `x-default`, `<html lang>`, Open Graph locale, and the sitemap lists every page in every language
+- The contact form sends the visitor's language with the request; the email to the owner stays in Latvian and states which language the visitor used
+
+Keeping content translated after editing Contentful:
+
+1. `npm run translations` - says how many texts are missing
+2. `npm run translations -- --missing > missing.json` - the missing texts with empty `en`/`ru`
+3. Fill them in (Claude does this), then `npm run translations -- --merge missing.json`. Formatting markers must match the source; the merge refuses anything else
+4. `npm run translations -- --prune` drops translations of text that no longer exists
+
+Until then, DeepL covers the gap if `DEEPL_API_KEY` is set (API Free: 500,000 characters a month; all content is about 12,000 characters per language), otherwise those texts show in Latvian.
+
 ## Contact flow
 
 Client:
 
-- `src/app/contacts/page-client.tsx`
+- `src/components/contacts/ContactsContent.tsx` (rendered on the server; only the form is a client component)
 - `src/components/contactForm/*`
-- uses `react-google-recaptcha-v3` with `NEXT_PUBLIC_GOOGLE_RECAPTCHA_SITE_KEY`
+- loads reCAPTCHA v3 on demand via `src/utils/recaptcha.ts` with `NEXT_PUBLIC_GOOGLE_RECAPTCHA_SITE_KEY`
 - form submission is handled by `src/utils/submitEmail.ts` (plain async function, not a hook)
 - form now has shared client/server validation, inline field errors, submission timeout handling, and anti-spam honeypot + fill-time checks
 
@@ -111,72 +168,64 @@ Server:
 
 - `src/app/api/send-mail/route.ts`
 - verifies reCAPTCHA token against Google (action + score threshold)
-- validates/sanitizes payload server-side before mail send
+- validates/sanitizes payload server-side before mail send; paragraphs in the message are kept, single-line fields can't carry line breaks into mail headers
+- spam signals: honeypot, reCAPTCHA, and how long the form was open (`fillTimeMs`, measured in the browser, so a wrong clock or a tab left open for hours never blocks a real person)
 - sends mail via Nodemailer with safe sender/reply-to handling
+- responds with a `status` code (`sent`, `invalid_fields`, `security_failed`, `unavailable`...) and per-field error codes; the form shows them in the visitor's language. Mail configuration problems are logged on the server, never shown to visitors
 
 ## Styling system
 
-Theme and tokens:
+All visual decisions live in `src/design-system/` — see [src/design-system/README.md](src/design-system/README.md) for tokens, typography roles, components and rules. Live reference in dev: `http://localhost:4000/design-system`.
 
-- `src/styles/palette.ts` - raw color palette
-- `src/styles/system.ts` - token source of truth (layout, motion, z-index, typography, component-level tokens)
-- `src/styles/theme.ts` - resolved theme (legacy flat colors + semantic groups)
-- `src/styles/globalStyles.ts` - global reset + base typography rules
-- `src/styles/media.ts` - media helpers (`media.down` / `media.up` / `media.between`) using static theme imports; used consistently across all styled components
+- tokens (`tokens.ts`) are emitted as CSS custom properties and consumed through typed references (`color.text.muted` → `var(--color-text-muted)`); no ThemeProvider
+- themes re-point colour variables for a subtree: `theme.inverse` makes the hero, footer and toast dark, and every component inside adapts (no "on dark" variants)
+- translucent colours are `color-mix()` of palette colours; shadows are layered from one shade colour
+- one `<Text variant>` component for all typography (12 roles, each with its own fluid size and reading measure), `ButtonLink`/`Button`/`TextLink`, `Icon` + `IconButton` (one SVG icon set), layout primitives (`Page`, `Container`, `Stack`, `Inline`, `Grid`, `Split`), `Surface`, `MediaFrame`, `Field*`, `Reveal`, `Portal`
+- primitives take plain props (`<Stack gap={4}>`, `<ButtonLink variant='secondary'>`); feature styled components keep `$transient` props
+- type and page rhythm are fluid via `fluid(min, max)` (rem + vw, interpolated 360 → 1280px, zoom-safe); four breakpoints (`sm` 640, `md` 768, `lg` 1024, `xl` 1280) written as non-overlapping range queries
+- hover styles apply only on hover-capable devices (`hover` mixin); one global `:focus-visible` ring follows the theme
+- ESLint (`no-restricted-syntax` in `eslint.config.mjs`) rejects raw colours, font sizes/families, spacing, z-indexes and durations outside `src/design-system`
+- brand: `src/components/brand/Logo.tsx` is the wordmark (live text in the display serif, with a clay leaf leaning left as the dot of the "i"; follows themes). The favicon `src/app/icon.svg` is the same "i" and leaf on a pine tile; `npm run icons` regenerates `src/app/apple-icon.png` and `public/favicon.ico` from it
+- shared page parts live in `src/components/page/` (`PageIntro`, `Prose`, `Band`, `Mosaic`, `PhotoMorph`, `FactList`, `LinkList`, `EmptyState`, `ClosingCta`); pages compose them directly, there are no page templates
+- agent/contributor guide: `AGENTS.md` (imported by `CLAUDE.md`)
 
-UI primitives:
+## Performance
 
-- `src/components/ui/layout/primitives.tsx`
-- `src/components/ui/typography/primitives.tsx`
-- `src/components/ui/surfaces/primitives.tsx`
-- `src/components/ui/actions/primitives.tsx`
-- `src/components/ui/form/primitives.tsx`
-- page templates in `src/components/ui/page/*`
+- every page is prerendered static (ISR 15 min), so HTML is served from cache
+- fonts load via `next/font/google` (self-hosted, preloaded, size-matched fallbacks: no layout shift on swap)
+- `experimental.inlineCss` inlines CSS into the HTML (no render-blocking stylesheet request)
+- LCP images use `preload` (Next 16 replacement for `priority`); hero is AVIF at quality 50
+- collection cards use default `Link` prefetching, so detail pages open instantly from listings
+- image warm-up: after any page loads and the browser is idle, `components/ImageWarmup.tsx` (mounted in the root layout) downloads the images other pages show first (first 5 projects, first 2 services, About photo), one at a time at low priority; skipped on data-saver / 2G-3G connections
+- hovering, focusing or touching a card downloads and decodes its detail-page cover, so it is on screen within a frame of the click
+- every image slot uses a shared preset from `src/lib/imagePresets.ts` (`sizes` + `quality`); warm-up and components must use the same preset so the warmed request is byte-identical and served from cache
+- reCAPTCHA (~850 KB of Google scripts) loads on demand when the visitor first interacts with the contact form (`src/utils/recaptcha.ts`); the floating badge is hidden and the required Google notice is shown in the form intro
+- `.claude/launch.json` has a `brasika-prod` preview config for measuring the production build
 
-Rule of thumb:
+## SEO
 
-- prefer primitives + tokens
-- avoid ad-hoc spacing/typography values unless truly one-off
-- keep page-level styled blocks thin and compositional
+- every page builds its metadata with `await pageMetadata({ locale, ... })` (`src/lib/site.ts`): title, description, canonical URL, `hreflang` alternates, Open Graph (with locale) and Twitter tags
+- project/service pages use `generateMetadata` with the entry's title/excerpt; their link preview is the cover image cropped to 1200×630 by Contentful's image API
+- default preview image: `public/og-image.jpg` (the home page scene with the logo, 1200×630; a screenshot, so retake it if the scene changes)
+- `app/sitemap.ts` (static routes + all projects/services in all three languages with alternates, ISR 15 min) and `app/robots.ts` (blocks `/api/` and `/design-system`)
+- JSON-LD (`src/lib/structuredData.ts`): the business on every page, `CreativeWork`/`Service` + `BreadcrumbList` on detail pages
 
-Current maturity:
+- until the site runs on its own domain (`isLaunched()`: not localhost, not `*.vercel.app`), every page carries `noindex` and robots.txt lists no sitemap, so placeholder content stays out of search engines. Adding the real domain in Vercel turns indexing on with the next deploy
 
-- shared primitives now back all main marketing routes (`/`, `/services*`, `/projects*`, `/about`, `/contacts`, `/_not-found`)
-- listing/detail pages are template-driven
-- navigation/footer/contact form controls are mapped to shared action/form/style tokens
-- home hero/panels spacing and typography values are tokenized (`components.home.*`) instead of local magic numbers
-- parallax is guarded for reduced-motion/mobile and only updates while hero is near viewport
-- app shell content now uses a full-height flex layout (`Content` is `flex: 1`) so page backgrounds extend cleanly down to the footer
-- footer no longer uses `margin-top: auto`, preventing unintended empty vertical gaps above footer in flex layouts
-- home image layer now renders at page scope (not only hero scope) so visual continuity reaches the footer transition
-- home content layering keeps nav hit-area above hero/panel stacks to avoid click blocking on the sticky header
-- contacts page spacing/sizing is tokenized (`components.contacts.*`) with improved tablet/mobile stacking behavior
-- contact form logic and UX are hardened: accessible labels, inline validation errors, submit-state feedback, and resilient server responses
-- contact form now uses shared typed contracts (`ContactFormPayload`, `ContactFormApiResponse`) and shared validation helpers (`src/utils/contactFormValidation.ts`)
-- semantic theme layer (`theme.semantic`) is now used by core primitives for text/surface/border/interactive consistency
-- shared primitives (`typography`, `actions`, `form`, `surfaces`) now consume tokenized sizes/line-heights/tracking instead of local values
-- nav/footer/detail/listing building blocks now map to `components.nav/footer/detail/listing/*` token families
-- server-rendered primitives keep using imported theme tokens (not runtime `theme` props) to avoid App Router server/client theme-context gaps
-- about hero image uses `placeholder='empty'` to avoid persistent blur artifacts in local dev
-- navigation logo now uses a static `<img>` with fixed intrinsic dimensions to avoid recurrent Next image sizing warnings
-- list cards use intent-based route prefetch (`prefetch={false}` on `Link`) to avoid eager viewport prefetch churn on long grids
-- image optimizer cache floor is increased to 31 days (`images.minimumCacheTTL`) for stronger repeat-visit performance
-- home hero source image was downscaled/compressed to reduce transfer cost while preserving visual quality
-- home lower panels now use positive section offsets and dedicated gap tokens, avoiding panel collisions with surrounding sections
-- about page semantic spacing is tokenized (`components.about.heroToSectionsTop/betweenSectionsTop/sectionGap`) for clearer section hierarchy and cleaner visual rhythm
-- about hero image now uses cover-fit (no side blank bands), and the adjacent intro panel stretches to the same visual height as the media frame
-- contacts info/form columns now use stretch-height panel layout for cleaner side-by-side balance on desktop
-- home hero action buttons now use inverse styling on dark media surfaces, and panel titles inherit local surface color to preserve contrast
-- semantic spacing rhythm is now explicit in design tokens (`layout.rhythm.tight/related/section`) and shared primitives/components use it for lighter section-to-section breathing room without over-expanding intra-section density
-- listing cards now use a stable flex-content structure (title clamp + excerpt flex + action pinned to bottom), so action labels keep consistent vertical placement across varying content lengths
-- grid spacing now differentiates horizontal/vertical rhythm (`layout.grid.columnGap/rowGap`) with more generous row spacing for a lighter, cleaner flow
-- listing/detail templates now use stack-based section flow (`SectionStack`) driven by semantic rhythm tokens instead of ad-hoc per-block top margins
-- listing pages now apply stronger semantic separation between card grids and downstream CTA blocks (`components.listing.sectionGap/cardsToCtaTop`)
-- home/about/contacts page spacing is further tokenized (headings, actions, panel paddings, intra-section offsets), reducing magic values and making future spacing adjustments centralized
-- navigation hamburger and desktop nav are always rendered server-side; CSS `display: none` (via `media.down`) controls which is visible — eliminates hydration flash on first paint
-- image zoom is gated on `(hover: hover)` capability detection instead of viewport-width JS check, which is semantically correct and avoids SSR/client mismatch
-- `semantic` theme layer no longer duplicates hex values — each `semantic.*` entry now references the corresponding `colors.*` constant
-- `ZoomedImage` arrow state is derived directly from index/length (no `useState` + `useEffect` sync), aspect ratio corrected, and disabled state expressed via transient styled-component prop instead of the non-functional `[disabled]` attribute selector
+## Accessibility
+
+- axe-core (WCAG 2.2 AA + best practices) reports no violations on the home, listing, project, about and contact pages; `color.text.subtle` is the lightest text tone that passes
+- the header slides away while scrolling down and returns when keyboard focus enters it
+- rich-text headings are renumbered to follow the page title (`components/page/RichText.tsx`)
+- skip link ("Pāriet uz saturu" / "Skip to content" / "Перейти к содержанию") targets `<main id="main">` (set by the `Page` primitive)
+- the language switcher is a labelled group; each option has `lang`, `hreflang` and its full name as the accessible name
+- photo viewer and mobile menu trap focus (`useFocusTrap`) and close on Escape; the viewer returns focus to the thumbnail of the photo shown last, announces "Foto 3 no 8" on change, and exposes only the current photo
+- gallery thumbnails are buttons; the viewer works with keyboard (←/→, Esc), mouse, touch and trackpad, and the browser Back button closes it
+
+## Monitoring and CI
+
+- Vercel Web Analytics and Speed Insights (cookieless) are mounted in the root layout; enable both in the Vercel project dashboard
+- GitHub Actions (`.github/workflows/check.yml`) runs `npm run check` on pushes to `dev`/`master` and on pull requests
 
 ## Key implementation patterns
 
@@ -184,13 +233,21 @@ Current maturity:
 - Styled-components SSR: `src/lib/StyledComponentsRegistry.tsx`
 - Defensive content rendering: null-safe fetch + `notFound()` for missing slugs
 - Shared card/template abstractions for listings/details to reduce duplication
-- Home parallax loop is `requestAnimationFrame` + `IntersectionObserver` throttled to reduce unnecessary scroll work
-- Home hero keeps content higher in viewport and uses safe-area-aware bottom offsets for better device fit
-- Home scroll hint is viewport-anchored and auto-fades once user starts scrolling
-- Contact form action row now reflows responsively and form field row collapses earlier on tablet widths
-- Action links/buttons share one tokenized sizing model (`components.action.*`) with consistent hover/focus behavior
-- Form fields and textarea share one tokenized density/focus model (`components.form.*`) for consistent input rhythm
-- external media host is preconnected in root layout (`images.ctfassets.net`) to reduce first-image handshake latency
+- Meadow (`src/components/meadow/`): the drawn plants in the home hero and above the footer on every page. `Meadow` is a canvas; its drawing code (about 5 KB) loads when the canvas first comes on screen and runs only while it is visible. `scenes.ts` describes each scene (plant mix, heights along the width, colours, soil), `plants.ts` draws the plants (stems are quadratic Béziers, so wind, growth and the pointer brushing past are arithmetic), `sprites.ts` paints flower heads once and stamps them. Layout is seeded, so the meadow is the same on every visit. With reduced motion it is drawn once, fully grown
+- Landscapes (`src/components/landscape/`): `Landscape` is the morning in the home hero, `Horizon` the evening that closes every page (and fills the 404 page). Sky, sun, hills and forest edges are CSS and SVG in the page's HTML (`treeline.ts` draws the forests), so they show before any script runs. The headline scales with the screen height, and `layout.heroMeadow` keeps the plants clear of the text in every language
+- Scroll effects (scene depth, the shoot in `Process`, the stem in `ServiceChapters`, the opening `ProjectCover`, the setting sun in `Horizon`) are CSS scroll-driven animations: no scripts, and browsers without support show the finished state
+- Page transitions: `PhotoMorph` (React `<ViewTransition>`) gives a photo the same name in a card and on the page it opens, so the photo grows into place while the rest cross-fades. Timing is in `GlobalStyles`; browsers without view transitions, the browser's own back/forward and reduced motion just switch
+- Mosaic (`src/lib/mosaic.ts`, `components/page/Mosaic.tsx`): rows of two and three photos taking turns on a 12-column grid, for any number of photos. Used for projects and galleries; two columns on tablets, one on phones (two in galleries)
+- The header is see-through at the top of a page and gets its bar once you scroll
+- Server components with styled-components emit `<style>` tags next to their elements, so `:first-child` and similar selectors don't work there; pass a prop instead
+- Fixed overlays (photo viewer, mobile menu, form toast) render through the `Portal` primitive, so transformed ancestors (e.g. `Reveal`) can't re-anchor them
+- `useBodyScrollLock` runs before paint and measures the scrollbar before hiding it, so locking never shifts the page sideways
+- Photo viewer (`src/components/gallery/`): `Gallery` (mosaic) opens `Lightbox`. The photo grows out of its thumbnail and shrinks back into it (Web Animations on transform + clip-path; geometry in `geometry.ts`, unit-tested), shows the thumbnail's already-loaded file at once and fades in the full-size one (`lightbox` image preset) when it arrives; thumbnails download that file on hover/focus/press, and the two photos on each side stay mounted so they are ready. `useLightboxGestures` handles swipe (follows the finger, flick or 18 %), pull up/down to close, double-tap / click / pinch / trackpad-pinch zoom up to the photo's natural size, pan while zoomed, and two-finger trackpad swipes. Only transform and opacity animate; there is no backdrop blur. A history entry makes the phone Back button close it
+- Contact form loads reCAPTCHA on first interaction; its action row reflows on small screens
+- Contact details reach client components through `SiteSettingsProvider` (`useSiteSettings()`), filled once in the root layout; `ContactDetails` renders only the fields that exist
+- Project filter: cards are server-rendered with `data-category`; `ProjectFilter` hides non-matching ones with CSS and mirrors the choice in `?kategorija=`, so the page stays static. Each card knows its place in the full mosaic and in its own category's, and cards glide between them (`document.startViewTransition`)
+- The root layout sets `revalidate = 900`, so pages without their own data (about, contacts) still pick up contact details
+- Clicking a link to the current page (nav item, logo, footer link) scrolls back to the top: `src/components/SamePageLinkScroll.tsx` intercepts it in the capture phase, before `next/link`
 
 ## Testing
 
@@ -202,11 +259,16 @@ Framework:
 Setup:
 
 - `jest.setup.js` loads `.env.local` in quiet mode for tests
-- `next/image` is mocked in tests for stable snapshots and cleaner output
+- `next/image` is mocked in tests for stable snapshots and cleaner output (`getImageProps` included, for image warm-up)
+- jsdom has no layout or Web Animations: the photo viewer skips its animations there, so tests see the end state at once
+- `src/utils/test-utils.tsx` renders components inside `NextIntlClientProvider` with the Latvian messages; `jest.config.mjs` lets Jest transform the ESM-only next-intl packages
+- `jest.mock()` paths must be relative: SWC rewrites `@/` aliases in imports only
+- components that render through `Portal` snapshot `baseElement` (the whole `<body>`), since their output is not inside the render container
 
 Current suite:
 
-- component/snapshot-heavy tests for layout, navigation, cards, form, image components
+- 114 tests: component snapshots (layout, navigation, cards, form, gallery), mosaic layout (no row is ever left unfinished), photo viewer (navigation, closing, Back button, focus return, zoom and open/close geometry), contact form behaviour, validation, the mail API route (paragraphs, spam checks, error codes), contacts page, media-query hook, message catalogues in sync across languages, stored content translations complete, translation order (stored → DeepL → Latvian), rich-text formatting kept, meadow growth and scene colours, forest outline, services list
+- `npm run check` runs type-check + lint + tests; CI runs the same on every push
 
 ## Environment variables
 
@@ -230,6 +292,14 @@ Required for reCAPTCHA:
 - `NEXT_PUBLIC_GOOGLE_RECAPTCHA_SITE_KEY` (client-side key)
 - `GOOGLE_RECAPTCHA_SITE_KEY` (legacy client fallback still supported)
 
+Recommended for SEO (canonical URLs, sitemap, link previews):
+
+- `NEXT_PUBLIC_SITE_URL` (e.g. `https://brasika.lv`); falls back to Vercel's production domain, then `http://localhost:4000`
+
+Optional, for Contentful text that has no stored translation yet (without it, such text shows in Latvian until it is added to `content-translations.json`):
+
+- `DEEPL_API_KEY` - DeepL API Free key (ends in `:fx`; the Pro endpoint is used automatically for other keys)
+
 Required for on-demand ISR:
 
 - `REVALIDATE_SECRET`
@@ -242,17 +312,24 @@ Required for on-demand ISR:
 
 ## Current status (high level)
 
-- App Router migration completed.
-- Next.js 16 + React 19 migration completed.
-- Static-first rendering with ISR is in place.
-- Styling system foundations are in place and broadly adopted across pages/components.
-- Landing page hero/panels received a stability pass (softer parallax, simpler vertical flow, mobile-safe defaults).
-- Landing page shell/spacing now avoids blank zones before footer and keeps hero callouts visible on small displays.
-- Contacts page card/form sizing and responsive layout were tightened for more consistent structure across breakpoints.
-- Contact form validation/submission pipeline was hardened (shared validation, anti-spam checks, safer mail handling, clearer user feedback).
-- Design-system consistency pass completed across shared primitives and major shared components (nav/footer/cards/templates/forms).
-- Tests/build are green after style-system refactors and test harness cleanup.
-- Codebase cleanup pass completed: real bugs fixed in `ZoomedImage` (derived state, aspect ratio, disabled-on-div), responsiveness unified through `media.ts` helpers with no remaining inline breakpoints, JS-based hydration-sensitive layout detection replaced with CSS and capability queries, dead utility files removed, code quality improvements across `ErrorBoundary`, `theme`, `ContactForm`, `useOnScreen`, and `submitEmail`.
+- Next.js 16.5 App Router, React 19.3, TypeScript 7, Node 26 LTS; all dependencies current.
+- Every route is statically prerendered in all three languages with ISR; webhook revalidation is available.
+- "Editorial calm" visual direction implemented on a token-based design system (`src/design-system/`): semantic tokens, themes, fluid type, one prop convention, SVG icons, ESLint guardrails and a dev-only `/design-system` reference page.
+- Typography: Source Serif 4 (headings, one static weight) and Nunito (text). Both draw Latvian and Cyrillic correctly; Newsreader was replaced because it misplaces Latvian macrons and has no Cyrillic.
+- Performance: self-hosted preloaded fonts, inlined CSS, preloaded cover images, route prefetching, idle-time image warm-up, on-demand reCAPTCHA.
+- SEO: per-page metadata and link previews, sitemap, robots, JSON-LD for the business and detail pages.
+- Languages: Latvian (default, no URL prefix), English (`/en`) and Russian (`/ru`) with a switcher top right. Interface text lives in message catalogues; all current Contentful content has stored English and Russian translations; DeepL (optional) covers new text until it is added.
+- Accessibility: skip link, focus-trapped dialogs, keyboard-operable gallery, labels in the page's language.
+- Home page: a drawn morning meadow grows in and sways in the wind, then runs down into the dark "how we work" section; services as a reading list with a photo that follows the pointer; one panoramic project with two below. Every page ends at dusk: low sun, hills and the meadow above the footer.
+- Other pages share that language, each with one idea: a stem growing between the services, a project mosaic, a project cover that opens on scroll, a portrait photo on service pages, the meadow in front of the About photo, evening sky on contacts and the 404 page. Photos grow from their card into the page they open. 60 fps in headless Chrome, also with the processor slowed 4×.
+- Photo viewer: opens out of the thumbnail and closes back into it, instant (thumbnail first, full size preloaded on hover), swipe / pull-to-close / pinch and double-tap zoom / trackpad gestures, phone Back button closes it.
+- Navigation: clicking the current page's nav item, logo or footer link scrolls back to the top.
+- Content features: project categories with a shareable filter (a swipeable row on phones), project facts (category, date, services), client quotes (home + project), "similar projects" by category, service pages list other services then their projects, contact details and the About photo from Contentful.
+- Content: 15 realistic placeholder projects across Latvia, 5 services in process order, 4 client quotes and placeholder contact details, all tagged `placeholder` in Contentful.
+- Monitoring: Vercel Analytics + Speed Insights wired in (need enabling in the dashboard); GitHub Actions check on push.
+- Brand: leaf wordmark logo (leaf leaning left), matching favicon and Apple touch icon (also used as the logo in structured data).
+- Not indexed by search engines until the real domain is added in Vercel (see SEO).
+- Open items that need owner input: a privacy policy page (the contact form collects personal data; needs the company's legal details); optionally a DeepL API Free key (`DEEPL_API_KEY`) so new content is translated automatically; production domain (`NEXT_PUBLIC_SITE_URL`); replace everything tagged `placeholder` in Contentful (projects and photos, client quotes, contact details, About photo) before launch.
 
 ## Living document protocol
 

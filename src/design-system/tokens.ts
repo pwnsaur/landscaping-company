@@ -1,0 +1,491 @@
+/**
+ * Design tokens — the single source of truth for every visual value.
+ *
+ * Layers:
+ *   1. `palette`  raw tonal scales. Never used directly by components.
+ *   2. `tokens`   semantic roles built from the palette (what a value is FOR).
+ *   3. `themes`   re-points colour roles for a region of the page (dark sections).
+ *
+ * Components consume tokens as CSS custom properties through `./vars`
+ * (e.g. `color.text.muted` → `var(--color-text-muted)`), never raw values.
+ * To change the look of the site, change values here.
+ */
+
+export const palette = {
+  pine: {
+    50: '#eef3ee',
+    100: '#d9e5da',
+    200: '#b4cbb6',
+    300: '#88aa8c',
+    400: '#5d8763',
+    500: '#2b5437',
+    600: '#24492f',
+    700: '#1d3c27',
+    800: '#153021',
+    900: '#12261b',
+    950: '#0c1a12',
+  },
+  sand: {
+    50: '#fcfbf7',
+    100: '#f8f5ee',
+    200: '#f2eee5',
+    300: '#e7e1d4',
+    400: '#d6cfbf',
+    500: '#b0a99a',
+    600: '#857f71',
+  },
+  clay: {
+    100: '#f3e9de',
+    200: '#e8d6c3',
+    500: '#a86f45',
+    600: '#8a5a34',
+  },
+  ink: {
+    600: '#4f5848',
+    700: '#2f362a',
+    800: '#1e2a21',
+  },
+  /** The drawn landscape only (see `color.scene`). */
+  meadow: {
+    dawn: '#f3dcc3',
+    sun: '#fffaf0',
+    hillFar: '#d5dfd2',
+    hillMid: '#b3c7b3',
+    hillNear: '#8dab90',
+    grassFar: '#7c9e7f',
+    grassMid: '#4a7552',
+    grassMidLight: '#628a63',
+    grassMidDark: '#335c3e',
+    cream: '#fbf6ea',
+    creamShade: '#e6dcc6',
+    ochre: '#c98f4a',
+    terracotta: '#c4785a',
+    lupin: '#9d9fb9',
+    duskSky: '#efcfb4',
+    duskSun: '#f3b68c',
+    duskHillFar: '#cfc8bb',
+    duskHillMid: '#a3ae9c',
+    duskHillNear: '#64846b',
+  },
+  red: {
+    600: '#b3412e',
+    700: '#8e2a1d',
+  },
+  white: '#ffffff',
+} as const;
+
+/** A palette colour at the given opacity (0–1). Keeps translucent colours tied to the palette. */
+const alpha = (colour: string, opacity: number) =>
+  `color-mix(in srgb, ${colour} ${Math.round(opacity * 100)}%, transparent)`;
+
+/** Everything casts shadow in the same deep green, so elevation feels like one light source. */
+const shade = (opacity: number) => alpha(palette.pine[950], opacity);
+
+/**
+ * Fluid values interpolate linearly between a phone (360px) and a desktop (1280px)
+ * viewport and stay fixed outside that range. The `rem` term keeps them
+ * responsive to browser zoom, which a pure `vw` value is not.
+ *
+ *   fluid(1, 2)  →  1rem at 360px … 2rem at 1280px
+ */
+const FLUID_FROM = 360 / 16;
+const FLUID_TO = 1280 / 16;
+
+const round = (value: number) => Number(value.toFixed(4));
+
+export const fluid = (min: number, max: number) => {
+  const slope = (max - min) / (FLUID_TO - FLUID_FROM);
+  const intercept = min - slope * FLUID_FROM;
+  return `clamp(${min}rem, ${round(intercept)}rem + ${round(slope * 100)}vw, ${max}rem)`;
+};
+
+/** A complete typographic style. `measure` is the comfortable line length for the role. */
+export type TextStyle = {
+  family: 'sans' | 'display';
+  size: string;
+  lineHeight: string;
+  weight: 'regular' | 'medium' | 'bold';
+  tracking: string;
+  measure: string;
+  uppercase?: boolean;
+};
+
+const textStyles = {
+  display: {
+    family: 'display',
+    // Also follows the screen height, so the home hero fits on short laptop screens.
+    size: `min(${fluid(2.6, 5.75)}, max(2.6rem, 12.5svh))`,
+    lineHeight: '1.02',
+    weight: 'regular',
+    tracking: '-0.02em',
+    measure: '17ch',
+  },
+  headline: {
+    family: 'display',
+    size: fluid(2.4, 4.75),
+    lineHeight: '1.04',
+    weight: 'regular',
+    tracking: '-0.02em',
+    measure: '18ch',
+  },
+  title: {
+    family: 'display',
+    size: fluid(1.8, 2.8),
+    lineHeight: '1.12',
+    weight: 'regular',
+    tracking: '-0.015em',
+    measure: '22ch',
+  },
+  heading: {
+    family: 'display',
+    size: fluid(1.4, 2),
+    lineHeight: '1.18',
+    weight: 'regular',
+    tracking: '-0.01em',
+    measure: '26ch',
+  },
+  subheading: {
+    family: 'display',
+    size: fluid(1.25, 1.5),
+    lineHeight: '1.25',
+    weight: 'regular',
+    tracking: '-0.005em',
+    measure: '34ch',
+  },
+  lead: {
+    family: 'sans',
+    size: fluid(1.05, 1.2),
+    lineHeight: '1.7',
+    weight: 'regular',
+    tracking: '0',
+    measure: '58ch',
+  },
+  prose: {
+    family: 'sans',
+    size: '1.0625rem',
+    lineHeight: '1.75',
+    weight: 'regular',
+    tracking: '0',
+    measure: '66ch',
+  },
+  body: {
+    family: 'sans',
+    size: '1rem',
+    lineHeight: '1.65',
+    weight: 'regular',
+    tracking: '0',
+    measure: '64ch',
+  },
+  small: {
+    family: 'sans',
+    size: '0.875rem',
+    lineHeight: '1.55',
+    weight: 'regular',
+    tracking: '0',
+    measure: '64ch',
+  },
+  label: {
+    family: 'sans',
+    size: '0.9375rem',
+    lineHeight: '1.3',
+    weight: 'bold',
+    tracking: '0.01em',
+    measure: 'none',
+  },
+  eyebrow: {
+    family: 'sans',
+    size: '0.75rem',
+    lineHeight: '1.4',
+    weight: 'bold',
+    tracking: '0.14em',
+    measure: 'none',
+    uppercase: true,
+  },
+  caption: {
+    family: 'sans',
+    size: '0.8125rem',
+    lineHeight: '1.45',
+    weight: 'regular',
+    tracking: '0',
+    measure: '64ch',
+  },
+} as const satisfies Record<string, TextStyle>;
+
+export const tokens = {
+  color: {
+    bg: {
+      /** Page background. */
+      canvas: palette.sand[100],
+      /** Raised surfaces: panels, form fields, menus. */
+      surface: palette.sand[50],
+      /** Placeholder behind media while it loads. */
+      sunken: palette.sand[300],
+      /** Translucent sticky header bar. */
+      glass: alpha(palette.sand[50], 0.92),
+    },
+    text: {
+      /** Body copy. */
+      primary: palette.ink[700],
+      /** Headings and emphasis. */
+      strong: palette.ink[800],
+      /** Secondary copy, leads, descriptions. */
+      muted: palette.ink[600],
+      /** Captions, meta, placeholders. The lightest tone that still reads (4.8:1 or more). */
+      subtle: alpha(palette.ink[700], 0.72),
+      /** Eyebrows and small highlights. */
+      accent: palette.clay[600],
+      /** Links and interactive text. */
+      link: palette.pine[500],
+    },
+    border: {
+      /** Hairlines and dividers. */
+      subtle: alpha(palette.ink[700], 0.12),
+      /** Control outlines. */
+      default: alpha(palette.pine[500], 0.24),
+      /** Hovered controls, underlines. */
+      strong: alpha(palette.pine[500], 0.42),
+      /** Line under a form field; dark enough to find the field (3:1). */
+      control: alpha(palette.ink[700], 0.58),
+    },
+    action: {
+      /** Primary button fill. */
+      primary: palette.pine[500],
+      primaryHover: palette.pine[700],
+      /** Text and icons on a primary fill. */
+      onPrimary: palette.white,
+      /** Hover wash for ghost and outline controls. */
+      ghostHover: alpha(palette.pine[500], 0.07),
+      /** Current / pressed state. */
+      selected: alpha(palette.pine[500], 0.1),
+    },
+    accent: {
+      /** Clay highlight: rules, active dots, step numbers. */
+      default: palette.clay[500],
+      /** Text selection and soft tints. */
+      soft: palette.clay[200],
+    },
+    focus: {
+      ring: palette.pine[500],
+    },
+    feedback: {
+      error: palette.red[600],
+      errorText: palette.red[700],
+      errorSurface: alpha(palette.red[600], 0.07),
+      errorBorder: alpha(palette.red[600], 0.32),
+      success: palette.pine[500],
+    },
+    overlay: {
+      /** Behind drawers and dialogs. */
+      scrim: shade(0.5),
+      /** Photo viewer stage: near-black pine, so photos read true and still feel on-brand. */
+      stage: palette.pine[950],
+    },
+    /**
+     * The drawn landscape: the home hero in the morning, the end of every page at dusk and
+     * the meadow above the footer. Plain hex values
+     * only, because the canvas reads them straight from `tokens` (a canvas can't use CSS
+     * variables). `ground` and `footer` must match the section the plants grow out of.
+     */
+    scene: {
+      dawn: palette.meadow.dawn,
+      sun: palette.meadow.sun,
+      hillFar: palette.meadow.hillFar,
+      hillMid: palette.meadow.hillMid,
+      hillNear: palette.meadow.hillNear,
+      grassFar: palette.meadow.grassFar,
+      grassMid: palette.meadow.grassMid,
+      grassMidLight: palette.meadow.grassMidLight,
+      grassMidDark: palette.meadow.grassMidDark,
+      /** Foreground plants; same as the dark section below the hero (`themes.inverse.bg.canvas`). */
+      ground: palette.pine[800],
+      /** Plants above the footer; same as the top of `gradient.deep`. */
+      footer: palette.pine[700],
+      petal: palette.meadow.cream,
+      petalShade: palette.meadow.creamShade,
+      heart: palette.meadow.ochre,
+      poppy: palette.meadow.terracotta,
+      lupin: palette.meadow.lupin,
+      duskSky: palette.meadow.duskSky,
+      duskSun: palette.meadow.duskSun,
+      duskHillFar: palette.meadow.duskHillFar,
+      duskHillMid: palette.meadow.duskHillMid,
+      duskHillNear: palette.meadow.duskHillNear,
+    },
+    gradient: {
+      /** Dark brand band (footer). Vertical, so its top edge is one colour for the meadow above. */
+      deep: `linear-gradient(180deg, ${palette.pine[700]} 0%, ${palette.pine[800]} 100%)`,
+      /** Stand-in for a missing image. */
+      placeholder: `linear-gradient(160deg, ${palette.pine[600]} 0%, ${palette.pine[900]} 100%)`,
+    },
+  },
+
+  /** `--font-nunito` / `--font-source-serif` are set on <html> by next/font in app/[locale]/layout.tsx. */
+  font: {
+    sans: 'var(--font-nunito), system-ui, sans-serif',
+    display: 'var(--font-source-serif), Georgia, serif',
+  },
+
+  /** The heading serif ships in `regular` only; `medium` and `bold` are for the sans. */
+  fontWeight: {
+    regular: '400',
+    medium: '500',
+    bold: '700',
+  },
+
+  /**
+   * Typography roles. Each is a complete style; use them via `<Text variant>` or
+   * the `text.*` mixins. Sizes are fluid, so no breakpoints are needed.
+   */
+  text: textStyles,
+
+  /** 4px-based spacing scale. Keys are steps: `space[4]` = 1rem. */
+  space: {
+    0: '0',
+    px: '1px',
+    1: '0.25rem',
+    2: '0.5rem',
+    3: '0.75rem',
+    4: '1rem',
+    5: '1.25rem',
+    6: '1.5rem',
+    7: '1.75rem',
+    8: '2rem',
+    10: '2.5rem',
+    12: '3rem',
+    14: '3.5rem',
+    16: '4rem',
+    20: '5rem',
+    24: '6rem',
+    28: '7rem',
+    32: '8rem',
+  },
+
+  /** Page-level rhythm. Fluid, so it scales smoothly between phone and desktop. */
+  layout: {
+    gutter: fluid(1, 2),
+    pageTop: fluid(5.5, 8),
+    /** Leaves room for the meadow that grows out of the footer. */
+    pageBottom: fluid(9, 13),
+    /** Between major sections of a page. */
+    section: fluid(4.5, 7.5),
+    /** Between a section heading and its content. */
+    sectionHead: fluid(1.75, 2.5),
+    /** Room below the home hero's text where the low part of the meadow stands. */
+    heroMeadow: 'clamp(8rem, 22svh, 15rem)',
+    /** The same on phones, where the meadow stands under the text instead of beside it. */
+    heroMeadowPhone: '17rem',
+    /** Below the closing text of a page: room for the evening hills and the footer's meadow. */
+    horizon: 'clamp(15rem, 27vw, 36rem)',
+    navHeight: '4.5rem',
+    containerNarrow: '42rem',
+    containerContent: '62rem',
+    containerWide: '75rem',
+    /** Minimum card width in auto-fill grids. */
+    cardMin: '17.5rem',
+  },
+
+  radius: {
+    sm: '0.375rem',
+    md: '0.5rem',
+    lg: '0.75rem',
+    pill: '999px',
+  },
+
+  /** Layered shadows: a tight contact shadow plus a soft ambient one. */
+  shadow: {
+    sm: `0 1px 2px ${shade(0.06)}, 0 2px 8px ${shade(0.05)}`,
+    md: `0 2px 4px ${shade(0.04)}, 0 12px 32px ${shade(0.09)}`,
+    lg: `0 4px 10px ${shade(0.05)}, 0 24px 56px ${shade(0.15)}`,
+    /** Green-tinted lift for primary actions on hover. */
+    lift: `0 2px 4px ${alpha(palette.pine[700], 0.12)}, 0 10px 24px ${alpha(palette.pine[700], 0.18)}`,
+    /** Edge shadow for the slide-in drawer. */
+    drawer: `-24px 0 48px ${shade(0.2)}`,
+  },
+
+  motion: {
+    duration: {
+      fast: '150ms',
+      base: '200ms',
+      slow: '300ms',
+      /** A photo travelling to its place on the next page. */
+      morph: '480ms',
+      /** Image zooms and other large, gentle movements. */
+      slower: '700ms',
+    },
+    easing: {
+      standard: 'ease',
+      emphasized: 'cubic-bezier(0.2, 0, 0, 1)',
+      out: 'cubic-bezier(0.16, 1, 0.3, 1)',
+    },
+  },
+
+  z: {
+    /** Above siblings inside a local stacking context (e.g. text over a hero image). */
+    raised: '1',
+    nav: '10',
+    overlay: '20',
+    toast: '30',
+  },
+} as const;
+
+type DeepPartial<T> = { [K in keyof T]?: T[K] extends string ? string : DeepPartial<T[K]> };
+
+/**
+ * Themes re-point colour roles for a region of the page. Apply one with the
+ * `theme.inverse` mixin; every token and component inside picks up the new
+ * values, so nothing needs an "on dark" variant.
+ */
+export const themes = {
+  /** Dark brand surfaces: the home page's process section, the footer, toasts. */
+  inverse: {
+    bg: {
+      canvas: palette.pine[800],
+      surface: palette.pine[700],
+      sunken: palette.pine[950],
+      glass: alpha(palette.pine[900], 0.85),
+    },
+    text: {
+      primary: alpha(palette.white, 0.92),
+      strong: palette.white,
+      muted: alpha(palette.white, 0.76),
+      subtle: alpha(palette.white, 0.6),
+      accent: palette.clay[200],
+      link: palette.white,
+    },
+    border: {
+      subtle: alpha(palette.white, 0.18),
+      default: alpha(palette.white, 0.34),
+      strong: alpha(palette.white, 0.62),
+      control: alpha(palette.white, 0.6),
+    },
+    action: {
+      primary: palette.sand[50],
+      primaryHover: palette.white,
+      onPrimary: palette.pine[700],
+      ghostHover: alpha(palette.white, 0.1),
+      selected: alpha(palette.white, 0.14),
+    },
+    accent: {
+      default: palette.clay[200],
+    },
+    focus: {
+      ring: palette.sand[50],
+    },
+  },
+} as const satisfies Record<string, DeepPartial<typeof tokens.color>>;
+
+/**
+ * Breakpoints are raw values (CSS variables can't be used inside media queries).
+ * Use them through `media` from `./media`.
+ */
+export const breakpoints = {
+  sm: '640px',
+  md: '768px',
+  lg: '1024px',
+  xl: '1280px',
+} as const;
+
+export type Breakpoint = keyof typeof breakpoints;
+export type TextRole = keyof typeof tokens.text;
+export type SpaceStep = keyof typeof tokens.space;
+export type ThemeName = keyof typeof themes;

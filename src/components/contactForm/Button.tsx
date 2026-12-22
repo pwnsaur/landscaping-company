@@ -1,4 +1,4 @@
-import { PrimaryButton } from '@/components/ui/form/primitives';
+import { Button as DsButton } from '@/design-system';
 
 type ButtonProps = {
   type: 'submit';
@@ -10,14 +10,15 @@ type ButtonProps = {
 
 const Button = ({ children, type, disabled, isLoading, onClick }: ButtonProps) => {
   return (
-    <PrimaryButton
+    <DsButton
       type={type}
+      variant='primary'
       onClick={onClick}
       disabled={disabled}
       aria-busy={isLoading}
     >
       {children}
-    </PrimaryButton>
+    </DsButton>
   );
 };
 

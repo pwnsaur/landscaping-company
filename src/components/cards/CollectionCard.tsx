@@ -1,61 +1,113 @@
-import Image from 'next/image';
-import Link from 'next/link';
-import styled from 'styled-components';
+'use client';
 
-import { media } from '@/styles/media';
-import { theme } from '@/styles/theme';
+import Image from 'next/image';
+import styled, { css } from 'styled-components';
+
+import PhotoMorph from '@/components/page/PhotoMorph';
+import {
+  color,
+  lineClamp,
+  MediaFrame,
+  media,
+  radius,
+  space,
+  Text,
+  transition,
+} from '@/design-system';
+import { Link } from '@/i18n/navigation';
+import { IMAGE_PRESETS } from '@/lib/imagePresets';
+import { warmImage } from '@/utils/imageWarmup';
 
 type CollectionCardImage = {
   src: string;
   alt: string;
 };
 
+export type CardSize = 'md' | 'lg' | 'xl';
+
+const PRESETS = {
+  md: IMAGE_PRESETS.card,
+  lg: IMAGE_PRESETS.cardLarge,
+  xl: IMAGE_PRESETS.panorama,
+} as const;
+
 type CollectionCardProps = {
   href: string;
   image?: CollectionCardImage;
+  /** Name shared with the cover of the page behind the card, so the photo grows into it. */
+  morphName: string;
   priority?: boolean;
-  sizes?: string;
+  /** `md` a third of the page wide, `lg` about half, `xl` the full width with a panoramic photo. */
+  size?: CardSize;
   meta: string;
   title: string;
-  excerpt: string;
-  actionLabel: string;
+  /** Leave out for a quieter card: title first, `meta` small below it. */
+  excerpt?: string;
 };
 
-const DEFAULT_SIZES = '(max-width: 920px) 94vw, (max-width: 1280px) 46vw, 31vw';
+const warmCover = (src?: string) => {
+  if (src) {
+    void warmImage({ src, preset: 'cover', decode: true });
+  }
+};
 
+/** Photo, title and a line about it; the whole card is one link. In a `Mosaic` the photo takes the shape of its place. */
 const CollectionCard = ({
   href,
   image,
+  morphName,
   priority = false,
-  sizes = DEFAULT_SIZES,
+  size = 'md',
   meta,
   title,
   excerpt,
-  actionLabel,
 }: CollectionCardProps) => {
+  const preset = PRESETS[size];
+
   return (
     <Card>
-      <StyledLink href={href}>
+      <StyledLink
+        href={href}
+        onPointerEnter={() => warmCover(image?.src)}
+        onFocus={() => warmCover(image?.src)}
+        onTouchStart={() => warmCover(image?.src)}
+      >
         {image ? (
-          <Media>
-            <StyledImage
-              src={image.src}
-              alt={image.alt}
-              fill
-              quality={65}
-              priority={priority}
-              sizes={sizes}
-            />
-          </Media>
+          <PhotoMorph name={morphName}>
+            <Media $isPanorama={size === 'xl'}>
+              <StyledImage
+                src={image.src}
+                alt={image.alt}
+                fill
+                quality={preset.quality}
+                preload={priority}
+                sizes={preset.sizes}
+              />
+            </Media>
+          </PhotoMorph>
         ) : (
           <MediaPlaceholder aria-hidden='true' />
         )}
-        <Description>
-          <Meta>{meta}</Meta>
-          <Title>{title}</Title>
-          <Excerpt>{excerpt}</Excerpt>
-          <Action>{actionLabel}</Action>
-        </Description>
+        {excerpt ? (
+          <Description>
+            <Text variant='eyebrow'>{meta}</Text>
+            <Title variant={size === 'xl' ? 'heading' : 'subheading'} as='h2'>
+              {title}
+            </Title>
+            <Excerpt variant='body' tone='muted'>
+              {excerpt}
+            </Excerpt>
+          </Description>
+        ) : (
+          <Description>
+            <Title variant='subheading' as='h2'>
+              {title}
+            </Title>
+            <Text variant='small' tone='subtle'>
+              {meta}
+            </Text>
+          </Description>
+        )}
       </StyledLink>
     </Card>
   );
@@ -65,98 +117,69 @@ export default CollectionCard;
 
 const Card = styled.div`
   display: flex;
-  width: 100%;
   height: 100%;
-  border: 1px solid ${theme.semantic.border.subtle};
-  border-radius: ${theme.radii.lg};
-  overflow: hidden;
-  background: ${theme.gradients.panelLight};
-  box-shadow: ${theme.shadows.medium};
-  transition:
-    transform ${theme.motion.normal} ${theme.motion.easing},
-    box-shadow ${theme.motion.normal} ${theme.motion.easing};
-
-  &:hover {
-    transform: translateY(-4px);
-    box-shadow: ${theme.shadows.strong};
-  }
 `;
 
-const StyledLink = styled(Link).attrs({
-  prefetch: false,
-})`
+const StyledLink = styled(Link)`
   display: flex;
   flex-direction: column;
   flex: 1;
-  width: 100%;
-  height: 100%;
-  color: inherit;
+  border-radius: ${radius.lg};
 `;
 
-const Media = styled.div`
-  position: relative;
-  width: 100%;
-  min-height: 14rem;
-  overflow: hidden;
+/** Panoramas become ordinary photos on phones. */
+const Media = styled(MediaFrame)<{ $isPanorama: boolean }>`
+  aspect-ratio: var(--mosaic-ratio, 4 / 3);
 
-  ${media.down('md')`
-    min-height: 12rem;
-  `}
+  ${({ $isPanorama }) =>
+    $isPanorama &&
+    css`
+      ${media.up('md')`
+        aspect-ratio: 21 / 9;
+      `}
+    `}
 `;
 
 const MediaPlaceholder = styled.div`
-  min-height: 14rem;
-  background: ${theme.gradients.placeholder};
+  aspect-ratio: var(--mosaic-ratio, 4 / 3);
+  border-radius: ${radius.lg};
+  background: ${color.gradient.placeholder};
 `;
 
 const StyledImage = styled(Image)`
-  object-fit: cover;
+  ${transition('transform', 'slower', 'emphasized')}
+
+  ${media.canHover`
+    ${StyledLink}:hover & {
+      transform: scale(1.04);
+    }
+  `}
 `;
 
 const Description = styled.div`
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  flex: 1;
-  min-height: 13rem;
-  gap: 1rem;
-  padding: 1.9rem 1.65rem 2rem;
+  gap: ${space[2]};
+  padding-top: ${space[5]};
 `;
 
-const Meta = styled.p`
-  text-transform: uppercase;
-  letter-spacing: 0.14rem;
-  font-size: 0.72rem;
-  color: ${theme.semantic.text.subtle};
+/** The title underlines on hover: the whole card is one link. */
+const Title = styled(Text)`
+  ${lineClamp(2)}
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.22em;
+  ${transition('text-decoration-color', 'slow')}
+
+  ${media.canHover`
+    ${StyledLink}:hover & {
+      text-decoration-color: ${color.accent.default};
+    }
+  `}
 `;
 
-const Title = styled.h2`
-  line-height: ${theme.typography.lineHeightHeading};
-  font-size: clamp(1.3rem, 1.8vw, 1.9rem);
-  font-weight: ${theme.fontWeights.bold};
-  color: ${theme.colors.title};
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-`;
-
-const Excerpt = styled.p`
-  flex: 1;
-  line-height: ${theme.typography.lineHeightBody};
-  color: ${theme.semantic.text.primary};
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-`;
-
-const Action = styled.span`
-  margin-top: auto;
-  padding-top: 1.15rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08rem;
-  font-size: 0.82rem;
-  font-weight: ${theme.fontWeights.bold};
-  color: ${theme.colors.darkGreen};
+const Excerpt = styled(Text)`
+  ${lineClamp(2)}
 `;

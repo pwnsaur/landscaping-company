@@ -7,15 +7,30 @@ export type ContactFormFields = {
 
 export type ContactFormFieldName = keyof ContactFormFields;
 
-export type ContactFormErrors = Partial<Record<ContactFormFieldName, string>>;
+/** What is wrong with a field. The form turns it into a message in the visitor's language. */
+export type ContactFormErrorCode = 'required' | 'tooShort' | 'tooLong' | 'invalid';
+
+export type ContactFormErrors = Partial<Record<ContactFormFieldName, ContactFormErrorCode>>;
 
 export type ContactFormPayload = ContactFormFields & {
   recaptcha: string;
   website: string;
-  formStartedAt: number;
+  /** How long the form was open, measured in the browser (a spam signal). */
+  fillTimeMs: number;
+  /** Site language the visitor used, so the reply can be in the same language. */
+  locale?: string;
 };
 
-export type ContactFormApiErrorCode =
+/** Outcome of `/api/send-mail`; the form shows a translated message for each. */
+export type ContactFormStatus =
+  | 'sent'
+  | 'invalid_request'
+  | 'invalid_fields'
+  | 'security_failed'
+  | 'unavailable';
+
+/** Mail failures, for server logs only (never shown to visitors). */
+export type ContactFormMailErrorCode =
   | 'mail_config_missing'
   | 'mail_app_password_required'
   | 'mail_auth_failed'
@@ -24,7 +39,6 @@ export type ContactFormApiErrorCode =
 
 export type ContactFormApiResponse = {
   success: boolean;
-  message: string;
+  status: ContactFormStatus;
   errors?: ContactFormErrors;
-  code?: ContactFormApiErrorCode;
 };
