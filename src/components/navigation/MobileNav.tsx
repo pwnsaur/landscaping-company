@@ -2,6 +2,9 @@ import { useTranslations } from 'next-intl';
 import { MouseEvent, useEffect, useRef } from 'react';
 import styled, { keyframes } from 'styled-components';
 
+import Logo from '@/components/brand/Logo';
+import ContactDetails from '@/components/ContactDetails';
+import NavItems from '@/components/navigation/NavItems';
 import {
   color,
   Icon,
@@ -13,13 +16,10 @@ import {
   z,
 } from '@/design-system';
 import useFocusTrap from '@/utils/hooks/useFocusTrap';
-import Logo from '@components/brand/Logo';
-import ContactDetails from '@components/ContactDetails';
-import NavItems from '@components/navigation/NavItems';
 
 const slideIn = keyframes`
   0% {
-    transform: translateX(100%);
+    transform: translateX(-100%);
   }
   100% {
     transform: translateX(0);
@@ -32,7 +32,7 @@ const slideOut = keyframes`
     visibility: visible;
   }
   100% {
-    transform: translateX(100%);
+    transform: translateX(-100%);
     visibility: hidden;
   }
 `;
@@ -83,9 +83,9 @@ const MobileNav = ({
         >
           <PanelHeader>
             <Logo />
-            <IconButton ref={closeButtonRef} onClick={onClose} aria-label={t('closeMenu')}>
+            <CloseButton ref={closeButtonRef} variant='ghost' onClick={onClose} aria-label={t('closeMenu')}>
               <Icon name='close' />
-            </IconButton>
+            </CloseButton>
           </PanelHeader>
           <NavItems currentPath={currentPath} isMobile onItemClick={onClose} />
           <DrawerContacts>
@@ -113,17 +113,18 @@ const Backdrop = styled.div`
   backdrop-filter: blur(2px);
 `;
 
+/** Slides in from the side its button is on. */
 const StyledMobileNav = styled.nav<{ $isOpen: boolean }>`
   position: fixed;
   top: 0;
-  right: 0;
   bottom: 0;
+  left: 0;
   display: flex;
   flex-direction: column;
   width: min(24rem, 86vw);
   padding: ${space[4]} ${space[6]} ${space[8]};
   background: ${color.bg.surface};
-  border-left: 1px solid ${color.border.subtle};
+  border-right: 1px solid ${color.border.subtle};
   box-shadow: ${shadow.drawer};
   animation: ${({ $isOpen }) => ($isOpen ? slideIn : slideOut)} ${motion.duration.slow}
     ${motion.easing.out} forwards;
@@ -137,6 +138,11 @@ const DrawerContacts = styled.div`
   &:empty {
     display: none;
   }
+`;
+
+/** Pulled out by its own padding, so the cross lines up with the rules below. */
+const CloseButton = styled(IconButton)`
+  margin-right: calc(-1 * ${space[3]});
 `;
 
 const PanelHeader = styled.div`

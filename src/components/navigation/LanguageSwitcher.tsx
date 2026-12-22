@@ -56,6 +56,8 @@ const Switcher = styled.div`
   display: flex;
   align-items: center;
   gap: ${space[1]};
+  /* Optical: the last code ends at the page edge, not its larger touch area. */
+  margin-right: calc(-1 * ${space[2]});
 `;
 
 const LocaleLink = styled(Link)`
@@ -70,7 +72,7 @@ const LocaleLink = styled(Link)`
   color: ${color.text.muted};
   text-decoration: underline;
   text-decoration-color: transparent;
-  text-underline-offset: 0.35em;
+  text-underline-offset: 0.45em;
   ${transition(['color', 'text-decoration-color'])}
 
   ${hover`

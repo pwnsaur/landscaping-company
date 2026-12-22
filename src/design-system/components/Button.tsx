@@ -14,7 +14,6 @@ export type ButtonProps = {
   /** `primary`: filled, one per view. `secondary`: outlined. Both adapt to dark themes. */
   variant?: ButtonVariant;
   size?: ButtonSize;
-  fullWidth?: boolean;
 };
 
 const variants: Record<ButtonVariant, ReturnType<typeof css>> = {
@@ -60,7 +59,6 @@ export const buttonStyles = css<ButtonProps>`
   align-items: center;
   justify-content: center;
   gap: ${space[2]};
-  width: ${({ fullWidth }) => (fullWidth ? '100%' : 'auto')};
   border: 1px solid;
   border-radius: ${radius.pill};
   white-space: nowrap;
@@ -82,11 +80,11 @@ export const buttonStyles = css<ButtonProps>`
   }
 `;
 
-const buttonProps = styleProps('variant', 'size', 'fullWidth');
+const buttonProps = styleProps('variant', 'size');
 
 /**
  * Navigation that looks like a button: `<ButtonLink href='/contacts'>Sazināties</ButtonLink>`.
- * Props: `variant` (primary | secondary), `size` (sm | md), `fullWidth`.
+ * Props: `variant` (primary | secondary), `size` (sm | md).
  */
 export const ButtonLink = styled(Link).withConfig(buttonProps)<ButtonProps>`
   ${buttonStyles}

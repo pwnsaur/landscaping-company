@@ -180,6 +180,9 @@ const Title = styled(Text)`
   `}
 `;
 
+/** Two lines keep a row of cards even; stacked on a phone there is room for all of it. */
 const Excerpt = styled(Text)`
-  ${lineClamp(2)}
+  ${media.up('md')`
+    ${lineClamp(2)}
+  `}
 `;

@@ -4,7 +4,11 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
 
-import { color, media, space, text, visuallyHidden } from '@/design-system';
+import Button from '@/components/contactForm/Button';
+import FormSent from '@/components/contactForm/FormSent';
+import Input from '@/components/contactForm/Input';
+import Textarea from '@/components/contactForm/Textarea';
+import { color, media, radius, space, text, visuallyHidden } from '@/design-system';
 import type {
   ContactFormErrorCode,
   ContactFormErrors,
@@ -18,13 +22,9 @@ import {
   normalizeContactFormFields,
   validateContactFormFields,
 } from '@/utils/contactFormValidation';
+import useContactForm from '@/utils/hooks/useContactForm';
 import { executeRecaptcha, loadRecaptcha } from '@/utils/recaptcha';
 import { submitEmail } from '@/utils/submitEmail';
-import Button from '@components/contactForm/Button';
-import Input from '@components/contactForm/Input';
-import SubmitModal from '@components/contactForm/SubmitModal';
-import Textarea from '@components/contactForm/Textarea';
-import useContactForm from '@utils/hooks/useContactForm';
 
 const RECAPTCHA_ACTION = 'contact_form_submit';
 const FIELD_ORDER: ContactFormFieldName[] = ['name', 'email', 'phone', 'message'];
@@ -36,11 +36,9 @@ type ContactFormProps = {
 const ContactForm = ({ recaptchaKey }: ContactFormProps) => {
   const t = useTranslations('form');
   const locale = useLocale();
-  const [submitResult, setSubmitResult] = useState({
-    isModalOpen: false,
-    message: '',
-    isError: false,
-  });
+  const [isSent, setIsSent] = useState(false);
+  /** What went wrong with the last attempt, shown above the button. */
+  const [problem, setProblem] = useState('');
   const [formErrors, setFormErrors] = useState<ContactFormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [website, setWebsite] = useState('');
@@ -59,18 +57,15 @@ const ContactForm = ({ recaptchaKey }: ContactFormProps) => {
     return t(`errors.${field}.${code}` as Parameters<typeof t>[0], { min });
   };
 
-  const closeModal = () => {
-    setSubmitResult((prev) => ({ ...prev, isModalOpen: false }));
-  };
-
   const warmUpRecaptcha = () => {
     loadRecaptcha(recaptchaKey).catch(() => {
       // Retried on submit; the submit path reports the failure.
     });
   };
 
-  const openModal = (message: string, isError: boolean) => {
-    setSubmitResult({ isModalOpen: true, message, isError });
+  const startAgain = () => {
+    openedAtRef.current = performance.now();
+    setIsSent(false);
   };
 
   const focusFirstInvalidField = (errors: ContactFormErrors) => {
@@ -135,16 +130,12 @@ const ContactForm = ({ recaptchaKey }: ContactFormProps) => {
     setFormErrors(validationErrors);
 
     if (hasContactFormErrors(validationErrors)) {
-      setSubmitResult({
-        isModalOpen: false,
-        message: t('status.fixFields'),
-        isError: true,
-      });
+      setProblem(t('status.fixFields'));
       focusFirstInvalidField(validationErrors);
       return;
     }
 
-    setSubmitResult({ isModalOpen: false, message: '', isError: false });
+    setProblem('');
     setIsSubmitting(true);
 
     try {
@@ -154,7 +145,7 @@ const ContactForm = ({ recaptchaKey }: ContactFormProps) => {
       ).catch(() => '');
 
       if (!recaptchaToken) {
-        openModal(t('status.securityCheckFailed'), true);
+        setProblem(t('status.securityCheckFailed'));
         return;
       }
 
@@ -166,6 +157,14 @@ const ContactForm = ({ recaptchaKey }: ContactFormProps) => {
         locale,
       });
 
+      if (result.status === 'sent') {
+        resetForm();
+        setFormErrors({});
+        setWebsite('');
+        setIsSent(true);
+        return;
+      }
+
       if (result.errors) {
         setFormErrors((prevState) => ({
           ...prevState,
@@ -173,114 +172,96 @@ const ContactForm = ({ recaptchaKey }: ContactFormProps) => {
         }));
       }
 
-      openModal(t(`status.${result.status}`), !result.isSuccessful);
-
-      if (result.isSuccessful) {
-        openedAtRef.current = performance.now();
-        resetForm();
-        setFormErrors({});
-        setWebsite('');
-      }
+      setProblem(t(`status.${result.status}`));
     } catch {
-      openModal(t('status.failed'), true);
+      setProblem(t('status.failed'));
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  if (isSent) return <FormSent onSendAnother={startAgain} />;
+
   return (
-    <>
-      <Form
-        onSubmit={handleSubmit}
-        onFocus={warmUpRecaptcha}
-        onPointerEnter={warmUpRecaptcha}
-        noValidate
-      >
-        <HoneypotField aria-hidden='true'>
-          <label htmlFor='website'>{t('honeypot')}</label>
-          <input
-            id='website'
-            name='website'
-            type='text'
-            value={website}
-            onChange={(e) => setWebsite(e.target.value)}
-            autoComplete='off'
-            tabIndex={-1}
-          />
-        </HoneypotField>
-        <Row>
-          <Input
-            id='name'
-            label={t('name')}
-            type='text'
-            value={formData.name}
-            onChange={handleFieldChange}
-            onBlur={handleFieldBlur}
-            placeholder={t('namePlaceholder')}
-            autoComplete='name'
-            maxLength={CONTACT_FORM_LIMITS.nameMax}
-            error={errorMessage('name', formErrors.name)}
-            required
-          />
-          <Input
-            id='email'
-            label={t('email')}
-            type='email'
-            onChange={handleFieldChange}
-            onBlur={handleFieldBlur}
-            value={formData.email}
-            placeholder={t('emailPlaceholder')}
-            autoComplete='email'
-            inputMode='email'
-            error={errorMessage('email', formErrors.email)}
-            required
-          />
-        </Row>
+    <Form
+      onSubmit={handleSubmit}
+      onFocus={warmUpRecaptcha}
+      onPointerEnter={warmUpRecaptcha}
+      noValidate
+    >
+      <HoneypotField aria-hidden='true'>
+        <label htmlFor='website'>{t('honeypot')}</label>
+        <input
+          id='website'
+          name='website'
+          type='text'
+          value={website}
+          onChange={(e) => setWebsite(e.target.value)}
+          autoComplete='off'
+          tabIndex={-1}
+        />
+      </HoneypotField>
+      <Row>
         <Input
-          id='phone'
-          label={t('phone')}
-          type='tel'
+          id='name'
+          label={t('name')}
+          type='text'
+          value={formData.name}
           onChange={handleFieldChange}
           onBlur={handleFieldBlur}
-          value={formData.phone}
-          placeholder={t('phonePlaceholder')}
-          autoComplete='tel'
-          inputMode='tel'
-          maxLength={CONTACT_FORM_LIMITS.phoneMax}
-          error={errorMessage('phone', formErrors.phone)}
+          placeholder={t('namePlaceholder')}
+          autoComplete='name'
+          maxLength={CONTACT_FORM_LIMITS.nameMax}
+          error={errorMessage('name', formErrors.name)}
           required
         />
-        <Textarea
-          id='message'
-          label={t('message')}
+        <Input
+          id='email'
+          label={t('email')}
+          type='email'
           onChange={handleFieldChange}
           onBlur={handleFieldBlur}
-          value={formData.message}
-          placeholder={t('messagePlaceholder')}
-          maxLength={CONTACT_FORM_LIMITS.messageMax}
-          error={errorMessage('message', formErrors.message)}
+          value={formData.email}
+          placeholder={t('emailPlaceholder')}
+          autoComplete='email'
+          inputMode='email'
+          error={errorMessage('email', formErrors.email)}
           required
         />
-        <ActionRow>
-          <Button type='submit' disabled={isSubmitting} isLoading={isSubmitting}>
-            {isSubmitting ? t('sending') : t('submit')}
-          </Button>
-          <FormHint>{t('consent')}</FormHint>
-        </ActionRow>
-        <FormStatus
-          role={submitResult.isError ? 'alert' : 'status'}
-          $isError={submitResult.isError}
-        >
-          {submitResult.message}
-        </FormStatus>
-      </Form>
-      <SubmitModal
-        isOpen={submitResult.isModalOpen}
-        message={submitResult.message}
-        isError={submitResult.isError}
-        onClose={closeModal}
+      </Row>
+      <Input
+        id='phone'
+        label={t('phone')}
+        type='tel'
+        onChange={handleFieldChange}
+        onBlur={handleFieldBlur}
+        value={formData.phone}
+        placeholder={t('phonePlaceholder')}
+        autoComplete='tel'
+        inputMode='tel'
+        maxLength={CONTACT_FORM_LIMITS.phoneMax}
+        error={errorMessage('phone', formErrors.phone)}
+        required
       />
-    </>
+      <Textarea
+        id='message'
+        label={t('message')}
+        onChange={handleFieldChange}
+        onBlur={handleFieldBlur}
+        value={formData.message}
+        placeholder={t('messagePlaceholder')}
+        maxLength={CONTACT_FORM_LIMITS.messageMax}
+        error={errorMessage('message', formErrors.message)}
+        required
+      />
+      <Problem role='alert'>{problem}</Problem>
+      <ActionRow>
+        <Button type='submit' disabled={isSubmitting} isLoading={isSubmitting}>
+          {isSubmitting ? t('sending') : t('submit')}
+        </Button>
+        <FormHint>{t('consent')}</FormHint>
+      </ActionRow>
+    </Form>
   );
 };
 
@@ -328,8 +309,15 @@ const FormHint = styled.p`
   color: ${color.text.muted};
 `;
 
-const FormStatus = styled.p<{ $isError: boolean }>`
-  ${text.caption}
-  min-height: 1.25rem;
-  color: ${({ $isError }) => ($isError ? color.feedback.errorText : color.text.muted)};
+/** Always in the page, so screen readers notice when the text arrives. */
+const Problem = styled.p`
+  ${text.small}
+  padding: ${space[3]} ${space[4]};
+  border-radius: ${radius.md};
+  background: ${color.feedback.errorSurface};
+  color: ${color.feedback.errorText};
+
+  &:empty {
+    display: none;
+  }
 `;

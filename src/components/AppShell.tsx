@@ -2,8 +2,8 @@
 
 import React from 'react';
 
+import Layout from '@/components/Layout';
 import ErrorBoundary from '@/utils/ErrorBoundary';
-import Layout from '@components/Layout';
 
 type Props = {
   children: React.ReactNode;

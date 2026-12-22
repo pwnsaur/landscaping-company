@@ -1,7 +1,7 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`MobileNav component matches the snapshot 1`] = `
-.c8 {
+.c9 {
   width: 1em;
   height: 1em;
   flex-shrink: 0;
@@ -20,9 +20,8 @@ exports[`MobileNav component matches the snapshot 1`] = `
   color: var(--color-text-strong);
   cursor: pointer;
   transition: background-color var(--motion-duration-base) var(--motion-easing-standard),border-color var(--motion-duration-base) var(--motion-easing-standard),box-shadow var(--motion-duration-base) var(--motion-easing-standard),transform var(--motion-duration-base) var(--motion-easing-standard),opacity var(--motion-duration-base) var(--motion-easing-standard);
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-surface);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
 }
 
 .c7:disabled {
@@ -57,18 +56,18 @@ exports[`MobileNav component matches the snapshot 1`] = `
   fill: var(--color-accent-default);
 }
 
-.c9 {
+.c10 {
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: var(--space-0);
 }
 
-.c10 {
+.c11 {
   display: flex;
 }
 
-.c11 {
+.c12 {
   display: flex;
   align-items: center;
   white-space: nowrap;
@@ -80,11 +79,11 @@ exports[`MobileNav component matches the snapshot 1`] = `
   font-weight: var(--text-heading-weight);
   letter-spacing: var(--text-heading-tracking);
   width: 100%;
-  padding: var(--space-3) var(--space-2);
+  padding: var(--space-3) 0;
   border-bottom: 1px solid var(--color-border-subtle);
 }
 
-.c11::after {
+.c12::after {
   content: '';
   width: 0.45rem;
   height: 0.45rem;
@@ -93,7 +92,7 @@ exports[`MobileNav component matches the snapshot 1`] = `
   background: var(--color-accent-default);
 }
 
-.c12 {
+.c13 {
   display: flex;
   align-items: center;
   white-space: nowrap;
@@ -105,11 +104,11 @@ exports[`MobileNav component matches the snapshot 1`] = `
   font-weight: var(--text-heading-weight);
   letter-spacing: var(--text-heading-tracking);
   width: 100%;
-  padding: var(--space-3) var(--space-2);
+  padding: var(--space-3) 0;
   border-bottom: 1px solid var(--color-border-subtle);
 }
 
-.c12::after {
+.c13::after {
   content: '';
   width: 0.45rem;
   height: 0.45rem;
@@ -135,25 +134,29 @@ exports[`MobileNav component matches the snapshot 1`] = `
 .c2 {
   position: fixed;
   top: 0;
-  right: 0;
   bottom: 0;
+  left: 0;
   display: flex;
   flex-direction: column;
   width: min(24rem,86vw);
   padding: var(--space-4) var(--space-6) var(--space-8);
   background: var(--color-bg-surface);
-  border-left: 1px solid var(--color-border-subtle);
+  border-right: 1px solid var(--color-border-subtle);
   box-shadow: var(--shadow-drawer);
   animation: k0 var(--motion-duration-slow) var(--motion-easing-out) forwards;
 }
 
-.c13 {
+.c14 {
   margin-top: auto;
   padding-top: var(--space-8);
 }
 
-.c13:empty {
+.c14:empty {
   display: none;
+}
+
+.c8 {
+  margin-right: calc(-1 * var(--space-3));
 }
 
 .c3 {
@@ -166,19 +169,18 @@ exports[`MobileNav component matches the snapshot 1`] = `
 
 @media (hover:hover) {
   .c7:hover:not(:disabled) {
-    border-color: var(--color-border-strong);
     background: var(--color-action-ghost-hover);
   }
 }
 
 @media (hover:hover) {
-  .c11:hover:not(:disabled) {
+  .c12:hover:not(:disabled) {
     color: var(--color-text-link);
   }
 }
 
 @media (hover:hover) {
-  .c12:hover:not(:disabled) {
+  .c13:hover:not(:disabled) {
     color: var(--color-text-link);
   }
 }
@@ -190,7 +192,7 @@ exports[`MobileNav component matches the snapshot 1`] = `
   }
 
   100% {
-    transform: translateX(100%);
+    transform: translateX(-100%);
     visibility: hidden;
   }
 }
@@ -204,7 +206,7 @@ exports[`MobileNav component matches the snapshot 1`] = `
       class="c1"
     />
     <nav
-      aria-label="Navigācija"
+      aria-label="Izvēlne"
       class="c2"
       data-testid="mobile-nav"
       id="mobile-nav"
@@ -238,12 +240,12 @@ exports[`MobileNav component matches the snapshot 1`] = `
           </span>
         </span>
         <button
-          aria-label="Aizvērt navigāciju"
-          class="c7"
+          aria-label="Aizvērt izvēlni"
+          class="c7 c8"
         >
           <svg
             aria-hidden="true"
-            class="c8"
+            class="c9"
             fill="none"
             focusable="false"
             stroke="currentColor"
@@ -259,54 +261,54 @@ exports[`MobileNav component matches the snapshot 1`] = `
         </button>
       </div>
       <ul
-        class="c9"
+        class="c10"
       >
         <li
-          class="c10"
+          class="c11"
         >
           <a
             aria-current="page"
-            class="c11"
+            class="c12"
             href="/"
           >
             Sākums
           </a>
         </li>
         <li
-          class="c10"
+          class="c11"
         >
           <a
-            class="c12"
+            class="c13"
             href="/services"
           >
             Pakalpojumi
           </a>
         </li>
         <li
-          class="c10"
+          class="c11"
         >
           <a
-            class="c12"
+            class="c13"
             href="/projects"
           >
             Projekti
           </a>
         </li>
         <li
-          class="c10"
+          class="c11"
         >
           <a
-            class="c12"
+            class="c13"
             href="/about"
           >
             Par mums
           </a>
         </li>
         <li
-          class="c10"
+          class="c11"
         >
           <a
-            class="c12"
+            class="c13"
             href="/contacts"
           >
             Kontakti
@@ -314,7 +316,7 @@ exports[`MobileNav component matches the snapshot 1`] = `
         </li>
       </ul>
       <div
-        class="c13"
+        class="c14"
       />
     </nav>
   </div>

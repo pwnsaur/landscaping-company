@@ -2,10 +2,10 @@ import { useTranslations } from 'next-intl';
 import React from 'react';
 import styled from 'styled-components';
 
+import Footer from '@/components/Footer';
+import Navigation from '@/components/navigation/Navigation';
+import SamePageLinkScroll from '@/components/SamePageLinkScroll';
 import { color, radius, space, text, z } from '@/design-system';
-import Footer from '@components/Footer';
-import Navigation from '@components/navigation/Navigation';
-import SamePageLinkScroll from '@components/SamePageLinkScroll';
 
 type Props = {
   children: React.ReactNode;

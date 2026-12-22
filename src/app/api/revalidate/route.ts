@@ -1,12 +1,28 @@
 import { revalidatePath } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
 
+import { getContentfulClient } from '@/lib/contentfulClient';
+
 type RevalidatePayload = {
   /** Revalidate just this path instead of the whole site. */
   path?: string;
 };
 
 const normalizePath = (path: string): string => (path.startsWith('/') ? path : `/${path}`);
+
+/**
+ * `revalidatePath` drops the stored pages at once, so refreshing while Contentful is failing
+ * would leave visitors with an error page. The scheduled refresh keeps the old page by itself.
+ */
+const isContentfulAnswering = async () => {
+  try {
+    await getContentfulClient().getEntries({ limit: 1, include: 0 });
+    return true;
+  } catch (error) {
+    console.error('[revalidate] Contentful is not answering, keeping the current pages', error);
+    return false;
+  }
+};
 
 export const runtime = 'nodejs';
 
@@ -22,6 +38,10 @@ export const POST = async (request: NextRequest) => {
 
   if (!process.env.REVALIDATE_SECRET || secret !== process.env.REVALIDATE_SECRET) {
     return NextResponse.json({ error: 'Invalid revalidation secret' }, { status: 401 });
+  }
+
+  if (!(await isContentfulAnswering())) {
+    return NextResponse.json({ error: 'Contentful is not answering' }, { status: 503 });
   }
 
   let payload: RevalidatePayload = {};

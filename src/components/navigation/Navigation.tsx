@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import styled, { css } from 'styled-components';
 
+import Logo from '@/components/brand/Logo';
+import DesktopNav from '@/components/navigation/DesktopNav';
+import HamburgerIcon from '@/components/navigation/HamburgerIcon';
+import LanguageSwitcher from '@/components/navigation/LanguageSwitcher';
+import MobileNav from '@/components/navigation/MobileNav';
 import {
   color,
   Container,
@@ -12,13 +17,8 @@ import {
   z,
 } from '@/design-system';
 import { Link, usePathname } from '@/i18n/navigation';
-import Logo from '@components/brand/Logo';
-import DesktopNav from '@components/navigation/DesktopNav';
-import HamburgerIcon from '@components/navigation/HamburgerIcon';
-import LanguageSwitcher from '@components/navigation/LanguageSwitcher';
-import MobileNav from '@components/navigation/MobileNav';
-import useBodyScrollLock from '@utils/hooks/useBodyScrollLock';
-import useIsMobile from '@utils/hooks/useIsMobile';
+import useBodyScrollLock from '@/utils/hooks/useBodyScrollLock';
+import useIsMobile from '@/utils/hooks/useIsMobile';
 
 const MOBILE_NAV_ANIMATION_MS = 300;
 const NAV_VISIBILITY_SCROLL_THRESHOLD = 100;

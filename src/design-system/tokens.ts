@@ -104,7 +104,7 @@ export type TextStyle = {
   family: 'sans' | 'display';
   size: string;
   lineHeight: string;
-  weight: 'regular' | 'medium' | 'bold';
+  weight: 'regular' | 'bold';
   tracking: string;
   measure: string;
   uppercase?: boolean;
@@ -113,8 +113,8 @@ export type TextStyle = {
 const textStyles = {
   display: {
     family: 'display',
-    // Also follows the screen height, so the home hero fits on short laptop screens.
-    size: `min(${fluid(2.6, 5.75)}, max(2.6rem, 12.5svh))`,
+    // Also follows the screen height, so four lines and the buttons fit on short laptop screens.
+    size: `min(${fluid(2.6, 5.75)}, max(2.6rem, 10.5svh))`,
     lineHeight: '1.02',
     weight: 'regular',
     tracking: '-0.02em',
@@ -325,10 +325,9 @@ export const tokens = {
     display: 'var(--font-source-serif), Georgia, serif',
   },
 
-  /** The heading serif ships in `regular` only; `medium` and `bold` are for the sans. */
+  /** The heading serif ships in `regular` only; `bold` is for the sans. */
   fontWeight: {
     regular: '400',
-    medium: '500',
     bold: '700',
   },
 
@@ -363,13 +362,11 @@ export const tokens = {
   /** Page-level rhythm. Fluid, so it scales smoothly between phone and desktop. */
   layout: {
     gutter: fluid(1, 2),
-    pageTop: fluid(5.5, 8),
+    pageTop: fluid(3.25, 7),
     /** Leaves room for the meadow that grows out of the footer. */
     pageBottom: fluid(9, 13),
     /** Between major sections of a page. */
     section: fluid(4.5, 7.5),
-    /** Between a section heading and its content. */
-    sectionHead: fluid(1.75, 2.5),
     /** Room below the home hero's text where the low part of the meadow stands. */
     heroMeadow: 'clamp(8rem, 22svh, 15rem)',
     /** The same on phones, where the meadow stands under the text instead of beside it. */
@@ -399,7 +396,7 @@ export const tokens = {
     /** Green-tinted lift for primary actions on hover. */
     lift: `0 2px 4px ${alpha(palette.pine[700], 0.12)}, 0 10px 24px ${alpha(palette.pine[700], 0.18)}`,
     /** Edge shadow for the slide-in drawer. */
-    drawer: `-24px 0 48px ${shade(0.2)}`,
+    drawer: `24px 0 48px ${shade(0.2)}`,
   },
 
   motion: {

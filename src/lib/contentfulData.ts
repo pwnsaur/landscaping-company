@@ -22,69 +22,85 @@ import {
 
 /**
  * Contentful queries. Content is written in Latvian; pass a locale to get an English or
- * Russian copy (machine-translated and cached, see src/lib/translation). Every function is
+ * Russian copy (see src/lib/translation). Every function is
  * wrapped in React `cache`, so a page and the layout share one request per render.
  */
 
-const fetchServices = cache(async (): Promise<TypeService[]> => {
+/**
+ * Runs a query. On the live site a failure is passed on: Next.js then keeps serving the last
+ * good version of the page and tries again later, instead of replacing it with an empty one
+ * (and a build fails, so the previous deployment stays up). In development and tests the
+ * page renders without the content.
+ */
+const query = async <T>(what: string, load: () => Promise<T>, fallback: T): Promise<T> => {
   try {
-    const client = getContentfulClient();
-    // `order` is set by the editor; services without it go last, alphabetically.
-    const { items } = await client.getEntries<TypeServiceSkeleton>({
-      content_type: 'service',
-      order: ['fields.order', 'fields.title'],
-    });
-    return items as TypeService[];
+    return await load();
   } catch (error) {
-    console.error('[contentful] Failed to fetch services', error);
-    return [];
+    console.error(`[contentful] Failed to fetch ${what}`, error);
+    if (process.env.NODE_ENV === 'production') throw error;
+    return fallback;
   }
-});
+};
 
-const fetchProjects = cache(async (): Promise<TypeProject[]> => {
-  try {
-    const client = getContentfulClient();
-    // Newest first; `include` resolves linked services (title + slug are enough for links).
-    const { items } = await client.getEntries<TypeProjectSkeleton>({
-      content_type: 'project',
-      order: ['-fields.date', '-sys.createdAt'],
-      include: 1,
-    });
-    return items as TypeProject[];
-  } catch (error) {
-    console.error('[contentful] Failed to fetch projects', error);
-    return [];
-  }
-});
+const fetchServices = cache(() =>
+  query<TypeService[]>(
+    'services',
+    async () => {
+      // `order` is set by the editor; services without it go last, alphabetically.
+      const { items } = await getContentfulClient().getEntries<TypeServiceSkeleton>({
+        content_type: 'service',
+        order: ['fields.order', 'fields.title'],
+      });
+      return items as TypeService[];
+    },
+    []
+  )
+);
 
-const fetchTestimonials = cache(async (): Promise<TypeTestimonial[]> => {
-  try {
-    const client = getContentfulClient();
-    const { items } = await client.getEntries<TypeTestimonialSkeleton>({
-      content_type: 'testimonial',
-      order: ['-sys.createdAt'],
-      include: 0,
-    });
-    return items as TypeTestimonial[];
-  } catch (error) {
-    console.error('[contentful] Failed to fetch testimonials', error);
-    return [];
-  }
-});
+const fetchProjects = cache(() =>
+  query<TypeProject[]>(
+    'projects',
+    async () => {
+      // Newest first; `include` resolves linked services (title + slug are enough for links).
+      const { items } = await getContentfulClient().getEntries<TypeProjectSkeleton>({
+        content_type: 'project',
+        order: ['-fields.date', '-sys.createdAt'],
+        include: 1,
+      });
+      return items as TypeProject[];
+    },
+    []
+  )
+);
 
-const fetchSiteSettings = cache(async (): Promise<SiteSettings> => {
-  try {
-    const client = getContentfulClient();
-    const { items } = await client.getEntries<TypeSiteSettingsSkeleton>({
-      content_type: 'siteSettings',
-      limit: 1,
-    });
-    return toSiteSettings((items[0] as TypeSiteSettings) ?? null);
-  } catch (error) {
-    console.error('[contentful] Failed to fetch site settings', error);
-    return toSiteSettings(null);
-  }
-});
+const fetchTestimonials = cache(() =>
+  query<TypeTestimonial[]>(
+    'testimonials',
+    async () => {
+      const { items } = await getContentfulClient().getEntries<TypeTestimonialSkeleton>({
+        content_type: 'testimonial',
+        order: ['-sys.createdAt'],
+        include: 0,
+      });
+      return items as TypeTestimonial[];
+    },
+    []
+  )
+);
+
+const fetchSiteSettings = cache(() =>
+  query<SiteSettings>(
+    'site settings',
+    async () => {
+      const { items } = await getContentfulClient().getEntries<TypeSiteSettingsSkeleton>({
+        content_type: 'siteSettings',
+        limit: 1,
+      });
+      return toSiteSettings((items[0] as TypeSiteSettings) ?? null);
+    },
+    toSiteSettings(null)
+  )
+);
 
 export const getServices = cache(async (locale: Locale = 'lv') =>
   Promise.all((await fetchServices()).map((service) => localizeService(service, locale)))
@@ -98,7 +114,7 @@ export const getTestimonials = cache(async (locale: Locale = 'lv') =>
   Promise.all((await fetchTestimonials()).map((item) => localizeTestimonial(item, locale)))
 );
 
-/** The single "Site Settings" entry, as plain data. Empty when missing or unreachable. */
+/** The single "Site Settings" entry, as plain data. Empty when missing. */
 export const getSiteSettings = cache(async (locale: Locale = 'lv') =>
   localizeSiteSettings(await fetchSiteSettings(), locale)
 );

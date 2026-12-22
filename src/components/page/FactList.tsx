@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import styled from 'styled-components';
 
-import { space, Text } from '@/design-system';
+import { space, Text, vars } from '@/design-system';
 
 export type Fact = { label: string; value: ReactNode };
 
@@ -33,4 +33,9 @@ const List = styled.dl`
 const Row = styled.div`
   display: grid;
   gap: ${space[1]};
+
+  /* Links are set in the tighter label style; on the text's line height both kinds of value line up. */
+  dd a {
+    line-height: ${vars.text.body.lineHeight};
+  }
 `;

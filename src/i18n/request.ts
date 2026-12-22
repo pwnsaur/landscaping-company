@@ -3,6 +3,8 @@ import * as rootParams from 'next/root-params';
 import { hasLocale } from 'next-intl';
 import { getRequestConfig } from 'next-intl/server';
 
+import { typesetMessages } from '@/lib/typeset';
+
 import { routing } from './routing';
 
 /** Per-request i18n config. The locale comes from the `[locale]` root segment. */
@@ -17,7 +19,7 @@ export default getRequestConfig(async ({ locale }) => {
 
   return {
     locale: resolved,
-    messages: (await import(`./messages/${resolved}.json`)).default,
+    messages: typesetMessages((await import(`./messages/${resolved}.json`)).default),
     timeZone: 'Europe/Riga',
   };
 });

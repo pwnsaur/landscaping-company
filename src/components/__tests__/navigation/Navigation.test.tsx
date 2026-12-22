@@ -45,13 +45,13 @@ describe('Navigation component', () => {
     render(<Navigation />);
 
     fireEvent.click(
-      screen.getByRole('button', { name: /atv.* navig/i, hidden: true })
+      screen.getByRole('button', { name: /atvērt izvēlni/i, hidden: true })
     );
 
     expect(screen.getByTestId('mobile-nav')).toBeInTheDocument();
     expect(document.body.style.overflow).toBe('hidden');
 
-    fireEvent.click(screen.getByRole('button', { name: /aizv.* navig/i }));
+    fireEvent.click(screen.getByRole('button', { name: /aizvērt izvēlni/i }));
 
     expect(document.body.style.overflow).toBe('');
 

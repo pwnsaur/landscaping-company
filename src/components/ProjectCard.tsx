@@ -36,7 +36,7 @@ const ProjectCard = ({ project, priority = false, size, withExcerpt = false }: P
       size={size}
       meta={meta}
       title={title}
-      excerpt={withExcerpt ? excerpt || t('cardFallbackExcerpt') : undefined}
+      excerpt={withExcerpt ? excerpt : undefined}
     />
   );
 };

@@ -18,13 +18,13 @@ const mockedSubmitEmail = jest.mocked(submitEmail);
 
 const fillForm = () => {
   fireEvent.change(screen.getByLabelText('Vārds'), {
-    target: { value: 'Kaspars Mjaisans' },
+    target: { value: 'Anna Kalniņa' },
   });
   fireEvent.change(screen.getByLabelText('E-pasts'), {
-    target: { value: 'kaspars@example.com' },
+    target: { value: 'anna@example.com' },
   });
   fireEvent.change(screen.getByLabelText('Tālrunis'), {
-    target: { value: '+37126550185' },
+    target: { value: '+371 20 000 000' },
   });
   fireEvent.change(screen.getByLabelText('Ziņojums'), {
     target: { value: 'Vēlos sakopt pagalmu un ieplānot nākamos darbus.' },
@@ -39,7 +39,7 @@ const submitForm = async () => {
   });
 
   await waitFor(() => {
-    expect(screen.getByRole('button', { name: 'Sūtīt' })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: 'Sūta…' })).not.toBeInTheDocument();
   });
 };
 
@@ -99,12 +99,37 @@ describe('ContactForm component', () => {
     fillForm();
     now = 6000;
     await submitForm();
+    now = 10_000;
+    fireEvent.click(screen.getByRole('button', { name: 'Rakstīt vēlreiz' }));
+    expect(screen.getByLabelText('Ziņojums')).toHaveValue('');
     fillForm();
-    now = 8000;
+    now = 12_000;
     await submitForm();
 
     expect(mockedSubmitEmail).toHaveBeenCalledTimes(2);
     expect(mockedSubmitEmail.mock.calls[0][0].fillTimeMs).toBe(5000);
     expect(mockedSubmitEmail.mock.calls[1][0].fillTimeMs).toBe(2000);
+  });
+
+  test('a sent message replaces the form with a focused thank-you', async () => {
+    mockedSubmitEmail.mockResolvedValue({ isSuccessful: true, status: 'sent' });
+    render(<ContactForm recaptchaKey='test-site-key' />);
+
+    fillForm();
+    await submitForm();
+
+    expect(screen.getByRole('heading', { name: 'Paldies, ziņojums nosūtīts' })).toHaveFocus();
+    expect(screen.queryByLabelText('Ziņojums')).not.toBeInTheDocument();
+  });
+
+  test('a failed message says so next to the button and keeps the text', async () => {
+    mockedSubmitEmail.mockResolvedValue({ isSuccessful: false, status: 'failed' });
+    render(<ContactForm recaptchaKey='test-site-key' />);
+
+    fillForm();
+    await submitForm();
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Ziņojumu neizdevās nosūtīt.');
+    expect(screen.getByLabelText('Vārds')).toHaveValue('Anna Kalniņa');
   });
 });

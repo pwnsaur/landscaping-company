@@ -68,7 +68,8 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 2. Read text with `useTranslations('namespace')` (client components and non-async server components) or `await getTranslations('namespace')` / `await getLocale()` (async server components and `generateMetadata`).
 3. Links: `Link`/`useRouter`/`usePathname` from `@/i18n/navigation` (ESLint enforces it); `ButtonLink`/`TextLink` are already locale-aware. Write paths without a locale (`/projects`); for absolute URLs, JSON-LD and breadcrumbs use `localizedPath(locale, path)`.
 4. Contentful data: call `getProjects(locale)` etc. Translations of CMS text live in `src/i18n/content-translations.json` (keyed by the Latvian text); DeepL fills gaps at runtime if configured. After content changes in Contentful, run `npm run translations`; if texts are missing, `--missing` lists them, translate them yourself to the same standard and `--merge` the file. New translatable fields go in `src/lib/translation/units.ts`. Category names come from the `categories` messages.
-5. Latvian copy uses the informal «tu»; English and Russian are polite and plain.
+5. Latvian copy uses the informal «tu»; English and Russian are polite and plain. Talk to the visitor, not about «the client».
+6. Write plain spaces around dashes: `src/lib/typeset.ts` adds the non-breaking ones to messages and Contentful text.
 
 ## Verifying changes
 

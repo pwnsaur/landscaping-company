@@ -7,10 +7,10 @@ import { layout, space } from '../vars';
 import { styleProps } from './styleProps';
 
 /** A gap is either a spacing step (`4` = 1rem) or a page-rhythm token. */
-export type Gap = SpaceStep | 'section' | 'sectionHead';
+export type Gap = SpaceStep | 'section';
 
 const gapValue = (gap: Gap) =>
-  gap === 'section' ? layout.section : gap === 'sectionHead' ? layout.sectionHead : space[gap];
+  gap === 'section' ? layout.section : space[gap];
 
 const flexAlign = (value: string) =>
   value === 'start' || value === 'end' ? `flex-${value}` : value;

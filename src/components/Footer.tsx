@@ -9,7 +9,6 @@ import {
   Container,
   Divider,
   hover,
-  Inline,
   media,
   space,
   Stack,
@@ -45,17 +44,19 @@ const Footer = () => {
               </Text>
             </Stack>
 
-            <ContactDetails fields={['phone', 'email', 'serviceArea', 'social']} />
+            <Contacts>
+              <ContactDetails fields={['phone', 'email', 'serviceArea', 'social']} />
+            </Contacts>
 
-            <nav aria-label={nav('footer')}>
-              <Inline as='ul' gap={8}>
+            <Nav aria-label={nav('footer')}>
+              <Links>
                 {FOOTER_LINKS.map((link) => (
                   <li key={link.href}>
                     <FooterLink href={link.href}>{nav(link.label)}</FooterLink>
                   </li>
                 ))}
-              </Inline>
-            </nav>
+              </Links>
+            </Nav>
           </Columns>
 
           <Stack gap={5}>
@@ -86,6 +87,34 @@ const Edge = styled(Meadow)`
   height: clamp(5.5rem, 11vw, 9rem);
 `;
 
+const Contacts = styled.div`
+  ${media.down('sm')`
+    dl {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: ${space[6]} ${space[4]};
+    }
+
+    /* A value that wraps must not push its neighbour down. */
+    dl > * {
+      align-content: start;
+    }
+  `}
+`;
+
+const Nav = styled.nav``;
+
+/** One row; two even columns on phones, lined up with the contact details above. */
+const Links = styled.ul`
+  display: flex;
+  gap: ${space[8]};
+
+  ${media.down('sm')`
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: ${space[5]} ${space[4]};
+  `}
+`;
+
 /** The tagline gives way, so a longer language never pushes the links to a second row. */
 const Columns = styled.div`
   display: grid;
@@ -93,11 +122,29 @@ const Columns = styled.div`
 
   ${media.up('sm')`
     grid-template-columns: minmax(0, 1fr) auto;
+
+    ${Contacts} {
+      grid-row: span 2;
+    }
+
+    ${Nav} {
+      grid-column: 1;
+      align-self: end;
+    }
   `}
 
   ${media.up('lg')`
     grid-template-columns: minmax(0, 1fr) auto auto;
     column-gap: ${space[16]};
+
+    ${Contacts} {
+      grid-row: auto;
+    }
+
+    ${Nav} {
+      grid-column: auto;
+      align-self: start;
+    }
   `}
 `;
 

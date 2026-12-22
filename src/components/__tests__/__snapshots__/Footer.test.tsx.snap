@@ -12,7 +12,7 @@ exports[`Footer Component matches the snapshot 1`] = `
   max-width: var(--text-body-measure);
 }
 
-.c15 {
+.c17 {
   font-family: var(--text-small-family);
   font-size: var(--text-small-size);
   line-height: var(--text-small-line-height);
@@ -42,22 +42,14 @@ exports[`Footer Component matches the snapshot 1`] = `
   gap: var(--space-3);
 }
 
-.c13 {
+.c15 {
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: var(--space-5);
 }
 
-.c11 {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-start;
-  gap: var(--space-8);
-}
-
-.c14 {
+.c16 {
   width: 100%;
   height: 0;
   border: none;
@@ -133,12 +125,17 @@ exports[`Footer Component matches the snapshot 1`] = `
   height: clamp(5.5rem,11vw,9rem);
 }
 
+.c13 {
+  display: flex;
+  gap: var(--space-8);
+}
+
 .c5 {
   display: grid;
   gap: var(--space-10);
 }
 
-.c12 {
+.c14 {
   font-family: var(--text-label-family);
   font-size: var(--text-label-size);
   line-height: var(--text-label-line-height);
@@ -151,9 +148,32 @@ exports[`Footer Component matches the snapshot 1`] = `
   transition: text-decoration-color var(--motion-duration-base) var(--motion-easing-standard);
 }
 
+@media (width < 640px) {
+  .c12 dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6) var(--space-4);
+  }
+
+  .c12 dl>* {
+    align-content: start;
+  }
+}
+
+@media (width < 640px) {
+  .c13 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5) var(--space-4);
+  }
+}
+
 @media (width >= 640px) {
   .c5 {
     grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .c5 .c11 {
+    grid-row: span 2;
   }
 }
 
@@ -162,10 +182,14 @@ exports[`Footer Component matches the snapshot 1`] = `
     grid-template-columns: minmax(0, 1fr) auto auto;
     column-gap: var(--space-16);
   }
+
+  .c5 .c11 {
+    grid-row: auto;
+  }
 }
 
 @media (hover:hover) {
-  .c12:hover:not(:disabled) {
+  .c14:hover:not(:disabled) {
     text-decoration-color: var(--color-border-strong);
   }
 }
@@ -217,18 +241,22 @@ exports[`Footer Component matches the snapshot 1`] = `
             <p
               class="c10"
             >
-              Ainavu darbi, kur funkcionalitāte un estētika strādā kopā ilgtermiņā.
+              Dārzi, kas ar katru gadu kļūst skaistāki.
             </p>
           </div>
+          <div
+            class="c11 c12"
+          />
           <nav
-            aria-label="Kājene"
+            aria-label="Izvēlne lapas apakšā"
+            class=""
           >
             <ul
-              class="c11"
+              class="c13"
             >
               <li>
                 <a
-                  class="c12"
+                  class="c14"
                   href="/services"
                 >
                   Pakalpojumi
@@ -236,7 +264,7 @@ exports[`Footer Component matches the snapshot 1`] = `
               </li>
               <li>
                 <a
-                  class="c12"
+                  class="c14"
                   href="/projects"
                 >
                   Projekti
@@ -244,7 +272,7 @@ exports[`Footer Component matches the snapshot 1`] = `
               </li>
               <li>
                 <a
-                  class="c12"
+                  class="c14"
                   href="/about"
                 >
                   Par mums
@@ -252,7 +280,7 @@ exports[`Footer Component matches the snapshot 1`] = `
               </li>
               <li>
                 <a
-                  class="c12"
+                  class="c14"
                   href="/contacts"
                 >
                   Kontakti
@@ -262,13 +290,13 @@ exports[`Footer Component matches the snapshot 1`] = `
           </nav>
         </div>
         <div
-          class="c13"
+          class="c15"
         >
           <hr
-            class="c14"
+            class="c16"
           />
           <p
-            class="c15"
+            class="c17"
           >
             © 2026 Brasika
           </p>

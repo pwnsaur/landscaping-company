@@ -18,8 +18,6 @@ import {
   z,
 } from '@/design-system';
 
-
-
 /** Opening screen: the headline in the morning sky above a meadow that grows in. */
 const Hero = () => {
   const t = useTranslations('home');
@@ -58,7 +56,7 @@ const Section = styled.section`
   position: relative;
   min-height: 100svh;
   margin-top: calc(${layout.navHeight} * -1);
-  padding-top: calc(${layout.navHeight} + clamp(${space[8]}, 9svh, ${space[24]}));
+  padding-top: calc(${layout.navHeight} + clamp(${space[8]}, 7svh, ${space[24]}));
   /* The low part of the meadow stays clear of the text, however long the headline is. */
   padding-bottom: ${layout.heroMeadow};
   background: ${color.bg.canvas};

@@ -85,7 +85,7 @@ const desktopLink = css<{ $active: boolean }>`
 const mobileLink = css<{ $active: boolean }>`
   ${text.heading}
   width: 100%;
-  padding: ${space[3]} ${space[2]};
+  padding: ${space[3]} 0;
   border-bottom: 1px solid ${color.border.subtle};
 
   &::after {

@@ -1,7 +1,7 @@
 import { BLOCKS } from '@contentful/rich-text-types';
 
+import { createMockAsset } from '@/components/__mocks__/mockAsset';
 import { TypeProject } from '@/types/contentfulTypes';
-import { createMockAsset } from '@components/__mocks__/mockAsset';
 
 
 type MockProjectOverrides = {

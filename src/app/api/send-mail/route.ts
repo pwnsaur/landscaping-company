@@ -73,6 +73,8 @@ const verifyRecaptcha = async (recaptchaToken: string, clientIp?: string) => {
       },
       body: params,
       cache: 'no-store',
+      // The form gives up after 15 s; answer before that.
+      signal: AbortSignal.timeout(8_000),
     });
 
     if (!recaptchaResponse.ok) {

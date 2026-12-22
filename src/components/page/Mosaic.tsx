@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import styled, { css } from 'styled-components';
+import styled from 'styled-components';
 
 import { media, Reveal, space } from '@/design-system';
 import { MOSAIC_GAP, MOSAIC_RATIO, mosaicSpans } from '@/lib/mosaic';

@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl';
 import styled from 'styled-components';
 
 import ContactDetails from '@/components/ContactDetails';
+import ContactForm from '@/components/contactForm/ContactForm';
 import Horizon from '@/components/landscape/Horizon';
 import {
   color,
@@ -20,7 +21,6 @@ import {
   transition,
 } from '@/design-system';
 import { phoneHref } from '@/lib/siteSettings';
-import ContactForm from '@components/contactForm/ContactForm';
 
 type ContactsContentProps = {
   recaptchaKey?: string;
@@ -90,7 +90,7 @@ const ContactsContent = ({ recaptchaKey, phone, email }: ContactsContentProps) =
 
       <Horizon>
         <Container>
-          <Stack gap={10}>
+          <Next gap={10}>
             <Text variant='title'>{t('stepsTitle')}</Text>
             <Steps>
               {STEPS.map((step, index) => (
@@ -100,7 +100,7 @@ const ContactsContent = ({ recaptchaKey, phone, email }: ContactsContentProps) =
                 </Step>
               ))}
             </Steps>
-          </Stack>
+          </Next>
         </Container>
       </Horizon>
     </Page>
@@ -169,6 +169,13 @@ const MissingKey = styled.p`
   background: ${color.feedback.errorSurface};
   color: ${color.feedback.errorText};
   overflow-wrap: anywhere;
+`;
+
+/** Side by side, the last step would stand in the sun: this lifts them above it. */
+const Next = styled(Stack)`
+  ${media.up('md')`
+    padding-bottom: ${space[24]};
+  `}
 `;
 
 const Steps = styled.ol`

@@ -45,7 +45,7 @@ Tokens are CSS variables, so there is no ThemeProvider: they work in server and 
 | `color.focus`, `color.feedback`, `color.overlay`, `color.gradient` | Focus ring, errors, scrims, `deep` brand band | |
 | `color.scene` | The drawn landscapes only (sky, hills, grass, flowers; `dusk*` for the evening) | Plain hex values: the canvas reads them from `tokens`, not from CSS variables |
 | `space[n]` | Gaps and padding | 4px steps: `space[4]` = 1rem, `space[8]` = 2rem, up to `space[32]` |
-| `layout` | Page rhythm (fluid) | `gutter`, `pageTop`, `pageBottom`, `section`, `sectionHead`, `navHeight`, container widths, `cardMin`, `heroMeadow` and `horizon` (height of the drawn scenes) |
+| `layout` | Page rhythm (fluid) | `gutter`, `pageTop`, `pageBottom`, `section`, `navHeight`, container widths, `cardMin`, `heroMeadow` and `horizon` (height of the drawn scenes) |
 | `radius` | Corners | `sm`, `md` (gallery), `lg` (media, panels), `pill` (buttons) |
 | `shadow` | Elevation (layered, one light source) | `sm`, `md`, `lg`, `lift` (primary hover), `drawer` |
 | `motion` | Timing | `duration.fast/base/slow/slower`, `duration.morph` (a photo growing into its page), `easing.standard/emphasized/out` |
@@ -63,7 +63,7 @@ const Footer = styled.footer`
 `;
 ```
 
-`theme.inverse` re-declares the colour variables for the element, so text, links, buttons, dividers and the focus ring inside render for a dark surface. Used by `Band` (home, About, client quote on a project), the footer and the toast. Inside it `color.bg.canvas` is dark; for the light page colour use `tokens.color.bg.canvas`. To adjust the dark look, edit `themes.inverse` in `tokens.ts`.
+`theme.inverse` re-declares the colour variables for the element, so text, links, buttons, dividers and the focus ring inside render for a dark surface. Used by `Band` (home, About, client quote on a project) and the footer. Inside it `color.bg.canvas` is dark; for the light page colour use `tokens.color.bg.canvas`. To adjust the dark look, edit `themes.inverse` in `tokens.ts`.
 
 ## Typography roles
 
@@ -101,7 +101,7 @@ All primitives take plain props (no `$` prefix); they never reach the DOM. Your 
 | Component | Props | Notes |
 |---|---|---|
 | `Text` | `variant`, `tone`, `as`, `align`, `measure` | All text. |
-| `ButtonLink` / `Button` | `variant` primary · secondary, `size` sm · md, `fullWidth` | One `primary` per view. Adapts to themes. |
+| `ButtonLink` / `Button` | `variant` primary · secondary, `size` sm · md | One `primary` per view. Adapts to themes. |
 | `TextLink` | `arrow` forward · back · none | Quiet links next to a button, "see all", back links. |
 | `FilterOption` / `FilterCount` | `aria-pressed` | Text toggle for filters, underlined when `aria-pressed`, with a small raised count. Group them in `<Inline role='group' aria-label=…>`. |
 | `Icon` | `name`, `label` | Inline SVG, `1em`, current colour. Names: `arrowRight`, `arrowLeft`, `chevronLeft`, `chevronRight`, `close`, `menu`. |
@@ -119,7 +119,7 @@ All primitives take plain props (no `$` prefix); they never reach the DOM. Your 
 | `Reveal` | — | Fade-up on scroll (CSS scroll-driven, no JS, respects reduced motion). |
 | `Portal` | — | Renders children at the end of `<body>`. **Every `position: fixed` overlay (dialog, drawer, toast) must use it**: an ancestor with `transform`/animation (e.g. `Reveal`) would otherwise pin the overlay to that section instead of the screen. |
 
-`gap` accepts a spacing step (`4`, `8`, …) or `'section'` / `'sectionHead'`.
+`gap` accepts a spacing step (`4`, `8`, …) or `'section'`.
 
 ## Mixins
 
