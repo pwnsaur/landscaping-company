@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1236" role="img" aria-labelledby="title desc">
+  <title id="title">How the Brasika site works</title>
+  <desc id="desc">Content from Contentful is fetched, translated and put together into finished pages, which wait in Vercel's cache. A visitor's request picks a language and gets a finished page. The contact form goes through an API route to the owner's inbox.</desc>
+
+  <!-- Shown at the top of README.md. Edit by hand: three columns (x = 40, 355, 670; 290 wide).
+       Clay boxes are outside services, white boxes are files here, green boxes are steps the code takes. -->
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 14px; fill: #2f362a; }
+    .h1 { font-family: Georgia, 'Times New Roman', serif; font-size: 34px; fill: #1e2a21; }
+    .h2 { font-family: Georgia, 'Times New Roman', serif; font-size: 22px; fill: #1e2a21; }
+    .h3 { font-family: Georgia, 'Times New Roman', serif; font-size: 18px; fill: #1e2a21; }
+    .lead { font-size: 16px; fill: #4f5848; }
+    .small { font-size: 13px; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; fill: #24492f; }
+    .num { font-size: 15px; font-weight: 700; fill: #fcfbf7; text-anchor: middle; }
+    .light { fill: #fcfbf7; }
+    .mid { text-anchor: middle; }
+    .service { fill: #f3e9de; stroke: #a86f45; }
+    .file { fill: #ffffff; stroke: #b4cbb6; }
+    .step { fill: #d9e5da; stroke: #5d8763; }
+    .pill { fill: #ffffff; stroke: #d6cfbf; }
+    .arrow { fill: none; stroke: #2b5437; stroke-width: 2; marker-end: url(#head); }
+  </style>
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#2b5437"/>
+    </marker>
+    <clipPath id="sheet"><rect width="88" height="52" rx="5"/></clipPath>
+    <g id="page">
+      <g clip-path="url(#sheet)">
+        <rect width="88" height="52" fill="#f3dcc3"/>
+        <circle cx="62" cy="21" r="8" fill="#f3b68c"/>
+        <path d="M0 33Q24 22 48 31T88 27V52H0z" fill="#a3ae9c"/>
+        <path d="M0 43Q30 34 58 41T88 38V52H0z" fill="#64846b"/>
+        <path d="M8 11h26M8 17h18" stroke="#1e2a21" stroke-width="2.5" stroke-linecap="round"/>
+      </g>
+    </g>
+  </defs>
+
+  <rect width="1000" height="1236" rx="14" fill="#f8f5ee"/>
+
+  <text class="h1" x="40" y="62">How the Brasika site works</text>
+  <text class="lead" x="40" y="94">Pages are built ahead of time and wait in a cache, so visitors never wait for Contentful.</text>
+  <g transform="translate(520 42)">
+    <rect class="service" width="16" height="16" rx="4"/><text class="small" x="24" y="13">outside service</text>
+    <rect class="file" x="146" width="16" height="16" rx="4"/><text class="small" x="170" y="13">file in this repo</text>
+    <rect class="step" x="296" width="16" height="16" rx="4"/><text class="small" x="320" y="13">step the code takes</text>
+  </g>
+
+  <!-- 1. Building -->
+  <circle cx="54" cy="143" r="14" fill="#2b5437"/><text class="num" x="54" y="148">1</text>
+  <text class="h2" x="80" y="150">Building the pages</text>
+  <text x="355" y="148">Runs on:</text>
+  <g class="box"><rect class="pill" x="422" y="129" width="104" height="28" rx="14"/><text class="small mid" x="474" y="148">push to dev</text></g>
+  <g class="box"><rect class="pill" x="536" y="129" width="164" height="28" rx="14"/><text class="small mid" x="618" y="148">a visit after 15 min</text></g>
+  <g class="box"><rect class="pill" x="710" y="129" width="250" height="28" rx="14"/><text class="small mid" x="835" y="148">a call to <tspan class="code">/api/revalidate</tspan></text></g>
+
+  <g class="box"><rect class="service" x="40" y="180" width="290" height="112" rx="10"/>
+    <text class="h3" x="56" y="209">Contentful</text>
+    <text x="56" y="233">Projects, services, client quotes,</text>
+    <text x="56" y="253">contact details and photos.</text>
+    <text x="56" y="273">Written in Latvian only.</text></g>
+
+  <g class="box"><rect class="file" x="355" y="180" width="290" height="52" rx="10"/>
+    <text class="code" x="371" y="202">i18n/content-translations.json</text>
+    <text class="small" x="371" y="220">Its English and Russian versions</text></g>
+  <g class="box"><rect class="service" x="355" y="240" width="290" height="52" rx="10" stroke-dasharray="5 4"/>
+    <text class="h3" x="371" y="264" style="font-size:16px">DeepL <tspan style="font-size:13px">(optional)</tspan></text>
+    <text class="small" x="371" y="282">Only for texts missing from that file</text></g>
+
+  <g class="box"><rect class="file" x="670" y="180" width="290" height="52" rx="10"/>
+    <text class="code" x="686" y="202">i18n/messages/ lv, en, ru</text>
+    <text class="small" x="686" y="220">Menus, buttons, headings, form texts</text></g>
+  <g class="box"><rect class="file" x="670" y="240" width="290" height="52" rx="10"/>
+    <text class="code" x="686" y="262">components/ + design-system/</text>
+    <text class="small" x="686" y="280">What pages are made of, how they look</text></g>
+
+  <path class="arrow" d="M185 292V322"/><path class="arrow" d="M500 292V322"/><path class="arrow" d="M815 292V322"/>
+
+  <g class="box"><rect class="step" x="40" y="324" width="290" height="92" rx="10"/>
+    <text class="h3" x="56" y="352">Fetch</text>
+    <text x="56" y="375">Reads what is published.</text>
+    <text class="code" x="56" y="400">src/lib/contentfulData.ts</text></g>
+  <g class="box"><rect class="step" x="355" y="324" width="290" height="92" rx="10"/>
+    <text class="h3" x="371" y="352">Translate</text>
+    <text x="371" y="375">File first, then DeepL, else Latvian.</text>
+    <text class="code" x="371" y="400">src/lib/translation/</text></g>
+  <g class="box"><rect class="step" x="670" y="324" width="290" height="92" rx="10"/>
+    <text class="h3" x="686" y="352">Put the page together</text>
+    <text x="686" y="375">One HTML page per language.</text>
+    <text class="code" x="686" y="400">src/app/[locale]/…/page.tsx</text></g>
+  <path class="arrow" d="M330 370H353"/><path class="arrow" d="M645 370H668"/>
+
+  <!-- The shelf of finished pages -->
+  <path class="arrow" d="M815 416V446"/>
+  <g class="box"><rect x="40" y="448" width="920" height="108" rx="12" fill="#1d3c27"/>
+    <text class="h2 light" x="64" y="492">Finished pages, waiting in Vercel's cache</text>
+    <text class="light" x="64" y="519" opacity=".85">If Contentful is down, the last good version stays up.</text>
+    <use href="#page" transform="translate(670 464) scale(.95)"/><use href="#page" transform="translate(761 464) scale(.95)"/><use href="#page" transform="translate(852 464) scale(.95)"/>
+    <text class="code light mid" x="712" y="534" style="font-size:11px">/projects</text>
+    <text class="code light mid" x="803" y="534" style="font-size:11px">/en/projects</text>
+    <text class="code light mid" x="894" y="534" style="font-size:11px">/ru/projects</text></g>
+
+  <!-- 2. Visiting -->
+  <circle cx="54" cy="601" r="14" fill="#2b5437"/><text class="num" x="54" y="606">2</text>
+  <text class="h2" x="80" y="608">Someone opens a page</text>
+  <path class="arrow" d="M500 634V560"/><text class="small" x="514" y="602">finds the page</text>
+  <path class="arrow" d="M815 556V632"/><text class="small" x="829" y="602">sends it back</text>
+
+  <g class="box"><rect class="pill" x="40" y="634" width="290" height="112" rx="10"/>
+    <text class="h3" x="56" y="662">Visitor</text>
+    <text x="56" y="686">Opens a link, for example</text>
+    <text class="code" x="56" y="705">/en/projects</text>
+    <text class="small" x="56" y="730">Latvian has no prefix: <tspan class="code">/projects</tspan></text></g>
+  <g class="box"><rect class="step" x="355" y="634" width="290" height="112" rx="10"/>
+    <text class="h3" x="371" y="662">Pick the language</text>
+    <text x="371" y="686">From the address, or the language</text>
+    <text x="371" y="705">they chose on an earlier visit.</text>
+    <text class="code" x="371" y="730">src/proxy.ts</text></g>
+  <g class="box"><rect class="step" x="670" y="634" width="290" height="112" rx="10"/>
+    <text class="h3" x="686" y="662">The page wakes up</text>
+    <text x="686" y="686">It shows at once; then the menu,</text>
+    <text x="686" y="705">filter, photos and meadow start.</text>
+    <text class="code" x="686" y="730">'use client' components</text></g>
+  <path class="arrow" d="M330 690H353"/>
+
+  <!-- 3. Contact form -->
+  <circle cx="54" cy="791" r="14" fill="#2b5437"/><text class="num" x="54" y="796">3</text>
+  <text class="h2" x="80" y="798">Someone sends a message</text>
+
+  <g class="box"><rect class="step" x="40" y="822" width="290" height="112" rx="10"/>
+    <text class="h3" x="56" y="850">Contact form</text>
+    <text x="56" y="874">Checks the fields and asks Google</text>
+    <text x="56" y="893">for a reCAPTCHA token.</text>
+    <text class="code" x="56" y="918">src/components/contactForm/</text></g>
+  <g class="box"><rect class="step" x="355" y="822" width="290" height="112" rx="10"/>
+    <text class="h3" x="371" y="850">Check again, then send</text>
+    <text x="371" y="874">Spam traps, the fields, and the</text>
+    <text x="371" y="893">token with Google.</text>
+    <text class="code" x="371" y="918">src/app/api/send-mail/route.ts</text></g>
+  <g class="box"><rect class="service" x="670" y="822" width="290" height="112" rx="10"/>
+    <text class="h3" x="686" y="850">Owner's inbox</text>
+    <text x="686" y="874">An email in Latvian. Replying to it</text>
+    <text x="686" y="893">writes to the visitor.</text>
+    <text class="small" x="686" y="918">Set up with the <tspan class="code">EMAIL_…</tspan> variables</text></g>
+  <path class="arrow" d="M330 878H353"/><path class="arrow" d="M645 878H668"/>
+
+  <!-- Where to change what -->
+  <path d="M40 970H960" stroke="#d6cfbf"/>
+  <text class="h2" x="40" y="1010">I want to change…</text>
+  <g class="box"><rect class="file" x="40" y="1030" width="290" height="62" rx="10"/>
+    <text x="56" y="1055">a project, service or client quote</text>
+    <text class="code" x="56" y="1077">Contentful + npm run translations</text></g>
+  <g class="box"><rect class="file" x="355" y="1030" width="290" height="62" rx="10"/>
+    <text x="371" y="1055">a menu, button or heading text</text>
+    <text class="code" x="371" y="1077">src/i18n/messages/ (all 3 files)</text></g>
+  <g class="box"><rect class="file" x="670" y="1030" width="290" height="62" rx="10"/>
+    <text x="686" y="1055">a colour, size or spacing</text>
+    <text class="code" x="686" y="1077">src/design-system/tokens.ts</text></g>
+  <g class="box"><rect class="file" x="40" y="1106" width="290" height="62" rx="10"/>
+    <text x="56" y="1131">a whole page</text>
+    <text class="code" x="56" y="1153">src/app/[locale]/</text></g>
+  <g class="box"><rect class="file" x="355" y="1106" width="290" height="62" rx="10"/>
+    <text x="371" y="1131">one part of a page</text>
+    <text class="code" x="371" y="1153">src/components/</text></g>
+  <g class="box"><rect class="file" x="670" y="1106" width="290" height="62" rx="10"/>
+    <text x="686" y="1131">what is read from Contentful</text>
+    <text class="code" x="686" y="1153">src/lib/contentfulData.ts</text></g>
+
+  <text x="40" y="1206"><tspan class="code">npm run dev</tspan> opens the site on localhost:4000. Run <tspan class="code">npm run check</tspan> before every commit.</text>
+</svg>

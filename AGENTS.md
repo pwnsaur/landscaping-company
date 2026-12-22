@@ -35,6 +35,7 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 
 | Path | What |
 |---|---|
+| `docs/how-it-works.svg` | One-picture overview shown in the README. Edit it by hand when a step, service or path in it changes. |
 | `src/design-system/` | **All visual decisions.** Tokens, primitives, mixins. Read its README before styling anything. |
 | `src/app/[locale]/` | Routes. Pages compose templates + design-system primitives. `api/`, `sitemap.ts`, `robots.ts` and icons stay at `src/app/`. |
 | `src/i18n/` | Locales and routing, locale-aware `Link`/router, message catalogues (`messages/{lv,en,ru}.json`), stored translations of CMS text (`content-translations.json`). |

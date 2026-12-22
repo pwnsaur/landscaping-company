@@ -3,6 +3,12 @@
 Living technical documentation for the Brasika web app.  
 Last updated: 2026-12-22
 
+## How it works
+
+The whole app in one picture: how pages are built, what happens when someone visits or writes, and where to change what. The sections below have the details.
+
+![How the Brasika site works: Contentful content is fetched, translated and put together into finished pages in Vercel's cache; a visit picks the language and gets a finished page; the contact form goes through an API route to the owner's inbox](docs/how-it-works.svg)
+
 ## Purpose
 
 This project is a content-driven marketing website for a landscaping company.
@@ -346,3 +352,4 @@ Minimum update checklist per change:
 2. Update route/rendering/data-flow notes if behavior changed.
 3. Update env/deployment notes if operational requirements changed.
 4. Update “Current status” so this document reflects reality.
+5. If a step, service or file path shown in `docs/how-it-works.svg` changed, edit the picture too (plain SVG text, edited by hand).
