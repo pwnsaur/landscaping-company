@@ -44,7 +44,8 @@ const Canvas = styled.canvas`
   aspect-ratio: 1.5 / 1.06;
 
   ${media.down('md')`
-    width: min(100%, 48svh);
+    /* All of the column, over the sides of what holds it. */
+    width: min(125%, 48svh);
     margin-left: 0;
     aspect-ratio: 1.34 / 1.06;
   `}

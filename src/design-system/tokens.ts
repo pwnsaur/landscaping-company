@@ -495,7 +495,7 @@ export const tokens = {
         ground: palette.white,
       },
     },
-    /** The branch over the top of the inner pages, dressed for the season (`landscape/Branch`). */
+    /** The branch over the top of the inner pages (hidden for now), dressed for the season (`landscape/Branch`). */
     branch: {
       /** Warm morning light around it. */
       light: alpha(palette.meadow.dawn, 0.42),

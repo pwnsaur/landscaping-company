@@ -1,7 +1,7 @@
 /** What a scene gets to draw one frame: 0,0 is the middle, x reaches from -1 to 1, y points down (how far: `REACH`). */
 export type Frame = {
   ctx: CanvasRenderingContext2D;
-  /** How far the drawing has come, 0 to 1. */
+  /** How far the drawing has come, 0 to 1. At 0 it shows the place before we came, never an empty page. */
   done: number;
   /** Seconds since it was finished. */
   after: number;

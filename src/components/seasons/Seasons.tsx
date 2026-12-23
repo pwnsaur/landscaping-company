@@ -4,6 +4,7 @@ import styled from 'styled-components';
 import {
   color,
   distance,
+  HELD_OVERHANG,
   heldInPlace,
   layout,
   leaf,
@@ -84,7 +85,6 @@ const Place = styled.div`
   top: calc((100svh + ${layout.navHeight} - 68svh) / 2);
   align-self: start;
   width: var(--size);
-  ${heldInPlace}
 
   ${media.down('md')`
     /* The words pass under it: it covers everything up to the top of the screen. */
@@ -92,7 +92,7 @@ const Place = styled.div`
     z-index: ${z.raised};
     display: grid;
     justify-items: center;
-    width: 100%;
+    ${heldInPlace}
     padding-top: calc(${layout.navHeight} + ${space[2]});
 
     &::before,
@@ -100,7 +100,7 @@ const Place = styled.div`
       content: '';
       position: absolute;
       /* A little wider than the words, whose letters may reach past their edge. */
-      inset-inline: calc(-1 * ${space[2]});
+      inset-inline: calc(${HELD_OVERHANG} - ${space[2]});
     }
 
     &::before {

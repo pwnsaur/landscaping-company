@@ -267,12 +267,15 @@ export const clipToContainer = `inset(0 max(${layout.gutter}, (100% - ${layout.c
 
 /**
  * For what stays in place on the screen while the page scrolls (`position: sticky`). Safari on
- * iPhones takes such an element for a bar of the page, puts a solid strip of its colour behind the
- * address bar and keeps it for as long as the element exists. One that is hidden itself is left
- * out, so only its children are visible. They need a `position` of their own (a layer), or they
- * count as part of it. WebKit: `LocalFrameView::fixedContainerEdges`.
+ * iPhones takes such an element for a bar of the page when it is nearly as wide or as high as the
+ * screen, and puts a solid strip behind its address bar where the page should show through
+ * (WebKit: `LocalFrameView::fixedContainerEdges`). So the holder is smaller than the screen and
+ * hidden itself, and its children reach over its sides (`HELD_OVERHANG`) and are visible. They
+ * need a `position` of their own, or they count as part of it.
  */
 export const heldInPlace = css`
+  width: 80%;
+  margin-inline: auto;
   visibility: hidden;
 
   > *,
@@ -281,3 +284,6 @@ export const heldInPlace = css`
     visibility: visible;
   }
 `;
+
+/** The inset at the sides that fills the width again, for an absolute child of what is `heldInPlace`. */
+export const HELD_OVERHANG = '-12.5%';

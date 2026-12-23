@@ -2,8 +2,8 @@ import { tokens } from '@/design-system';
 import type { Point } from '@/drawing/brush';
 import { between, createRandom } from '@/drawing/random';
 
-import { curve, FINE, groundLine, haze, leaf, mix, pen, placeOn, TAU, upTo } from './ink';
-import { type Frame, grow, type Scene, step } from './scene';
+import { curve, dryTuft, FINE, groundLine, haze, leaf, mix, pen, placeOn, TAU, upTo, wash } from './ink';
+import { clamp, type Frame, grow, type Scene, step } from './scene';
 
 const colors = tokens.color.craft;
 
@@ -164,9 +164,66 @@ const STEMS: Stem[] = [
   },
 ];
 
-const draw = ({ ctx, done, wind }: Frame) => {
-  groundLine(ctx, GROUND, grow(done, 0, 0.22));
-  haze(ctx, 0, GROUND + 0.03, 0.72, 0.1, colors.grass, 0.3 * grow(done, 0.05, 0.4));
+/** The boards of an old fence: left and right side, top. */
+const BOARDS = (() => {
+  const random = createRandom(14);
+  return Array.from({ length: 13 }, (_, index) => {
+    const x = -0.86 + index * 0.133;
+    return { x, wide: 0.112 + between(random, -0.006, 0.006), top: 0.06 + between(random, -0.018, 0.018), lean: between(random, -0.006, 0.006), tone: between(random, 0.22, 0.42) };
+  });
+})();
+
+const drawFence = (ctx: Ctx, strength: number) => {
+  for (const { x, wide, top, lean, tone } of BOARDS) {
+    // It goes on to both sides; here is only a piece of it.
+    const seen = strength * clamp((0.95 - Math.abs(x + wide / 2)) * 2.2);
+    const board: Point[] = [[x, GROUND], [x + lean, top], [x + lean + wide, top + 0.004], [x + wide, GROUND]];
+    ctx.globalAlpha = seen;
+    wash(ctx, board, colors.stoneShade, tone, 0);
+    ctx.globalAlpha = seen * 0.5;
+    pen(ctx, board, colors.ink, () => FINE * 0.6);
+    ctx.globalAlpha = seen * 0.2;
+    pen(ctx, curve([[x + wide * 0.4, GROUND - 0.06], [x + wide * 0.46, 0.38], [x + wide * 0.38, top + 0.05]], 6), colors.ink, (t) => FINE * 0.6 * Math.sin(Math.PI * t));
+    ctx.fillStyle = colors.ink;
+    for (const y of [0.17, 0.49]) {
+      ctx.globalAlpha = seen * 0.45;
+      ctx.beginPath();
+      ctx.arc(x + wide / 2, y, 0.004, 0, TAU);
+      ctx.fill();
+    }
+  }
+  ctx.globalAlpha = 1;
+};
+
+/** What comes up by itself: a few weeds that have gone dry. */
+const WEEDS = [[-0.6, 0.16], [-0.4, 0.1], [-0.08, 0.13], [0.22, 0.09], [0.38, 0.18], [0.63, 0.11]] as const;
+const CLODS = (() => {
+  const random = createRandom(21);
+  return Array.from({ length: 34 }, () => ({ x: between(random, -0.75, 0.75), y: GROUND + between(random, 0.012, 0.06), size: between(random, 0.006, 0.02) }));
+})();
+
+const draw = ({ ctx, done: all, wind }: Frame) => {
+  // The strip by the fence as it was; then the ground is made ready, and only then something can grow.
+  const was = 1 - grow(all, 0, 0.2);
+  const ready = grow(all, 0.04, 0.22);
+  const done = clamp((all - 0.12) / 0.88);
+  drawFence(ctx, mix(1, 0.5, grow(all, 0.2, 0.5)));
+  haze(ctx, 0, GROUND + 0.03, 0.85, 0.075, colors.stone, 0.75 * was);
+  haze(ctx, 0, GROUND + 0.03, 0.85, 0.085, colors.soil, 0.55 * ready);
+  haze(ctx, 0, GROUND + 0.02, 0.72, 0.1, colors.grass, 0.3 * grow(done, 0.2, 0.5));
+  groundLine(ctx, GROUND, 1);
+  for (const { x, y, size } of CLODS) {
+    ctx.globalAlpha = 0.4 * clamp((0.85 - Math.abs(x)) * 3);
+    ctx.fillStyle = ready > 0.5 ? colors.soil : colors.stoneShade;
+    ctx.beginPath();
+    ctx.ellipse(x, y, size * mix(1.2, 0.8, ready), size * 0.4, 0, 0, TAU);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  if (was) {
+    const random = createRandom(40);
+    for (const [x, size] of WEEDS) dryTuft(ctx, random, x, GROUND + 0.01, size, was, 6);
+  }
 
   STEMS.forEach(({ points, thick, from, gives, tone, head, spire, leaves }, index) => {
     const grown = grow(done, from, 0.38);
@@ -237,5 +294,5 @@ const draw = ({ ctx, done, wind }: Frame) => {
   });
 };
 
-/** A few stems that belong together. They come up, and one after another they open. */
+/** A bare strip by an old fence. The ground is made ready, and one after another the flowers come up and open. */
 export const bed: Scene = { ms: 10_000, draw };

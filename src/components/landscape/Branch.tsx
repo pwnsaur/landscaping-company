@@ -27,6 +27,9 @@ const REST_MS = 6000;
 /**
  * A branch over the top of every inner page (the home page has its own morning), dressed for the
  * season outside. It belongs to the layout: it unfolds once and then stays from page to page.
+ * Resting since December 2026: only /design-system shows it. To bring it back, put
+ * `<Branch season={seasonOf(new Date().getMonth())} />` first into the shell of `Layout`.
+ *
  * A new page stirs it a little, and so do a brisk scroll and a pointer brushing past; then it lets
  * go of a little snow, a petal or a leaf.
  */

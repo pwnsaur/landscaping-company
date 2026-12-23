@@ -33,8 +33,8 @@ const styles = css`
   }
 
   /*
-   * While a dark section is at the lower edge of the screen (components/Ground): behind the address
-   * bar and past its end, a page shows more of it, not a strip of paper. Chrome takes that colour
+   * While the footer is at the lower edge of the screen (components/Ground): past its end a page
+   * shows more of it, not a strip of paper. Chrome takes that colour
    * from html, Safari from body.
    */
   :root[data-ground],

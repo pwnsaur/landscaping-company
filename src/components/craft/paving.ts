@@ -2,8 +2,9 @@ import { tokens } from '@/design-system';
 import type { Point } from '@/drawing/brush';
 import { between, createRandom } from '@/drawing/random';
 
-import { FINE, groundLine, haze, mix, pen, roundish, TAU, upTo, wash } from './ink';
-import { type Frame, grow, type Scene, smooth, step } from './scene';
+import { house } from './house';
+import { curve, dryTuft, FINE, groundLine, haze, mix, pen, roundish, TAU, upTo, wash } from './ink';
+import { clamp, type Frame, grow, type Scene, smooth, step } from './scene';
 
 const colors = tokens.color.craft;
 
@@ -77,6 +78,64 @@ const GRASS = (() => {
   return blades.sort((a, b) => a.y - b.y);
 })();
 
+/** What people trod before there was a path: mud, along the same way, because that is where they walk. */
+const MUD = (() => {
+  const random = createRandom(9);
+  const middle = curve([[-0.4, 0.8], ...STEPS.map(([x, y]): Point => [x, y]), [-0.02, HORIZON]], 8);
+  const half = curve([[0.4, 0], ...STEPS.map(([, , size]): Point => [size, 0]), [0.018, 0]], 8);
+  const uneven = middle.map(() => [between(random, 0.6, 0.95), between(random, 0.6, 0.95)] as const);
+  const edge = (side: 0 | 1) =>
+    curve(middle.flatMap(([x, y], index): Point[] => (index % 3 ? [] : [[x + (side ? 1 : -1) * half[index]![0] * uneven[index]![side], y]])), 4);
+  return {
+    outline: [...edge(0), ...edge(1).reverse()],
+    ruts: [-0.38, 0.32].map((side) => middle.map(([x, y], index): Point => [x + half[index]![0] * (side + 0.08 * Math.sin(index * 0.9)), y])),
+    half,
+  };
+})();
+const PUDDLES = [
+  { x: -0.2, y: 0.52, size: 0.2, seed: 5 },
+  { x: 0.33, y: 0.2, size: 0.13, seed: 15 },
+  { x: 0.22, y: -0.055, size: 0.07, seed: 25 },
+].map(({ seed, ...puddle }) => ({ ...puddle, outline: roundish(createRandom(seed), 0.13) }));
+const TUFTS = [[-0.78, 0.5, 0.13], [-0.62, 0.22, 0.1], [0.3, 0.62, 0.14], [0.74, 0.34, 0.12], [-0.2, 0.12, 0.08], [0.66, 0.06, 0.08], [-0.42, -0.08, 0.06], [0.42, -0.16, 0.05]] as const;
+
+const drawMud = (ctx: CanvasRenderingContext2D, done: number) => {
+  // It goes the way the work goes: from your feet to the far end.
+  // Even before that it has no hard end below: it goes on under your feet.
+  const edge = mix(0.8, HORIZON - 0.3, step(done, 0.04, 0.76));
+  const thereAt = (y: number) => clamp((edge - y) / 0.2);
+  if (edge < HORIZON) return;
+  const see = (color: string) => {
+    const [from, to] = [edge - 0.22, edge];
+    const shade = ctx.createLinearGradient(0, from, 0, to);
+    shade.addColorStop(0, color);
+    shade.addColorStop(1, `${color}00`);
+    return shade;
+  };
+  wash(ctx, MUD.outline, see(colors.stoneShade), 0.42, 0.9);
+  for (const rut of MUD.ruts) {
+    ctx.globalAlpha = 0.32;
+    pen(ctx, rut, see(colors.soil), (t) => MUD.half[Math.round(t * (MUD.half.length - 1))]![0] * (0.1 + 0.05 * Math.sin(t * 60)));
+  }
+  ctx.globalAlpha = 1;
+  for (const { x, y, size, outline } of PUDDLES) {
+    const there = thereAt(y);
+    if (!there) continue;
+    const at = (more: number) => outline.map(([px, py]): Point => [x + px * size * more, y + py * size * 0.3 * more]);
+    ctx.globalAlpha = there;
+    wash(ctx, at(1.12), colors.soil, 0.35, 0.6);
+    wash(ctx, at(1), colors.paper, 0.85, 0);
+    wash(ctx, at(1), colors.water, 0.3, 0.8);
+    // The grey sky in it
+    ctx.globalAlpha = 0.5 * there;
+    pen(ctx, [[x - size * 0.45, y - size * 0.04], [x, y - size * 0.07], [x + size * 0.3, y - size * 0.05]], colors.petal, (t) => 0.012 * Math.sin(Math.PI * t));
+    ctx.globalAlpha = 1;
+  }
+  const random = createRandom(77);
+  for (const [x, y, size] of TUFTS) dryTuft(ctx, random, x, y, size, thereAt(y), 8);
+  ctx.globalAlpha = 1;
+};
+
 const startOf = (stone: number) => 0.06 + stone * 0.075;
 
 const drawStone = (ctx: CanvasRenderingContext2D, { x, y, size, outline, tone, grain, vein }: (typeof STONES)[number], set: number) => {
@@ -137,12 +196,17 @@ const drawStone = (ctx: CanvasRenderingContext2D, { x, y, size, outline, tone, g
 };
 
 const draw = ({ ctx, done, wind }: Frame) => {
-  groundLine(ctx, HORIZON, grow(done, 0, 0.25), 0.4);
+  const home = grow(done, 0.72, 0.28);
+  haze(ctx, 0, 0.18, 0.98, 0.56, colors.stone, 0.3 * (1 - grow(done, 0.1, 0.7)));
   const green = grow(done, 0.1, 0.7);
   haze(ctx, 0.02, 0.2, 0.98, 0.56, colors.grassFar, 0.34 * green);
   haze(ctx, 0.3, 0.02, 0.6, 0.3, colors.grassLight, 0.1 * green);
   // Light at the far end: that is where it leads.
   haze(ctx, -0.02, HORIZON - 0.03, 0.42, 0.2, colors.gold, 0.2 * grow(done, 0.7, 0.3));
+
+  house(ctx, 0.02, HORIZON + 0.006, 0.25, home);
+  groundLine(ctx, HORIZON, 1, 0.4);
+  drawMud(ctx, done);
 
   for (let index = STONES.length - 1; index >= 0; index -= 1) drawStone(ctx, STONES[index]!, step(done, startOf(index), 0.2));
 
@@ -173,5 +237,5 @@ const draw = ({ ctx, done, wind }: Frame) => {
   ctx.globalAlpha = 1;
 };
 
-/** Stones set one after another, from your feet to the light far away. */
+/** A muddy way to the house becomes a path: stone after stone, until the light comes on at its end. */
 export const paving: Scene = { ms: 9000, draw };

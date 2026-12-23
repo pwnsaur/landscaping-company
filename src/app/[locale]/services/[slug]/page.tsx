@@ -20,7 +20,6 @@ import {
   media,
   Page,
   Reveal,
-  space,
   Split,
   Stack,
   Text,
@@ -222,12 +221,7 @@ const Lead = styled(Text)`
   max-width: 44ch;
 `;
 
-/** Under the branch that hangs over this side of the page. */
 const Drawing = styled.div`
-  ${media.up('lg')`
-    margin-top: ${space[14]};
-  `}
-
   ${media.down('lg')`
     width: 100%;
     max-width: 34rem;
