@@ -1,0 +1,110 @@
+# How Brasika should feel
+
+The reference for everything we make next. Look, motion, words and layout follow from it. When a rule anywhere else disagrees with this page, this page wins.
+
+## In one sentence
+
+**The quiet joy of stepping into a garden that was waiting for you.**
+
+Two things are in that sentence. *Waiting*: somebody cared for this place before you came, and it shows without being said. *For you*: nothing is asked of you. You may walk, stop, touch, leave. Because nobody pulls, you want to stay.
+
+## Where we already have it: the opening of the home page
+
+The owner's favourite, and the measure for the rest. This is why it works:
+
+1. **It is a place before it is a page.** Sky, sun, hills in haze, and grass so near that you are standing in it. You arrive somewhere; you aren't shown something.
+2. **It wakes up, it doesn't start.** The words are there at once. The mist lifts and the meadow grows while you read. It would have happened without you, and you happened to come at the right moment.
+3. **It has no edges.** Sky melts into hills, hills into grass, grass into the dark earth of the next part. You sink into the ground and find the plot there. No box, no line, no "next section".
+4. **Your step moves the world.** The garden grows because you walk on, rests when you rest and goes back when you go back. You aren't watching a film about a garden. You are making one.
+5. **One light falls on everything.** Every colour belongs to the same mild morning, so nothing has to match: it already does.
+6. **It keeps a secret.** Touch the meadow and a flower grows. Nothing tells you. Finding it is a small gift, and not finding it costs nothing.
+7. **It ends with somebody at home.** The empty plot becomes a garden, evening comes and the windows light up. That light is what people really want when they want a garden.
+
+## The walk
+
+A visit is a walk with a beginning and an end. Each part has one feeling to give, and shouldn't try to give another.
+
+| | The visitor feels | In their words | Where |
+|---|---|---|---|
+| 1. The gate | **Relief.** Shoulders drop | "Oh. It's quiet here." | The first screen of any page |
+| 2. The path | **Wonder.** Something grows as they go | "What's behind that bend?" | The plot that becomes a garden; opening a photo |
+| 3. The gardener's hands | **Trust.** Every small thing is looked after | "They'd treat my place like this." | Services, projects, a line that sits right, an error told kindly |
+| 4. The bench | **Longing.** They picture their own place | "I'd like to sit here in the evening." | Projects, clients' words |
+| 5. Dusk | **A gentle yes.** Ready, not persuaded | "Maybe I'll write to them." | The end of a page, contacts |
+
+The contact button belongs at 5, because that is where the wish is ripe. Earlier it interrupts 1 to 4.
+
+## Close, but not it
+
+Most mistakes are a good quality taken a step too far, or its cheaper cousin.
+
+| We mean | Not |
+|---|---|
+| Calm | Empty, sleepy |
+| Warm | Sweet, rustic, nostalgic |
+| Alive | Busy, playful |
+| Magical | Spectacular. If somebody says "nice effect", it failed; "it's nice here" is right |
+| Elegant | Cold, exclusive |
+| Clear | Loud, explained twice |
+| Inviting | Persuading |
+| Confident | Proud |
+| Detailed | Decorated |
+
+## What it is made of
+
+**Light.** Always natural and always from somewhere: morning at the top, dusk at the end, lamps in the evening. Cream is paper in the sun. Dark is earth or evening, never "dark mode". No pure white, no cold grey, no colour that couldn't grow or be lit in this garden.
+
+**Edges.** Soft, or none. One thing passes into the next through light, haze, grass or distance. A line or a box needs a reason: something to press, or to write on. This is the largest difference between the opening and the ordinary parts of the site.
+
+**Depth.** Near, middle, far. Something close enough to touch and something that goes on out of sight.
+
+**Space.** Room around a thing says that it matters. One thing at a time, in its own clearing. Three equal things side by side say that none of them matters.
+
+**Time.** Slow enough to breathe with. Things grow, settle, open. Nothing repeats to be noticed, nothing hurries, nothing makes anyone wait.
+
+**Touch.** The place answers, softly and at once: a leaf, a give under the finger, a warmer tone. The visitor acts first.
+
+**Words.** How a good gardener talks: few, plain, sure, looking at your garden and not at themselves. Promise what can be kept: "last for years", not "the best". Never urge.
+
+**Silence.** What we leave out. It is part of the picture, not what is left over.
+
+## Before calling something done
+
+Look at the whole page, on a phone, and not only at the part you changed.
+
+1. **Which of the five feelings is this for?** If the answer is "it looks good", take it out.
+2. **Is it a place or a layout?** Where are you standing, and where does the light come from?
+3. **Does it invite or push?** Think of the third visit. What annoys then, pushes now.
+4. **Blur your eyes.** Is there one quiet centre? Does anything that isn't a photo jump out?
+5. **What can go?** Take it away and look again.
+6. **Would you stay a moment longer than you need to?**
+
+Clear is not enough: a sign can be clear. It has to be clear *and* kind.
+
+## Where the pages stand (23 December 2026)
+
+Our own reading, from close to the feeling to far from it. Update it when a page changes.
+
+| | Has | Lacks | Direction |
+|---|---|---|---|
+| Home, opening and plot | All five | Little | Protect it. Change it only to take away or to deepen |
+| End of every page | Dusk, the gentle yes | The same everywhere, so it wears off | Small differences by page or season |
+| Contacts | Relief, the gentle yes | "What happens next" is still a list | Fine as it is |
+| About | The tree through the year | The values are a plain list | Let the tree carry them |
+| Services | Trust, the stem that leads on | Depth; on phones the stem is missing and it is a stack | A path on phones too |
+| Projects | Longing, in the best photos | Wonder: fifteen equal cards are a catalogue | A walk with a rhythm: some large, some alone, room between |
+| Home, below the plot | Clarity | A place: it turns into sections with lines and three equal quotes | Come up from the earth into light; one voice at a time |
+
+## Tried and rejected
+
+So nobody tries them again. All of them were clear, and all of them broke the feeling (December 2026):
+
+- a berry-red contact button: an alarm in a garden
+- a contact pill that floats over the page on phones: somebody walking behind you
+- white form fields: a clinic
+- a contact page with icons, labels and every detail we had: a notice board
+- blurred leaf shadows over the page: taken for dirt on the screen
+
+## Where it comes from
+
+Our own opening screen first. Then Christopher Alexander on places that feel alive (strong centres, echoes, the void, "simplicity and inner calm"); calm technology (Mark Weiser, Amber Case: inform without demanding attention); the paths of Japanese gardens (*miegakure*, hide and reveal: a bend invites better than a sign); and Don Norman (doors that explain themselves, and that pleasant things work better, because people at ease find their way).

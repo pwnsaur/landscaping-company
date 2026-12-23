@@ -37,6 +37,7 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 | Path | What |
 |---|---|
 | `docs/how-it-works.svg` | One-picture overview shown in the README. Edit it by hand when a step, service or path in it changes. |
+| `docs/feel.md` | **How the site should feel.** Everything visual and every word follows from it. |
 | `src/design-system/` | **All visual decisions.** Tokens, primitives, mixins. Read its README before styling anything. |
 | `src/app/[locale]/` | Routes. Pages compose templates + design-system primitives. `api/`, `sitemap.ts`, `robots.ts` and icons stay at `src/app/`. |
 | `src/i18n/` | Locales and routing, locale-aware `Link`/router, message catalogues (`messages/{lv,en,ru}.json`), stored translations of CMS text (`content-translations.json`). |
@@ -67,7 +68,7 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 
 The site should feel **alive, like a garden**, and understated and elegant at the same time: warm, inviting, harmonic, a little enchanted. It invites and gently suggests; it never pushes. The owner loves this and wants more of it, so look for a fitting touch in whatever you build: growing, unfolding, swaying, answering the visitor or the season. Never tacky, flashy or in the way.
 
-**Read "What it should feel like" in `src/design-system/README.md` before any visual work**: our design language in feelings, what each one means in practice, what was tried and rejected, and four questions to ask before calling something done. Check ideas for movement against "Alive, not animated" there; when in doubt, make it smaller or leave it out.
+**Read `docs/feel.md` before any visual work.** It is our design language in feelings: the one sentence, why the opening of the home page works (the owner's favourite and the measure for the rest), the feeling each part of a visit gives, what was tried and rejected, where each page stands, and the questions to ask before calling something done. Update "Where the pages stand" when you change a page. Check ideas for movement against "Alive, not animated" in `src/design-system/README.md`; when in doubt, make it smaller or leave it out.
 
 ## Styling rules (enforced by ESLint)
 
