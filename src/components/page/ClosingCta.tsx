@@ -1,8 +1,7 @@
 import styled from 'styled-components';
 
 import Horizon from '@/components/landscape/Horizon';
-import CallUs from '@/components/page/CallUs';
-import { ButtonLink, Container, Reveal, space, Stack, Text } from '@/design-system';
+import { ButtonLink, Container, Reveal, Stack, Text } from '@/design-system';
 
 type ClosingCtaProps = {
   title: string;
@@ -23,12 +22,7 @@ const ClosingCta = ({ title, text, href, label }: ClosingCtaProps) => (
           <Text variant='lead' tone='primary' align='center' measure>
             {text}
           </Text>
-          <Ways data-invite>
-            <ButtonLink href={href} variant='invite'>
-              {label}
-            </ButtonLink>
-            <CallUs />
-          </Ways>
+          <ButtonLink href={href}>{label}</ButtonLink>
         </Stack>
       </Reveal>
     </Container>
@@ -36,15 +30,6 @@ const ClosingCta = ({ title, text, href, label }: ClosingCtaProps) => (
 );
 
 export default ClosingCta;
-
-/** Write or call, side by side; under each other where they don't fit. */
-const Ways = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: ${space[4]} ${space[7]};
-`;
 
 /** Wider than the headline measure, so a question stays on two lines in every language. */
 const Headline = styled(Text)`

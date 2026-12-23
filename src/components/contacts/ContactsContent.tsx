@@ -1,7 +1,6 @@
 import { useTranslations } from 'next-intl';
 import styled, { keyframes } from 'styled-components';
 
-import ContactDetails from '@/components/ContactDetails';
 import ContactForm from '@/components/contactForm/ContactForm';
 import Horizon from '@/components/landscape/Horizon';
 import Arrival from '@/components/page/Arrival';
@@ -11,7 +10,7 @@ import {
   Container,
   drawnLine,
   drawnLineShown,
-  Icon,
+  hover,
   leaf,
   media,
   Page,
@@ -21,10 +20,11 @@ import {
   Stack,
   Text,
   text,
-  transition,
+  TextLink,
   unfoldInView,
+  visuallyHidden,
 } from '@/design-system';
-import { phoneHref } from '@/lib/siteSettings';
+import { mapHref, phoneHref } from '@/lib/siteSettings';
 
 type ContactsContentProps = {
   recaptchaKey?: string;
@@ -32,20 +32,19 @@ type ContactsContentProps = {
   email?: string;
   /** Opening hours, told under the phone number. */
   hours?: string;
+  address?: string;
   topics?: Record<string, string>;
 };
 
 const STEPS = ['step1', 'step2', 'step3'] as const;
 
-/** Contacts: how to reach us on the left, the form with its plant on the right, what happens next below. */
-const ContactsContent = ({ recaptchaKey, phone, email, hours, topics }: ContactsContentProps) => {
+/** Contacts: a few words and how to reach us on the left, the form with its plant on the right, what happens next below. */
+const ContactsContent = ({ recaptchaKey, phone, email, hours, address, topics }: ContactsContentProps) => {
   const t = useTranslations('contacts');
   const label = useTranslations('contactDetails');
+  const form = useTranslations('form');
   const heading = (
-    <Heading gap={2}>
-      <Text variant='title'>{t('formTitle')}</Text>
-      <Text tone='muted'>{t('formLead')}</Text>
-    </Heading>
+    <Heading variant='heading'>{t('formTitle')}</Heading>
   );
 
   return (
@@ -67,22 +66,17 @@ const ContactsContent = ({ recaptchaKey, phone, email, hours, topics }: Contacts
               </Arrival>
             </Stack>
 
-            {(phone || email) && (
+            {(phone || email || address) && (
               <Arrival turn={4}>
-                <Stack as='dl' gap={6}>
+                <Stack as='dl' gap={5}>
                   {phone && (
                     <Way>
-                      <Text variant='eyebrow' as='dt' tone='subtle'>
-                        {label('phone')}
-                      </Text>
+                      <Hidden>{label('phone')}</Hidden>
                       <dd>
-                        <Direct href={phoneHref(phone)}>
-                          <Icon name='phone' />
-                          <span>{phone}</span>
-                        </Direct>
+                        <Direct href={phoneHref(phone)}>{phone}</Direct>
                       </dd>
                       {hours && (
-                        <Text as='dd' tone='muted'>
+                        <Text as='dd' variant='small' tone='muted'>
                           {hours}
                         </Text>
                       )}
@@ -90,24 +84,25 @@ const ContactsContent = ({ recaptchaKey, phone, email, hours, topics }: Contacts
                   )}
                   {email && (
                     <Way>
-                      <Text variant='eyebrow' as='dt' tone='subtle'>
-                        {label('email')}
-                      </Text>
+                      <Hidden>{label('email')}</Hidden>
                       <dd>
-                        <Direct href={`mailto:${email}`}>
-                          <Icon name='mail' />
-                          <span>{email}</span>
-                        </Direct>
+                        <Direct href={`mailto:${email}`}>{email}</Direct>
+                      </dd>
+                    </Way>
+                  )}
+                  {address && (
+                    <Way>
+                      <Hidden>{label('address')}</Hidden>
+                      <dd>
+                        <TextLink href={mapHref(address)} arrow='none' target='_blank' rel='noreferrer'>
+                          {address}
+                        </TextLink>
                       </dd>
                     </Way>
                   )}
                 </Stack>
               </Arrival>
             )}
-
-            <Details>
-              <ContactDetails fields={['address', 'serviceArea', 'social']} />
-            </Details>
           </Stack>
 
           <Letter>
@@ -120,6 +115,7 @@ const ContactsContent = ({ recaptchaKey, phone, email, hours, topics }: Contacts
               </>
             )}
             <Notice variant='caption' as='p'>
+              {form('consent')}{' '}
               {t.rich('notice', {
                 privacy: (chunks) => (
                   <a href='https://policies.google.com/privacy' target='_blank' rel='noreferrer'>
@@ -164,72 +160,42 @@ const Lead = styled(Text)`
 
 const Way = styled.div`
   display: grid;
-  gap: ${space[2]};
+  gap: ${space[1]};
   justify-items: start;
 `;
 
-/** Phone and e-mail, large enough to read out or tap at once. The sign says what a tap does. */
-const Direct = styled.a`
-  ${text.heading}
-  display: inline-flex;
-  align-items: center;
-  gap: ${space[4]};
-  color: ${color.text.link};
-
-  svg {
-    flex-shrink: 0;
-    box-sizing: content-box;
-    width: 1.35rem;
-    height: 1.35rem;
-    padding: ${space[3]};
-    border-radius: ${radius.pill};
-    background: ${color.action.selected};
-    ${transition(['background-color', 'color'], 'slow', 'out')}
-  }
-
-  span {
-    ${drawnLine}
-  }
-
-  &:active svg {
-    background: ${color.action.primary};
-    color: ${color.action.onPrimary};
-  }
-
-  ${media.canHover`
-    &:hover svg {
-      background: ${color.action.primary};
-      color: ${color.action.onPrimary};
-    }
-
-    &:hover span {
-      ${drawnLineShown}
-    }
-  `}
+/** A phone number and an address explain themselves; the words are there for screen readers. */
+const Hidden = styled.dt`
+  ${visuallyHidden}
 `;
 
-const Details = styled.div`
-  max-width: 34rem;
+/** Phone and e-mail, large enough to read out or tap at once. */
+const Direct = styled.a`
+  ${text.heading}
+  display: inline-block;
+  color: ${color.text.link};
+  ${drawnLine}
 
-  dl {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: ${space[6]};
-  }
+  /* Always underlined, faintly; the clay line is drawn over it. */
+  box-shadow: 0 1px 0 ${color.border.default};
 
-  /* A value that wraps must not push its neighbour down. */
-  dl > * {
-    align-content: start;
-  }
+  ${hover`
+    ${drawnLineShown}
+  `}
 `;
 
 /** Starts below the branch, which hangs over this side of the page. */
 const Letter = styled.section`
+  ${media.down('lg')`
+    padding-top: ${space[6]};
+  `}
+
   ${media.up('lg')`
     padding-top: ${space[16]};
   `}
 `;
 
-const Heading = styled(Stack)`
+const Heading = styled(Text)`
   margin-bottom: ${space[8]};
 `;
 

@@ -162,8 +162,7 @@ const Navigation = () => {
               <Logo />
             </HomeLink>
           </BrandRow>
-          {/* The home page opens with a contact button; this one fills in once that is behind. */}
-          <DesktopNav currentPath={currentPath} isQuiet={isAtTop && currentPath === '/'} />
+          <DesktopNav currentPath={currentPath} />
           <Languages>
             <LanguageSwitcher />
           </Languages>

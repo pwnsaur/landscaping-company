@@ -186,7 +186,7 @@ const arrowImage = (colour: string) =>
  * The handle: a round plate with an arrow after everything that opens a page (cards, rows, service
  * titles), for its `::after`. A door shows by its handle that it opens and which way; so whatever
  * has this one opens, and nothing else has it. `onwardShown` goes on the same pseudo-element while
- * the link is hovered or pressed: the plate fills in and the arrow takes a small step ahead.
+ * the link is hovered or pressed: the plate warms up and the arrow takes a small step ahead.
  */
 export const onward = css`
   content: '';
@@ -195,13 +195,12 @@ export const onward = css`
   width: 2.5rem;
   height: 2.5rem;
   border-radius: ${radius.pill};
-  background: ${arrowImage(tokens.color.text.link)} 50% 50% / 1.15rem no-repeat ${color.action.selected};
+  background: ${arrowImage(tokens.color.text.link)} 50% 50% / 1.15rem no-repeat ${color.action.handle};
   ${transition(['background-color', 'background-position'], 'slow', 'out')}
 `;
 
 export const onwardShown = css`
-  background-color: ${color.action.primary};
-  background-image: ${arrowImage(tokens.color.action.onPrimary)};
+  background-color: ${color.action.handleHover};
   background-position: calc(50% + 0.15rem) 50%;
 `;
 

@@ -117,9 +117,6 @@ const Actions = () => (
       <Text tone='muted'>Text, links and buttons adapt to the theme on their own.</Text>
     </Stack>
     <Inline gap={4}>
-      <ButtonLink href='#' variant='invite'>
-        Invite
-      </ButtonLink>
       <ButtonLink href='#'>Primary</ButtonLink>
       <ButtonLink href='#' variant='secondary'>
         Secondary

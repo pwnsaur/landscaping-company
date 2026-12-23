@@ -157,13 +157,13 @@ exports[`Layout component matches the snapshot 1`] = `
   --color-border-default: color-mix(in srgb, #ffffff 34%, transparent);
   --color-border-strong: color-mix(in srgb, #ffffff 62%, transparent);
   --color-border-control: color-mix(in srgb, #ffffff 60%, transparent);
-  --color-action-primary: #fcfbf7;
+  --color-action-primary: #fdf9f0;
   --color-action-primary-hover: #ffffff;
   --color-action-on-primary: #1d3c27;
   --color-action-ghost-hover: color-mix(in srgb, #ffffff 10%, transparent);
   --color-action-selected: color-mix(in srgb, #ffffff 14%, transparent);
   --color-accent-default: #e8d6c3;
-  --color-focus-ring: #fcfbf7;
+  --color-focus-ring: #fdf9f0;
   color: var(--color-text-primary);
   background: var(--color-gradient-deep);
 }
@@ -255,20 +255,19 @@ exports[`Layout component matches the snapshot 1`] = `
   display: flex;
   align-items: center;
   white-space: nowrap;
-  color: var(--color-text-strong);
+  color: var(--color-text-link);
   font-family: var(--text-label-family);
   font-size: var(--text-label-size);
   line-height: var(--text-label-line-height);
   font-weight: var(--text-label-weight);
   letter-spacing: var(--text-label-tracking);
   justify-content: center;
-  min-height: 2.75rem;
+  min-height: 2.5rem;
   margin-inline: var(--space-2);
-  padding: var(--space-2) var(--space-5);
-  border: 1px solid var(--color-action-invite);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-pill);
-  transition: color var(--motion-duration-slow) var(--motion-easing-standard),background-color var(--motion-duration-slow) var(--motion-easing-standard),border-color var(--motion-duration-slow) var(--motion-easing-standard);
-  color: var(--color-action-invite);
+  transition: color var(--motion-duration-base) var(--motion-easing-standard),background-color var(--motion-duration-base) var(--motion-easing-standard),border-color var(--motion-duration-base) var(--motion-easing-standard);
 }
 
 .c13 {
@@ -499,7 +498,14 @@ exports[`Layout component matches the snapshot 1`] = `
 
 @media (hover:hover) {
   .c18:hover:not(:disabled) {
+    border-color: var(--color-text-link);
     background: var(--color-action-ghost-hover);
+  }
+}
+
+@media (hover:hover) {
+  .c18:hover:not(:disabled) {
+    color: var(--color-text-link);
   }
 }
 
@@ -728,7 +734,6 @@ exports[`Layout component matches the snapshot 1`] = `
     </div>
     <footer
       class="c24"
-      data-invite="true"
     >
       <canvas
         aria-hidden="true"

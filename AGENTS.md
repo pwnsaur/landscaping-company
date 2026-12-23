@@ -47,7 +47,6 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 | `src/components/landscape/` | Drawn landscapes: `Landscape` (morning, home hero), `Horizon` (evening, closes every page), forest edges (`treeline.ts`). |
 | `src/components/landscape/Branch.tsx` | Branch over the top of every page but the home page, dressed for the month. Its shape: `growBranch.ts`; colours from `tokens.color.branch`. |
 | `src/components/landscape/Air.tsx` | Snow, petals, lights or leaves in the evening sky that closes every page, by season (`airEngine.ts`). |
-| `src/components/ContactDock.tsx` | Contact button in thumb reach on phones. Steps aside while something with `data-invite` (a page's own contact button, the footer) is in view. |
 | `src/components/contactForm/` | The form, the plant that grows beside it (`Plant.tsx`) and what the message is about (`Topic.tsx`, `src/lib/contactTopic.ts`). |
 | `src/components/seasons/` | Canvas tree in four seasons on the About page: one seeded tree (`tree.ts`), drawn per season (`engine.ts`), colours from `tokens.color.seasons`. |
 | `src/components/home/` | Home page sections: hero, process, services list. |
@@ -66,7 +65,9 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 
 ## The feel
 
-The site should feel **alive, like a garden**, and understated and elegant at the same time. The owner loves this and wants more of it, so look for a fitting touch in whatever you build: growing, unfolding, swaying, answering the visitor or the season. Never tacky, flashy or in the way. Check ideas against "Alive, not animated" in `src/design-system/README.md`; when in doubt, make it smaller or leave it out.
+The site should feel **alive, like a garden**, and understated and elegant at the same time: warm, inviting, harmonic, a little enchanted. It invites and gently suggests; it never pushes. The owner loves this and wants more of it, so look for a fitting touch in whatever you build: growing, unfolding, swaying, answering the visitor or the season. Never tacky, flashy or in the way.
+
+**Read "What it should feel like" in `src/design-system/README.md` before any visual work**: our design language in feelings, what each one means in practice, what was tried and rejected, and four questions to ask before calling something done. Check ideas for movement against "Alive, not animated" there; when in doubt, make it smaller or leave it out.
 
 ## Styling rules (enforced by ESLint)
 
@@ -76,7 +77,7 @@ The site should feel **alive, like a garden**, and understated and elegant at th
 4. Dark sections use the `theme.inverse` mixin; components inside adapt on their own. Don't add "on dark" props or colours.
 5. Hover styles go through the `hover` mixin (or `media.canHover`); focus styling is global, don't add your own.
 6. Need a value that doesn't exist? Add a semantic token in `src/design-system/tokens.ts` (with a comment saying what it's for), then use it. Don't inline it.
-7. Things look like what they do: `variant='invite'` (berry red) only for getting in touch, the `onward` handle on everything that opens a page and on nothing else. See "It shows how it works" in `src/design-system/README.md`.
+7. Things look like what they do: the `onward` handle on everything that opens a page and on nothing else, cream to write on, no white and no bright red. See "It shows how it works" in `src/design-system/README.md`.
 8. Text content sits on the page; `Surface` (a boxed panel) is only for interactive groups like the form.
 
 ## Languages

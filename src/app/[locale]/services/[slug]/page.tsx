@@ -144,7 +144,7 @@ const ServicePage = async ({ params }: Props) => {
                   </Arrival>
                 )}
                 <Arrival turn={4}>
-                  <ButtonLink href={contactsAbout(slug)} variant='invite' data-invite>{common('contactUs')}</ButtonLink>
+                  <ButtonLink href={contactsAbout(slug)}>{common('contactUs')}</ButtonLink>
                 </Arrival>
               </Stack>
             </Intro>

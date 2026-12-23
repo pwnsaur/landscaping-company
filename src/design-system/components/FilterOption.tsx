@@ -17,7 +17,7 @@ export const FilterOption = styled.button.attrs({ type: 'button' })`
   flex-shrink: 0;
   min-height: 2.75rem;
   padding: ${space[2]} ${space[4]};
-  border: 1px solid ${color.border.strong};
+  border: 1px solid ${color.border.default};
   border-radius: ${radius.pill};
   color: ${color.text.link};
   white-space: nowrap;
@@ -35,9 +35,9 @@ export const FilterOption = styled.button.attrs({ type: 'button' })`
 
   /* Doubled class so the selected state also wins over the hover rule. */
   &&[aria-pressed='true'] {
-    border-color: ${color.action.primary};
-    background: ${color.action.primary};
-    color: ${color.action.onPrimary};
+    border-color: ${color.action.handleHover};
+    background: ${color.action.handleHover};
+    color: ${color.text.strong};
 
     @supports (anchor-scope: --line-stop) {
       anchor-name: --line-stop;

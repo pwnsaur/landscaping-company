@@ -20,7 +20,7 @@ export const generateMetadata = async (): Promise<Metadata> => {
 
 const ContactsPage = async () => {
   const locale = await getLocale();
-  const [{ phone, email, hours }, projects, services] = await Promise.all([
+  const [{ phone, email, hours, address }, projects, services] = await Promise.all([
     getSiteSettings(locale),
     getProjects(locale),
     getServices(locale),
@@ -40,6 +40,7 @@ const ContactsPage = async () => {
       phone={phone}
       email={email}
       hours={hours}
+      address={address}
       topics={topics}
     />
   );

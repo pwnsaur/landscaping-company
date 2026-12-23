@@ -35,7 +35,7 @@ export const TravellingLine = styled.span
         top: anchor(top);
         height: auto;
         border-radius: ${radius.pill};
-        background: ${color.action.primary};
+        background: ${color.action.handleHover};
       `}
   }
 `;
