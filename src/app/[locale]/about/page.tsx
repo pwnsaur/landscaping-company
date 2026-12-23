@@ -12,11 +12,8 @@ import Seasons from '@/components/seasons/Seasons';
 import {
   color,
   Container,
-  layout,
   media,
   Page,
-  Reveal,
-  space,
   Split,
   Stack,
   Text,
@@ -40,12 +37,6 @@ export const generateMetadata = async (): Promise<Metadata> => {
 const PILLARS = [
   { label: 'whatTitle', text: 'whatText' },
   { label: 'howTitle', text: 'howText' },
-] as const;
-
-const VALUES = [
-  { name: 'practicalName', text: 'practicalText' },
-  { name: 'qualityName', text: 'qualityText' },
-  { name: 'clarityName', text: 'clarityText' },
 ] as const;
 
 export const revalidate = 900;
@@ -89,30 +80,8 @@ const AboutPage = async () => {
         </Band>
       </Scene>
 
-      <Container as='section'>
+      <Container>
         <Seasons />
-      </Container>
-
-      <Container as='section'>
-        <Split ratio={[0.8, 1.2]}>
-          <Heading variant='title' measure>
-            {t('valuesTitle')}
-          </Heading>
-          <Values>
-            {VALUES.map((value) => (
-              <Reveal as='li' key={value.name}>
-                <Value gap={3}>
-                  <Text variant='heading' as='h3'>
-                    {t(value.name)}
-                  </Text>
-                  <Text variant='lead' measure>
-                    {t(value.text)}
-                  </Text>
-                </Value>
-              </Reveal>
-            ))}
-          </Values>
-        </Split>
       </Container>
 
       <ClosingCta
@@ -164,20 +133,4 @@ const Plants = styled(Meadow)`
   bottom: -1px;
   left: 0;
   height: clamp(9rem, 24vw, 19rem);
-`;
-
-const Heading = styled(Text)`
-  ${media.up('lg')`
-    position: sticky;
-    top: calc(${layout.navHeight} + ${space[8]});
-  `}
-`;
-
-const Values = styled.ul`
-  border-top: 1px solid ${color.border.subtle};
-`;
-
-const Value = styled(Stack)`
-  padding: ${space[8]} 0;
-  border-bottom: 1px solid ${color.border.subtle};
 `;

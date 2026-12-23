@@ -3,7 +3,8 @@ import { tokens } from '@/design-system';
 
 import { growLeaves, growTree, type Leaf, type Tree } from './tree';
 
-export type Season = 'spring' | 'summer' | 'autumn' | 'winter';
+export const SEASONS = ['spring', 'summer', 'autumn', 'winter'] as const;
+export type Season = (typeof SEASONS)[number];
 
 const { seasons } = tokens.color;
 
@@ -72,34 +73,48 @@ const GROW_MS = 2600;
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 const easeOut = (value: number) => 1 - (1 - value) ** 3;
+const smooth = (value: number) => clamp(value) ** 2 * (3 - 2 * clamp(value));
+const mixNumber = (from: number, to: number, share: number) => from + (to - from) * share;
+
+/** Between two `#rrggbb` colours. */
+const mixColor = (from: string, to: string, share: number) => {
+  const channel = (color: string, index: number) => parseInt(color.slice(1 + index * 2, 3 + index * 2), 16);
+  return `rgb(${[0, 1, 2].map((index) => Math.round(mixNumber(channel(from, index), channel(to, index), share))).join(' ')})`;
+};
+
+/** How fast the tree follows the page, per second: a quick scroll doesn't make the year flicker by. */
+const FOLLOW = 3.2;
+/** Each season stays for a while before it turns into the next. */
+const TURNING = [0.22, 0.78] as const;
 
 let sharedTree: Tree | undefined;
-/** The same tree in every window. */
 const getTree = () => (sharedTree ??= growTree(16));
 
 type Flake = { x: number; y: number; size: number; fall: number; phase: number; turn: number; tone: number };
 
 /**
- * Draws the tree in one season and keeps it moving while it is on screen: the wind in the crown,
- * and petals, seeds, leaves or snow in the air. Pointing at it stirs up a gust. `isGrown` skips
- * the growing; with reduced motion it draws the grown tree once. Returns a cleanup function.
+ * Draws one tree that lives through the year and keeps it moving while it is on screen: the wind in
+ * the crown, and petals, seeds, leaves or snow in the air. `getYear` says where in the year it is,
+ * from 0 (spring) to 3 (winter). Pointing at it stirs up a gust. `isGrown` skips the growing; with
+ * reduced motion the tree stands still and changes from season to season. Returns a cleanup function.
  */
-export const drawSeason = (
+export const drawYear = (
   canvas: HTMLCanvasElement,
-  season: Season,
+  getYear: () => number,
   { isGrown = false }: { isGrown?: boolean } = {}
 ): (() => void) => {
   const ctx = canvas.getContext('2d');
   if (!ctx) return () => {};
 
-  const { sky, hill, ground, leaves: tones, flowers, foliage, sun, drift } = SPECS[season];
   const tree = getTree();
   const isStill = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let width = 0;
   let height = 0;
-  let sheets: HTMLCanvasElement[] = [];
-  let flakes: Flake[] = [];
+  let ratio = 1;
+  let sheets: Partial<Record<Season, HTMLCanvasElement[]>> = {};
+  let flakes: Record<Season, Flake[]>;
+  let year = getYear();
   let frame = 0;
   let last = 0;
   let elapsed = isStill || isGrown ? 60_000 : 0;
@@ -114,12 +129,21 @@ export const drawSeason = (
     return { radius, x: width / 2, y: height - radius - 2, footY: height - radius * 0.36, tall: width * 0.84 };
   };
 
-  const toneOf = (light: number, from: 0 | 1 = 0) => {
-    const rank = light > 0.55 ? 3 : light > 0.05 ? 2 : light > -0.45 ? 1 : 0;
-    return tones?.[Math.max(from, rank)] ?? seasons.snow;
+  /** The season it is, the one that follows, and how far it has turned into it. */
+  const now = () => {
+    const at = isStill ? Math.round(year) : year;
+    const index = Math.min(SEASONS.length - 2, Math.floor(at));
+    const turned = smooth((at - index - TURNING[0]) / (TURNING[1] - TURNING[0]));
+    return { from: SEASONS[index]!, to: SEASONS[index + 1]!, turned };
   };
 
-  const paintSheets = (ratio: number) => {
+  const toneOf = (season: Season, light: number, from: 0 | 1 = 0) => {
+    const rank = light > 0.55 ? 3 : light > 0.05 ? 2 : light > -0.45 ? 1 : 0;
+    return SPECS[season].leaves?.[Math.max(from, rank)] ?? seasons.snow;
+  };
+
+  const paintSheets = (season: Season) => {
+    const { foliage } = SPECS[season];
     if (!foliage) return [];
     const { tall } = layout();
     const passes: { leaves: Leaf[]; isShade: boolean }[] = [
@@ -149,7 +173,7 @@ export const drawSeason = (
           // The shade goes on the first sheets, behind the light.
           const own = isShade ? index % 2 : index % SHEETS;
           if (own !== sheet) return;
-          paint.fillStyle = isShade ? toneOf(leaf.light - 0.7) : toneOf(leaf.light, season === 'spring' ? 1 : 0);
+          paint.fillStyle = isShade ? toneOf(season, leaf.light - 0.7) : toneOf(season, leaf.light, season === 'spring' ? 1 : 0);
           paint.beginPath();
           paint.ellipse(leaf.x * tall, leaf.y * tall, leaf.size * tall, leaf.size * tall * 0.62, leaf.angle, 0, Math.PI * 2);
           paint.fill();
@@ -159,17 +183,17 @@ export const drawSeason = (
     });
   };
 
-  const setUp = () => {
-    const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
-    width = canvas.clientWidth;
-    height = canvas.clientHeight;
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    sheets = paintSheets(ratio);
+  /** One season at a time, so no frame has to wait for all of them. */
+  const paintNext = () => {
+    const { from, to } = now();
+    const season = [from, to, ...SEASONS].find((name) => !sheets[name]);
+    if (season) sheets[season] = paintSheets(season);
+  };
 
+  const scatter = (season: Season) => {
+    const { drift } = SPECS[season];
     const random = createRandom(77);
-    flakes = Array.from({ length: drift.count }, () => ({
+    return Array.from({ length: drift.count }, () => ({
       x: between(random, -0.5, 0.5),
       y: random(),
       size: between(random, ...drift.size),
@@ -180,14 +204,41 @@ export const drawSeason = (
     }));
   };
 
+  const setUp = () => {
+    ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    sheets = {};
+    paintNext();
+    paintNext();
+    flakes = {
+      spring: scatter('spring'),
+      summer: scatter('summer'),
+      autumn: scatter('autumn'),
+      winter: scatter('winter'),
+    };
+  };
+
   const drawWindow = (open: number) => {
     const { radius, x, y } = layout();
+    const { from, to, turned } = now();
+    const [before, after] = [SPECS[from], SPECS[to]];
+    const tint = (name: 'sky' | 'hill' | 'ground') => mixColor(before[name], after[name], turned);
+    const sun = {
+      x: mixNumber(before.sun.x, after.sun.x, turned),
+      y: mixNumber(before.sun.y, after.sun.y, turned),
+      size: mixNumber(before.sun.size, after.sun.size, turned),
+      strength: mixNumber(before.sun.strength, after.sun.strength, turned),
+    };
     ctx.save();
     ctx.beginPath();
     ctx.arc(x, y, radius * open, 0, Math.PI * 2);
     ctx.clip();
 
-    ctx.fillStyle = sky;
+    ctx.fillStyle = tint('sky');
     ctx.fillRect(0, 0, width, height);
 
     const sunX = x + sun.x * radius;
@@ -205,7 +256,7 @@ export const drawSeason = (
     ctx.fill();
     ctx.globalAlpha = 1;
 
-    ctx.fillStyle = hill;
+    ctx.fillStyle = tint('hill');
     ctx.beginPath();
     ctx.moveTo(x - radius, y + radius * 0.42);
     ctx.bezierCurveTo(x - radius * 0.4, y + radius * 0.22, x + radius * 0.2, y + radius * 0.6, x + radius, y + radius * 0.34);
@@ -213,7 +264,7 @@ export const drawSeason = (
     ctx.lineTo(x - radius, y + radius);
     ctx.fill();
 
-    ctx.fillStyle = ground;
+    ctx.fillStyle = tint('ground');
     ctx.beginPath();
     ctx.moveTo(x - radius, y + radius * 0.66);
     ctx.quadraticCurveTo(x, y + radius * 0.5, x + radius, y + radius * 0.68);
@@ -221,19 +272,22 @@ export const drawSeason = (
     ctx.lineTo(x - radius, y + radius);
     ctx.fill();
 
-    drawGround();
+    drawGround(from, 1 - turned);
+    drawGround(to, turned);
     ctx.restore();
   };
 
   /** Flowers in the grass, fallen leaves under the tree. Nothing on snow but the tree's shadow. */
-  const drawGround = () => {
+  const drawGround = (season: Season, visible: number) => {
+    if (!visible) return;
+    const { flowers, hill } = SPECS[season];
     const { radius, x, y, footY } = layout();
-    ctx.globalAlpha = season === 'winter' ? 0.35 : 0.22;
+    ctx.globalAlpha = (season === 'winter' ? 0.35 : 0.22) * visible;
     ctx.fillStyle = season === 'winter' ? hill : seasons.bark;
     ctx.beginPath();
     ctx.ellipse(x + radius * 0.1, footY + 1, radius * 0.42, radius * 0.055, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.globalAlpha = 1;
+    ctx.globalAlpha = visible;
 
     if (!flowers) return;
     const random = createRandom(31);
@@ -246,10 +300,11 @@ export const drawSeason = (
       ctx.ellipse(x + side * radius, y + down * radius, size, size * 0.62, between(random, -0.5, 0.5), 0, Math.PI * 2);
       ctx.fill();
     }
+    ctx.globalAlpha = 1;
   };
 
   /** Every fork starts when the branch before it has grown. */
-  const drawBranches = (grown: number) => {
+  const drawBranches = (grown: number, snow: number) => {
     const { tall } = layout();
     ctx.lineCap = 'round';
     ctx.strokeStyle = seasons.bark;
@@ -268,10 +323,10 @@ export const drawSeason = (
       ctx.stroke();
     }
 
-    if (season !== 'winter') return;
+    if (!snow) return;
     // Snow lies on whatever isn't too steep.
     ctx.strokeStyle = seasons.snow;
-    ctx.globalAlpha = clamp((grown - 0.75) * 4);
+    ctx.globalAlpha = clamp((grown - 0.75) * 4) * snow;
     for (const { from, bend, to, width: thick, order } of tree.branches) {
       const steep = Math.abs(to[1] - from[1]) / (Math.abs(to[0] - from[0]) + 0.001);
       if (order === 0 || order > 5 || steep > 1.9) continue;
@@ -285,8 +340,9 @@ export const drawSeason = (
     ctx.globalAlpha = 1;
   };
 
-  const drawFlakes = (seconds: number, visible: number) => {
+  const drawFlakes = (season: Season, seconds: number, visible: number) => {
     if (!visible) return;
+    const { drift } = SPECS[season];
     const { radius, x, y, footY, tall } = layout();
     ctx.save();
     if (season === 'winter' || season === 'summer') {
@@ -295,7 +351,7 @@ export const drawSeason = (
       ctx.clip();
     }
 
-    for (const flake of flakes) {
+    for (const flake of flakes[season]) {
       const way = (((flake.y + (seconds * flake.fall) / 1.1) % 1) + 1) % 1;
       // Snow falls from the sky, petals and leaves from the crown, seeds rise from the grass.
       const fromCrown = season === 'spring' || season === 'autumn';
@@ -306,7 +362,7 @@ export const drawSeason = (
       const size = flake.size * tall;
       ctx.globalAlpha = visible * clamp(way * 6) * clamp((1 - way) * 5) * (season === 'summer' ? 0.8 : 1);
       ctx.fillStyle =
-        season === 'winter' ? seasons.snow : season === 'summer' ? seasons.sun : toneOf(flake.tone * 1.4 - 0.4, 1);
+        season === 'winter' ? seasons.snow : season === 'summer' ? seasons.sun : toneOf(season, flake.tone * 1.4 - 0.4, 1);
       ctx.beginPath();
       // Petals and leaves turn over as they fall.
       const flat = fromCrown ? Math.max(0.16, Math.abs(Math.cos(seconds * flake.turn + flake.phase))) : 1;
@@ -320,6 +376,7 @@ export const drawSeason = (
     const seconds = elapsed / 1000;
     const grown = clamp(elapsed / GROW_MS);
     const { x, footY } = layout();
+    const { from, to, turned } = now();
     const sway = (phase: number) =>
       isStill ? 0 : 0.011 * Math.sin(seconds * 0.8 + phase) + 0.005 * Math.sin(seconds * 1.9 + phase * 2.3) + gust;
 
@@ -335,26 +392,37 @@ export const drawSeason = (
       ctx.restore();
     };
 
-    lean(sway(0), () => drawBranches(grown));
-    sheets.forEach((sheet, index) => {
-      const open = easeOut(clamp(grown * 2.6 - 1.05 - index * 0.16));
-      if (!open) return;
-      lean(sway(index * 0.7), () => {
-        const size = 0.86 + 0.14 * open;
-        ctx.globalAlpha = open;
-        ctx.scale(size, size);
-        ctx.drawImage(sheet, -x, -footY, width, height);
+    lean(sway(0), () => drawBranches(grown, to === 'winter' ? smooth(turned * 1.6 - 0.6) : 0));
+
+    // The new leaves come in before the old ones have gone, one sheet after the other.
+    const drawCrown = (season: Season, share: (sheet: number) => number) =>
+      sheets[season]?.forEach((sheet, index) => {
+        const visible = share(index);
+        const open = easeOut(clamp(grown * 2.6 - 1.05 - index * 0.16)) * visible;
+        if (!open) return;
+        lean(sway(index * 0.7), () => {
+          const size = 0.86 + 0.14 * open;
+          ctx.globalAlpha = open;
+          ctx.scale(size, size);
+          ctx.drawImage(sheet, -x, -footY, width, height);
+        });
       });
-    });
-    drawFlakes(seconds, isStill ? 1 : clamp((elapsed - GROW_MS * 0.8) / 1200));
+    drawCrown(from, (index) => 1 - smooth(turned * 1.9 - 0.45 - index * 0.15));
+    drawCrown(to, (index) => smooth(turned * 1.9 - index * 0.15));
+
+    const inTheAir = isStill ? 1 : clamp((elapsed - GROW_MS * 0.8) / 1200);
+    drawFlakes(from, seconds, inTheAir * (1 - turned));
+    drawFlakes(to, seconds, inTheAir * turned);
   };
 
-  const tick = (now: number) => {
-    const step = Math.min(now - last, MAX_STEP_MS);
-    last = now;
+  const tick = (time: number) => {
+    const step = Math.min(time - last, MAX_STEP_MS);
+    last = time;
     elapsed += step;
     gustSpeed += (-14 * gust - 2.6 * gustSpeed) * (step / 1000);
     gust += gustSpeed * (step / 1000);
+    year += (getYear() - year) * (1 - Math.exp((-FOLLOW * step) / 1000));
+    paintNext();
     draw();
     frame = window.requestAnimationFrame(tick);
   };
@@ -382,13 +450,25 @@ export const drawSeason = (
   });
 
   const resize = new ResizeObserver(() => {
-    if (canvas.clientWidth === width && canvas.clientHeight === height) return;
+    // It has no size while the page is being left.
+    if (!canvas.clientWidth || (canvas.clientWidth === width && canvas.clientHeight === height)) return;
     setUp();
     draw();
   });
 
+  /** Without motion there are no frames: the season changes when the page has been scrolled to it. */
+  const turnPage = () => {
+    const next = getYear();
+    if (Math.round(next) === Math.round(year)) return;
+    year = next;
+    paintNext();
+    paintNext();
+    draw();
+  };
+
   setUp();
   draw();
+  if (isStill) window.addEventListener('scroll', turnPage, { passive: true });
   visibility.observe(canvas);
   resize.observe(canvas);
   canvas.addEventListener('pointerenter', stir);
@@ -398,5 +478,6 @@ export const drawSeason = (
     visibility.disconnect();
     resize.disconnect();
     canvas.removeEventListener('pointerenter', stir);
+    window.removeEventListener('scroll', turnPage);
   };
 };

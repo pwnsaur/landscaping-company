@@ -93,7 +93,7 @@ Our own reading, from close to the feeling to far from it. Update it when a page
 | Projects | Longing: room between the photos, now one, now two | Some photos are cool and grey beside the lush ones | Warmer photos where the mood drops |
 | End of every page | Dusk, the gentle yes | The same everywhere, so it wears off | Small differences by page or season |
 | Contacts | Relief, the gentle yes | "What happens next" is still a list | Fine as it is |
-| About | The tree through the year | The values are a plain list | Let the tree carry them |
+| About | One tree lives through the year while you read what we stand by | The photo and the dark part above it are heavy | Let it settle |
 | Services | Trust; the stem leads on, on phones along the edge with the chapters leaning away from it | Depth | Let it settle |
 
 ## Tried and rejected
