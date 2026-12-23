@@ -231,6 +231,9 @@ const install = async () => {
   <key>Label</key><string>${LABEL}</string>
   <key>ProgramArguments</key>
   <array><string>${escape(process.execPath)}</string><string>${escape(script)}</string></array>
+  <!-- Turbopack looks for node in the path, and a login item's own path hasn't got it: pages would never load. -->
+  <key>EnvironmentVariables</key>
+  <dict><key>PATH</key><string>${escape(path.dirname(process.execPath))}:/usr/bin:/bin:/usr/sbin:/sbin</string></dict>
   <key>RunAtLoad</key><true/>
   <key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict>
   <key>ThrottleInterval</key><integer>30</integer>
