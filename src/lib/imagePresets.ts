@@ -38,7 +38,7 @@ export const IMAGE_PRESETS = {
     sizes: `${sharpPhone(140)}(max-width: 768px) 140vw, (max-width: 1280px) 96vw, 75rem`,
     quality: 75,
   },
-  // Edge to edge: project covers, the About photo.
+  // Edge to edge: project covers.
   cover: {
     sizes: '(max-width: 640px) and (min-resolution: 2.5dppx) 80vw, 100vw',
     quality: 70,

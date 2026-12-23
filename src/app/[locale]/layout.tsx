@@ -40,11 +40,7 @@ type Ahead = {
 };
 
 const getAhead = async (): Promise<Ahead> => {
-  const [projects, services, settings] = await Promise.all([
-    getProjects(),
-    getServices(),
-    getSiteSettings(),
-  ]);
+  const [projects, services] = await Promise.all([getProjects(), getServices()]);
   const spans = mosaicSpans(projects.length);
   const warm = (entry: TypeProject | TypeService, preset: ImagePreset): WarmImage[] => {
     const image = getAssetImageData(entry.fields.coverImage);
@@ -64,12 +60,10 @@ const getAhead = async (): Promise<Ahead> => {
         warm(project, spans[index] === 4 ? 'card' : 'cardLarge')
       ),
       ...first.services.flatMap((service) => warm(service, 'cardLarge')),
-      ...(settings.aboutImage ? [{ src: settings.aboutImage.src, preset: 'cover' } as const] : []),
     ],
-    photos: [
-      ...[...projects, ...services].map(({ fields }) => getAssetImageData(fields.coverImage)?.src),
-      settings.aboutImage?.src,
-    ].filter((src) => src !== undefined),
+    photos: [...projects, ...services]
+      .map(({ fields }) => getAssetImageData(fields.coverImage)?.src)
+      .filter((src) => src !== undefined),
   };
 };
 

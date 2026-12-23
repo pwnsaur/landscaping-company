@@ -376,6 +376,38 @@ export const tokens = {
       poppy: palette.meadow.terracotta,
       lupin: palette.meadow.lupin,
     },
+    /** The garden in the making on the About page (`components/planting`). Read by a canvas: plain hex. */
+    planting: {
+      bark: palette.meadow.bark,
+      leafDeep: palette.meadow.leafDeep,
+      leaf: palette.meadow.grassMid,
+      leafLight: palette.meadow.grassMidLight,
+      leafPale: palette.meadow.grassFar,
+      petal: palette.meadow.cream,
+      lupin: palette.meadow.lupin,
+      heart: palette.meadow.ochre,
+      soil: palette.meadow.soil,
+      soilLight: palette.meadow.bark,
+      soilDeep: palette.meadow.soilDeep,
+      /** Under things that stand on the grass. */
+      shade: palette.meadow.grassMidDark,
+      stake: palette.meadow.wood,
+      stakeLight: palette.sand[500],
+      tie: palette.meadow.creamShade,
+      handle: palette.meadow.roof,
+      handleLight: palette.meadow.ochre,
+      metal: palette.sand[500],
+      metalLight: palette.sand[400],
+      tray: palette.pine[700],
+      trayLight: palette.meadow.grassMid,
+      can: palette.meadow.waterLight,
+      canShade: palette.meadow.duskHillNear,
+      canLight: palette.meadow.hillMid,
+      bird: palette.meadow.wood,
+      birdDeep: palette.meadow.bark,
+      birdBelly: palette.meadow.cream,
+      birdBreast: palette.meadow.terracotta,
+    },
     /**
      * One tree through the year on the About page (`components/seasons`). Read by a canvas like
      * `scene`, so plain hex values only. Leaves go from the shaded to the lit side of the crown.

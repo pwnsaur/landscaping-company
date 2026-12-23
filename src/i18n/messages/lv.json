@@ -121,39 +121,38 @@
     "eyebrow": "Par mums",
     "title": "Komanda, kas domā gadalaikos",
     "lead": "Dārzs nav gatavs dienā, kad aizbraucam. Tāpēc plānojam un ierīkojam tā, lai tas būtu ērts katru dienu un skaists arī pēc daudziem gadiem.",
-    "imageAlt": "Brasika komanda darbā",
     "whatTitle": "Ko mēs darām",
-    "whatText": "Plānojam teritorijas, ierīkojam apstādījumus, klājam segumus un veidojam mazo arhitektūru. Visu dara viena komanda.",
+    "whatText": "Plānojam teritorijas, ierīkojam apstādījumus, klājam segumus un veidojam mazo arhitektūru. Visu dara viena komanda, un materiālus izvēlamies tādus, kas kalpo gadiem.",
     "howTitle": "Kā mēs strādājam",
     "howText": "Vispirms apskatām vietu, tad sagatavojam darbu secību un risinājumu, kas iekļaujas budžetā. Katru soli saskaņojam ar jums, pirms ķeramies pie nākamā.",
     "ctaTitle": "Iepazīsimies klātienē",
     "ctaText": "Atbrauksim, izstaigāsim teritoriju kopā ar jums un uzklausīsim, ko vēlaties."
   },
   "seasons": {
-    "title": "Principi, pie kuriem turamies visu gadu",
+    "title": "Gads jūsu dārzā",
     "spring": {
       "name": "Pavasaris",
-      "principle": "Skaidra sadarbība",
-      "meaning": "Jūs vienmēr zināt, kas tiek darīts, kādā secībā un ko sagaidīt katrā posmā.",
-      "work": "Stādām, sējam un sakārtojam dārzu pēc ziemas."
+      "first": "Sakopjam dārzu pēc ziemas",
+      "second": "Sējam zālienu",
+      "third": "Stādām ziemcietes un krūmus"
     },
     "summer": {
       "name": "Vasara",
-      "principle": "Praktiskums",
-      "meaning": "Dārzs nav tikai skatam. Katru lēmumu pieņemam, domājot par to, kā jūs to lietosiet un kopsiet.",
-      "work": "Klājam celiņus un terases, laistām un pļaujam."
+      "first": "Klājam celiņus un terases",
+      "second": "Ierīkojam laistīšanu",
+      "third": "Pļaujam zālienu un apgriežam dzīvžogus"
     },
     "autumn": {
       "name": "Rudens",
-      "principle": "Kvalitāte",
-      "meaning": "Izvēlamies materiālus un risinājumus, kas kalpo gadiem, nevis tikai pirmo sezonu.",
-      "work": "Stādām kokus un krūmus un sagatavojam dārzu ziemai."
+      "first": "Stādām kokus un dzīvžogus",
+      "second": "Liekam zemē sīpolpuķes",
+      "third": "Sagatavojam dārzu ziemai"
     },
     "winter": {
       "name": "Ziema",
-      "principle": "Pacietība",
-      "meaning": "Dārzs aug savā ritmā. Domājam vairākus gadus uz priekšu, lai katrs nākamais būtu skaistāks.",
-      "work": "Veidojam koku vainagus un plānojam nākamo sezonu."
+      "first": "Veidojam koku vainagus",
+      "second": "Zīmējam pavasara dārzus",
+      "third": "Pasūtām stādus un materiālus"
     }
   },
   "contacts": {

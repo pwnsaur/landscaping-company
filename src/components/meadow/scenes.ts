@@ -179,8 +179,8 @@ export const SCENES = {
       scale: 0.8,
     },
   },
-  /** Dark plants in front of a photo, growing out of the `Band` below it (About page). */
-  photo: {
+  /** Dark plants in front of a picture, growing out of the `Band` below it (`Planting`). */
+  front: {
     seed: 31,
     wide: [
       [0, 0.86],

@@ -49,7 +49,8 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 | `src/components/landscape/Branch.tsx` | Branch over the top of every page but the home page, dressed for the month. Its shape: `growBranch.ts`; colours from `tokens.color.branch`. |
 | `src/components/landscape/Air.tsx` | Snow, petals, lights or leaves in the evening sky that closes every page, by season (`airEngine.ts`). |
 | `src/components/contactForm/` | The form, the plant that grows beside it (`Plant.tsx`) and what the message is about (`Topic.tsx`, `src/lib/contactTopic.ts`). |
-| `src/components/seasons/` | The principles on the About page, told through a year: one seeded tree (`tree.ts`) stays in view and turns with the season being read (`engine.ts`, `src/lib/year.ts`), colours from `tokens.color.seasons`. |
+| `src/components/seasons/` | A year in the garden on the About page: one seeded tree (`tree.ts`) stays in view and turns with the season whose jobs are being read (`engine.ts`, `src/lib/year.ts`), colours from `tokens.color.seasons`. |
+| `src/components/planting/` | The drawn scene at the top of the About page: a garden in the making and a robin (`engine.ts`, `robin.ts`), colours from `tokens.color.planting`. |
 | `src/components/home/` | Home page sections: hero, process, services along a stepping-stone path (`ServicePath`), projects, one client's voice at a time (`Voices`). |
 | `src/components/services/`, `projects/`, `contacts/` | What those pages are made of: `ServiceChapters` with the `Vine` growing between them, `ProjectWalk` (all projects; its rhythm is in `src/lib/walk.ts`), `ProjectMosaic` (a few, on other pages), `ProjectFilter`, `ProjectCover`, `ContactsContent`. |
 | `src/components/page/` | Shared page parts: `PageIntro`, `Prose`, `Band` (dark section), `Mosaic`, `Photo` (every content photo), `PhotoMorph`, `Arrival` and `Words` (how a page's text appears), `FactList`, `LinkList`, `EmptyState`, `ClosingCta`. |

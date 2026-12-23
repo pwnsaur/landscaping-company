@@ -121,39 +121,38 @@
     "eyebrow": "About us",
     "title": "A team that thinks in seasons",
     "lead": "A garden isn’t finished the day we leave. So we plan and build it to work well every day and still look good years from now.",
-    "imageAlt": "The Brasika team at work",
     "whatTitle": "What we do",
-    "whatText": "We plan sites, plant, lay paving and build garden structures. One team does it all.",
+    "whatText": "We plan sites, plant, lay paving and build garden structures. One team does it all, with materials that last for years.",
     "howTitle": "How we work",
     "howText": "We start by looking at the site, then set out the order of work and a solution that fits your budget. We agree every step with you before moving on to the next.",
     "ctaTitle": "Let’s meet in person",
     "ctaText": "We’ll come over, walk the site with you and hear what you have in mind."
   },
   "seasons": {
-    "title": "What we stand by, all year round",
+    "title": "A year in your garden",
     "spring": {
       "name": "Spring",
-      "principle": "Clear collaboration",
-      "meaning": "You always know what is being done, in what order and what to expect at each stage.",
-      "work": "We plant, sow and tidy up after the winter."
+      "first": "We clear up after the winter",
+      "second": "We sow lawns",
+      "third": "We plant perennials and shrubs"
     },
     "summer": {
       "name": "Summer",
-      "principle": "Practicality",
-      "meaning": "A garden isn’t just for looking at. We make every decision with its use and upkeep in mind.",
-      "work": "We lay paths and terraces, water and mow."
+      "first": "We lay paths and terraces",
+      "second": "We put in irrigation",
+      "third": "We mow lawns and trim hedges"
     },
     "autumn": {
       "name": "Autumn",
-      "principle": "Quality",
-      "meaning": "We choose materials and techniques that work for years, not just for the first season.",
-      "work": "We plant trees and shrubs and get the garden ready for winter."
+      "first": "We plant trees and hedges",
+      "second": "We put bulbs in the ground",
+      "third": "We get the garden ready for winter"
     },
     "winter": {
       "name": "Winter",
-      "principle": "Patience",
-      "meaning": "A garden grows at its own pace. We think several years ahead, so each one is better than the last.",
-      "work": "We prune the trees and plan the season ahead."
+      "first": "We prune the trees",
+      "second": "We draw the gardens for spring",
+      "third": "We order plants and materials"
     }
   },
   "contacts": {
