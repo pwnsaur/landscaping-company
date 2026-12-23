@@ -204,6 +204,7 @@ exports[`Footer Component matches the snapshot 1`] = `
 
 <footer
     class="c0"
+    data-invite="true"
   >
     <canvas
       aria-hidden="true"

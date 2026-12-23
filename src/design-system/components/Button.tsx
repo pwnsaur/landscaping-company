@@ -7,16 +7,32 @@ import { color, radius, shadow, space } from '../vars';
 
 import { styleProps } from './styleProps';
 
-export type ButtonVariant = 'primary' | 'secondary';
+export type ButtonVariant = 'invite' | 'primary' | 'secondary';
 export type ButtonSize = 'sm' | 'md';
 
 export type ButtonProps = {
-  /** `primary`: filled, one per view. `secondary`: outlined. Both adapt to dark themes. */
+  /**
+   * `invite`: getting in touch, and nothing else. `primary`: filled, any other main action.
+   * `secondary`: outlined, beside one of them. They adapt to dark themes.
+   */
   variant?: ButtonVariant;
   size?: ButtonSize;
 };
 
 const variants: Record<ButtonVariant, ReturnType<typeof css>> = {
+  invite: css`
+    background: ${color.action.invite};
+    border-color: ${color.action.invite};
+    color: ${color.action.onInvite};
+    box-shadow: ${shadow.sm};
+
+    ${hover`
+      background: ${color.action.inviteHover};
+      border-color: ${color.action.inviteHover};
+      box-shadow: ${shadow.md};
+      transform: translateY(-1px);
+    `}
+  `,
   primary: css`
     background: ${color.action.primary};
     border-color: ${color.action.primary};
@@ -31,7 +47,7 @@ const variants: Record<ButtonVariant, ReturnType<typeof css>> = {
   `,
   secondary: css`
     background: transparent;
-    border-color: ${color.border.default};
+    border-color: ${color.border.strong};
     color: ${color.text.link};
 
     ${hover`
@@ -86,7 +102,7 @@ const buttonProps = styleProps('variant', 'size');
 
 /**
  * Navigation that looks like a button: `<ButtonLink href='/contacts'>Sazināties</ButtonLink>`.
- * Props: `variant` (primary | secondary), `size` (sm | md).
+ * Props: `variant` (invite | primary | secondary), `size` (sm | md).
  */
 export const ButtonLink = styled(Link).withConfig(buttonProps)<ButtonProps>`
   ${buttonStyles}

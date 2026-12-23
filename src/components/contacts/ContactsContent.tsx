@@ -11,7 +11,7 @@ import {
   Container,
   drawnLine,
   drawnLineShown,
-  hover,
+  Icon,
   leaf,
   media,
   Page,
@@ -21,6 +21,7 @@ import {
   Stack,
   Text,
   text,
+  transition,
   unfoldInView,
 } from '@/design-system';
 import { phoneHref } from '@/lib/siteSettings';
@@ -75,7 +76,10 @@ const ContactsContent = ({ recaptchaKey, phone, email, hours, topics }: Contacts
                         {label('phone')}
                       </Text>
                       <dd>
-                        <Direct href={phoneHref(phone)}>{phone}</Direct>
+                        <Direct href={phoneHref(phone)}>
+                          <Icon name='phone' />
+                          <span>{phone}</span>
+                        </Direct>
                       </dd>
                       {hours && (
                         <Text as='dd' tone='muted'>
@@ -90,7 +94,10 @@ const ContactsContent = ({ recaptchaKey, phone, email, hours, topics }: Contacts
                         {label('email')}
                       </Text>
                       <dd>
-                        <Direct href={`mailto:${email}`}>{email}</Direct>
+                        <Direct href={`mailto:${email}`}>
+                          <Icon name='mail' />
+                          <span>{email}</span>
+                        </Direct>
                       </dd>
                     </Way>
                   )}
@@ -157,22 +164,47 @@ const Lead = styled(Text)`
 
 const Way = styled.div`
   display: grid;
-  gap: ${space[1]};
+  gap: ${space[2]};
   justify-items: start;
 `;
 
-/** Phone and e-mail, large enough to read out or tap at once. */
+/** Phone and e-mail, large enough to read out or tap at once. The sign says what a tap does. */
 const Direct = styled.a`
-  ${text.title}
-  display: inline-block;
+  ${text.heading}
+  display: inline-flex;
+  align-items: center;
+  gap: ${space[4]};
   color: ${color.text.link};
-  ${drawnLine}
 
-  /* Always underlined, faintly; the clay line is drawn over it. */
-  box-shadow: 0 1px 0 ${color.border.default};
+  svg {
+    flex-shrink: 0;
+    box-sizing: content-box;
+    width: 1.35rem;
+    height: 1.35rem;
+    padding: ${space[3]};
+    border-radius: ${radius.pill};
+    background: ${color.action.selected};
+    ${transition(['background-color', 'color'], 'slow', 'out')}
+  }
 
-  ${hover`
-    ${drawnLineShown}
+  span {
+    ${drawnLine}
+  }
+
+  &:active svg {
+    background: ${color.action.primary};
+    color: ${color.action.onPrimary};
+  }
+
+  ${media.canHover`
+    &:hover svg {
+      background: ${color.action.primary};
+      color: ${color.action.onPrimary};
+    }
+
+    &:hover span {
+      ${drawnLineShown}
+    }
   `}
 `;
 

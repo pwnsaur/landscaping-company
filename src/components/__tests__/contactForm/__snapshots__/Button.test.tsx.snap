@@ -19,9 +19,10 @@ exports[`Button component matches the snapshot for enabled state 1`] = `
   transition: background-color var(--motion-duration-base) var(--motion-easing-standard),border-color var(--motion-duration-base) var(--motion-easing-standard),color var(--motion-duration-base) var(--motion-easing-standard),box-shadow var(--motion-duration-base) var(--motion-easing-standard),transform var(--motion-duration-base) var(--motion-easing-standard),scale var(--motion-duration-base) var(--motion-easing-standard);
   min-height: 3rem;
   padding: var(--space-3) var(--space-6);
-  background: var(--color-action-primary);
-  border-color: var(--color-action-primary);
-  color: var(--color-action-on-primary);
+  background: var(--color-action-invite);
+  border-color: var(--color-action-invite);
+  color: var(--color-action-on-invite);
+  box-shadow: var(--shadow-sm);
 }
 
 .c0:active:not(:disabled) {
@@ -39,9 +40,9 @@ exports[`Button component matches the snapshot for enabled state 1`] = `
 
 @media (hover:hover) {
   .c0:hover:not(:disabled) {
-    background: var(--color-action-primary-hover);
-    border-color: var(--color-action-primary-hover);
-    box-shadow: var(--shadow-lift);
+    background: var(--color-action-invite-hover);
+    border-color: var(--color-action-invite-hover);
+    box-shadow: var(--shadow-md);
     transform: translateY(-1px);
   }
 }

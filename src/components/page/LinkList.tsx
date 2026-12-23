@@ -8,7 +8,7 @@ type LinkListProps = {
   className?: string;
 };
 
-/** Ruled list of page links with an arrow that moves on hover. */
+/** Ruled list of page links, each with a handle. */
 const LinkList = ({ links, className }: LinkListProps) => (
   <List className={className}>
     {links.map(({ id, label, href }) => (
@@ -37,12 +37,16 @@ const Row = styled(Link)`
   align-items: center;
   justify-content: space-between;
   gap: ${space[4]};
-  padding: ${space[4]} 0;
+  padding: ${space[3]} 0;
   border-bottom: 1px solid ${color.border.subtle};
   color: ${color.text.link};
 
   &::after {
     ${onward}
+  }
+
+  &:active::after {
+    ${onwardShown}
   }
 
   ${media.canHover`

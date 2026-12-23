@@ -299,7 +299,7 @@ export default ContactForm;
 const Form = styled.form`
   display: flex;
   flex-direction: column;
-  gap: ${space[5]};
+  gap: ${space[3]};
   width: 100%;
 `;
 
@@ -344,6 +344,10 @@ const ActionRow = styled.div`
   justify-content: space-between;
   gap: ${space[6]};
   margin-top: ${space[2]};
+
+  ${media.up('md')`
+    padding-bottom: ${space[6]};
+  `}
 
   ${media.down('sm')`
     flex-direction: column;

@@ -63,19 +63,21 @@ exports[`NavItems component matches the snapshot 1`] = `
   display: flex;
   align-items: center;
   white-space: nowrap;
-  color: var(--color-text-link);
+  color: var(--color-text-strong);
   font-family: var(--text-label-family);
   font-size: var(--text-label-size);
   line-height: var(--text-label-line-height);
   font-weight: var(--text-label-weight);
   letter-spacing: var(--text-label-tracking);
   justify-content: center;
-  min-height: 2.5rem;
+  min-height: 2.75rem;
   margin-inline: var(--space-2);
-  padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--color-border-strong);
+  padding: var(--space-2) var(--space-5);
+  border: 1px solid var(--color-action-invite);
   border-radius: var(--radius-pill);
-  transition: color var(--motion-duration-base) var(--motion-easing-standard),background-color var(--motion-duration-base) var(--motion-easing-standard),border-color var(--motion-duration-base) var(--motion-easing-standard);
+  transition: color var(--motion-duration-slow) var(--motion-easing-standard),background-color var(--motion-duration-slow) var(--motion-easing-standard),border-color var(--motion-duration-slow) var(--motion-easing-standard);
+  background: var(--color-action-invite);
+  color: var(--color-action-on-invite);
 }
 
 @supports (anchor-scope:--line-stop) {
@@ -90,7 +92,7 @@ exports[`NavItems component matches the snapshot 1`] = `
     background: var(--color-accent-default);
     opacity: 1;
     pointer-events: none;
-    transition: left var(--motion-duration-slower) var(--motion-easing-emphasized),right var(--motion-duration-slower) var(--motion-easing-emphasized),bottom var(--motion-duration-slower) var(--motion-easing-emphasized),opacity var(--motion-duration-slower) var(--motion-easing-emphasized);
+    transition: left var(--motion-duration-slower) var(--motion-easing-emphasized),right var(--motion-duration-slower) var(--motion-easing-emphasized),top var(--motion-duration-slower) var(--motion-easing-emphasized),bottom var(--motion-duration-slower) var(--motion-easing-emphasized),opacity var(--motion-duration-slower) var(--motion-easing-emphasized);
   }
 }
 
@@ -122,14 +124,8 @@ exports[`NavItems component matches the snapshot 1`] = `
 
 @media (hover:hover) {
   .c4:hover:not(:disabled) {
-    border-color: var(--color-text-link);
-    background: var(--color-action-ghost-hover);
-  }
-}
-
-@media (hover:hover) {
-  .c4:hover:not(:disabled) {
-    color: var(--color-text-link);
+    border-color: var(--color-action-invite-hover);
+    background: var(--color-action-invite-hover);
   }
 }
 

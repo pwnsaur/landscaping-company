@@ -54,6 +54,11 @@ export const IMAGE_PRESETS = {
     sizes: '(max-width: 1240px) 68vw, 51.75rem',
     quality: 65,
   },
+  // Small square beside a service in the home page's list on phones, cropped from a landscape photo.
+  thumbnail: {
+    sizes: '7.9rem',
+    quality: 65,
+  },
   // Photo viewer: the whole screen. Thumbnails warm it on hover/press, so it opens sharp.
   lightbox: {
     sizes: '100vw',

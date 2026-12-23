@@ -4,6 +4,7 @@ import styled from 'styled-components';
 
 import BackToTop from '@/components/BackToTop';
 import Breeze from '@/components/Breeze';
+import ContactDock from '@/components/ContactDock';
 import Footer from '@/components/Footer';
 import Branch from '@/components/landscape/Branch';
 import type { Season } from '@/components/landscape/growBranch';
@@ -29,6 +30,7 @@ const Layout = ({ season, children }: Props) => {
       <Navigation />
       <Content>{children}</Content>
       <Footer />
+      <ContactDock />
       <BackToTop />
     </Shell>
   );

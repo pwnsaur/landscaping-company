@@ -179,23 +179,30 @@ export const icon = (name: IconName) => css`
     no-repeat;
 `;
 
+const arrowImage = (colour: string) =>
+  `url('data:image/svg+xml,${encodeURIComponent(iconSvg('arrowRight', colour))}')`;
+
 /**
- * The arrow after a title that leads somewhere, for its `::after`. `onwardShown` goes on the same
- * pseudo-element while the link is hovered: the arrow takes a small step ahead. Titles that lead
- * somewhere are set in `color.text.link`, titles that are only read in `color.text.strong`.
+ * The handle: a round plate with an arrow after everything that opens a page (cards, rows, service
+ * titles), for its `::after`. A door shows by its handle that it opens and which way; so whatever
+ * has this one opens, and nothing else has it. `onwardShown` goes on the same pseudo-element while
+ * the link is hovered or pressed: the plate fills in and the arrow takes a small step ahead.
  */
 export const onward = css`
-  ${icon('arrowRight')}
-  width: 0.8em;
-  height: 0.8em;
-  color: ${color.text.link};
-  opacity: 0.7;
-  ${transition(['opacity', 'translate'], 'slow', 'out')}
+  content: '';
+  display: inline-block;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: ${radius.pill};
+  background: ${arrowImage(tokens.color.text.link)} 50% 50% / 1.15rem no-repeat ${color.action.selected};
+  ${transition(['background-color', 'background-position'], 'slow', 'out')}
 `;
 
 export const onwardShown = css`
-  opacity: 1;
-  translate: 0.25em 0;
+  background-color: ${color.action.primary};
+  background-image: ${arrowImage(tokens.color.action.onPrimary)};
+  background-position: calc(50% + 0.15rem) 50%;
 `;
 
 /** Truncates text to the given number of lines with an ellipsis. */

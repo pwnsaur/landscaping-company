@@ -11,6 +11,8 @@ export const iconPaths = {
   chevronLeft: 'M15 5l-7 7 7 7',
   chevronRight: 'M9 5l7 7-7 7',
   close: 'M6 6l12 12M18 6L6 18',
+  phone: 'M8.6 4H5.5A1.5 1.5 0 0 0 4 5.6C4.7 13.5 10.5 19.3 18.4 20a1.5 1.5 0 0 0 1.6-1.5v-3.1l-4-1.7-2 2.2c-2.6-1.2-4.7-3.3-5.9-5.9l2.2-2z',
+  mail: 'M5 6h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4.5 7l7.5 6 7.5-6',
   menu: 'M4 7h16M4 12h16M4 17h16',
 } as const;
 
