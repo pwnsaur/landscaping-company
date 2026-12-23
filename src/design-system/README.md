@@ -12,6 +12,18 @@ Live reference (dev only): **http://localhost:4000/design-system**
 
 Warm linen paper, deep pine greens, one clay accent used sparingly. Serif headlines (Source Serif 4) over a friendly sans (Nunito); both draw Latvian and Cyrillic properly, so every language looks the same. Photography carries the weight; text sits directly on the page with generous, fluid spacing. Boxes are reserved for interactive groups. Motion is slow and quiet: the day starts with a drawn morning meadow on the home page and every page ends at dusk, over the same meadow. The home page has the one big moment: an empty plot that turns into a plan and then a garden while you scroll. Every other page opens under a branch that shows the season outside (blossom, leaves, gold, snow on rowan berries), its title arriving word by word, and adds one idea of its own (a growing stem, a mosaic, a photo that opens, a tree in four seasons); nothing competes with it. Small answers to the visitor are part of it too: a leaf grows on a form line that is filled in well, a flower where the meadow is touched.
 
+## Alive, not animated
+
+The site should feel like a garden: a little alive everywhere, never a show. Lean into this whenever you build or change something, and hold it to these questions:
+
+1. **Would a garden do it?** Things grow, unfold, sway, settle, follow the light and the season. They don't bounce, flash, spin or slide in from the side.
+2. **Does it answer something?** The best ones respond: to a touch, a well-filled field, the time of year, the scroll. Movement for its own sake is decoration, and one ambient movement on screen is enough.
+3. **Is it quiet?** Small, slow (`motion.duration`, `easing.sway`), in the colours already on the page. If a hurried visitor could take it for dirt or a glitch, it is wrong.
+4. **Does it stay out of the way?** Nothing waits for it: content is readable and clickable from the first moment. It plays once, not on every visit to the same page, and not after Back.
+5. **Is it free?** Only `transform` and `opacity`, or a canvas through `useDrawing`; nothing at page start. With reduced motion the finished state is simply there.
+
+Examples to learn from: the branch (`landscape/Branch`), leaves on form lines, the stem between the services, planting in the meadow, the tree in four seasons.
+
 ## Principles
 
 1. **Say what a value is for.** Components use semantic roles (`color.text.muted`, `layout.section`), never palette values or raw numbers.

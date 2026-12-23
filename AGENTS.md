@@ -59,6 +59,10 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 | `src/components/SiteWarmup.tsx` | Fetches the other pages and their first photos once the browser is idle. |
 | `src/utils/` | Validation, reCAPTCHA loader, image warm-up, photos already seen (`shownPhotos.ts`), pages put back by the Back button (`pageReturn.ts`), hooks (`useDrawing` starts every canvas). |
 
+## The feel
+
+The site should feel **alive, like a garden**, and understated and elegant at the same time. The owner loves this and wants more of it, so look for a fitting touch in whatever you build: growing, unfolding, swaying, answering the visitor or the season. Never tacky, flashy or in the way. Check ideas against "Alive, not animated" in `src/design-system/README.md`; when in doubt, make it smaller or leave it out.
+
 ## Styling rules (enforced by ESLint)
 
 1. Import visual building blocks from `@/design-system` only.

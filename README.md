@@ -19,6 +19,12 @@ It is optimized for:
 - simple content updates via Contentful
 - predictable styling with shared UI primitives and theme tokens
 
+### The feel: alive, like a garden
+
+The site should feel a little alive, as if it were a garden itself. This is a conscious aim, as important as speed: plants grow in and sway, a branch over the page follows the real season, leaves appear where something goes well, a pressed photo grows into its page, and a flower comes up where the meadow is touched. Each new feature is a chance to add to it.
+
+It stays understated and elegant. Something belongs if it is what a garden would do, if it answers the visitor or the season, and if the page would still be calm with it. It never shouts, blocks, delays or repeats for attention, and it is left out for visitors who prefer reduced motion. The working rules are in `src/design-system/README.md` ("Alive, not animated").
+
 ## Stack
 
 - Next.js 16.5 (App Router, Turbopack)
