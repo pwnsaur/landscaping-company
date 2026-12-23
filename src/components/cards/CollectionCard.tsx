@@ -57,8 +57,6 @@ type CollectionCardProps = {
   size?: CardSize;
   meta: string;
   title: string;
-  /** Leave out for a quieter card: title first, `meta` small below it. */
-  excerpt?: string;
 };
 
 const warmCover = (src?: string) => {
@@ -67,7 +65,7 @@ const warmCover = (src?: string) => {
   }
 };
 
-/** Photo, title and a line about it; the whole card is one link. In a `Mosaic` the photo takes the shape of its place. */
+/** Photo, title and a small line below it; the whole card is one link. In a `Mosaic` the photo takes the shape of its place. */
 const CollectionCard = ({
   href,
   image,
@@ -78,7 +76,6 @@ const CollectionCard = ({
   size = 'md',
   meta,
   title,
-  excerpt,
 }: CollectionCardProps) => {
   const [isPressed, setIsPressed] = useState(false);
 
@@ -112,32 +109,18 @@ const CollectionCard = ({
         ) : (
           <MediaPlaceholder aria-hidden='true' />
         )}
-        {excerpt ? (
-          <Description>
-            <Text variant='eyebrow'>{meta}</Text>
-            <TitleRow>
-              <Title variant={size === 'xl' ? 'heading' : 'subheading'} as='h2' tone='link'>
+        <Description>
+          <TitleRow>
+            <Stack gap={1}>
+              <Title variant='subheading' as='h2' tone='link'>
                 <Label>{title}</Label>
               </Title>
-            </TitleRow>
-            <Excerpt variant='body' tone='muted'>
-              {excerpt}
-            </Excerpt>
-          </Description>
-        ) : (
-          <Description>
-            <TitleRow>
-              <Stack gap={1}>
-                <Title variant='subheading' as='h2' tone='link'>
-                  <Label>{title}</Label>
-                </Title>
-                <Text variant='small' tone='subtle'>
-                  {meta}
-                </Text>
-              </Stack>
-            </TitleRow>
-          </Description>
-        )}
+              <Text variant='small' tone='subtle'>
+                {meta}
+              </Text>
+            </Stack>
+          </TitleRow>
+        </Description>
       </StyledLink>
     </Card>
   );
@@ -230,12 +213,5 @@ const Label = styled.span`
     ${StyledLink}:hover & {
       ${drawnLineShown}
     }
-  `}
-`;
-
-/** Two lines keep a row of cards even; stacked on a phone there is room for all of it. */
-const Excerpt = styled(Text)`
-  ${media.up('md')`
-    ${lineClamp(2)}
   `}
 `;

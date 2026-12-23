@@ -33,9 +33,9 @@ export const IMAGE_PRESETS = {
     sizes: `${sharpPhone(48)}(max-width: 1024px) 48vw, (max-width: 1280px) 57vw, 43rem`,
     quality: 70,
   },
-  // The width of the page's content (panoramic card on the home page).
+  // The width of the page's content (first project on the home page). Phones crop it to a square.
   panorama: {
-    sizes: `${sharpPhone(96)}(max-width: 1280px) 96vw, 75rem`,
+    sizes: `${sharpPhone(140)}(max-width: 768px) 140vw, (max-width: 1280px) 96vw, 75rem`,
     quality: 75,
   },
   // Edge to edge: project covers, the About photo.
@@ -48,15 +48,9 @@ export const IMAGE_PRESETS = {
     sizes: `${sharpPhone(94)}(max-width: 1024px) 94vw, 60rem`,
     quality: 70,
   },
-  // Home page: portrait crop beside the services list. Landscape photos are cropped to it,
-  // so ask for about twice the width it is shown at.
-  serviceIndex: {
-    sizes: '(max-width: 1240px) 68vw, 51.75rem',
-    quality: 65,
-  },
-  // Small square beside a service in the home page's list on phones, cropped from a landscape photo.
-  thumbnail: {
-    sizes: '7.9rem',
+  // Home page: beside the path on phones, one of two columns on larger screens.
+  path: {
+    sizes: `${sharpPhone(68)}(max-width: 1024px) 68vw, 33.75rem`,
     quality: 65,
   },
   // Photo viewer: the whole screen. Thumbnails warm it on hover/press, so it opens sharp.

@@ -330,6 +330,9 @@ export const tokens = {
       heart: palette.meadow.ochre,
       poppy: palette.meadow.terracotta,
       lupin: palette.meadow.lupin,
+      /** Stepping stones on the light page. */
+      stone: palette.sand[300],
+      stoneShade: palette.sand[400],
       duskSky: palette.meadow.duskSky,
       duskSun: palette.meadow.duskSun,
       duskHillFar: palette.meadow.duskHillFar,

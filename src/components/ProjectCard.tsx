@@ -15,8 +15,6 @@ type ProjectCardProps = {
   /** The card stands on the page that lists all projects (see `CollectionCard`). */
   isListing?: boolean;
   size?: CardSize;
-  /** Show the project's summary. Without it the photo and title speak (project mosaics). */
-  withExcerpt?: boolean;
 };
 
 const ProjectCard = ({
@@ -25,12 +23,11 @@ const ProjectCard = ({
   eager = false,
   isListing = false,
   size,
-  withExcerpt = false,
 }: ProjectCardProps) => {
   const t = useTranslations('projects');
   const tCategory = useTranslations('categories');
   const locale = useLocale();
-  const { coverImage, slug, title, excerpt, date, category } = project.fields;
+  const { coverImage, slug, title, date, category } = project.fields;
   const coverImageData = getAssetImageData(coverImage);
   const meta = [
     category ? localizeCategory(tCategory, category) : t('cardMeta'),
@@ -50,7 +47,6 @@ const ProjectCard = ({
       size={size}
       meta={meta}
       title={title}
-      excerpt={withExcerpt ? excerpt : undefined}
     />
   );
 };
