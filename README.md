@@ -1,7 +1,7 @@
 # brasika site
 
 Living technical documentation for the Brasika web app.  
-Last updated: 2026-12-23
+Last updated: 2026-12-24
 
 ## How it works
 
@@ -46,6 +46,7 @@ It stays understated and elegant. Something belongs if it is what a garden would
 - `npm run dev` - local dev server on port `4000`; shows the folder it was started in
 - `npm run latest` - http://localhost:4040 always shows the latest work: of all the project's folders (git worktrees, one per Claude thread) the one with the newest edit or commit. Uses that folder's dev server or starts one, and looks again on every page load. `npm run latest -- --install` starts it at every login on a Mac, `-- --uninstall` takes that back (`scripts/latest.mjs`)
 - `npm run build` - production build
+- `npm run latest:prod` - the same folder as a production build on http://localhost:4001, for how it really feels. Takes the place of the build that was there; later edits need another run
 - `npm run start` - build + start production server on port `4001`
 - `npm run warm` - asks the live site for every photo in every size, so none has to be made while a visitor waits. Run it after a deploy that adds photos or changes their sizes, from the country the visitors are in (`-- http://localhost:4001` for a local build)
 - `npm run analyze` - interactive bundle analyzer (Turbopack)
@@ -369,7 +370,9 @@ Required for on-demand ISR:
 
 ## Deployment notes
 
-- Vercel auto-deploys from the `dev` branch.
+- `master` is production: Vercel deploys it to the live site. `dev` goes into `master` only when the owner says so.
+- `dev` is staging: Vercel builds it as a preview. Work branches start from `dev` and merge into `dev`.
+- `claude/**` branches (one per Claude thread) don't deploy at all (`vercel.json`): the free plan allows 100 deployments a day. Look at them on http://localhost:4040 instead. A branch made before `vercel.json` needs `dev` merged into it first. The Ignored Build Step is no substitute: builds it cancels still count.
 - A build fails when Contentful is unreachable or its keys are missing, so the previous deployment stays live. The GitHub check doesn't build, so it needs no keys.
 - `next.config.mjs` sends security headers with every response (no MIME sniffing, no framing by other sites, short referrer, no camera/microphone/location).
 - For production quality, keep Contentful credentials valid in deployment env so pages render full content at build/ISR time.
@@ -416,6 +419,7 @@ Required for on-demand ISR:
 - Navigation: clicking the current page's nav item, logo or footer link scrolls back to the top, and so does a floating button that comes when the visitor turns back or reaches the end of the page. On phones and tablets a swipe right brings the menu in and a swipe left closes it.
 - Content features: project categories with a shareable filter (a swipeable row on phones), project facts (category, date, services), client quotes (on their project's page), every project leads on to the next, service pages show their projects and lead on to the other services and to all of them, contact details from Contentful.
 - Content: 15 realistic placeholder projects across Latvia, 5 services in process order, 4 client quotes and placeholder contact details, all tagged `placeholder` in Contentful. Photos were replaced on 23 December 2026: every project now shows one believable garden that matches its text, in one calm northern look.
+- Working on the site (24 December 2026): `master` is the live site, `dev` is staging, thread branches don't deploy. Unmerged work is looked at on the Mac: `localhost:4040` while it is being made, `npm run latest:prod` for a production build on `localhost:4001`.
 - Monitoring: Vercel Analytics + Speed Insights wired in (need enabling in the dashboard); GitHub Actions check on push.
 - Brand: leaf wordmark logo (leaf leaning left), matching favicon and Apple touch icon (also used as the logo in structured data).
 - Not indexed by search engines until the real domain is added in Vercel (see SEO).
