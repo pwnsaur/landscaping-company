@@ -1,17 +1,17 @@
 import styled from 'styled-components';
 
-import { color, space, Text, TextLink } from '@/design-system';
+import { space, Text, TextLink } from '@/design-system';
 
 type AlsoLinksProps = {
   label: string;
   links: { id: string; label: string; href: string }[];
 };
 
-/** Related pages in one quiet line: a few words and the links after them. */
+/** Related pages: a small label with the links under it, one per line, as on the services page. */
 const AlsoLinks = ({ label, links }: AlsoLinksProps) =>
   links.length > 0 && (
-    <Line as='nav' aria-label={label}>
-      <Text as='span' tone='muted'>
+    <Nav aria-label={label}>
+      <Text variant='eyebrow' tone='subtle'>
         {label}
       </Text>
       {links.map(({ id, label: name, href }) => (
@@ -19,15 +19,13 @@ const AlsoLinks = ({ label, links }: AlsoLinksProps) =>
           {name}
         </TextLink>
       ))}
-    </Line>
+    </Nav>
   );
 
 export default AlsoLinks;
 
-const Line = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: ${space[3]} ${space[6]};
-  color: ${color.text.muted};
+const Nav = styled.nav`
+  display: grid;
+  justify-items: start;
+  gap: ${space[2]};
 `;

@@ -153,6 +153,8 @@ So nobody tries them again. All of them were clear, and all of them broke the fe
 - a round window around the tree on the About page: a circle cut out of the page stops the flow. The tree was right, its frame wasn't. Now land and light fade into the page
 - snow falling over the green meadow at the end of the page: two seasons at once
 - a passing day on the projects page so faint that the owner looked for it and missed it. Quiet is not invisible: a visitor should feel it without being told
+- a button to the top of the page that stayed on the screen and covered what was being read: also somebody walking behind you. It comes when a visitor turns back
+- a dark section that ended in a hard wave: an edge where the garden has none
 - blurred leaf shadows over the page: taken for dirt on the screen
 
 ## Where it comes from
