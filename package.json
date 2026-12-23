@@ -12,6 +12,7 @@
     "dev": "next dev -p 4000",
     "build": "next build",
     "start": "next build && next start -p 4001",
+    "latest": "node scripts/latest.mjs",
     "lint": "eslint .",
     "analyze": "next experimental-analyze",
     "icons": "node scripts/generate-icons.mjs",

@@ -23,7 +23,8 @@ Marketing site for a Latvian landscaping company. Next.js 16 App Router, React 1
 ## Commands
 
 ```bash
-npm run dev        # dev server, http://localhost:4000
+npm run dev        # dev server, http://localhost:4000 (taken by another folder? npx next dev -p 4002)
+npm run latest     # http://localhost:4040, passes on to the folder edited last; the owner looks at work here
 npm run check      # tsc + eslint + jest — run before every commit
 npm run start      # production build + server, http://localhost:4001
 npx jest -u        # update snapshots after intended visual changes
