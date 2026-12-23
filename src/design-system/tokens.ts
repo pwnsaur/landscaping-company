@@ -68,6 +68,10 @@ export const palette = {
     duskHillFar: '#cfc8bb',
     duskHillMid: '#a3ae9c',
     duskHillNear: '#64846b',
+    lateSky: '#e9c3aa',
+    lateHillFar: '#a3a198',
+    lateHillMid: '#6c8170',
+    lateHillNear: '#365641',
     lawn: '#456f4d',
     lawnLight: '#50805a',
     leafDeep: '#2f5a3b',
@@ -337,6 +341,12 @@ export const tokens = {
       duskHillFar: palette.meadow.duskHillFar,
       duskHillMid: palette.meadow.duskHillMid,
       duskHillNear: palette.meadow.duskHillNear,
+      /** The same evening when the sun has set (`utils/evening`), and the light in the windows. */
+      lateSky: palette.meadow.lateSky,
+      lateHillFar: palette.meadow.lateHillFar,
+      lateHillMid: palette.meadow.lateHillMid,
+      lateHillNear: palette.meadow.lateHillNear,
+      window: palette.meadow.lamp,
     },
     /** The day that passes behind the walk on the projects page. It ends in `scene.dawn`, the sky of `Horizon`. */
     day: {

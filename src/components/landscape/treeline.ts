@@ -15,15 +15,19 @@ export type Treeline = {
   clearings: number;
 };
 
+/** Height of the bare land at `x`, without the trees. */
+export const landAt = ({ seed, land, roll }: Treeline, x: number) =>
+  land - roll * (0.6 * Math.sin(x * 0.0041 + seed) + 0.4 * Math.sin(x * 0.0097 + seed * 2.3));
+
 /**
  * Outline of a low hill with a forest edge, as an SVG path: spruces, a few rounder
  * broadleaf trees, and clearings between them. Whole numbers keep the page small.
  */
-export const treelinePath = ({ seed, land, roll, trees, clearings }: Treeline) => {
+export const treelinePath = (line: Treeline) => {
+  const { seed, trees, clearings } = line;
   const random = createRandom(seed);
   const [shortest, tallest] = trees;
-  const groundAt = (x: number) =>
-    land - roll * (0.6 * Math.sin(x * 0.0041 + seed) + 0.4 * Math.sin(x * 0.0097 + seed * 2.3));
+  const groundAt = (x: number) => landAt(line, x);
   /** Above 0 the forest stands, below it is a field. */
   const forestAt = (x: number) =>
     0.5 + 0.5 * Math.sin(x * 0.0072 + seed * 1.7) + 0.3 * Math.sin(x * 0.019 + seed) - clearings;
