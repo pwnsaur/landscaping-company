@@ -10,6 +10,7 @@ import {
   ButtonLink,
   color,
   Container,
+  distance,
   Inline,
   layout,
   media,
@@ -39,7 +40,7 @@ const Hero = () => {
         <Lead variant='lead' tone='primary'>
           {t('heroLead')}
         </Lead>
-        <Actions gap={7}>
+        <Actions gap='next'>
           <ButtonLink href='/projects'>{common('viewProjects')}</ButtonLink>
           <TextLink href='/services'>{nav('services')}</TextLink>
         </Actions>
@@ -88,14 +89,14 @@ const Content = styled(Container)<{ $isSettled: boolean }>`
 `;
 
 const Title = styled(Text)`
-  margin-top: ${space[5]};
+  margin-top: ${distance.close};
 `;
 
 const Lead = styled(Text)`
   max-width: 34rem;
-  margin-top: ${space[6]};
+  margin-top: ${distance.next};
 `;
 
 const Actions = styled(Inline)`
-  margin-top: ${space[8]};
+  margin-top: ${distance.next};
 `;

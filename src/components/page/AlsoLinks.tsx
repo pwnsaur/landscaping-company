@@ -1,6 +1,6 @@
 import styled from 'styled-components';
 
-import { space, Text, TextLink } from '@/design-system';
+import { distance, Text, TextLink } from '@/design-system';
 
 type AlsoLinksProps = {
   label: string;
@@ -27,5 +27,5 @@ export default AlsoLinks;
 const Nav = styled.nav`
   display: grid;
   justify-items: start;
-  gap: ${space[2]};
+  gap: ${distance.same};
 `;

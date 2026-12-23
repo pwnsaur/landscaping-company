@@ -16,10 +16,10 @@ import JsonLd from '@/components/seo/JsonLd';
 import TestimonialQuote from '@/components/testimonials/TestimonialQuote';
 import {
   Container,
+  distance,
   media,
   Page,
   Reveal,
-  space,
   Split,
   Stack,
   Text,
@@ -143,7 +143,7 @@ const ProjectPage = async ({ params }: Props) => {
         <Page>
           <Opening>
             <Container>
-              <Stack gap={8}>
+              <Stack gap='next'>
                 <div>
                   <TextLink href='/projects' arrow='back'>
                     {common('allProjects')}
@@ -161,7 +161,7 @@ const ProjectPage = async ({ params }: Props) => {
             <Story ratio={[0.8, 2.2]}>
               {facts && <Text tone='muted'>{facts}</Text>}
               <Reveal>
-                <Stack gap={10}>
+                <Stack gap='apart'>
                   <Prose document={content as Document} />
                   <AlsoLinks label={t('servicesHere')} links={services} />
                 </Stack>
@@ -193,12 +193,14 @@ const ProjectPage = async ({ params }: Props) => {
 
           {next && (
             <Container as='section'>
-              <Stack gap={8}>
+              <Stack gap='apart'>
                 <Text variant='title'>{t('next')}</Text>
-                <ProjectCard project={next} size='xl' />
-                <div>
-                  <TextLink href='/projects'>{common('allProjects')}</TextLink>
-                </div>
+                <Stack gap='next'>
+                  <ProjectCard project={next} size='xl' />
+                  <div>
+                    <TextLink href='/projects'>{common('allProjects')}</TextLink>
+                  </div>
+                </Stack>
               </Stack>
             </Container>
           )}
@@ -220,17 +222,13 @@ export default ProjectPage;
 const Opening = styled.div`
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: ${space[12]};
-
-  ${media.down('md')`
-    gap: ${space[8]};
-  `}
+  gap: ${distance.apart};
 `;
 
 /** What and when, in the margin of the text; above it on small screens. */
 const Story = styled(Split)`
   ${media.down('lg')`
-    gap: ${space[8]};
+    gap: ${distance.next};
   `}
 `;
 

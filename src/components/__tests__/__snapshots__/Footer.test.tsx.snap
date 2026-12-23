@@ -31,7 +31,7 @@ exports[`Footer Component matches the snapshot 1`] = `
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: var(--space-5);
+  gap: var(--distance-close);
 }
 
 .c6 {
@@ -107,18 +107,18 @@ exports[`Footer Component matches the snapshot 1`] = `
 
 .c4 {
   display: grid;
-  gap: var(--space-10) var(--space-12);
+  gap: var(--distance-apart);
 }
 
 .c10 {
   display: grid;
   justify-items: start;
-  gap: var(--space-4);
+  gap: var(--distance-close);
 }
 
 .c11 {
   display: flex;
-  gap: var(--space-8);
+  gap: var(--distance-next);
 }
 
 .c12 {
@@ -143,7 +143,6 @@ exports[`Footer Component matches the snapshot 1`] = `
 @media (width >= 768px) {
   .c4 {
     grid-template-columns: minmax(0, 1fr) auto;
-    row-gap: var(--space-16);
     align-items: start;
   }
 }
@@ -152,7 +151,7 @@ exports[`Footer Component matches the snapshot 1`] = `
   .c11 {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-5) var(--space-4);
+    gap: var(--distance-close);
   }
 }
 

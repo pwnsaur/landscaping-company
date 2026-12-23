@@ -1,7 +1,7 @@
 import type { Document } from '@contentful/rich-text-types';
 import styled from 'styled-components';
 
-import { color, leaf, media, space, Text, text, unfoldInView } from '@/design-system';
+import { color, distance, leaf, media, space, Text, text, unfoldInView, vars } from '@/design-system';
 
 import RichText from './RichText';
 
@@ -13,7 +13,7 @@ type ProseProps = {
 
 /** Long text from Contentful: the first paragraph opens in the serif, every point in a list has a leaf. */
 const Prose = ({ document, isSplit = false }: ProseProps) => (
-  <Article as='article' variant='prose' $isSplit={isSplit}>
+  <Article as='article' variant='body' $isSplit={isSplit}>
     <RichText document={document} />
   </Article>
 );
@@ -22,27 +22,33 @@ export default Prose;
 
 const Article = styled(Text)<{ $isSplit: boolean }>`
   > * + * {
-    margin-top: ${space[5]};
+    margin-top: ${distance.close};
   }
 
   > p {
-    max-width: 62ch;
+    max-width: ${vars.text.body.measure};
   }
 
   > p:first-child {
-    ${text.heading}
-    max-width: 38ch;
+    ${text.voice}
+    max-width: ${vars.text.voice.measure};
     color: ${color.text.strong};
   }
 
-  h2,
-  h3 {
-    ${text.subheading}
-    margin-top: ${space[12]};
+  > p:first-child + *,
+  > ul + p,
+  > ol + p {
+    margin-top: ${distance.next};
   }
 
-  li {
-    padding: ${space[2]} 0;
+  && > h2,
+  && > h3 {
+    ${text.subheading}
+    margin-top: ${distance.apart};
+  }
+
+  li + li {
+    margin-top: ${distance.close};
   }
 
   ul > li {
@@ -53,7 +59,7 @@ const Article = styled(Text)<{ $isSplit: boolean }>`
       ${leaf}
       ${unfoldInView}
       position: absolute;
-      top: calc(${space[2]} + 0.4em);
+      top: 0.4em;
       left: 0;
     }
   }
@@ -61,11 +67,6 @@ const Article = styled(Text)<{ $isSplit: boolean }>`
   ol {
     padding-left: ${space[5]};
     list-style: decimal;
-  }
-
-  ul + p,
-  ol + p {
-    margin-top: ${space[8]};
   }
 
   b,
@@ -84,7 +85,7 @@ const Article = styled(Text)<{ $isSplit: boolean }>`
     media.up('lg')`
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      column-gap: ${space[16]};
+      column-gap: ${distance.apart};
       align-items: start;
 
       > * {
@@ -96,7 +97,7 @@ const Article = styled(Text)<{ $isSplit: boolean }>`
         grid-row: 1 / span 12;
       }
 
-      > p:first-child + * {
+      && > p:first-child + * {
         margin-top: 0;
       }
     `}

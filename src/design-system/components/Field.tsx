@@ -18,7 +18,7 @@ export const FieldLabel = styled.label`
 
 /** A soft cream patch with a line to write on. The line thickens and turns green in focus, clay when something is missing. */
 const controlStyles = css`
-  ${text.prose}
+  ${text.body}
   width: 100%;
   padding: ${space[3]} ${space[10]} ${space[3]} ${space[4]};
   border: none;
@@ -100,12 +100,12 @@ export const FieldMeta = styled.div`
 `;
 
 export const FieldError = styled.p`
-  ${text.caption}
+  ${text.small}
   color: ${color.feedback.errorText};
 `;
 
 export const FieldHint = styled.span`
-  ${text.caption}
+  ${text.small}
   margin-left: auto;
   color: ${color.text.subtle};
   font-variant-numeric: tabular-nums;

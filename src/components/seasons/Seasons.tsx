@@ -1,7 +1,20 @@
 import { useTranslations } from 'next-intl';
 import styled from 'styled-components';
 
-import { color, HELD_OVERHANG, heldWidth, layout, leaf, media, space, Stack, Text, unfoldInView, z } from '@/design-system';
+import {
+  color,
+  distance,
+  HELD_OVERHANG,
+  heldWidth,
+  layout,
+  leaf,
+  media,
+  space,
+  Stack,
+  Text,
+  unfoldInView,
+  z,
+} from '@/design-system';
 
 import SeasonTree from './SeasonTree';
 
@@ -25,13 +38,13 @@ const Seasons = () => {
         <Passages>
           {SEASONS.map((season) => (
             <Passage key={season} data-season>
-              <Stack gap={6}>
-                <Text variant='title' as='h3'>
+              <Stack gap='close'>
+                <Text variant='heading' as='h3'>
                   {t(`${season}.name`)}
                 </Text>
                 <Jobs>
                   {JOBS.map((job) => (
-                    <Text key={job} as='li' variant='lead'>
+                    <Text key={job} as='li' tone='muted'>
                       {t(`${season}.${job}`)}
                     </Text>
                   ))}
@@ -51,11 +64,11 @@ const Year = styled.div`
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   column-gap: ${layout.section};
-  margin-top: ${space[12]};
+  margin-top: ${distance.apart};
 
   ${media.down('lg')`
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: ${space[8]};
+    column-gap: ${distance.next};
   `}
 
   ${media.down('md')`
@@ -109,7 +122,7 @@ const Passages = styled.ol`
 
 const Jobs = styled.ul`
   display: grid;
-  gap: ${space[3]};
+  gap: ${distance.close};
 
   li {
     position: relative;

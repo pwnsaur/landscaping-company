@@ -9,6 +9,7 @@ import Words from '@/components/page/Words';
 import {
   color,
   Container,
+  distance,
   leaf,
   media,
   Page,
@@ -49,14 +50,16 @@ const ContactsContent = ({ recaptchaKey, phone, email, hours, address, topics }:
     <Page>
       <Container>
         <Split ratio={[0.9, 1.1]}>
-          <Stack gap={10}>
-            <Stack gap={5}>
-              <Arrival>
-                <Text variant='eyebrow'>{t('eyebrow')}</Text>
-              </Arrival>
-              <Text variant='headline' measure>
-                <Words effect='arrive'>{t('title')}</Words>
-              </Text>
+          <Stack gap='apart'>
+            <Stack gap='next'>
+              <Stack>
+                <Arrival>
+                  <Text variant='eyebrow'>{t('eyebrow')}</Text>
+                </Arrival>
+                <Text variant='headline' measure>
+                  <Words effect='arrive'>{t('title')}</Words>
+                </Text>
+              </Stack>
               <Arrival turn={3}>
                 <Lead variant='lead' measure>
                   {t('lead')}
@@ -66,7 +69,7 @@ const ContactsContent = ({ recaptchaKey, phone, email, hours, address, topics }:
 
             {(phone || email || address) && (
               <Arrival turn={4}>
-                <Stack as='dl' gap={5}>
+                <Stack as='dl' gap='close'>
                   {phone && (
                     <Way>
                       <Hidden>{label('phone')}</Hidden>
@@ -112,7 +115,7 @@ const ContactsContent = ({ recaptchaKey, phone, email, hours, address, topics }:
                 <MissingKey>{t('formUnavailable')}</MissingKey>
               </>
             )}
-            <Notice variant='caption' as='p'>
+            <Notice variant='small' as='p'>
               {form('consent')}{' '}
               {t.rich('notice', {
                 privacy: (chunks) => (
@@ -133,13 +136,13 @@ const ContactsContent = ({ recaptchaKey, phone, email, hours, address, topics }:
 
       <Horizon>
         <Container>
-          <Next gap={10}>
+          <Next gap='apart'>
             <Text variant='title'>{t('stepsTitle')}</Text>
             <Steps>
               {STEPS.map((step, index) => (
                 <Step key={step}>
                   <StepNumber aria-hidden='true'>{index + 1}</StepNumber>
-                  <Text variant='prose'>{t(step)}</Text>
+                  <Text variant='body'>{t(step)}</Text>
                 </Step>
               ))}
             </Steps>
@@ -158,7 +161,7 @@ const Lead = styled(Text)`
 
 const Way = styled.div`
   display: grid;
-  gap: ${space[1]};
+  gap: ${distance.same};
   justify-items: start;
 `;
 
@@ -179,7 +182,7 @@ const Letter = styled.section`
 `;
 
 const Heading = styled(Text)`
-  margin-bottom: ${space[8]};
+  margin-bottom: ${distance.next};
 `;
 
 /** Its line is the ground the plant stands on. */
@@ -217,11 +220,11 @@ const Next = styled(Stack)`
 const Steps = styled.ol`
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: ${space[12]};
+  gap: ${distance.apart};
 
   ${media.down('md')`
     grid-template-columns: minmax(0, 1fr);
-    gap: ${space[6]};
+    gap: ${distance.next};
   `}
 `;
 
@@ -234,7 +237,7 @@ const Step = styled.li`
   position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: ${space[5]};
+  gap: ${distance.close};
   align-items: baseline;
 
   ${media.up('md')`
@@ -245,7 +248,7 @@ const Step = styled.li`
       position: absolute;
       top: 0;
       left: 0;
-      width: calc(100% + ${space[12]});
+      width: calc(100% + ${distance.apart});
       height: 1px;
       background: ${color.border.strong};
       transform-origin: left;

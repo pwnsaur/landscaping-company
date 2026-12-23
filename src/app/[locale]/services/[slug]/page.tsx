@@ -15,6 +15,7 @@ import JsonLd from '@/components/seo/JsonLd';
 import OtherServices from '@/components/services/OtherServices';
 import {
   Container,
+  distance,
   Inline,
   media,
   Page,
@@ -130,12 +131,12 @@ const ServicePage = async ({ params }: Props) => {
       />
       <Page>
         <Container>
-          <Opening as='header' align='center' gap={12}>
+          <Opening as='header' align='center' gap='apart'>
             <Intro>
               <TextLink href='/services' arrow='back'>
                 {common('allServices')}
               </TextLink>
-              <Stack gap={6} align='start'>
+              <Stack gap='next' align='start'>
                 <Text variant='headline'>
                   <Words effect='arrive'>{title}</Words>
                 </Text>
@@ -162,8 +163,8 @@ const ServicePage = async ({ params }: Props) => {
 
         {serviceProjects.length > 0 && (
           <Container as='section'>
-            <Stack gap={10}>
-              <Inline justify='between' align='baseline' gap={6}>
+            <Stack gap='apart'>
+              <Inline justify='between' align='baseline' gap='close'>
                 <Text variant='title'>{t('completedWork')}</Text>
                 <TextLink href='/projects'>{common('allProjects')}</TextLink>
               </Inline>
@@ -174,12 +175,14 @@ const ServicePage = async ({ params }: Props) => {
 
         {otherServices.length > 0 && (
           <Container as='section'>
-            <Stack gap={8}>
+            <Stack gap='apart'>
               <Text variant='title'>{t('other')}</Text>
-              <OtherServices services={otherServices} />
-              <div>
-                <TextLink href='/services'>{common('allServices')}</TextLink>
-              </div>
+              <Stack gap='next'>
+                <OtherServices services={otherServices} />
+                <div>
+                  <TextLink href='/services'>{common('allServices')}</TextLink>
+                </div>
+              </Stack>
             </Stack>
           </Container>
         )}
@@ -202,16 +205,16 @@ const Intro = styled.div`
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: ${space[8]};
+  gap: ${distance.next};
 
   ${media.up('lg')`
-    gap: ${space[16]};
+    gap: ${distance.apart};
   `}
 `;
 
 const Opening = styled(Split)`
   ${media.down('lg')`
-    gap: ${space[4]};
+    gap: ${distance.next};
   `}
 `;
 

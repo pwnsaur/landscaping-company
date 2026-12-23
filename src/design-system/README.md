@@ -50,7 +50,7 @@ Examples to learn from: the branch (`landscape/Branch`) that lets go of a little
 1. **Say what a value is for.** Components use semantic roles (`color.text.muted`, `layout.section`), never palette values or raw numbers.
 2. **Context, not variants.** Dark sections apply `theme.inverse`, and everything inside adapts. No component has an "on dark" prop.
 3. **Fluid first.** Type and page rhythm scale smoothly between 360px and 1280px (`fluid(min, max)`), so breakpoints are only for real layout changes.
-4. **One way to do each thing.** Primitives take plain props (`gap={4}`, `variant='secondary'`). Hover lives in `hover`. Focus is global. Icons come from one set.
+4. **One way to do each thing.** Primitives take plain props (`gap='close'`, `variant='secondary'`). Hover lives in `hover`. Focus is global. Icons come from one set.
 
 ## Files
 
@@ -72,7 +72,7 @@ Tokens are CSS variables, so there is no ThemeProvider: they work in server and 
 | Group | Use for | Examples |
 |---|---|---|
 | `color.bg` | Backgrounds | `canvas` (page), `field` (where the visitor writes), `surface` (panels), `sunken` (media placeholder), `glass` (sticky bar) |
-| `color.text` | Text | `primary`, `strong` (headings), `muted` (leads), `subtle` (captions), `accent` (eyebrows), `link` |
+| `color.text` | Text | `primary`, `strong` (headings), `muted` (leads), `subtle` (small print), `accent` (eyebrows), `link` |
 | `color.border` | Lines | `subtle` (hairlines), `default` (controls), `strong` (hover, underlines), `control` (the line under a form field, 3:1 contrast) |
 | `color.action` | Interactive fills | `primary`, `primaryHover`, `onPrimary`, `handle`, `handleHover` (the plate under an arrow, the chosen filter), `ghostHover`, `selected` |
 | `color.accent` | Clay highlights | `default`, `soft` |
@@ -82,7 +82,8 @@ Tokens are CSS variables, so there is no ThemeProvider: they work in server and 
 | `color.branch` | The branch over the top of inner pages, one set per season | |
 | `color.seasons` | The tree in four seasons on the About page | Plain hex values, like `scene` |
 | `color.scene` | The drawn landscapes only (sky, hills, grass, flowers; `dusk*` for the evening) | Plain hex values: the canvas reads them from `tokens`, not from CSS variables |
-| `space[n]` | Gaps and padding | 4px steps: `space[4]` = 1rem, `space[8]` = 2rem, up to `space[32]` |
+| `distance` | The room between things (see below) | `same`, `close`, `next`, `apart`, and `layout.section` as the last step |
+| `space[n]` | The inside of one element: padding, insets | 4px steps: `space[4]` = 1rem, `space[8]` = 2rem, up to `space[32]` |
 | `layout` | Page rhythm (fluid) | `gutter`, `pageTop`, `pageBottom`, `section`, `navHeight`, container widths, `cardMin`, `heroMeadow` and `horizon` (height of the drawn scenes) |
 | `radius` | Corners | `sm`, `md` (gallery), `lg` (media, panels), `pill` (buttons) |
 | `shadow` | Elevation (layered, one light source) | `sm`, `md`, `lg`, `lift` (primary hover), `drawer` |
@@ -103,6 +104,20 @@ const Footer = styled.footer`
 
 `theme.inverse` re-declares the colour variables for the element, so text, links, buttons, dividers and the focus ring inside render for a dark surface. Used by `Band` (home, About) and the footer. Inside it `color.bg.canvas` is dark; for the light page colour use `tokens.color.bg.canvas`. To adjust the dark look, edit `themes.inverse` in `tokens.ts`.
 
+## Distances
+
+How far things stand from each other tells the visitor how much they have to do with each other, before a word is read. There are five answers, each about twice the one before. Don't ask "how many pixels look good here" but "what are these two to each other".
+
+| Distance | The two are | For example |
+|---|---|---|
+| `same` 8px | parts of one thing | a project and its date, a step and its sentence, the links of one list |
+| `close` 16px | together | the small line over a title, a photo and its name, paragraphs, points of a list |
+| `next` 28–32px | one leading to the other | a title and what it says, the words and their button, a list and the way to more |
+| `apart` 44–64px | side by side | a section's title and what it shows, neighbours in a row, two thoughts |
+| `section` 76–128px | different subjects | the sections of a page, one project after another on the walk |
+
+The room above something is never smaller than the room between it and its own content.
+
 ## Typography roles
 
 Use `<Text variant>` (or `${text.role}` inside a styled component). Sizes are fluid; no breakpoints needed. `measure` limits the line length to what suits the role.
@@ -111,25 +126,28 @@ Use `<Text variant>` (or `${text.role}` inside a styled component). Sizes are fl
 |---|---|---|---|
 | `display` | h1 | 17ch | Home hero only; also scales with the screen height |
 | `headline` | h1 | 18ch | Page titles, closing calls to action |
-| `title` | h2 | 22ch | Section titles, large quotes |
-| `heading` | h2 | 26ch | Smaller headings, opening paragraph of long text |
+| `title` | h2 | 22ch | Section titles |
+| `heading` | h2 | 26ch | A part of a section: a season, a step |
 | `subheading` | h3 | 34ch | Card titles, value names |
-| `lead` | p | 58ch | Intro paragraph under a title (muted) |
-| `prose` | p | 66ch | Long-form reading text |
-| `body` | p | 64ch | Default copy |
-| `small` | p | 64ch | Notes, footer meta |
-| `label` | span | — | Buttons, form labels, nav |
+| `voice` | p | 38ch | What we say in our own voice: the sentence a story opens with, a client's words. Serif with air between the lines, never a heading |
+| `lead` | p | 48ch | The first words after a page's title, in lines of even length (muted) |
+| `body` | p | 62ch | Everything else that is read |
+| `small` | p | 64ch | On the side: dates, hours, hints, errors under a field |
+| `label` | span | — | What can be pressed or filled in |
 | `eyebrow` | p | — | Small uppercase kicker above a heading (clay) |
-| `caption` | span | 64ch | Errors, counters, image credits |
+
+Two weights: `regular` for what is read, `semibold` for what can be pressed and for the small lines over titles. Headings speak through size and room, never through weight. No two sizes are so alike that the difference looks like a mistake; before adding one, find out which of these it is.
 
 **Green leads somewhere, dark is for reading.** A title that is a link (or stands in a linked card) gets `tone='link'` and has the `onward` handle (mixins). Every other title keeps its default colour. Small labels over a list are `eyebrow` with `tone='subtle'`.
 
 `tone` sets colour (`primary`, `strong`, `muted`, `subtle`, `accent`, `link`, `inherit`); each variant has a sensible default, and themes re-point them. `as` overrides the element; `align` and `measure` are optional.
 
 ```tsx
-<Stack gap={4}>
-  <Text variant='eyebrow'>Projekti</Text>
-  <Text variant='headline' measure>Dārzi, kas jau aug</Text>
+<Stack gap='next'>
+  <Stack>
+    <Text variant='eyebrow'>Projekti</Text>
+    <Text variant='headline' measure>Dārzi, kas jau aug</Text>
+  </Stack>
   <Text variant='lead' measure>…</Text>
 </Stack>
 ```
@@ -151,7 +169,7 @@ All primitives take plain props (no `$` prefix); they never reach the DOM. Your 
 | `Stack` | `gap`, `align` | Vertical flow. Default building block. |
 | `Inline` | `gap`, `align`, `justify`, `wrap` | Horizontal, wrapping rows. |
 | `Grid` | `min`, `gap`, `rowGap` | Auto-fill grid; no breakpoints needed. |
-| `Split` | `ratio`, `gap`, `align`, `stackBelow` | Two columns that stack on smaller screens. |
+| `Split` | `ratio`, `gap`, `stackedGap`, `align`, `stackBelow` | Two columns that stack on smaller screens. |
 | `Surface` | `padding` | Raised panel — only for interactive groups. |
 | `MediaFrame` | `ratio`, `radius` | Rounded image frame with loading tone; put `next/image fill` inside. |
 | `Rule` / `Divider` | — | Short accent line / full hairline. |
@@ -160,7 +178,7 @@ All primitives take plain props (no `$` prefix); they never reach the DOM. Your 
 | `Reveal` | — | Fade-up on scroll (CSS scroll-driven, no JS, respects reduced motion). |
 | `Portal` | — | Renders children at the end of `<body>`. **Every `position: fixed` overlay (dialog, drawer, floating button) must use it**: an ancestor with `transform`/animation (e.g. `Reveal`) would otherwise pin the overlay to that section instead of the screen. |
 
-`gap` accepts a spacing step (`4`, `8`, …) or `'section'`.
+`gap` accepts a distance: `same`, `close`, `next`, `apart` or `section`. TypeScript refuses anything else.
 
 ## Mixins
 

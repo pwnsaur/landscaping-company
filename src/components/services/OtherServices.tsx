@@ -3,13 +3,13 @@ import styled from 'styled-components';
 import Photo from '@/components/page/Photo';
 import {
   color,
+  distance,
   drawnLine,
   drawnLineShown,
   media,
   MediaFrame,
   onward,
   onwardShown,
-  space,
   Text,
   throughWindow,
 } from '@/design-system';
@@ -40,11 +40,11 @@ export default OtherServices;
 
 const List = styled.ul`
   display: grid;
-  gap: ${space[6]};
+  gap: ${distance.next};
 
   ${media.up('sm')`
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: ${space[10]} ${space[6]};
+    gap: ${distance.apart} ${distance.next};
   `}
 
   ${media.up('lg')`
@@ -73,7 +73,6 @@ const Name = styled(Text)`
   overflow-wrap: anywhere;
 
   ${media.up('sm')`
-    padding-top: ${space[1]};
     hyphens: manual;
   `}
 
@@ -94,10 +93,9 @@ const Way = styled(Link)`
   display: grid;
   grid-template-columns: min(26vw, 7rem) minmax(0, 1fr) auto;
   align-items: center;
-  gap: ${space[3]};
+  gap: ${distance.close};
 
   ${media.up('sm')`
-    gap: ${space[4]};
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: start;
   `}

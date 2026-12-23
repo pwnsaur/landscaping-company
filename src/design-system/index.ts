@@ -11,6 +11,7 @@ export {
   vars,
   color,
   space,
+  distance,
   layout,
   radius,
   shadow,

@@ -8,7 +8,7 @@ type CssArgs = Parameters<typeof css>;
 
 const textRole = (role: TextRole) => {
   const style = vars.text[role];
-  const { uppercase } = tokens.text[role] as TextStyle;
+  const { uppercase, balanced } = tokens.text[role] as TextStyle;
 
   return css`
     font-family: ${style.family};
@@ -17,6 +17,7 @@ const textRole = (role: TextRole) => {
     font-weight: ${style.weight};
     letter-spacing: ${style.tracking};
     ${uppercase && 'text-transform: uppercase;'}
+    ${balanced && 'text-wrap: balance;'}
   `;
 };
 

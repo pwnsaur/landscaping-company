@@ -10,6 +10,7 @@ import Band from '@/components/page/Band';
 import {
   color,
   Container,
+  distance,
   HELD_OVERHANG,
   heldWidth,
   LEAF_PATH,
@@ -59,8 +60,8 @@ const Process = () => {
     <Band>
       <Container>
         <Reveal>
-          <Split ratio={[1.15, 0.85]} align='end'>
-            <Stack gap={4}>
+          <Split ratio={[1.15, 0.85]} align='end' stackedGap='next'>
+            <Stack gap='close'>
               <Text variant='eyebrow'>{t('approachEyebrow')}</Text>
               <Text variant='title' as='h2'>
                 {t('approachTitle')}
@@ -120,7 +121,7 @@ const Stage = styled.div`
 
   ${held`
     /* Phones and tablets: the picture above, and always enough room below for the open step. */
-    --picture: min(58%, 100% - 17rem);
+    --picture: min(58%, 100% - 19rem);
     position: sticky;
     top: 0;
     height: 100svh;
@@ -178,7 +179,7 @@ const StageContent = styled(Container)`
 const Steps = styled.ol`
   --story: 0;
   display: grid;
-  gap: ${space[8]};
+  gap: ${distance.next};
   grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
 
   ${held`
@@ -214,7 +215,7 @@ const Name = styled(Text)`
 `;
 
 const Details = styled.div`
-  margin-top: ${space[2]};
+  margin-top: ${distance.same};
 
   ${held`
     display: grid;
@@ -232,7 +233,7 @@ const Step = styled.li<{ $order: number; $isActive: boolean; $isReached: boolean
   position: relative;
 
   ${({ $order, $isActive, $isReached }) => held`
-    padding: 0 0 ${space[6]} ${space[12]};
+    padding: 0 0 ${distance.next} ${space[12]};
 
     /* The stem: a faint line, and over it the part that has grown. */
     &:not(:last-child)::before,
@@ -269,11 +270,11 @@ const Step = styled.li<{ $order: number; $isActive: boolean; $isReached: boolean
     ${Details} {
       grid-template-rows: ${$isActive ? '1fr' : '0fr'};
       opacity: ${$isActive ? 1 : 0};
-      padding-top: ${$isActive ? space[2] : 0};
+      padding-top: ${$isActive ? distance.same : 0};
     }
 
     ${media.down('lg')`
-      padding-bottom: ${space[3]};
+      padding-bottom: ${distance.same};
     `}
   `}
 `;

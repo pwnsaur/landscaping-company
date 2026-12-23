@@ -9,6 +9,7 @@ import { useSiteSettings } from '@/components/SiteSettingsProvider';
 import {
   color,
   Container,
+  distance,
   hover,
   media,
   space,
@@ -40,7 +41,7 @@ const Footer = () => {
       <Edge scene='footer' />
       <Container>
         <Columns>
-          <Stack gap={5}>
+          <Stack gap='close'>
             <Logo size='lg' />
             <Text variant='subheading' as='p' tone='muted'>
               {t('tagline')}
@@ -109,11 +110,10 @@ const Edge = styled(Meadow)`
  */
 const Columns = styled.div`
   display: grid;
-  gap: ${space[10]} ${space[12]};
+  gap: ${distance.apart};
 
   ${media.up('md')`
     grid-template-columns: minmax(0, 1fr) auto;
-    row-gap: ${space[16]};
     align-items: start;
   `}
 `;
@@ -121,18 +121,18 @@ const Columns = styled.div`
 const Ways = styled.ul`
   display: grid;
   justify-items: start;
-  gap: ${space[4]};
+  gap: ${distance.close};
 `;
 
 /** One row; two even columns on phones. */
 const Links = styled.ul`
   display: flex;
-  gap: ${space[8]};
+  gap: ${distance.next};
 
   ${media.down('sm')`
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: ${space[5]} ${space[4]};
+    gap: ${distance.close};
   `}
 `;
 

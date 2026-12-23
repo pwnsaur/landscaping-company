@@ -78,8 +78,10 @@ export const themeVariables = Object.fromEntries(
 
 /** Semantic colour roles, as CSS variable references. */
 export const color = vars.color;
-/** Spacing scale steps: `space[4]` = 1rem. */
+/** Spacing scale steps for the inside of one element (padding, insets): `space[4]` = 1rem. */
 export const space = vars.space;
+/** The room between things, by how much they have to do with each other: `distance.close`. */
+export const distance = vars.distance;
 /** Page-level rhythm and container widths. */
 export const layout = vars.layout;
 export const radius = vars.radius;

@@ -52,7 +52,7 @@ button.c2:active {
 @media (width < 640px) {
   .c0 {
     grid-template-columns: minmax(0, 1fr);
-    row-gap: var(--space-4);
+    row-gap: var(--distance-close);
   }
 }
 

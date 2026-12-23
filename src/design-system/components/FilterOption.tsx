@@ -49,7 +49,7 @@ export const FilterOption = styled.button.attrs({ type: 'button' })`
 
 /** Small raised count after the label ("Apstādījumi ⁴"). */
 export const FilterCount = styled.span`
-  ${text.caption}
+  ${text.small}
   display: inline-block;
   translate: 0 -0.35em;
   opacity: 0.75;

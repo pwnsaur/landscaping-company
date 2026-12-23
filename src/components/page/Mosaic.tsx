@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import styled from 'styled-components';
 
-import { media, Reveal, space } from '@/design-system';
+import { distance, media, Reveal, space } from '@/design-system';
 import { MOSAIC_GAP, MOSAIC_RATIO, mosaicSpans } from '@/lib/mosaic';
 
 type Place = { index: number; total: number };
@@ -39,7 +39,7 @@ export const Mosaic = styled.div<{ $dense?: boolean }>`
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: ${MOSAIC_GAP * 100}%;
   row-gap: ${({ $dense }) =>
-    $dense ? `clamp(${space[3]}, ${MOSAIC_GAP * 100}vw, ${space[8]})` : space[14]};
+    $dense ? `clamp(${space[3]}, ${MOSAIC_GAP * 100}vw, ${space[8]})` : distance.apart};
 
   ${media.down('lg')`
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -47,7 +47,7 @@ export const Mosaic = styled.div<{ $dense?: boolean }>`
 
   ${({ $dense }) => media.down('sm')`
     grid-template-columns: minmax(0, 1fr);
-    row-gap: ${$dense ? space[4] : space[10]};
+    row-gap: ${$dense ? distance.close : distance.apart};
   `}
 `;
 

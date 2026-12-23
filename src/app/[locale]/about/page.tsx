@@ -44,13 +44,13 @@ const AboutPage = async () => {
         <Planting />
         <Band>
           <Container>
-            <Split gap={16}>
+            <Split>
               {PILLARS.map((pillar) => (
-                <Stack key={pillar.label} gap={5}>
+                <Stack key={pillar.label} gap='close'>
                   <Text variant='eyebrow' as='h2'>
                     {t(pillar.label)}
                   </Text>
-                  <Text variant='heading' as='p'>
+                  <Text variant='voice'>
                     <Words effect='light'>{t(pillar.text)}</Words>
                   </Text>
                 </Stack>

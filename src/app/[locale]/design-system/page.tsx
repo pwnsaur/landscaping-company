@@ -79,8 +79,8 @@ const spaceSteps = Object.entries(tokens.space).filter(([key]) => key !== '0' &&
 const iconNames = Object.keys(iconPaths) as IconName[];
 
 const Section = ({ title, note, children }: { title: string; note?: string; children: ReactNode }) => (
-  <Stack as='section' gap={6}>
-    <Stack gap={3}>
+  <Stack as='section' gap='close'>
+    <Stack gap='same'>
       <Text variant='heading'>{title}</Text>
       {note && (
         <Text variant='small' measure>
@@ -94,11 +94,11 @@ const Section = ({ title, note, children }: { title: string; note?: string; chil
 );
 
 const Swatches = ({ colors }: { colors: Tree }) => (
-  <Grid min='11rem' gap={4} rowGap={6}>
+  <Grid min='11rem' gap='close' rowGap='close'>
     {swatches(colors).map(({ name, ref }) => (
-      <Stack key={name} gap={2}>
+      <Stack key={name} gap='same'>
         <Swatch style={{ background: ref }} />
-        <Text variant='caption' tone='primary'>
+        <Text variant='small' tone='primary'>
           color.{name}
         </Text>
       </Stack>
@@ -108,15 +108,15 @@ const Swatches = ({ colors }: { colors: Tree }) => (
 
 /** The same set of components, so light and inverse can be compared side by side. */
 const Actions = () => (
-  <Stack gap={6}>
-    <Stack gap={2}>
+  <Stack gap='close'>
+    <Stack gap='same'>
       <Text variant='eyebrow'>Eyebrow</Text>
       <Text variant='title' as='p'>
         A heading on this surface
       </Text>
       <Text tone='muted'>Text, links and buttons adapt to the theme on their own.</Text>
     </Stack>
-    <Inline gap={4}>
+    <Inline gap='close'>
       <ButtonLink href='#'>Primary</ButtonLink>
       <ButtonLink href='#' variant='secondary'>
         Secondary
@@ -128,7 +128,7 @@ const Actions = () => (
         Disabled
       </Button>
     </Inline>
-    <Inline role='group' aria-label='Filter example' gap={6}>
+    <Inline role='group' aria-label='Filter example' gap='close'>
       <FilterOption aria-pressed='true'>
         All <FilterCount>15</FilterCount>
       </FilterOption>
@@ -136,13 +136,13 @@ const Actions = () => (
         Planting <FilterCount>4</FilterCount>
       </FilterOption>
     </Inline>
-    <Inline gap={6}>
+    <Inline gap='close'>
       <TextLink href='#'>Text link</TextLink>
       <TextLink href='#' arrow='back'>
         Back link
       </TextLink>
     </Inline>
-    <Inline gap={3}>
+    <Inline gap='same'>
       <IconButton type='button' aria-label='Outline'>
         <Icon name='close' />
       </IconButton>
@@ -165,7 +165,7 @@ const DesignSystemPage = () => {
     <Page>
       <Container>
         <Stack gap='section'>
-          <Stack gap={4}>
+          <Stack gap='close'>
             <Text variant='eyebrow'>src/design-system</Text>
             <Text variant='headline' measure>
               Design system
@@ -180,15 +180,15 @@ const DesignSystemPage = () => {
             title='Brand'
             note='The logo is live text in the display font with a leaf as the dot of the “i” (src/components/brand). Favicon: src/app/icon.svg; npm run icons regenerates the raster versions.'
           >
-            <Split gap={8} stackBelow='md'>
+            <Split gap='next' stackBelow='md'>
               <Panel>
-                <Inline gap={8} align='end'>
+                <Inline gap='next' align='end'>
                   <Logo size='lg' />
                   <Logo />
                 </Inline>
               </Panel>
               <InversePanel>
-                <Inline gap={8} align='end'>
+                <Inline gap='next' align='end'>
                   <Logo size='lg' />
                   <Logo />
                 </Inline>
@@ -200,7 +200,7 @@ const DesignSystemPage = () => {
             title='Themes'
             note='theme.inverse redefines the colour tokens on an element and everything inside it. Components have no “dark” variants.'
           >
-            <Split gap={8} stackBelow='md'>
+            <Split gap='next' stackBelow='md'>
               <Panel>
                 <Actions />
               </Panel>
@@ -214,9 +214,9 @@ const DesignSystemPage = () => {
             title='Branch'
             note='Over the top of every inner page, in what it wears at this time of year (landscape/growBranch).'
           >
-            <Grid min='24rem' gap={8}>
+            <Grid min='24rem' gap='next'>
               {(['spring', 'summer', 'autumn', 'winter'] as const).map((season) => (
-                <Stack key={season} gap={2}>
+                <Stack key={season} gap='same'>
                   <BranchPicture season={season} />
                   <Text variant='small' tone='subtle'>
                     {season}
@@ -227,10 +227,10 @@ const DesignSystemPage = () => {
           </Section>
 
           <Section title='Colour'>
-            <Stack gap={8}>
+            <Stack gap='next'>
               <Swatches colors={tokens.color} />
               <InversePanel>
-                <Stack gap={5}>
+                <Stack gap='close'>
                   <Text variant='label'>theme.inverse</Text>
                   <Swatches colors={themes.inverse} />
                 </Stack>
@@ -242,9 +242,9 @@ const DesignSystemPage = () => {
             title='Typography'
             note='Sizes scale fluidly between 360px and 1280px wide screens. Text measure caps the line length per role. The sample uses Latvian to show diacritics.'
           >
-            <Stack gap={8}>
-              <Stack gap={2}>
-                <Text variant='caption'>
+            <Stack gap='next'>
+              <Stack gap='same'>
+                <Text variant='small'>
                   Check before changing a font: marks centred over Ā Ē Ī Ū, no dot under the
                   macron of ī, comma below Ģ Ķ Ļ Ņ, and Cyrillic in the same typeface.
                 </Text>
@@ -256,10 +256,10 @@ const DesignSystemPage = () => {
                 </Text>
               </Stack>
               {textRoles.map((role) => (
-                <Split key={role} ratio={[0.35, 1.65]} align='center' gap={8} stackBelow='md'>
-                  <Stack gap={1}>
+                <Split key={role} ratio={[0.35, 1.65]} align='center' gap='next' stackBelow='md'>
+                  <Stack gap='same'>
                     <Text variant='label'>{role}</Text>
-                    <Text variant='caption'>measure {tokens.text[role].measure}</Text>
+                    <Text variant='small'>measure {tokens.text[role].measure}</Text>
                   </Stack>
                   <Text variant={role} as='p' measure>
                     Ainavas, kas izskatās dabiski un kalpo ilgi — ā ē ī ū č ģ ķ ļ ņ š ž
@@ -278,41 +278,55 @@ const DesignSystemPage = () => {
             </MeadowSample>
           </Section>
 
+          <Section
+            title='Distance'
+            note='How far things stand from each other says how much they have to do with each other. The only gaps between things; `space` is for the inside of one element.'
+          >
+            <Stack gap='close'>
+              {Object.entries({ ...tokens.distance, section: tokens.layout.section }).map(([step, value]) => (
+                <Inline key={step} wrap={false}>
+                  <StepLabel variant='label'>{step}</StepLabel>
+                  <SpaceBar style={{ width: value }} />
+                </Inline>
+              ))}
+            </Stack>
+          </Section>
+
           <Section title='Space'>
-            <Stack gap={3}>
+            <Stack gap='same'>
               {spaceSteps.map(([step, value]) => (
-                <Inline key={step} gap={4} wrap={false}>
+                <Inline key={step} gap='close' wrap={false}>
                   <StepLabel variant='label'>space[{step}]</StepLabel>
                   <SpaceBar style={{ width: value }} />
-                  <Text variant='caption'>{value}</Text>
+                  <Text variant='small'>{value}</Text>
                 </Inline>
               ))}
             </Stack>
           </Section>
 
           <Section title='Radius, shadow, icons'>
-            <Stack gap={8}>
-              <Inline gap={8}>
+            <Stack gap='next'>
+              <Inline gap='next'>
                 {Object.keys(tokens.radius).map((key) => (
-                  <Stack key={key} gap={2} align='center'>
+                  <Stack key={key} gap='same' align='center'>
                     <Tile style={{ borderRadius: radius[key as keyof typeof radius] }} />
-                    <Text variant='caption'>radius.{key}</Text>
+                    <Text variant='small'>radius.{key}</Text>
                   </Stack>
                 ))}
                 {(['sm', 'md', 'lg', 'lift'] as const).map((key) => (
-                  <Stack key={key} gap={2} align='center'>
+                  <Stack key={key} gap='same' align='center'>
                     <Tile style={{ boxShadow: shadow[key], background: color.bg.surface }} />
-                    <Text variant='caption'>shadow.{key}</Text>
+                    <Text variant='small'>shadow.{key}</Text>
                   </Stack>
                 ))}
               </Inline>
-              <Inline gap={8}>
+              <Inline gap='next'>
                 {iconNames.map((name) => (
-                  <Stack key={name} gap={2} align='center'>
+                  <Stack key={name} gap='same' align='center'>
                     <IconSample>
                       <Icon name={name} />
                     </IconSample>
-                    <Text variant='caption'>{name}</Text>
+                    <Text variant='small'>{name}</Text>
                   </Stack>
                 ))}
               </Inline>
@@ -320,9 +334,9 @@ const DesignSystemPage = () => {
           </Section>
 
           <Section title='Surfaces and fields'>
-            <Split gap={10}>
+            <Split gap='next'>
               <Surface>
-                <Stack gap={5}>
+                <Stack gap='close'>
                   <Field>
                     <FieldLabel htmlFor='ds-name'>Name</FieldLabel>
                     <FieldInput id='ds-name' placeholder='First and last name' />
@@ -343,9 +357,9 @@ const DesignSystemPage = () => {
                   </Field>
                 </Stack>
               </Surface>
-              <Stack gap={6}>
+              <Stack gap='close'>
                 <MediaFrame ratio='4 / 3' />
-                <Stack gap={4}>
+                <Stack gap='close'>
                   <Rule />
                   <Text variant='subheading'>Rule + subheading</Text>
                   <Text tone='muted'>MediaFrame (above) frames images and shows a tone while they load.</Text>

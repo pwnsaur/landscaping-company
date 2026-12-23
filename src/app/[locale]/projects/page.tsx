@@ -46,7 +46,7 @@ const ProjectsPage = async () => {
     <Texts of={['projects']}>
       <Day>
         <Container>
-          <Stack gap={14}>
+          <Stack gap='apart'>
             <PageIntro eyebrow={t('eyebrow')} title={t('title')} lead={t('lead')} />
             {projects.length > 0 && (
               <ProjectFilter categories={categories} total={projects.length} shownLabels={shownLabels}>
