@@ -403,6 +403,7 @@ Required for on-demand ISR:
 - The seasons on the About page say how and why each job is done (23 December 2026).
 - Three small fixes (24 December 2026): photos on the services page are sharp on tablets (they asked for a file made for half the width), the scrollbar no longer leaves a pale strip beside coloured sections, and the shade garden in Tukums doesn't list lawn work any more (Contentful).
 - Small corrections (24 December 2026): "What happens next" on the contact page tells the same order as the home page (a visit first, then the plan), headlines are slightly smaller on phones so the longest Russian word keeps the page's margin, and `npm audit` finds nothing in the packages the site ships (`npm audit --omit=dev`).
+- Phone numbers from any country (24 December 2026): the contact form always took them, but its hint said only "+371". The hint now mentions other country codes, and more ways of writing a number pass (a bracket first, slashes, long dashes). All four fields stay required, and a line above them now says so.
 - Structure and speed (23 December 2026): one shared stage for all drawings, pages that send only their own texts, main pages made again right after a publish, tests for the structure and a weight limit.
 - Phone menu (23 December 2026): the pages moved down to where the thumb is, on a stem that grows up out of the hills; phone and e-mail stand above them.
 - The evening at the end of the pages moves on with the visitor (23 December 2026): from sunset on the first page to lit windows in the hills on the fifth.

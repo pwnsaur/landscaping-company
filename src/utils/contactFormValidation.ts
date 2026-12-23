@@ -15,7 +15,8 @@ export const CONTACT_FORM_LIMITS = {
 } as const;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i;
-const PHONE_PATTERN = /^[+\d][\d\s().-]{6,31}$/;
+/** Any country's number, however it is written: `+371 20 000 000`, `8 (999) 123-45-67`, `(030) 123/456`. */
+const PHONE_PATTERN = /^[+(\d][\d\s+()./\-‐‑–]{6,31}$/;
 const CONTROL_CHAR_PATTERN = /[\u0000-\u001f\u007f]/g;
 /** Same, but keeps tabs and line breaks. */
 const MULTILINE_CONTROL_CHAR_PATTERN = /[\u0000-\u0008\u000b-\u001f\u007f]/g;
