@@ -134,7 +134,7 @@ Our own reading, from close to the feeling to far from it. Update it when a page
 | Contacts | Relief, trust, the gentle yes: a missing field is told kindly | "What happens next" is still a list | Fine as it is |
 | About | Wonder, trust: a garden in the making, and one tree, standing in the page without a frame, that lives through the year beside the season's jobs | Little about the people themselves | Let it settle |
 | Services | Trust; the stem leads on, on phones along the edge with the chapters leaning away from it | Depth | Let it settle |
-| One service | Relief, trust: a drawing of the job, as quiet as the words beside it, then only what a visitor needs, and at the end the other services as small photos | Little | Let it settle |
+| One service | Relief, trust: one thing drawn in ink and watercolour, with a thought behind it (a cut and what grows from it), then only what a visitor needs, and at the end the other services as small photos | Little | Let it settle |
 | Phone menu | Relief: the pages grow on a stem out of evening hills, open where you are, where the thumb already is | Little | Let it settle |
 | One project | Longing: the photos have room, the client's words stand quietly in the story, and one next project leads on | A touch of its own | Let it settle |
 
@@ -149,6 +149,7 @@ So nobody tries them again. All of them were clear, and all of them broke the fe
 - mist and growing grass on three of the fifteen projects: they looked like something special and were links like the rest. Confusing, "almost deceptive"
 - principles ("Practicality", "Quality", "Patience") under the seasons of a tree: a cliché, and out of place. What we do says it better than what we stand for
 - large round windows with a lively scene in each, in the middle of the service pages: cute, but tacky. They took all the attention and told little. A drawing may be as loud as what it tells
+- small scenes of every job beside the title of its page (round trees, a bed full of plants, a cut through the soil): well made, but many solid things at once, close to clip art. One thing with room around it, a fine line and thin colour say more. A drawing should hold a thought, not an inventory
 - red for what is missing in a form, with a pink box to sum it up: a scolding. Now earth, and a plain word about what is still missing
 - a client's words on a project page as a dark band with huge letters: louder than the garden they are about. Now they stand in the text, in its own size
 - clients' quotes on the landing page: a sudden block of other people's words between the gardens and the dusk. Crowded, confusing and a bit cheap. They belong beside the garden they are about, on its project page

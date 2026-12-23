@@ -2,129 +2,172 @@ import { tokens } from '@/design-system';
 import type { Point } from '@/drawing/brush';
 import { between, createRandom } from '@/drawing/random';
 
-import { type Frame, type Scene, smooth, step } from './scene';
+import { FINE, groundLine, haze, mix, pen, placeOn, TAU } from './ink';
+import { clamp, type Frame, grow, type Scene, smooth, step } from './scene';
 
 const colors = tokens.color.craft;
-const TAU = Math.PI * 2;
 
-const topAt = (x: number) => 0.12 - 0.025 * Math.cos(x * 1.4) + 0.006 * Math.sin(x * 11);
+const GROUND = 0.5;
 
-const across = Array.from({ length: 61 }, (_, index) => -1 + index / 30);
+type Blade = { x: number; high: number; lean: number; bow: number; wide: number; tone: string; phase: number; from: number; strength: number };
 
-const BLADES = (() => {
-  const random = createRandom(15);
-  return Array.from({ length: 330 }, (_, index) => {
-    const x = -1 + (index / 330) * 2 + between(random, -0.008, 0.008);
+/** So close that you are lying in it. The far ones are pale and thin, the near ones few and tall. */
+const BLADES: Blade[] = (() => {
+  const random = createRandom(58);
+  const far = Array.from({ length: 74 }, (_, index) => {
+    const x = -0.86 + (index / 73) * 1.72 + between(random, -0.012, 0.012);
+    const middle = 1 - (x / 0.95) ** 2;
     return {
       x,
-      high: between(random, 0.11, 0.21),
-      lean: between(random, -0.3, 0.3),
-      tone: [colors.grassDeep, colors.grass, colors.grassLight, colors.grass][index % 4]!,
-      phase: x * 5 + random(),
-      late: random() * 0.14,
+      high: between(random, 0.14, 0.42) * mix(0.4, 1, middle),
+      lean: between(random, -0.35, 0.35),
+      bow: between(random, -0.2, 0.2),
+      wide: between(random, 0.006, 0.011),
+      tone: [colors.grassFar, colors.hill, colors.grassFar, colors.grassLight][index % 4]!,
+      phase: x * 4 + random(),
+      from: 0.04 + Math.abs(x) * 0.2 + random() * 0.1,
+      strength: 0.5 * middle + 0.12,
     };
   });
+  const near = [
+    [-0.5, 0.52, -0.4, -0.28, 0.019],
+    [-0.33, 0.86, -0.1, -0.34, 0.024],
+    [-0.24, 0.6, 0.16, 0.12, 0.018],
+    [-0.12, 1.04, 0.04, 0.42, 0.027],
+    [0.02, 0.72, -0.16, -0.2, 0.02],
+    [0.1, 0.94, 0.12, 0.2, 0.023],
+    [0.2, 0.56, 0.3, 0.3, 0.018],
+    [0.31, 0.78, 0.18, 0.46, 0.022],
+    [0.47, 0.46, 0.36, 0.3, 0.016],
+  ].map(([x, high, lean, bow, wide], index) => ({
+    x: x!,
+    high: high!,
+    lean: lean!,
+    bow: bow!,
+    wide: wide!,
+    tone: [colors.grass, colors.grassLight, colors.grassDeep][index % 3]!,
+    phase: index * 1.3,
+    from: 0.16 + index * 0.028,
+    strength: 0.72,
+  }));
+  return [...far, ...near];
 })();
 
-const ROOTS = (() => {
-  const random = createRandom(27);
-  return Array.from({ length: 74 }, (_, index) => {
-    const x = -0.98 + (index / 74) * 1.96 + between(random, -0.01, 0.01);
-    const long = between(random, 0.12, 0.34);
-    const bend = between(random, -0.05, 0.05);
-    const points: Point[] = Array.from({ length: 9 }, (_, part) => {
-      const share = part / 8;
-      return [x + bend * share + 0.011 * Math.sin(share * 9 + index), topAt(x) + long * share];
-    });
-    return { x, points };
-  });
-})();
+/** Dew: on which of the near blades, how far up, how large. */
+const DROPS = [
+  { blade: 1, at: 0.62, size: 0.02 },
+  { blade: 3, at: 0.46, size: 0.017 },
+  { blade: 5, at: 0.74, size: 0.021 },
+  { blade: 7, at: 0.55, size: 0.015 },
+  { blade: 2, at: 0.82, size: 0.013 },
+] as const;
 
-const PEBBLES = (() => {
-  const random = createRandom(33);
-  return Array.from({ length: 34 }, () => {
-    const isDeep = random() < 0.7;
-    const x = between(random, -0.95, 0.95);
-    return {
-      x,
-      y: isDeep ? between(random, 0.4, 0.68) : between(random, 0.2, 0.4),
-      size: isDeep ? between(random, 0.01, 0.026) : between(random, 0.006, 0.013),
-      flat: between(random, 0.6, 0.85),
-      turn: between(random, -0.5, 0.5),
-      tone: isDeep ? (random() < 0.5 ? colors.stone : colors.subsoil) : colors.soilLight,
-    };
-  });
-})();
+/** The blade whose drop runs down to the tip and lets go, and how often. */
+const HOST = 3;
+const EVERY_S = 15;
 
-const DAISIES = [-0.38, 0.16, 0.47] as const;
-
-/** Where the green has got to, from the left to the right. */
-const startOf = (x: number) => ((x + 1) / 2) * 0.42;
-
-const ground = ({ ctx, shape, oval }: Frame) => {
-  const earth = ctx.createLinearGradient(0, 0.1, 0, 0.8);
-  earth.addColorStop(0, colors.soil);
-  earth.addColorStop(0.5, colors.soilLight);
-  earth.addColorStop(1, colors.subsoil);
-  ctx.fillStyle = colors.hillFar;
+const drop = (ctx: CanvasRenderingContext2D, x: number, y: number, size: number, there: number, long = 1) => {
+  if (there <= 0) return;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size * there, size * there * long);
+  const inside = ctx.createLinearGradient(0.3, -1, -0.3, 1);
+  inside.addColorStop(0, `${colors.water}66`);
+  inside.addColorStop(0.6, `${colors.water}cc`);
+  inside.addColorStop(1, colors.petal);
+  ctx.fillStyle = inside;
   ctx.beginPath();
-  ctx.moveTo(-1, 0.1);
-  ctx.quadraticCurveTo(-0.1, -0.16, 1, 0.06);
-  ctx.lineTo(1, 0.4);
-  ctx.lineTo(-1, 0.4);
+  ctx.arc(0, 0, 1, 0, TAU);
   ctx.fill();
-  shape([...across.map((x) => [x, topAt(x)] as const), [1, 1], [-1, 1]], colors.soil);
-  ctx.fillStyle = earth;
+  ctx.strokeStyle = colors.grassDeep;
+  ctx.lineWidth = 0.13;
+  ctx.globalAlpha = 0.5;
+  ctx.stroke();
+  // The morning sky in it
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = colors.petal;
+  ctx.beginPath();
+  ctx.ellipse(0.32, -0.4, 0.26, 0.17, 0.7, 0, TAU);
   ctx.fill();
-  for (const { x, y, size, flat, turn, tone } of PEBBLES) oval(x, y, size, size * flat, tone, turn);
+  ctx.restore();
 };
 
-const work = ({ ctx, done, line, oval, wind }: Frame) => {
-  // Thinner towards the sides, where the ground ends
-  const edge = (x: number) => smooth((1 - Math.abs(x)) / 0.4);
+const draw = ({ ctx, done, after, wind }: Frame) => {
+  haze(ctx, 0.36, -0.18, 0.62, 0.5, colors.gold, 0.18 * grow(done, 0.3, 0.6));
+  haze(ctx, 0, GROUND, 0.95, 0.17, colors.grassFar, 0.6 * grow(done, 0, 0.5));
+  groundLine(ctx, GROUND, grow(done, 0, 0.25), 0.45);
 
-  for (const { x, points } of ROOTS) {
-    const grown = smooth(step(done, startOf(x), 0.5));
-    if (!grown) continue;
-    ctx.globalAlpha = 0.5 * edge(x);
-    const reached = grown * (points.length - 1);
-    const whole = Math.floor(reached);
-    const [from, to] = [points[whole]!, points[Math.min(points.length - 1, whole + 1)]!];
-    const part = reached - whole;
-    line([...points.slice(0, whole + 1), [from[0] + (to[0] - from[0]) * part, from[1] + (to[1] - from[1]) * part]], colors.sand, 0.0045);
-  }
+  // The drop on its way: it gathers, runs along the blade, hangs and falls. Then the blade is lighter.
+  const round = after % EVERY_S;
+  const isFalling = after > 0;
+  const run = isFalling ? smooth(step(round, 2, 3.4)) : 0;
+  const hang = isFalling ? step(round, 5.4, 1.3) : 0;
+  const fall = isFalling ? step(round, 6.7, 0.75) : 0;
+  const freed = round - 6.7;
+  const weight = isFalling && freed > 0 ? -0.05 * Math.exp(-freed * 1.6) * Math.cos(freed * 9) : 0.05 * run;
+  const gathered = isFalling && freed > 0 ? smooth((round - 9) / 5) : grow(done, 0.78, 0.2);
 
-  for (const { x, high, lean, tone, phase, late } of BLADES) {
-    const grown = smooth(step(done, startOf(x) + late, 0.4));
-    if (!grown) continue;
-    ctx.globalAlpha = edge(x);
-    const y = topAt(x) + 0.008;
-    const tall = high * grown;
-    const tip = x + (lean * 0.4 + wind(x, phase) * 0.16) * tall;
-    ctx.fillStyle = tone;
-    ctx.beginPath();
-    ctx.moveTo(x - 0.0065, y);
-    ctx.quadraticCurveTo(x - 0.004, y - tall * 0.6, tip, y - tall);
-    ctx.quadraticCurveTo(x + 0.008, y - tall * 0.5, x + 0.0065, y);
-    ctx.fill();
-  }
+  const first = BLADES.length - 9;
+  const spines: Point[][] = [];
 
-  DAISIES.forEach((x, index) => {
-    const grown = smooth(step(done, 0.62 + index * 0.05, 0.22));
+  BLADES.forEach(({ x, high, lean, bow, wide, tone, phase, from, strength }, index) => {
+    const grown = grow(done, from, 0.5);
+    const near = index - first;
     if (!grown) return;
-    ctx.globalAlpha = 1;
-    const high = [0.31, 0.26, 0.33][index]! * grown;
-    const tip = x + wind(x, index) * 0.02;
-    const y = topAt(x) - high;
-    line([[x, topAt(x)], [tip, y]], colors.grassLight, 0.006);
-    for (let petal = 0; petal < 11; petal += 1) {
-      const angle = (petal / 11) * TAU;
-      oval(tip + Math.cos(angle) * 0.02 * grown, y + Math.sin(angle) * 0.014 * grown, 0.013 * grown, 0.0055 * grown, colors.blossom, angle);
-    }
-    oval(tip, y, 0.01 * grown, 0.008 * grown, colors.gold);
+    const tall = high * grown;
+    const sway = wind(x, phase) * 0.075 + (near === HOST ? weight : 0);
+    const spine = Array.from({ length: 23 }, (_, part): Point => {
+      const t = part / 22;
+      // It rises straight and bows towards the tip.
+      const side = lean * 0.35 * t + (bow + sway) * t ** 2.4;
+      return [x + side * tall, GROUND + 0.004 - tall * (t - Math.abs(bow + sway) * 0.42 * t ** 3)];
+    });
+    if (near >= 0) spines[near] = spine;
+    ctx.globalAlpha = strength;
+    const up = ctx.createLinearGradient(0, GROUND, 0, GROUND - tall);
+    up.addColorStop(0, near >= 0 ? tone : `${tone}66`);
+    up.addColorStop(0.55, tone);
+    up.addColorStop(1, `${colors.grassFar}cc`);
+    pen(ctx, spine, up, (t) => wide * (0.55 + 0.75 * Math.sin(Math.PI * Math.min(1, t * 0.8 + 0.12))) * (1 - t ** 5));
+    if (near < 0) return;
+    // Its middle, and one side in the shade
+    ctx.globalAlpha = 0.3;
+    pen(ctx, spine.map(([px, py]): Point => [px - wide * 0.24, py]), colors.grassDeep, (t) => wide * 0.42 * (1 - t));
+    ctx.globalAlpha = 0.45;
+    pen(ctx, spine, colors.ink, (t) => FINE * 0.55 * (1 - t));
   });
   ctx.globalAlpha = 1;
+
+  DROPS.forEach(({ blade, at, size }, index) => {
+    const spine = spines[blade];
+    if (!spine) return;
+    const there = grow(done, 0.72 + index * 0.04, 0.12);
+    if (blade !== HOST) {
+      const place = placeOn(spine, at);
+      drop(ctx, place.x, place.y, size, there);
+      return;
+    }
+    const place = placeOn(spine, mix(at, 0.985, run));
+    if (!fall) drop(ctx, place.x, place.y + size * hang * 0.9, size * mix(1, 1.12, hang), gathered, 1 + 0.35 * hang);
+    else if (fall < 1) {
+      ctx.globalAlpha = 1 - fall ** 4;
+      drop(ctx, place.x, mix(place.y + size, GROUND, fall ** 2), size, 1, 1.25);
+      ctx.globalAlpha = 1;
+    } else drop(ctx, placeOn(spine, at).x, placeOn(spine, at).y, size, gathered);
+  });
+
+  // Where it fell, the ground answers once.
+  const ring = clamp((freed - 0.75) / 1.6);
+  if (isFalling && ring > 0 && ring < 1) {
+    ctx.globalAlpha = 0.4 * (1 - ring);
+    ctx.strokeStyle = colors.water;
+    ctx.lineWidth = FINE;
+    ctx.beginPath();
+    ctx.ellipse(placeOn(spines[HOST]!, 0.985).x, GROUND, 0.12 * smooth(ring), 0.018 * smooth(ring), 0, 0, TAU);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
 };
 
-/** A cut through the ground: the green comes up and the roots go down. */
-export const lawn: Scene = { ms: 6500, ground, fade: { from: 0.12, to: 0.7 }, work };
+/** The grass as one sees it lying down, early in the morning. */
+export const lawn: Scene = { ms: 7500, draw };

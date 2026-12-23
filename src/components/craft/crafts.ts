@@ -10,14 +10,14 @@ const CRAFTS: Record<string, Craft> = {
   'darza-kopsana': 'pruning',
 };
 
-/** A new service gets the planted bed until it has a drawing of its own. */
+/** A new service gets the flowers until it has a drawing of its own. */
 export const craftFor = (slug: string): Craft => CRAFTS[slug] ?? 'bed';
 
 /** How far each drawing reaches up and down from its middle, in halves of its width. */
 export const REACH: Record<Craft, { up: number; down: number }> = {
-  design: { up: 0.78, down: 0.78 },
-  paving: { up: 0.62, down: 0.82 },
-  bed: { up: 0.84, down: 0.84 },
-  lawn: { up: 0.34, down: 0.7 },
-  pruning: { up: 0.8, down: 0.78 },
+  design: { up: 0.96, down: 0.76 },
+  paving: { up: 0.6, down: 0.82 },
+  bed: { up: 0.88, down: 0.76 },
+  lawn: { up: 0.72, down: 0.68 },
+  pruning: { up: 0.86, down: 0.72 },
 };
