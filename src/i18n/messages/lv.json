@@ -126,29 +126,42 @@
   },
   "seasons": {
     "title": "Gads jūsu dārzā",
+    "text": "Katram darbam dārzā ir savs laiks. Lūk, ko un kad mēs darām.",
     "spring": {
       "name": "Pavasaris",
       "first": "Sakopjam dārzu pēc ziemas",
+      "firstText": "Nogriežam pērnos ziedkātus, savācam lapas un apskatām, kā ziemu pārlaiduši koki un krūmi.",
       "second": "Sējam zālienu",
-      "third": "Stādām ziemcietes un krūmus"
+      "secondText": "Kad zeme iesilusi, to uzirdinām, nolīdzinām un sējam. Pēc dažām nedēļām pagalms jau ir zaļš.",
+      "third": "Stādām ziemcietes un krūmus",
+      "thirdText": "Pavasarī stādītie paspēj iesakņoties līdz vasaras karstumam. Pastāstām arī, kā tos sākumā laistīt."
     },
     "summer": {
       "name": "Vasara",
       "first": "Klājam celiņus un terases",
+      "firstText": "Vispirms sagatavojam pamatu, lai segums nesēstos un ūdens aiztecētu prom no mājas.",
       "second": "Ierīkojam laistīšanu",
-      "third": "Pļaujam zālienu un apgriežam dzīvžogus"
+      "secondText": "Caurules paslēpjam zemē, un dārzs saņem ūdeni arī tad, kad esat atvaļinājumā.",
+      "third": "Pļaujam zālienu un apgriežam dzīvžogus",
+      "thirdText": "Atbraucam tik bieži, cik vienojamies. Dzīvžogus apgriežam, kad putni ligzdas jau atstājuši."
     },
     "autumn": {
       "name": "Rudens",
       "first": "Stādām kokus un dzīvžogus",
+      "firstText": "Zeme vēl ir silta un mitra, tāpēc saknes ieaug pirms sala. Pavasarī koks jau ir mājās.",
       "second": "Liekam zemē sīpolpuķes",
-      "third": "Sagatavojam dārzu ziemai"
+      "secondText": "Krokusus, narcises un tulpes stādām grupās, lai pavasaris pie jums atnāktu agri.",
+      "third": "Sagatavojam dārzu ziemai",
+      "thirdText": "Savācam lapas no zāliena, apsedzam jutīgākos augus un iztukšojam laistīšanas caurules."
     },
     "winter": {
       "name": "Ziema",
       "first": "Veidojam koku vainagus",
+      "firstText": "Kad zari ir kaili, koka forma ir redzama vislabāk. Izgriežam sauso un to, kas saaudzis par biezu.",
       "second": "Zīmējam pavasara dārzus",
-      "third": "Pasūtām stādus un materiālus"
+      "secondText": "Ziemā ir laiks mierīgi izrunāt, kā dārzā dzīvosiet. Līdz pavasarim plāns ir gatavs.",
+      "third": "Pasūtām stādus un materiālus",
+      "thirdText": "Augus audzētavās izvēlamies laikus, lai pavasarī darbs var sākties uzreiz."
     }
   },
   "contacts": {

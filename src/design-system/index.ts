@@ -44,8 +44,7 @@ export {
   unfoldNow,
   visuallyHidden,
   clipToContainer,
-  heldWidth,
-  HELD_OVERHANG,
+  heldInPlace,
 } from './mixins';
 export { iconPaths, LEAF_PATH } from './icons';
 export type { IconName } from './icons';

@@ -126,29 +126,42 @@
   },
   "seasons": {
     "title": "A year in your garden",
+    "text": "Every job in a garden has its time. Here is what we do, and when.",
     "spring": {
       "name": "Spring",
       "first": "We clear up after the winter",
+      "firstText": "We cut back last year’s stems, gather the leaves and see how the trees and shrubs have come through.",
       "second": "We sow lawns",
-      "third": "We plant perennials and shrubs"
+      "secondText": "Once the soil is warm, we loosen it, level it and sow. A few weeks later the garden is green.",
+      "third": "We plant perennials and shrubs",
+      "thirdText": "Planted in spring, they take root before the summer heat. We’ll also tell you how to water them at first."
     },
     "summer": {
       "name": "Summer",
       "first": "We lay paths and terraces",
+      "firstText": "First we prepare the base, so that the paving doesn’t sink and water runs away from the house.",
       "second": "We put in irrigation",
-      "third": "We mow lawns and trim hedges"
+      "secondText": "The pipes are hidden in the ground, and the garden gets its water even while you’re on holiday.",
+      "third": "We mow lawns and trim hedges",
+      "thirdText": "We come as often as we agree with you. Hedges are trimmed once the birds have left their nests."
     },
     "autumn": {
       "name": "Autumn",
       "first": "We plant trees and hedges",
+      "firstText": "The soil is still warm and damp, so the roots settle before the frost. By spring the tree is at home.",
       "second": "We put bulbs in the ground",
-      "third": "We get the garden ready for winter"
+      "secondText": "We plant crocuses, daffodils and tulips in groups, so that spring comes to you early.",
+      "third": "We get the garden ready for winter",
+      "thirdText": "We gather the leaves from the lawn, cover the more delicate plants and empty the irrigation pipes."
     },
     "winter": {
       "name": "Winter",
       "first": "We prune the trees",
+      "firstText": "When the branches are bare, the shape of a tree is easiest to see. We take out what is dry or too dense.",
       "second": "We draw the gardens for spring",
-      "third": "We order plants and materials"
+      "secondText": "Winter leaves time to talk calmly about how you’ll live in the garden. By spring the plan is ready.",
+      "third": "We order plants and materials",
+      "thirdText": "We choose the plants at the nurseries early, so that work can start as soon as spring does."
     }
   },
   "contacts": {

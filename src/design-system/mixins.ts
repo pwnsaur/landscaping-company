@@ -266,15 +266,18 @@ export const visuallyHidden = css`
 export const clipToContainer = `inset(0 max(${layout.gutter}, (100% - ${layout.containerWide}) / 2) round ${radius.lg})`;
 
 /**
- * For what stays in place on the screen (`position: sticky`) over the whole width: it is narrower
- * itself, and its contents reach over its sides by `HELD_OVERHANG`. Safari on iPhones colours the
- * strip behind its address bar like anything held that crosses the lower edge over 88 % of the
- * width, and keeps that colour for as long as the element exists.
+ * For what stays in place on the screen while the page scrolls (`position: sticky`). Safari on
+ * iPhones takes such an element for a bar of the page, puts a solid strip of its colour behind the
+ * address bar and keeps it for as long as the element exists. One that is hidden itself is left
+ * out, so only its children are visible. They need a `position` of their own (a layer), or they
+ * count as part of it. WebKit: `LocalFrameView::fixedContainerEdges`.
  */
-export const heldWidth = css`
-  width: 80%;
-  margin-inline: auto;
-`;
+export const heldInPlace = css`
+  visibility: hidden;
 
-/** The inset at the sides that fills the width again, for an absolute child of a `heldWidth`. */
-export const HELD_OVERHANG = '-12.5%';
+  > *,
+  &::before,
+  &::after {
+    visibility: visible;
+  }
+`;

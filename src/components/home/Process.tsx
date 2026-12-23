@@ -11,8 +11,7 @@ import {
   color,
   Container,
   distance,
-  HELD_OVERHANG,
-  heldWidth,
+  heldInPlace,
   LEAF_PATH,
   media,
   Reveal,
@@ -125,17 +124,16 @@ const Stage = styled.div`
     position: sticky;
     top: 0;
     height: 100svh;
-    ${heldWidth}
+    ${heldInPlace}
   `}
 `;
 
-/** All of the screen, over the sides of the stage. */
 const View = styled.div`
   position: relative;
 
   ${held`
     position: absolute;
-    inset: 0 ${HELD_OVERHANG};
+    inset: 0;
     overflow: clip;
   `}
 `;

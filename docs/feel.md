@@ -148,6 +148,7 @@ So nobody tries them again. All of them were clear, and all of them broke the fe
 - a contact page with icons, labels and every detail we had: a notice board
 - mist and growing grass on three of the fifteen projects: they looked like something special and were links like the rest. Confusing, "almost deceptive"
 - principles ("Practicality", "Quality", "Patience") under the seasons of a tree: a cliché, and out of place. What we do says it better than what we stand for
+- the jobs of a season as three bare lines: too short is cold, it reads as if we could not be bothered. One warm, useful sentence each on how or why
 - large round windows with a lively scene in each, in the middle of the service pages: cute, but tacky. They took all the attention and told little. A drawing may be as loud as what it tells
 - small scenes of every job beside the title of its page (round trees, a bed full of plants, a cut through the soil): well made, but many solid things at once, close to clip art. One thing with room around it, a fine line and thin colour say more. A drawing should hold a thought, not an inventory
 - red for what is missing in a form, with a pink box to sum it up: a scolding. Now earth, and a plain word about what is still missing
