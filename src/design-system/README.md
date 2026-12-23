@@ -41,6 +41,8 @@ The site should feel like a garden: a little alive everywhere, never a show. Lea
 4. **Does it stay out of the way?** Nothing waits for it: content is readable and clickable from the first moment. It plays once, not on every visit to the same page, and not after Back.
 5. **Is it free?** Only `transform` and `opacity`, or a canvas through `useDrawing`; nothing at page start. With reduced motion the finished state is simply there.
 
+Growth keeps one pace: measure it along the line that grows, not by the height of the page, or the flat parts shoot across (`src/lib/vine.ts`).
+
 Examples to learn from: the branch (`landscape/Branch`) that lets go of a little snow when it is stirred, leaves in form fields, the plant beside the contact form, the stem between the services, planting in the meadow, the tree in four seasons.
 
 ## Principles
