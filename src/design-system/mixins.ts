@@ -263,3 +263,17 @@ export const visuallyHidden = css`
 
 /** Clips a full-width element to the width of `Container`, with rounded corners. */
 export const clipToContainer = `inset(0 max(${layout.gutter}, (100% - ${layout.containerWide}) / 2) round ${radius.lg})`;
+
+/**
+ * For what stays in place on the screen (`position: sticky`) over the whole width: it is narrower
+ * itself, and its contents reach over its sides by `HELD_OVERHANG`. Safari on iPhones colours the
+ * strip behind its address bar like anything held that crosses the lower edge over 88 % of the
+ * width, and keeps that colour for as long as the element exists.
+ */
+export const heldWidth = css`
+  width: 80%;
+  margin-inline: auto;
+`;
+
+/** The inset at the sides that fills the width again, for an absolute child of a `heldWidth`. */
+export const HELD_OVERHANG = '-12.5%';
