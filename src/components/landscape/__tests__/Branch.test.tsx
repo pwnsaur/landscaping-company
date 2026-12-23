@@ -1,4 +1,5 @@
 import Branch from '@/components/landscape/Branch';
+import { letGo } from '@/components/landscape/BranchFall';
 import { growBranch, seasonOf } from '@/components/landscape/growBranch';
 import { render } from '@/utils/test-utils';
 
@@ -18,6 +19,20 @@ describe('Branch', () => {
     mockPath = path;
     const { container } = render(<Branch season='summer' />);
     expect(Boolean(container.querySelector('svg'))).toBe(isShown);
+  });
+});
+
+describe('letGo', () => {
+  test.each([
+    ['winter', 9],
+    ['spring', 4],
+    ['summer', 1],
+    ['autumn', 2],
+  ] as const)('%s: a few pieces, from where they grew', (season, count) => {
+    const { growths } = growBranch(season);
+    const { pieces } = letGo(season, growths);
+    expect(pieces).toHaveLength(count);
+    for (const { x, y } of pieces) expect(growths.some((growth) => growth.x === x && growth.y === y)).toBe(true);
   });
 });
 

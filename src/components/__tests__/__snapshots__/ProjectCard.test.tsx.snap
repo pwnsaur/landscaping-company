@@ -8,10 +8,10 @@ exports[`ProjectCard renders correctly 1`] = `
   line-height: var(--text-subheading-line-height);
   font-weight: var(--text-subheading-weight);
   letter-spacing: var(--text-subheading-tracking);
-  color: var(--color-text-strong);
+  color: var(--color-text-link);
 }
 
-.c9 {
+.c10 {
   font-family: var(--text-small-family);
   font-size: var(--text-small-size);
   line-height: var(--text-small-line-height);
@@ -66,11 +66,11 @@ exports[`ProjectCard renders correctly 1`] = `
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-decoration-color: transparent;
-  text-underline-offset: 0.22em;
-  transition: text-decoration-color var(--motion-duration-slow) var(--motion-easing-standard);
+}
+
+.c9 {
+  background: linear-gradient(var(--color-accent-default),var(--color-accent-default)) 100% 100%/0 1px no-repeat content-box;
+  transition: color var(--motion-duration-slower) var(--motion-easing-out),background-size var(--motion-duration-slower) var(--motion-easing-out);
 }
 
 @media (hover: hover) {
@@ -80,8 +80,9 @@ exports[`ProjectCard renders correctly 1`] = `
 }
 
 @media (hover: hover) {
-  .c1:hover .c8 {
-    text-decoration-color: var(--color-accent-default);
+  .c1:hover .c9 {
+    background-position: 0 100%;
+    background-size: 100% 1px;
   }
 }
 
@@ -120,10 +121,14 @@ exports[`ProjectCard renders correctly 1`] = `
         <h2
           class="c7 c8"
         >
-          Fifteenth Project
+          <span
+            class="c9"
+          >
+            Fifteenth Project
+          </span>
         </h2>
         <p
-          class="c9"
+          class="c10"
         >
           Projekts · 2023
         </p>

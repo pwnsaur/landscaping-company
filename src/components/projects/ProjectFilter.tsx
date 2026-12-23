@@ -1,8 +1,7 @@
 'use client';
 
-import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import styled, { css } from 'styled-components';
 
@@ -17,24 +16,9 @@ import {
   visuallyHidden,
 } from '@/design-system';
 import type { CategoryOption } from '@/lib/projects';
+import useAddressParam, { setAddressParam } from '@/utils/hooks/useAddressParam';
 
 const PARAM = 'kategorija';
-
-const subscribeToNothing = () => () => {};
-const isInBrowser = typeof window !== 'undefined';
-
-/**
- * The category in the address. The page is static, so its HTML has none and the first render in
- * the browser must match that. When the visitor comes from another page (or goes back) there is
- * no such HTML, and the right cards show from the first frame.
- */
-const useAddressCategory = () => {
-  const isHydrating = useSyncExternalStore(subscribeToNothing, () => false, () => true);
-  // On the server this hook would turn the static page into an empty one that waits for scripts.
-  // eslint-disable-next-line react-hooks/rules-of-hooks -- never changes within one environment
-  const params = isInBrowser ? useSearchParams() : null;
-  return { isHydrating, category: isHydrating ? null : (params?.get(PARAM) ?? null) };
-};
 
 /** For the first moments of a shared link: sets the category before React runs, so no other cards flash by. */
 const earlyFilter = (slugs: string[]) =>
@@ -60,7 +44,7 @@ type ProjectFilterProps = {
  */
 const ProjectFilter = ({ categories, total, shownLabels, children }: ProjectFilterProps) => {
   const t = useTranslations('projects');
-  const { isHydrating, category: requested } = useAddressCategory();
+  const { isHydrating, value: requested } = useAddressParam(PARAM);
   const fromAddress = categories.some(({ slug }) => slug === requested) ? requested : null;
   const [active, setActive] = useState(fromAddress);
   const [address, setAddress] = useState(fromAddress);
@@ -87,10 +71,7 @@ const ProjectFilter = ({ categories, total, shownLabels, children }: ProjectFilt
   const select = (slug: string | null) => {
     if (slug === active) return;
 
-    const url = new URL(window.location.href);
-    if (slug) url.searchParams.set(PARAM, slug);
-    else url.searchParams.delete(PARAM);
-    window.history.replaceState(window.history.state, '', url);
+    setAddressParam(PARAM, slug);
 
     const scope = scopeRef.current;
     const canGlide =

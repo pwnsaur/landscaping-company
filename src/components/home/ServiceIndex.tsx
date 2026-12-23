@@ -6,10 +6,13 @@ import styled from 'styled-components';
 import Photo from '@/components/page/Photo';
 import {
   color,
-  icon,
+  drawnLine,
+  drawnLineShown,
   layout,
   media,
   MediaFrame,
+  onward,
+  onwardShown,
   space,
   Text,
   transition,
@@ -52,8 +55,8 @@ const ServiceIndex = ({ services }: { services: ServiceIndexItem[] }) => {
           return (
             <li key={id}>
               <Row href={href} onPointerEnter={showPhoto} onFocus={showPhoto}>
-                <Name variant='heading' as='h3'>
-                  {title}
+                <Name variant='heading' as='h3' tone='link'>
+                  <Label>{title}</Label>
                 </Name>
                 {excerpt && <Text tone='muted'>{excerpt}</Text>}
               </Row>
@@ -98,6 +101,10 @@ const List = styled.ul`
   border-top: 1px solid ${color.border.subtle};
 `;
 
+const Label = styled.span`
+  ${drawnLine}
+`;
+
 const Name = styled(Text)`
   display: flex;
   align-items: center;
@@ -105,12 +112,7 @@ const Name = styled(Text)`
   gap: ${space[4]};
 
   &::after {
-    ${icon('arrowRight')}
-    width: 0.8em;
-    height: 0.8em;
-    color: ${color.text.link};
-    opacity: 0.45;
-    ${transition(['opacity', 'translate'], 'slow', 'out')}
+    ${onward}
   }
 `;
 
@@ -125,9 +127,12 @@ const Row = styled(Link)`
   }
 
   ${media.canHover`
+    &:hover ${Label} {
+      ${drawnLineShown}
+    }
+
     &:hover ${Name}::after {
-      opacity: 1;
-      translate: -0.35em 0;
+      ${onwardShown}
     }
   `}
 `;

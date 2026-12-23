@@ -62,6 +62,16 @@ describe('POST /api/send-mail', () => {
     expect(mail.html).toContain('Labdien!<br/>Mums ir dārzs Ādažos.<br/><br/>Paldies, &lt;Anna&gt;');
   });
 
+  test('says which project or service it is about, on one line and escaped', async () => {
+    await post({ topic: 'Dārzs <b>Ādažos</b>\nBcc: x' });
+    const mail = sendMail.mock.calls[0][0];
+    expect(mail.text).toContain('Par: Dārzs <b>Ādažos</b> Bcc: x\n');
+    expect(mail.html).toContain('Dārzs &lt;b&gt;Ādažos&lt;/b&gt;');
+
+    await post({ topic: { not: 'text' } });
+    expect(sendMail.mock.calls[1][0].text).not.toContain('Par:');
+  });
+
   test('accepts a form that was left open all day', async () => {
     expect(await post({ fillTimeMs: 9 * 60 * 60 * 1000 })).toMatchObject({ status: 'sent' });
   });

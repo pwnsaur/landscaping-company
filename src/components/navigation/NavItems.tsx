@@ -21,6 +21,9 @@ const links = [
   { href: '/contacts', label: 'contacts' },
 ] as const;
 
+/** What the rest of the site leads up to: outlined in the header, so it is found from anywhere. */
+const MAIN_ACTION = '/contacts';
+
 const isActivePath = (currentPath: string, href: string) => {
   if (href === '/') {
     return currentPath === '/';
@@ -43,6 +46,7 @@ const NavItems = ({ currentPath, isMobile, arrives = false, onItemClick }: NavIt
               href={link.href}
               $active={isActive}
               $mobile={isMobile}
+              $isAction={link.href === MAIN_ACTION}
               onClick={onItemClick}
               aria-current={isActive ? 'page' : undefined}
             >
@@ -83,6 +87,24 @@ const desktopLink = css<{ $active: boolean }>`
   `}
 `;
 
+/** The header's quiet button. On its own page it is filled in a little instead of underlined. */
+const actionLink = css<{ $active: boolean }>`
+  ${text.label}
+  justify-content: center;
+  min-height: 2.5rem;
+  margin-inline: ${space[2]};
+  padding: ${space[2]} ${space[4]};
+  border: 1px solid ${color.border.strong};
+  border-radius: ${radius.pill};
+  ${transition(['color', 'background-color', 'border-color'])}
+  ${({ $active }) => $active && css`background: ${color.action.selected};`}
+
+  ${hover`
+    border-color: ${color.text.link};
+    background: ${color.action.ghostHover};
+  `}
+`;
+
 const mobileLink = css<{ $active: boolean }>`
   ${text.heading}
   width: 100%;
@@ -100,12 +122,12 @@ const mobileLink = css<{ $active: boolean }>`
   }
 `;
 
-const StyledLink = styled(Link)<{ $active: boolean; $mobile?: boolean }>`
+const StyledLink = styled(Link)<{ $active: boolean; $mobile?: boolean; $isAction: boolean }>`
   display: flex;
   align-items: center;
   white-space: nowrap;
-  color: ${({ $active }) => ($active ? color.text.link : color.text.strong)};
-  ${({ $mobile }) => ($mobile ? mobileLink : desktopLink)}
+  color: ${({ $active, $isAction }) => ($active || $isAction ? color.text.link : color.text.strong)};
+  ${({ $mobile, $isAction }) => ($mobile ? mobileLink : $isAction ? actionLink : desktopLink)}
 
   ${hover`
     color: ${color.text.link};

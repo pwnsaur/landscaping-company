@@ -59,9 +59,12 @@ const Dusk = () => (
 
 export default Dusk;
 
-/** From where the sun hangs when the scene comes into view, down to its place behind the hills. */
+/**
+ * From where the sun hangs when the scene comes into view, down to its place behind the hills. No
+ * higher, or it would pass behind the closing words.
+ */
 const sunset = keyframes`
-  from { transform: translateY(-7rem); }
+  from { transform: translateY(-3.5rem); }
 `;
 
 const Scene = styled.div`

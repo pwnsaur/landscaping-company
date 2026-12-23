@@ -1,4 +1,7 @@
+import { SearchParamsContext } from 'next/dist/shared/lib/hooks-client-context.shared-runtime';
+
 import ContactForm from '@/components/contactForm/ContactForm';
+import { forgetDraft } from '@/utils/hooks/useContactForm';
 import { fireEvent, render, screen, waitFor } from '@/utils/test-utils';
 
 import { submitEmail } from '../../../utils/submitEmail';
@@ -45,6 +48,7 @@ const submitForm = async () => {
 
 describe('ContactForm component', () => {
   beforeEach(() => {
+    forgetDraft();
     jest.clearAllMocks();
     mockExecuteRecaptcha.mockResolvedValue('recaptcha-token');
   });
@@ -120,6 +124,82 @@ describe('ContactForm component', () => {
 
     expect(screen.getByRole('heading', { name: 'Paldies, ziņojums nosūtīts' })).toHaveFocus();
     expect(screen.queryByLabelText('Ziņojums')).not.toBeInTheDocument();
+  });
+
+  test('a half-written message is still there after looking at another page, its clock included', async () => {
+    let now = 1000;
+    jest.spyOn(performance, 'now').mockImplementation(() => now);
+    mockedSubmitEmail.mockResolvedValue({ isSuccessful: true, status: 'sent' });
+
+    const { unmount } = render(<ContactForm recaptchaKey='test-site-key' />);
+    fillForm();
+    unmount();
+    now = 9000;
+    render(<ContactForm recaptchaKey='test-site-key' />);
+
+    expect(screen.getByLabelText('Vārds')).toHaveValue('Anna Kalniņa');
+    await submitForm();
+    expect(mockedSubmitEmail.mock.calls[0][0].fillTimeMs).toBe(8000);
+  });
+
+  test('passing through an empty field is no error, sending it empty is', () => {
+    render(<ContactForm recaptchaKey='test-site-key' />);
+
+    fireEvent.blur(screen.getByLabelText('Vārds'));
+    expect(screen.getByLabelText('Vārds')).toHaveAttribute('aria-invalid', 'false');
+
+    fireEvent.change(screen.getByLabelText('E-pasts'), { target: { value: 'anna@' } });
+    fireEvent.blur(screen.getByLabelText('E-pasts'));
+    expect(screen.getByLabelText('E-pasts')).toHaveAttribute('aria-invalid', 'true');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sūtīt' }));
+    expect(screen.getByLabelText('Vārds')).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  test('the plant grows with every good field, in any order, and flowers once the message is sent', async () => {
+    mockedSubmitEmail.mockResolvedValue({ isSuccessful: true, status: 'sent' });
+    const { container } = render(<ContactForm recaptchaKey='test-site-key' />);
+    const stage = () => container.querySelector('[data-stage]')?.getAttribute('data-stage');
+
+    expect(stage()).toBe('0');
+    fireEvent.change(screen.getByLabelText('Tālrunis'), { target: { value: '+371 20 000 000' } });
+    expect(stage()).toBe('1');
+    fillForm();
+    expect(stage()).toBe('4');
+    await submitForm();
+    expect(stage()).toBe('bloom');
+  });
+
+  test.each([
+    ['darzs', 'Dārzs Ādažos'],
+    ['constructor', undefined],
+  ])('a message from the page of a project says so (%s)', async (slug, title) => {
+    mockedSubmitEmail.mockResolvedValue({ isSuccessful: true, status: 'sent' });
+    render(
+      <SearchParamsContext value={new URLSearchParams({ par: slug })}>
+        <ContactForm recaptchaKey='test-site-key' topics={{ darzs: 'Dārzs Ādažos' }} />
+      </SearchParamsContext>
+    );
+
+    expect(Boolean(screen.queryByText('Par: Dārzs Ādažos'))).toBe(Boolean(title));
+    fillForm();
+    await submitForm();
+    expect(mockedSubmitEmail.mock.calls[0][0].topic).toBe(title);
+  });
+
+  test('the visitor can take off what the message is about', async () => {
+    mockedSubmitEmail.mockResolvedValue({ isSuccessful: true, status: 'sent' });
+    render(
+      <SearchParamsContext value={new URLSearchParams({ par: 'darzs' })}>
+        <ContactForm recaptchaKey='test-site-key' topics={{ darzs: 'Dārzs Ādažos' }} />
+      </SearchParamsContext>
+    );
+
+    fireEvent.click(screen.getByText('Par: Dārzs Ādažos').parentElement!.querySelector('button')!);
+    expect(screen.queryByText('Par: Dārzs Ādažos')).not.toBeInTheDocument();
+    fillForm();
+    await submitForm();
+    expect(mockedSubmitEmail.mock.calls[0][0].topic).toBeUndefined();
   });
 
   test('a failed message says so next to the button and keeps the text', async () => {

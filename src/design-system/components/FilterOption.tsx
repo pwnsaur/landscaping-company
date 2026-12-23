@@ -14,7 +14,7 @@ export const FilterOption = styled.button.attrs({ type: 'button' })`
   display: inline-block;
   padding: ${space[2]} 0;
   border-radius: ${radius.sm};
-  color: ${color.text.muted};
+  color: ${color.text.link};
   white-space: nowrap;
   ${drawnLine}
 

@@ -42,6 +42,10 @@ export const toSiteSettings = (entry: TypeSiteSettings | null): SiteSettings => 
 /** `tel:` href: digits and a leading plus only. */
 export const phoneHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, '')}`;
 
+/** The address on a map, in the visitor's map app where there is one. */
+export const mapHref = (address: string) =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+
 export const socialLinks = (settings: SiteSettings) =>
   [
     { label: 'Facebook', href: settings.facebook },

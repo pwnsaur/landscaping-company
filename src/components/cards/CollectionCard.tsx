@@ -7,6 +7,8 @@ import Photo from '@/components/page/Photo';
 import PhotoMorph from '@/components/page/PhotoMorph';
 import {
   color,
+  drawnLine,
+  drawnLineShown,
   lineClamp,
   MediaFrame,
   media,
@@ -110,8 +112,8 @@ const CollectionCard = ({
         {excerpt ? (
           <Description>
             <Text variant='eyebrow'>{meta}</Text>
-            <Title variant={size === 'xl' ? 'heading' : 'subheading'} as='h2'>
-              {title}
+            <Title variant={size === 'xl' ? 'heading' : 'subheading'} as='h2' tone='link'>
+              <Label>{title}</Label>
             </Title>
             <Excerpt variant='body' tone='muted'>
               {excerpt}
@@ -119,8 +121,8 @@ const CollectionCard = ({
           </Description>
         ) : (
           <Description>
-            <Title variant='subheading' as='h2'>
-              {title}
+            <Title variant='subheading' as='h2' tone='link'>
+              <Label>{title}</Label>
             </Title>
             <Text variant='small' tone='subtle'>
               {meta}
@@ -184,18 +186,17 @@ const Description = styled.div`
   padding-top: ${space[5]};
 `;
 
-/** The title underlines on hover: the whole card is one link. */
 const Title = styled(Text)`
   ${lineClamp(2)}
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-decoration-color: transparent;
-  text-underline-offset: 0.22em;
-  ${transition('text-decoration-color', 'slow')}
+`;
+
+/** A line draws itself under the title on hover: the whole card is one link. */
+const Label = styled.span`
+  ${drawnLine}
 
   ${media.canHover`
     ${StyledLink}:hover & {
-      text-decoration-color: ${color.accent.default};
+      ${drawnLineShown}
     }
   `}
 `;

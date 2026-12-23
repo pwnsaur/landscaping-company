@@ -69,7 +69,7 @@ App Router pages live in `src/app/[locale]/`. Latvian has no prefix (`/projects`
 - `/projects` - photo mosaic with a category filter
 - `/projects/[slug]` - cover that opens to the full screen width, facts beside the story, gallery, client quote, similar projects
 - `/about` - photo with the meadow growing in front of it, how we work, a tree in four seasons, principles
-- `/contacts` - phone and e-mail, form with a leaf on every line filled in well, what happens next
+- `/contacts` - phone and e-mail in large type, a form with a plant that grows as it is filled in and flowers once the message is sent, what happens next
 - `[...rest]` + `not-found.tsx` - translated 404 inside the normal layout, with a meadow the visitor can plant
 
 API routes:
@@ -177,6 +177,9 @@ Client:
 
 - `src/components/contacts/ContactsContent.tsx` (rendered on the server; only the form is a client component)
 - `src/components/contactForm/*`
+- a half-written message is kept in memory (`useContactForm.ts`) while the visitor looks at other pages or changes the language; a reload forgets it, nothing is stored
+- "Get in touch" on a project or service page leads to `/contacts?par=<slug>` (`src/lib/contactTopic.ts`): the form says what the message is about, the visitor can take it off, and the email gets a "Par: …" line
+- an empty required field is an error only when the form is sent, not when the visitor passes through it
 - loads reCAPTCHA v3 on demand via `src/utils/recaptcha.ts` with `NEXT_PUBLIC_GOOGLE_RECAPTCHA_SITE_KEY`
 - form submission is handled by `src/utils/submitEmail.ts` (plain async function, not a hook)
 - form now has shared client/server validation, inline field errors, submission timeout handling, and anti-spam honeypot + fill-time checks
@@ -273,7 +276,7 @@ What makes it so:
 - Landscapes (`src/components/landscape/`): `Landscape` is the morning in the home hero, `Horizon` the evening that closes every page (and fills the 404 page). Sky, sun, hills and forest edges are CSS and SVG in the page's HTML (`treeline.ts` draws the forests, `TreelinePath` keeps the browser from drawing them again), so they show before any script runs. The headline scales with the screen height, and `layout.heroMeadow` keeps the plants clear of the text in every language
 - Back and Forward (`src/utils/pageReturn.ts`): a page that is put back looks the way it was left from its first frame. The browser's own scroll restoration does the positioning (so no `scroll-behavior: smooth`; the site scrolls smoothly only through `scrollToTop`), `isReturningVisit()` tells entrances and drawings to show their end state, transitions are off for a moment (`:root[data-restoring]`), and the project filter is applied before the first paint. Changing the language works the same way: the page stays in place and only the words change
 - Global styles are one `<style href precedence>` that React keeps in the head: changing the language replaces the whole root layout, and `createGlobalStyle` would leave the page without colours for a moment
-- Branch (`landscape/Branch.tsx`, `growBranch.ts`): a drawn branch over the top of every inner page, dressed for the current month: blossom in spring, leaves in summer, gold in autumn, snow on rowan berries in winter. Grown from a seed, part of the page's HTML. It belongs to the layout: it unfolds once per visit, stays from page to page and stirs a little when the page changes. All four are on `/design-system`
+- Branch (`landscape/Branch.tsx`, `growBranch.ts`): a drawn branch over the top of every inner page, dressed for the current month: blossom in spring, leaves in summer, gold in autumn, snow on rowan berries in winter. Grown from a seed, part of the page's HTML. It belongs to the layout: it unfolds once per visit, stays from page to page and stirs a little when the page changes or the pointer brushes past (at most every 6 seconds); then it lets go of a little snow, a few petals or a leaf (`BranchFall.tsx`). All four are on `/design-system`
 - Words (`page/Words.tsx`, `page/Arrival.tsx`): titles arrive word by word; statements light up word by word while they are scrolled through. Plain text to screen readers and search engines
 - Photos (`page/Photo.tsx`): the one wrapper around `next/image` for content photos. Until its file arrives a photo shows the file it was last seen in, or else its blurred preview; on a page put back it is there in the first frame
 - Seasons (`src/components/seasons/`): one seeded tree on the About page, drawn four times (blossom, leaves, autumn, snow), with the sun at its height for the season and petals, seeds, leaves or snow falling
@@ -315,7 +318,7 @@ Setup:
 
 Current suite:
 
-- 180 tests: component snapshots (layout, navigation, cards, form, gallery), mosaic layout (no row is ever left unfinished), photo viewer (navigation, closing, Back button, focus return, zoom and open/close geometry), contact form behaviour (thank-you in place, errors by the button), typographic fixes, validation, the mail API route (paragraphs, spam checks, error codes), the revalidation route, contacts page, swiping the menu, the back-to-top button, media-query hook, message catalogues in sync across languages, stored content translations complete, translation order (stored → DeepL → Latvian), rich-text formatting kept, meadow growth and scene colours, forest outline, services list, the garden's timeline, camera and plot, the four steps of the process section, pages put back by the Back button, changing the language in place, photos, words, the branch in its four seasons, leaves on form lines, global styles as plain CSS, language rules (which address leads where, with and without a chosen language), letters covered by the small font files, photo previews
+- 192 tests: component snapshots (layout, navigation, cards, form, gallery), mosaic layout (no row is ever left unfinished), photo viewer (navigation, closing, Back button, focus return, zoom and open/close geometry), contact form behaviour (thank-you in place, errors by the button, the kept draft, what the message is about, the growing plant), typographic fixes, validation, the mail API route (paragraphs, spam checks, error codes), the revalidation route, contacts page, swiping the menu, the back-to-top button, media-query hook, message catalogues in sync across languages, stored content translations complete, translation order (stored → DeepL → Latvian), rich-text formatting kept, meadow growth and scene colours, forest outline, services list, the garden's timeline, camera and plot, the four steps of the process section, pages put back by the Back button, changing the language in place, photos, words, the branch in its four seasons, leaves on form lines, global styles as plain CSS, language rules (which address leads where, with and without a chosen language), letters covered by the small font files, photo previews
 - `npm run check` runs type-check + lint + tests; CI runs the same on every push
 
 ## Environment variables
@@ -373,6 +376,8 @@ Required for on-demand ISR:
 - Other pages share that language, each with one idea: a stem growing between the services, a project mosaic, a project cover that opens on scroll, a portrait photo on service pages, the meadow in front of the About photo, evening sky on contacts, a tree in four seasons on the About page and a meadow to plant on the 404 page. All of them open under a branch dressed for the season; list markers, form lines and the contact steps grow small leaves. Photos grow from their card into the page they open. 60 fps in headless Chrome, also with the processor slowed 4×.
 - Opening a project, going back, forward or to another language never flickers, replays entrances or moves the page.
 - Photo viewer: opens out of the thumbnail and closes back into it, instant (thumbnail first, full size preloaded on hover), swipe / pull-to-close / pinch and double-tap zoom / trackpad gestures, phone Back button closes it.
+- Contact page: phone and e-mail stand large beside the form, a plant grows with every field filled in well and flowers when the message is sent. A half-written message survives a look at other pages, and a message started on a project or service page says which one.
+- What can be opened shows it: titles that lead somewhere are green with an arrow or a line that draws itself, titles to read are dark; "Contact" is an outlined button in the header.
 - Contact form: a thank-you takes the form's place once a message is sent; problems are explained above the button and the text is kept.
 - Navigation: clicking the current page's nav item, logo or footer link scrolls back to the top, and so does a floating button that appears further down the page. On phones and tablets a swipe right brings the menu in and a swipe left closes it.
 - Content features: project categories with a shareable filter (a swipeable row on phones), project facts (category, date, services), client quotes (home + project), "similar projects" by category, service pages list other services then their projects, contact details and the About photo from Contentful.

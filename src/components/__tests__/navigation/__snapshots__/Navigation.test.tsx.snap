@@ -62,6 +62,8 @@ exports[`Navigation component matches the snapshot 1`] = `
   max-width: none;
   translate: -0.29em 0;
   fill: var(--color-accent-default);
+  transform-origin: 85% 85%;
+  transition: rotate var(--motion-duration-slower) var(--motion-easing-out);
 }
 
 .c12 {
@@ -113,6 +115,25 @@ exports[`Navigation component matches the snapshot 1`] = `
   transition: color var(--motion-duration-slower) var(--motion-easing-out),background-size var(--motion-duration-slower) var(--motion-easing-out);
 }
 
+.c16 {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  color: var(--color-text-link);
+  font-family: var(--text-label-family);
+  font-size: var(--text-label-size);
+  line-height: var(--text-label-line-height);
+  font-weight: var(--text-label-weight);
+  letter-spacing: var(--text-label-tracking);
+  justify-content: center;
+  min-height: 2.5rem;
+  margin-inline: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  transition: color var(--motion-duration-base) var(--motion-easing-standard),background-color var(--motion-duration-base) var(--motion-easing-standard),border-color var(--motion-duration-base) var(--motion-easing-standard);
+}
+
 .c11 {
   display: flex;
   align-items: center;
@@ -120,14 +141,14 @@ exports[`Navigation component matches the snapshot 1`] = `
   flex: 1;
 }
 
-.c17 {
+.c18 {
   display: flex;
   align-items: center;
   gap: var(--space-1);
   margin-right: calc(-1 * var(--space-2));
 }
 
-.c18 {
+.c19 {
   font-family: var(--text-label-family);
   font-size: var(--text-label-size);
   line-height: var(--text-label-line-height);
@@ -147,7 +168,7 @@ exports[`Navigation component matches the snapshot 1`] = `
   transition: color var(--motion-duration-base) var(--motion-easing-standard),text-decoration-color var(--motion-duration-base) var(--motion-easing-standard);
 }
 
-.c18[aria-current='true'] {
+.c19[aria-current='true'] {
   color: var(--color-text-strong);
   text-decoration-color: var(--color-accent-default);
 }
@@ -190,7 +211,7 @@ exports[`Navigation component matches the snapshot 1`] = `
   margin-left: calc(var(--space-3) * -1);
 }
 
-.c16 {
+.c17 {
   display: flex;
   padding-left: var(--space-3);
   border-left: 1px solid var(--color-border-subtle);
@@ -208,6 +229,12 @@ exports[`Navigation component matches the snapshot 1`] = `
   }
 }
 
+@media (hover: hover) {
+  a:hover .c10 {
+    rotate: 16deg;
+  }
+}
+
 @media (hover:hover) {
   .c14:hover:not(:disabled) {
     background-position: 0 100%;
@@ -230,6 +257,19 @@ exports[`Navigation component matches the snapshot 1`] = `
 
 @media (hover:hover) {
   .c15:hover:not(:disabled) {
+    color: var(--color-text-link);
+  }
+}
+
+@media (hover:hover) {
+  .c16:hover:not(:disabled) {
+    border-color: var(--color-text-link);
+    background: var(--color-action-ghost-hover);
+  }
+}
+
+@media (hover:hover) {
+  .c16:hover:not(:disabled) {
     color: var(--color-text-link);
   }
 }
@@ -241,7 +281,7 @@ exports[`Navigation component matches the snapshot 1`] = `
 }
 
 @media (hover:hover) {
-  .c18:hover:not(:disabled) {
+  .c19:hover:not(:disabled) {
     color: var(--color-text-link);
   }
 }
@@ -253,7 +293,7 @@ exports[`Navigation component matches the snapshot 1`] = `
 }
 
 @media (width < 1024px) {
-  .c16 {
+  .c17 {
     padding-left: 0;
     border-left: none;
   }
@@ -376,7 +416,7 @@ exports[`Navigation component matches the snapshot 1`] = `
             class="c13"
           >
             <a
-              class="c15"
+              class="c16"
               href="/contacts"
             >
               Kontakti
@@ -385,17 +425,17 @@ exports[`Navigation component matches the snapshot 1`] = `
         </ul>
       </nav>
       <div
-        class="c16"
+        class="c17"
       >
         <div
           aria-label="Valoda"
-          class="c17"
+          class="c18"
           role="group"
         >
           <a
             aria-current="true"
             aria-label="Latviešu"
-            class="c18"
+            class="c19"
             href="/"
             hreflang="lv"
             lang="lv"
@@ -405,7 +445,7 @@ exports[`Navigation component matches the snapshot 1`] = `
           </a>
           <a
             aria-label="English"
-            class="c18"
+            class="c19"
             href="/en"
             hreflang="en"
             lang="en"
@@ -415,7 +455,7 @@ exports[`Navigation component matches the snapshot 1`] = `
           </a>
           <a
             aria-label="Русский"
-            class="c18"
+            class="c19"
             href="/ru"
             hreflang="ru"
             lang="ru"

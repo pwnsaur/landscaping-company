@@ -1,6 +1,8 @@
+import styled from 'styled-components';
+
 import Arrival from '@/components/page/Arrival';
 import Words from '@/components/page/Words';
-import { Split, Stack, Text } from '@/design-system';
+import { media, space, Split, Stack, Text } from '@/design-system';
 
 type PageIntroProps = {
   eyebrow?: string;
@@ -22,11 +24,18 @@ const PageIntro = ({ eyebrow, title, lead }: PageIntroProps) => (
       </Text>
     </Stack>
     {lead && (
-      <Arrival turn={3}>
+      <Aside turn={3}>
         <Text variant='lead'>{lead}</Text>
-      </Arrival>
+      </Aside>
     )}
   </Split>
 );
 
 export default PageIntro;
+
+/** Beside a title of one line it would reach up into the branch over the page. */
+const Aside = styled(Arrival)`
+  ${media.up('lg')`
+    padding-top: ${space[14]};
+  `}
+`;

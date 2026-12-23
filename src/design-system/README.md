@@ -22,7 +22,7 @@ The site should feel like a garden: a little alive everywhere, never a show. Lea
 4. **Does it stay out of the way?** Nothing waits for it: content is readable and clickable from the first moment. It plays once, not on every visit to the same page, and not after Back.
 5. **Is it free?** Only `transform` and `opacity`, or a canvas through `useDrawing`; nothing at page start. With reduced motion the finished state is simply there.
 
-Examples to learn from: the branch (`landscape/Branch`), leaves on form lines, the stem between the services, planting in the meadow, the tree in four seasons.
+Examples to learn from: the branch (`landscape/Branch`) that lets go of a little snow when it is stirred, leaves on form lines, the plant beside the contact form, the stem between the services, planting in the meadow, the tree in four seasons.
 
 ## Principles
 
@@ -99,6 +99,8 @@ Use `<Text variant>` (or `${text.role}` inside a styled component). Sizes are fl
 | `label` | span | — | Buttons, form labels, nav |
 | `eyebrow` | p | — | Small uppercase kicker above a heading (clay) |
 | `caption` | span | 64ch | Errors, counters, image credits |
+
+**Green leads somewhere, dark is for reading.** A title that is a link (or stands in a linked card) gets `tone='link'` and answers hover with `drawnLine` or the `onward` arrow (mixins). Every other title keeps its default colour. Small labels over a list are `eyebrow` with `tone='subtle'`.
 
 `tone` sets colour (`primary`, `strong`, `muted`, `subtle`, `accent`, `link`, `inherit`); each variant has a sensible default, and themes re-point them. `as` overrides the element; `align` and `measure` are optional.
 

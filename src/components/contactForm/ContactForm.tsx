@@ -1,14 +1,17 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import styled from 'styled-components';
 
 import Button from '@/components/contactForm/Button';
 import FormSent from '@/components/contactForm/FormSent';
 import Input from '@/components/contactForm/Input';
+import Plant from '@/components/contactForm/Plant';
 import Textarea from '@/components/contactForm/Textarea';
+import Topic from '@/components/contactForm/Topic';
 import { color, media, radius, space, text, visuallyHidden } from '@/design-system';
+import { CONTACT_TOPIC_PARAM } from '@/lib/contactTopic';
 import type {
   ContactFormErrorCode,
   ContactFormErrors,
@@ -22,6 +25,7 @@ import {
   normalizeContactFormFields,
   validateContactFormFields,
 } from '@/utils/contactFormValidation';
+import useAddressParam, { setAddressParam } from '@/utils/hooks/useAddressParam';
 import useContactForm from '@/utils/hooks/useContactForm';
 import { executeRecaptcha, loadRecaptcha } from '@/utils/recaptcha';
 import { submitEmail } from '@/utils/submitEmail';
@@ -31,9 +35,13 @@ const FIELD_ORDER: ContactFormFieldName[] = ['name', 'email', 'phone', 'message'
 
 type ContactFormProps = {
   recaptchaKey: string;
+  /** Titles of projects and services by slug, for messages that start on their pages (`?par=`). */
+  topics?: Record<string, string>;
+  /** Stands above the form and leaves with it once the message is sent. */
+  heading?: ReactNode;
 };
 
-const ContactForm = ({ recaptchaKey }: ContactFormProps) => {
+const ContactForm = ({ recaptchaKey, topics = {}, heading }: ContactFormProps) => {
   const t = useTranslations('form');
   const locale = useLocale();
   const [isSent, setIsSent] = useState(false);
@@ -42,13 +50,15 @@ const ContactForm = ({ recaptchaKey }: ContactFormProps) => {
   const [formErrors, setFormErrors] = useState<ContactFormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [website, setWebsite] = useState('');
-  const openedAtRef = useRef(0);
-
-  useEffect(() => {
-    openedAtRef.current = performance.now();
-  }, []);
-
-  const { formData, handleChange, resetForm } = useContactForm();
+  const { formData, handleChange, resetForm, fillTime } = useContactForm();
+  const { value: topicSlug } = useAddressParam(CONTACT_TOPIC_PARAM);
+  const [forgottenSlug, setForgottenSlug] = useState<string>();
+  const topic =
+    topicSlug && topicSlug !== forgottenSlug && Object.hasOwn(topics, topicSlug) ? topics[topicSlug] : undefined;
+  const forgetTopic = () => {
+    setForgottenSlug(topicSlug ?? undefined);
+    setAddressParam(CONTACT_TOPIC_PARAM, null);
+  };
 
   /** Translated message for a field's error code (`required`, `tooShort`…). */
   const errorMessage = (field: ContactFormFieldName, code?: ContactFormErrorCode) => {
@@ -64,7 +74,8 @@ const ContactForm = ({ recaptchaKey }: ContactFormProps) => {
   };
 
   const startAgain = () => {
-    openedAtRef.current = performance.now();
+    resetForm();
+    if (topic) forgetTopic();
     setIsSent(false);
   };
 
@@ -110,11 +121,12 @@ const ContactForm = ({ recaptchaKey }: ContactFormProps) => {
       return;
     }
 
-    const normalized = normalizeContactFormFields(formData);
+    const error = getContactFieldError(id, normalizeContactFormFields(formData));
 
+    // Passing through an empty field is no mistake yet; sending it empty is.
     setFormErrors((prevState) => ({
       ...prevState,
-      [id]: getContactFieldError(id, normalized),
+      [id]: error === 'required' ? prevState[id] : error,
     }));
   };
 
@@ -153,8 +165,9 @@ const ContactForm = ({ recaptchaKey }: ContactFormProps) => {
         ...normalized,
         recaptcha: recaptchaToken,
         website,
-        fillTimeMs: Math.round(performance.now() - openedAtRef.current),
+        fillTimeMs: fillTime(),
         locale,
+        topic,
       });
 
       if (result.status === 'sent') {
@@ -183,9 +196,9 @@ const ContactForm = ({ recaptchaKey }: ContactFormProps) => {
   const currentErrors = validateContactFormFields(normalizeContactFormFields(formData));
   const isDone = (field: ContactFormFieldName) => !currentErrors[field] && !formErrors[field];
 
-  if (isSent) return <FormSent onSendAnother={startAgain} />;
+  const doneCount = FIELD_ORDER.filter(isDone).length;
 
-  return (
+  const form = (
     <Form
       onSubmit={handleSubmit}
       onFocus={warmUpRecaptcha}
@@ -204,6 +217,7 @@ const ContactForm = ({ recaptchaKey }: ContactFormProps) => {
           tabIndex={-1}
         />
       </HoneypotField>
+      {topic && <Topic title={topic} onForget={forgetTopic} />}
       <Row>
         <Input
           id='name'
@@ -270,6 +284,14 @@ const ContactForm = ({ recaptchaKey }: ContactFormProps) => {
       </ActionRow>
     </Form>
   );
+
+  return (
+    <Bed>
+      {!isSent && heading}
+      <Growing stage={doneCount} isInBloom={isSent} $isInBloom={isSent} />
+      {isSent ? <FormSent onSendAnother={startAgain} /> : form}
+    </Bed>
+  );
 };
 
 export default ContactForm;
@@ -279,7 +301,31 @@ const Form = styled.form`
   flex-direction: column;
   gap: ${space[5]};
   width: 100%;
-  margin-top: ${space[8]};
+`;
+
+/** The form and the plant that grows beside it. On phones the plant waits until it flowers. */
+const Bed = styled.div`
+  position: relative;
+
+  ${media.up('md')`
+    padding-left: ${space[28]};
+  `}
+`;
+
+const Growing = styled(Plant)<{ $isInBloom: boolean }>`
+  ${media.up('md')`
+    position: absolute;
+    bottom: 0;
+    left: calc(-1 * ${space[2]});
+    width: 7rem;
+    height: min(100%, 30rem);
+  `}
+
+  ${({ $isInBloom }) => media.down('md')`
+    display: ${$isInBloom ? 'block' : 'none'};
+    height: 13rem;
+    margin-inline: auto;
+  `}
 `;
 
 const Row = styled.div`

@@ -80,6 +80,8 @@ exports[`Footer Component matches the snapshot 1`] = `
   max-width: none;
   translate: -0.29em 0;
   fill: var(--color-accent-default);
+  transform-origin: 85% 85%;
+  transition: rotate var(--motion-duration-slower) var(--motion-easing-out);
 }
 
 .c1 {
@@ -146,6 +148,12 @@ exports[`Footer Component matches the snapshot 1`] = `
   text-decoration-color: transparent;
   text-underline-offset: 0.3em;
   transition: text-decoration-color var(--motion-duration-base) var(--motion-easing-standard);
+}
+
+@media (hover: hover) {
+  a:hover .c9 {
+    rotate: 16deg;
+  }
 }
 
 @media (width < 640px) {

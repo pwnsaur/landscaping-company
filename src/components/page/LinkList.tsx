@@ -1,6 +1,6 @@
 import styled from 'styled-components';
 
-import { color, hover, icon, media, space, text, transition } from '@/design-system';
+import { color, drawnLine, drawnLineShown, media, onward, onwardShown, space, text } from '@/design-system';
 import { Link } from '@/i18n/navigation';
 
 type LinkListProps = {
@@ -13,7 +13,9 @@ const LinkList = ({ links, className }: LinkListProps) => (
   <List className={className}>
     {links.map(({ id, label, href }) => (
       <li key={id}>
-        <Row href={href}>{label}</Row>
+        <Row href={href}>
+          <Label>{label}</Label>
+        </Row>
       </li>
     ))}
   </List>
@@ -25,6 +27,10 @@ const List = styled.ul`
   border-top: 1px solid ${color.border.subtle};
 `;
 
+const Label = styled.span`
+  ${drawnLine}
+`;
+
 const Row = styled(Link)`
   ${text.subheading}
   display: flex;
@@ -33,26 +39,19 @@ const Row = styled(Link)`
   gap: ${space[4]};
   padding: ${space[4]} 0;
   border-bottom: 1px solid ${color.border.subtle};
-  color: ${color.text.strong};
-  ${transition('color')}
+  color: ${color.text.link};
 
   &::after {
-    ${icon('arrowRight')}
-    width: 0.8em;
-    height: 0.8em;
-    color: ${color.text.link};
-    opacity: 0.45;
-    ${transition(['opacity', 'translate'], 'slow', 'out')}
+    ${onward}
   }
 
-  ${hover`
-    color: ${color.text.link};
-  `}
-
   ${media.canHover`
+    &:hover ${Label} {
+      ${drawnLineShown}
+    }
+
     &:hover::after {
-      opacity: 1;
-      translate: -0.35em 0;
+      ${onwardShown}
     }
   `}
 `;

@@ -142,15 +142,6 @@ export const drawnLineShown = css`
   background-size: 100% 1px;
 `;
 
-/** Truncates text to the given number of lines with an ellipsis. */
-export const lineClamp = (lines: number) => css`
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: ${lines};
-  line-clamp: ${lines};
-`;
-
 /**
  * Draws an icon from the set as a CSS mask in the current text colour. For
  * pseudo-elements; in JSX use `<Icon name>`.
@@ -166,6 +157,34 @@ export const icon = (name: IconName) => css`
   background: currentColor;
   mask: url('data:image/svg+xml,${encodeURIComponent(iconSvg(name, 'black'))}') center / contain
     no-repeat;
+`;
+
+/**
+ * The arrow after a title that leads somewhere, for its `::after`. `onwardShown` goes on the same
+ * pseudo-element while the link is hovered: the arrow takes a small step ahead. Titles that lead
+ * somewhere are set in `color.text.link`, titles that are only read in `color.text.strong`.
+ */
+export const onward = css`
+  ${icon('arrowRight')}
+  width: 0.8em;
+  height: 0.8em;
+  color: ${color.text.link};
+  opacity: 0.7;
+  ${transition(['opacity', 'translate'], 'slow', 'out')}
+`;
+
+export const onwardShown = css`
+  opacity: 1;
+  translate: 0.25em 0;
+`;
+
+/** Truncates text to the given number of lines with an ellipsis. */
+export const lineClamp = (lines: number) => css`
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: ${lines};
+  line-clamp: ${lines};
 `;
 
 const unfold = keyframes`

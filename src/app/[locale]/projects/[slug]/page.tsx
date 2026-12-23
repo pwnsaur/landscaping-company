@@ -31,6 +31,7 @@ import {
 } from '@/design-system';
 import { localizeCategory } from '@/i18n/categories';
 import { localizedPath } from '@/i18n/routing';
+import { contactsAbout } from '@/lib/contactTopic';
 import { getProjectBySlug, getProjects, getTestimonials } from '@/lib/contentfulData';
 import { getPhotoPreviews } from '@/lib/photoPreviews';
 import {
@@ -235,7 +236,7 @@ const ProjectPage = async ({ params }: Props) => {
         <ClosingCta
           title={t('ctaTitle')}
           text={t('ctaText')}
-          href='/contacts'
+          href={contactsAbout(slug)}
           label={common('contactUs')}
         />
       </Page>
@@ -255,8 +256,18 @@ const Opening = styled.div`
   `}
 `;
 
-/** Stays in view beside the description on wide screens. */
+/** Stays in view beside the description on wide screens; two short columns above it on small ones. */
 const Facts = styled.div`
+  ${media.down('lg')`
+    dl {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    dl > * {
+      align-content: start;
+    }
+  `}
+
   ${media.up('lg')`
     position: sticky;
     top: calc(${layout.navHeight} + ${space[8]});

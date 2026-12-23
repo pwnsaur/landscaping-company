@@ -7,11 +7,14 @@ import Photo from '@/components/page/Photo';
 import PhotoMorph from '@/components/page/PhotoMorph';
 import {
   color,
-  icon,
+  drawnLine,
+  drawnLineShown,
   layout,
   LEAF_PATH,
   media,
   MediaFrame,
+  onward,
+  onwardShown,
   space,
   Stack,
   Text,
@@ -90,7 +93,7 @@ const ServiceChapters = ({ services }: { services: ServiceChapter[] }) => {
               {excerpt && <Text variant='lead'>{excerpt}</Text>}
               {projects.length > 0 && (
                 <Work gap={2} align='start'>
-                  <Text variant='small' tone='subtle'>
+                  <Text variant='eyebrow' tone='subtle'>
                     {t('completedWork')}
                   </Text>
                   {projects.map((project) => (
@@ -199,11 +202,8 @@ const TitleLine = styled(Text)`
 
 /** The whole chapter opens the service; the project links sit above this layer. */
 const Title = styled(Link)`
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-decoration-color: transparent;
-  text-underline-offset: 0.18em;
-  ${transition('text-decoration-color', 'slow')}
+  color: ${color.text.link};
+  ${drawnLine}
 
   &::before {
     content: '';
@@ -212,26 +212,22 @@ const Title = styled(Link)`
   }
 
   &::after {
-    ${icon('arrowRight')}
+    ${onward}
     --size: 0.6em;
     width: var(--size);
     height: var(--size);
     margin-left: ${space[3]};
     /* Takes up no room, so it never drops to a line of its own after a long word. */
     margin-right: calc(-1 * (var(--size) + ${space[3]}));
-    color: ${color.text.link};
-    opacity: 0.45;
-    ${transition(['opacity', 'translate'], 'slow', 'out')}
   }
 
   ${media.canHover`
     &:hover {
-      text-decoration-color: ${color.accent.default};
+      ${drawnLineShown}
     }
 
     &:hover::after {
-      opacity: 1;
-      translate: 0.25em 0;
+      ${onwardShown}
     }
   `}
 `;
