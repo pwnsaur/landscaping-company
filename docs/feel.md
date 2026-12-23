@@ -128,6 +128,7 @@ Our own reading, from close to the feeling to far from it. Update it when a page
 | Home, below the plot | Wonder, trust: mist, a path to walk, then straight into dusk | A secret to find; the photos' moods differ | The owner: "this is what alive feels like". Let it settle |
 | Projects | Longing: room between the photos, now one, now two, while a day passes behind all of them, from morning cream through green shade and afternoon sun straight into the sunset | Some photos are cool and grey beside the lush ones | Warmer photos where the mood drops |
 | End of every page | Dusk, the gentle yes | The same everywhere, so it wears off | Small differences by page or season |
+| Footer | The gate again, seen from inside: the name, one line, two ways to reach us | Little | Keep it this short |
 | Contacts | Relief, trust, the gentle yes: a missing field is told kindly | "What happens next" is still a list | Fine as it is |
 | About | Wonder, trust: a garden in the making, and one tree, standing in the page without a frame, that lives through the year beside the season's jobs | Little about the people themselves | Let it settle |
 | Services | Trust; the stem leads on, on phones along the edge with the chapters leaning away from it | Depth | Let it settle |

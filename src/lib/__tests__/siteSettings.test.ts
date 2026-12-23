@@ -1,4 +1,4 @@
-import { hasContactDetails, phoneHref, socialLinks, toSiteSettings } from '@/lib/siteSettings';
+import { hasContactDetails, phoneHref, toSiteSettings } from '@/lib/siteSettings';
 import { businessSchema } from '@/lib/structuredData';
 import type { TypeSiteSettings } from '@/types/contentfulTypes';
 
@@ -13,8 +13,6 @@ describe('toSiteSettings', () => {
       address: undefined,
       serviceArea: undefined,
       hours: undefined,
-      facebook: undefined,
-      instagram: undefined,
     });
   });
 
@@ -25,12 +23,6 @@ describe('toSiteSettings', () => {
 
 test('phoneHref keeps digits and the leading plus', () => {
   expect(phoneHref('+371 20 000 000')).toBe('tel:+37120000000');
-});
-
-test('socialLinks lists only filled profiles', () => {
-  expect(socialLinks({ instagram: 'https://instagram.com/brasika' })).toEqual([
-    { label: 'Instagram', href: 'https://instagram.com/brasika' },
-  ]);
 });
 
 describe('businessSchema', () => {

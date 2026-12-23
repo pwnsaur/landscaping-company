@@ -4,13 +4,11 @@ import styled, { keyframes } from 'styled-components';
 import ContactForm from '@/components/contactForm/ContactForm';
 import Horizon from '@/components/landscape/Horizon';
 import Arrival from '@/components/page/Arrival';
+import DirectLink from '@/components/page/DirectLink';
 import Words from '@/components/page/Words';
 import {
   color,
   Container,
-  drawnLine,
-  drawnLineShown,
-  hover,
   leaf,
   media,
   Page,
@@ -73,7 +71,7 @@ const ContactsContent = ({ recaptchaKey, phone, email, hours, address, topics }:
                     <Way>
                       <Hidden>{label('phone')}</Hidden>
                       <dd>
-                        <Direct href={phoneHref(phone)}>{phone}</Direct>
+                        <DirectLink href={phoneHref(phone)}>{phone}</DirectLink>
                       </dd>
                       {hours && (
                         <Text as='dd' variant='small' tone='muted'>
@@ -86,7 +84,7 @@ const ContactsContent = ({ recaptchaKey, phone, email, hours, address, topics }:
                     <Way>
                       <Hidden>{label('email')}</Hidden>
                       <dd>
-                        <Direct href={`mailto:${email}`}>{email}</Direct>
+                        <DirectLink href={`mailto:${email}`}>{email}</DirectLink>
                       </dd>
                     </Way>
                   )}
@@ -167,21 +165,6 @@ const Way = styled.div`
 /** A phone number and an address explain themselves; the words are there for screen readers. */
 const Hidden = styled.dt`
   ${visuallyHidden}
-`;
-
-/** Phone and e-mail, large enough to read out or tap at once. */
-const Direct = styled.a`
-  ${text.heading}
-  display: inline-block;
-  color: ${color.text.link};
-  ${drawnLine}
-
-  /* Always underlined, faintly; the clay line is drawn over it. */
-  box-shadow: 0 1px 0 ${color.border.default};
-
-  ${hover`
-    ${drawnLineShown}
-  `}
 `;
 
 /** Starts below the branch, which hangs over this side of the page. */

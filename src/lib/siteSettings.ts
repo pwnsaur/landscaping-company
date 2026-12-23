@@ -7,8 +7,6 @@ export type SiteSettings = {
   address?: string;
   serviceArea?: string;
   hours?: string;
-  facebook?: string;
-  instagram?: string;
 };
 
 export const EMPTY_SITE_SETTINGS: SiteSettings = {};
@@ -22,7 +20,7 @@ const clean = (value: unknown): string | undefined => {
 export const toSiteSettings = (entry: TypeSiteSettings | null): SiteSettings => {
   if (!entry) return EMPTY_SITE_SETTINGS;
 
-  const { phone, email, address, serviceArea, hours, facebook, instagram } = entry.fields;
+  const { phone, email, address, serviceArea, hours } = entry.fields;
 
   return {
     phone: clean(phone),
@@ -30,8 +28,6 @@ export const toSiteSettings = (entry: TypeSiteSettings | null): SiteSettings => 
     address: clean(address),
     serviceArea: clean(serviceArea),
     hours: clean(hours),
-    facebook: clean(facebook),
-    instagram: clean(instagram),
   };
 };
 
@@ -41,12 +37,6 @@ export const phoneHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, '')}
 /** The address on a map, in the visitor's map app where there is one. */
 export const mapHref = (address: string) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
-
-export const socialLinks = (settings: SiteSettings) =>
-  [
-    { label: 'Facebook', href: settings.facebook },
-    { label: 'Instagram', href: settings.instagram },
-  ].filter((link): link is { label: string; href: string } => Boolean(link.href));
 
 export const hasContactDetails = (settings: SiteSettings) =>
   Object.values(settings).some(Boolean);
