@@ -95,6 +95,8 @@ Our own reading, from close to the feeling to far from it. Update it when a page
 | Contacts | Relief, the gentle yes | "What happens next" is still a list | Fine as it is |
 | About | Wonder, trust: a garden in the making, and one tree that lives through the year beside the season's jobs | Little about the people themselves | Let it settle |
 | Services | Trust; the stem leads on, on phones along the edge with the chapters leaning away from it | Depth | Let it settle |
+| One service | Wonder, trust: the job is done before your eyes, in a drawing of its own for every service | Little | Let it settle |
+| One project | Longing: the photos have room, and one next project leads on | A touch of its own | Let it settle |
 
 ## Tried and rejected
 

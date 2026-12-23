@@ -32,7 +32,7 @@ export const MosaicItem = ({ index, total, children }: MosaicItemProps) => {
 
 /**
  * Editorial photo grid: rows of two and three pictures with changing widths (`mosaicSpans`).
- * Two columns on tablets; one on phones, or still two with `dense`.
+ * Two columns on tablets, one on phones. `dense` keeps the photos close together.
  */
 export const Mosaic = styled.div<{ $dense?: boolean }>`
   display: grid;
@@ -40,18 +40,15 @@ export const Mosaic = styled.div<{ $dense?: boolean }>`
   column-gap: ${MOSAIC_GAP * 100}%;
   row-gap: ${({ $dense }) =>
     $dense ? `clamp(${space[3]}, ${MOSAIC_GAP * 100}vw, ${space[8]})` : space[14]};
-  --phone-columns: ${({ $dense }) => ($dense ? 2 : 1)};
 
   ${media.down('lg')`
     grid-template-columns: repeat(2, minmax(0, 1fr));
   `}
 
-  ${({ $dense }) =>
-    !$dense &&
-    media.down('sm')`
-      grid-template-columns: minmax(0, 1fr);
-      row-gap: ${space[10]};
-    `}
+  ${({ $dense }) => media.down('sm')`
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: ${$dense ? space[4] : space[10]};
+  `}
 `;
 
 const Item = styled(Reveal)`
@@ -67,7 +64,7 @@ const Item = styled(Reveal)`
 
   ${media.down('sm')`
     && {
-      grid-column: span min(var(--pair), var(--phone-columns));
+      grid-column: span 1;
     }
   `}
 `;

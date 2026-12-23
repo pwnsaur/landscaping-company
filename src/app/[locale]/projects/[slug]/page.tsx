@@ -5,20 +5,18 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import styled from 'styled-components';
 
 import Gallery from '@/components/gallery/Gallery';
+import AlsoLinks from '@/components/page/AlsoLinks';
 import Band from '@/components/page/Band';
 import ClosingCta from '@/components/page/ClosingCta';
-import FactList, { type Fact } from '@/components/page/FactList';
 import PageIntro from '@/components/page/PageIntro';
 import PhotoPreviewsProvider from '@/components/page/PhotoPreviewsProvider';
 import Prose from '@/components/page/Prose';
+import ProjectCard from '@/components/ProjectCard';
 import ProjectCover from '@/components/projects/ProjectCover';
-import ProjectMosaic from '@/components/projects/ProjectMosaic';
 import JsonLd from '@/components/seo/JsonLd';
 import TestimonialQuote from '@/components/testimonials/TestimonialQuote';
 import {
   Container,
-  Inline,
-  layout,
   media,
   Page,
   Reveal,
@@ -35,10 +33,9 @@ import { contactsAbout } from '@/lib/contactTopic';
 import { getProjectBySlug, getProjects, getTestimonials } from '@/lib/contentfulData';
 import { getPhotoPreviews } from '@/lib/photoPreviews';
 import {
-  categorySlug,
   formatProjectDate,
+  getNextProject,
   getProjectServices,
-  getRelatedProjects,
   getTestimonialsForProject,
 } from '@/lib/projects';
 import { contentfulOgImage, pageMetadata } from '@/lib/site';
@@ -108,46 +105,20 @@ const ProjectPage = async ({ params }: Props) => {
   const { content, coverImage, title, images, excerpt, date, category } = project.fields;
   const coverImageData = getAssetImageData(coverImage);
   const projectImages = getResolvedAssets(images);
-  const services = getProjectServices(project);
+  const services = getProjectServices(project).map(({ sys, fields }) => ({
+    id: sys.id,
+    label: fields.title,
+    href: `/services/${fields.slug}`,
+  }));
   const [testimonial] = getTestimonialsForProject(project.sys.id, testimonials);
-  const related = getRelatedProjects(project, projects);
+  const next = getNextProject(project, projects);
   const previews = await getPhotoPreviews(
     projectImages.flatMap((image) => getAssetImageData(image)?.src ?? [])
   );
   const projectDate = formatProjectDate(date, 'month', locale);
   const path = `/projects/${slug}`;
 
-  const facts: Fact[] = [];
-
-  if (category) {
-    facts.push({
-      label: t('category'),
-      value: (
-        <TextLink href={`/projects?kategorija=${categorySlug(category)}`} arrow='none'>
-          {localizeCategory(tCategory, category)}
-        </TextLink>
-      ),
-    });
-  }
-
-  if (projectDate) {
-    facts.push({ label: t('completed'), value: <Text>{projectDate}</Text> });
-  }
-
-  if (services.length > 0) {
-    facts.push({
-      label: t('services'),
-      value: (
-        <Stack gap={1} align='start'>
-          {services.map((service) => (
-            <TextLink key={service.sys.id} href={`/services/${service.fields.slug}`} arrow='none'>
-              {service.fields.title}
-            </TextLink>
-          ))}
-        </Stack>
-      ),
-    });
-  }
+  const facts = [category && localizeCategory(tCategory, category), projectDate].filter(Boolean).join(' · ');
 
   return (
     <>
@@ -186,14 +157,15 @@ const ProjectPage = async ({ params }: Props) => {
         </Opening>
 
         <Container>
-          <Split ratio={[0.8, 2.2]}>
-            <Facts>
-              <FactList facts={facts} />
-            </Facts>
+          <Story ratio={[0.8, 2.2]}>
+            {facts && <Text tone='muted'>{facts}</Text>}
             <Reveal>
-              <Prose document={content as Document} />
+              <Stack gap={10}>
+                <Prose document={content as Document} />
+                <AlsoLinks label={t('servicesHere')} links={services} />
+              </Stack>
             </Reveal>
-          </Split>
+          </Story>
         </Container>
 
         {projectImages.length > 0 && (
@@ -220,14 +192,11 @@ const ProjectPage = async ({ params }: Props) => {
           </Band>
         )}
 
-        {related.projects.length > 0 && (
+        {next && (
           <Container as='section'>
-            <Stack gap={10}>
-              <Inline justify='between' align='baseline' gap={6}>
-                <Text variant='title'>{related.sameCategory ? t('similar') : t('other')}</Text>
-                <TextLink href='/projects'>{common('allProjects')}</TextLink>
-              </Inline>
-              <ProjectMosaic projects={related.projects} />
+            <Stack gap={8}>
+              <Text variant='title'>{t('next')}</Text>
+              <ProjectCard project={next} size='xl' />
             </Stack>
           </Container>
         )}
@@ -255,21 +224,10 @@ const Opening = styled.div`
   `}
 `;
 
-/** Stays in view beside the description on wide screens; two short columns above it on small ones. */
-const Facts = styled.div`
+/** What and when, in the margin of the text; above it on small screens. */
+const Story = styled(Split)`
   ${media.down('lg')`
-    dl {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    dl > * {
-      align-content: start;
-    }
-  `}
-
-  ${media.up('lg')`
-    position: sticky;
-    top: calc(${layout.navHeight} + ${space[8]});
+    gap: ${space[8]};
   `}
 `;
 

@@ -77,12 +77,8 @@
     "cardMeta": "Project",
     "notFound": "Project not found",
     "fallbackDescription": "{title}, a landscaping project by Brasika.",
-    "category": "Category",
-    "services": "Services",
     "gallery": "Gallery",
     "testimonial": "In the client’s words",
-    "similar": "Similar projects",
-    "other": "More projects",
     "photoAlt": "{title} — photo {index} of {total}",
     "photoAltUntitled": "Project photo {index} of {total}",
     "openPhoto": "Open photo {index} of {total}",
@@ -91,7 +87,8 @@
     "closePhoto": "Close photo",
     "previousPhoto": "Previous photo",
     "nextPhoto": "Next photo",
-    "completed": "Completed"
+    "servicesHere": "In this project",
+    "next": "Next project"
   },
   "categories": {
     "privatie-darzi": "Private gardens",

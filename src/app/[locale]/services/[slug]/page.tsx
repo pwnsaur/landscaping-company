@@ -4,9 +4,11 @@ import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import styled from 'styled-components';
 
+import CraftDrawing from '@/components/craft/CraftDrawing';
+import { craftFor } from '@/components/craft/crafts';
+import AlsoLinks from '@/components/page/AlsoLinks';
 import Arrival from '@/components/page/Arrival';
 import ClosingCta from '@/components/page/ClosingCta';
-import LinkList from '@/components/page/LinkList';
 import Photo from '@/components/page/Photo';
 import PhotoMorph from '@/components/page/PhotoMorph';
 import Prose from '@/components/page/Prose';
@@ -16,7 +18,6 @@ import JsonLd from '@/components/seo/JsonLd';
 import {
   ButtonLink,
   Container,
-  Inline,
   layout,
   media,
   MediaFrame,
@@ -163,28 +164,24 @@ const ServicePage = async ({ params }: Props) => {
             <Reveal>
               <Prose document={description as Document} />
             </Reveal>
-            {otherServices.length > 0 && (
-              <Others as='nav' aria-labelledby='other-services' gap={4}>
-                <Text variant='eyebrow' tone='subtle' as='h2' id='other-services'>
-                  {t('other')}
-                </Text>
-                <LinkList links={otherServices} />
-              </Others>
-            )}
+            <Drawing>
+              <CraftDrawing craft={craftFor(slug)} />
+            </Drawing>
           </Body>
         </Container>
 
         {serviceProjects.length > 0 && (
           <Container as='section'>
             <Stack gap={10}>
-              <Inline justify='between' align='baseline' gap={6}>
-                <Text variant='title'>{t('completedWork')}</Text>
-                <TextLink href='/projects'>{common('allProjects')}</TextLink>
-              </Inline>
+              <Text variant='title'>{t('completedWork')}</Text>
               <ProjectMosaic projects={serviceProjects.slice(0, PROJECT_COUNT)} />
             </Stack>
           </Container>
         )}
+
+        <Container>
+          <AlsoLinks label={t('other')} links={otherServices} />
+        </Container>
 
         <ClosingCta
           title={t('ctaTitle')}
@@ -233,21 +230,26 @@ const Portrait = styled(MediaFrame)`
   `}
 `;
 
-/** Description with the other services beside it; below it on smaller screens. */
+/** The words with the work beside them; below them on smaller screens. */
 const Body = styled.div`
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   gap: ${space[16]};
-  align-items: start;
+  align-items: center;
 
   ${media.down('lg')`
     grid-template-columns: minmax(0, 1fr);
+    gap: ${space[10]};
   `}
 `;
 
-const Others = styled(Stack)`
-  ${media.up('lg')`
-    position: sticky;
-    top: calc(${layout.navHeight} + ${space[8]});
+const Drawing = styled.div`
+  width: 100%;
+  max-width: 30rem;
+  justify-self: end;
+
+  ${media.down('lg')`
+    max-width: 22rem;
+    justify-self: center;
   `}
 `;

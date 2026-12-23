@@ -42,17 +42,11 @@ export const getCategoryOptions = (
     .map(([category, count]) => ({ label: label(category), slug: categorySlug(category), count }));
 };
 
-/** Up to `limit` other projects: same category first, then the rest in their original order. */
-export const getRelatedProjects = (project: TypeProject, projects: TypeProject[], limit = 3) => {
-  const others = projects.filter((item) => item.sys.id !== project.sys.id);
-  const category = project.fields.category;
-
-  if (!category) return { projects: others.slice(0, limit), sameCategory: false };
-
-  const same = others.filter((item) => item.fields.category === category);
-  const rest = others.filter((item) => item.fields.category !== category);
-
-  return { projects: [...same, ...rest].slice(0, limit), sameCategory: same.length > 0 };
+/** The one after this in the order of the projects page, and after the last the first again: a walk through all of them. */
+export const getNextProject = (project: TypeProject, projects: TypeProject[]) => {
+  const index = projects.findIndex((item) => item.sys.id === project.sys.id);
+  const next = projects[(index + 1) % projects.length];
+  return next && next.sys.id !== project.sys.id ? next : undefined;
 };
 
 /** Linked entries that resolved (unpublished links come back without `fields`). */

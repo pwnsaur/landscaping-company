@@ -66,9 +66,9 @@ App Router pages live in `src/app/[locale]/`. Latvian has no prefix (`/projects`
 - `/` - home (drawn meadow hero, how the work goes as a garden that is planned and built while you scroll, services, featured projects, client quotes, closing call to action)
 - every page except home opens under a branch dressed for the season, with a title that arrives word by word
 - `/services` - services as chapters beside a stem that grows as you scroll, each with two finished projects
-- `/services/[slug]` - portrait photo, description beside the other services, completed work
+- `/services/[slug]` - portrait photo, description beside a drawing of the job being done, completed work, the other services in one line
 - `/projects` - a walk past all projects, with a category filter
-- `/projects/[slug]` - cover that opens to the full screen width, facts beside the story, gallery, client quote, similar projects
+- `/projects/[slug]` - cover that opens to the full screen width, the story, gallery, client quote, the next project
 - `/about` - a drawn garden in the making, how we work, the jobs of each season beside a tree that lives through the year
 - `/contacts` - phone and e-mail in large type, a form with a plant that grows as it is filled in and flowers once the message is sent, what happens next
 - `[...rest]` + `not-found.tsx` - translated 404 inside the normal layout, with a meadow the visitor can plant
@@ -100,7 +100,7 @@ Core files:
 
 - `src/lib/contentfulClient.ts` - singleton Contentful client with env validation
 - `src/lib/contentfulData.ts` - fetch helpers for projects, services, testimonials, site settings and slug lookups; each takes a `locale` and returns translated copies for `en`/`ru`
-- `src/lib/projects.ts` - pure helpers: category slugs and filter options, related projects, service ↔ project and testimonial ↔ project lookups
+- `src/lib/projects.ts` - pure helpers: category slugs and filter options, the next project, service ↔ project and testimonial ↔ project lookups
 - `src/lib/siteSettings.ts` - contact details as plain data (`SiteSettings`), `tel:` hrefs, social links
 - `src/types/contentfulTypes.ts` - TypeScript mirror of the content model (keep in sync)
 - `src/utils/contentfulAsset.ts` - media/asset normalization helpers
@@ -113,7 +113,7 @@ Space `d0htnyx1pfqm`, environment `master`, one locale (`en-US`; the copy itself
 
 | Type | Fields | Used for |
 |---|---|---|
-| `project` | `title`, `slug`, `content` (rich text), `excerpt`, `coverImage`, `date`, `images` (≤10), `category`, `services` (links to `service`, ≤6) | Listing with category filter, detail page with facts, gallery, quote, related projects |
+| `project` | `title`, `slug`, `content` (rich text), `excerpt`, `coverImage`, `date`, `images` (≤10), `category`, `services` (links to `service`, ≤6) | Listing with category filter, detail page with facts, gallery, quote, next project |
 | `service` | `title`, `slug`, `description` (rich text), `excerpt`, `coverImage`, `order` | Listing (sorted by `order`, then title) and detail page; the detail page lists projects that link to it |
 | `testimonial` | `quote` (20–420 chars), `author`, `context`, `project` (optional link) | Home page quotes (newest 3); the linked project's page shows its quote |
 | `siteSettings` | `title`, `phone`, `email`, `address`, `serviceArea`, `hours`, `facebook`, `instagram`, `aboutImage` | One entry. Contact details in the footer, contacts page, mobile menu and business JSON-LD; `aboutImage` is no longer shown (the About page has a drawn scene). Empty fields are hidden |
@@ -208,7 +208,7 @@ All visual decisions live in `src/design-system/` — see [src/design-system/REA
 - hover styles apply only on hover-capable devices (`hover` mixin); one global `:focus-visible` ring follows the theme
 - ESLint (`no-restricted-syntax` in `eslint.config.mjs`) rejects raw colours, font sizes/families, spacing, z-indexes and durations outside `src/design-system`
 - brand: `src/components/brand/Logo.tsx` is the wordmark (live text in the display serif, with a clay leaf leaning left as the dot of the "i"; follows themes). The favicon `src/app/icon.svg` is the same "i" and leaf on a pine tile; `npm run icons` regenerates `src/app/apple-icon.png` and `public/favicon.ico` from it
-- shared page parts live in `src/components/page/` (`PageIntro`, `Prose`, `Band`, `Mosaic`, `PhotoMorph`, `FactList`, `LinkList`, `EmptyState`, `ClosingCta`); pages compose them directly, there are no page templates
+- shared page parts live in `src/components/page/` (`PageIntro`, `Prose`, `Band`, `Mosaic`, `PhotoMorph`, `FactList`, `AlsoLinks`, `EmptyState`, `ClosingCta`); pages compose them directly, there are no page templates
 - agent/contributor guide: `AGENTS.md` (imported by `CLAUDE.md`)
 
 ## Performance
@@ -283,6 +283,7 @@ What makes it so:
 - Photos (`page/Photo.tsx`): the one wrapper around `next/image` for content photos. Until its file arrives a photo shows the file it was last seen in, or else its blurred preview; on a page put back it is there in the first frame
 - Seasons (`src/components/seasons/`): one seeded tree on the About page that stays in view and lives through the year (blossom, leaves, autumn, snow) while the jobs of each season scroll past. Where the page is in the year: `src/lib/year.ts`. The tree follows with a little delay, so a quick scroll doesn't make it flicker; with reduced motion it changes from season to season without moving
 - Planting (`src/components/planting/`): the drawn scene at the top of the About page: a young tree just planted, a bed of perennials, tools at rest, and a robin that comes to sit on the spade and leaves when somebody gets too near (`robin.ts`)
+- Craft (`src/components/craft/`): one drawing for every service, in a round window: a plan is drawn and coloured, a path is laid stone by stone, a bed is planted, a lawn comes up and sends down roots, an overgrown shrub gets its shape. It starts when it is well in view. A new service needs a line in `crafts.ts`; without one it gets the planted bed
 - Canvases (meadow, garden, seasons) share `utils/hooks/useDrawing.ts`: the drawing code loads when the canvas is near and runs only while it is visible
 - Planting: pressing the meadow above the footer, in the hero or on the 404 page grows a flower to that point (at most 40). It is still there when the visitor comes back to that scene, also in another language, until they leave or reload the site (`meadow/planted.ts`)
 - One wind (`src/utils/breeze.ts`, `components/Breeze.tsx`): scrolling and opening a page send a gust across the screen. The meadow bows in a wave, the branch stirs and what is in the evening air drifts along. Anything new that is drawn should read the same wind (`breezeAt`) instead of making its own
@@ -385,13 +386,14 @@ Required for on-demand ISR:
 - Photo viewer: opens out of the thumbnail and closes back into it, instant (thumbnail first, full size preloaded on hover), swipe / pull-to-close / pinch and double-tap zoom / trackpad gestures, phone Back button closes it.
 - Contact page: phone and e-mail stand large beside the form, a plant grows with every field filled in well and flowers when the message is sent. A half-written message survives a look at other pages, and a message started on a project or service page says which one.
 - Home page below the garden: night thins into morning mist (`Daybreak`), services stand along a stepping-stone path whose stones settle as you walk (on phones the arrow of each service is one of the stones), three projects have room around them, and clients speak one at a time, chosen by name.
+- Project and service pages: fewer lines and labels. A project shows its photos one per row on phones and leads on to one next project; every service has a drawing of the job being done.
 - About page: a drawn garden in the making took the place of the photo, and one large tree lives through the year beside the jobs of each season. The list of principles is gone.
 - Services page: on phones the vine now leads down the page too, along the edge and across between services. It is one line that grows by its own length (`src/lib/vine.ts`), so it moves as calmly across as it does down.
 - Projects page: a walk instead of a grid. Photos stand alone or in uneven pairs with room around; all are treated alike.
 - The look follows a design language written in feelings: warm, inviting, at ease, in harmony (`docs/feel.md`). Things show how they work: everything that opens a page has the same round handle, filters are pills, what you write on is a deeper cream.
 - Contact form: a thank-you takes the form's place once a message is sent; problems are explained above the button and the text is kept.
 - Navigation: clicking the current page's nav item, logo or footer link scrolls back to the top, and so does a floating button that appears further down the page. On phones and tablets a swipe right brings the menu in and a swipe left closes it.
-- Content features: project categories with a shareable filter (a swipeable row on phones), project facts (category, date, services), client quotes (home + project), "similar projects" by category, service pages list other services then their projects, contact details from Contentful.
+- Content features: project categories with a shareable filter (a swipeable row on phones), project facts (category, date, services), client quotes (home + project), every project leads on to the next, service pages show their projects and the other services, contact details from Contentful.
 - Content: 15 realistic placeholder projects across Latvia, 5 services in process order, 4 client quotes and placeholder contact details, all tagged `placeholder` in Contentful. Photos were replaced on 23 December 2026: every project now shows one believable garden that matches its text, in one calm northern look.
 - Monitoring: Vercel Analytics + Speed Insights wired in (need enabling in the dashboard); GitHub Actions check on push.
 - Brand: leaf wordmark logo (leaf leaning left), matching favicon and Apple touch icon (also used as the logo in structured data).
