@@ -8,6 +8,12 @@ import { color, cssVariables, layout, motion, radius } from './vars';
 const styles = css`
   ${fontFaces}
 
+  @property --beside-bar {
+    syntax: '<color>';
+    inherits: false;
+    initial-value: transparent;
+  }
+
   :root {
     ${cssVariables}
     color-scheme: light;
@@ -29,7 +35,8 @@ const styles = css`
     background: ${color.bg.canvas};
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
-    scrollbar-color: ${color.border.strong} transparent;
+    /* The track takes the colour of what stands beside it (components/BesideBar). */
+    scrollbar-color: ${color.border.strong} var(--beside-bar, transparent);
   }
 
   /*
@@ -43,6 +50,8 @@ const styles = css`
   }
 
   body {
+    /* Its own, so that a new colour beside the page's scrollbar doesn't restyle everything inside. */
+    scrollbar-color: ${color.border.strong} transparent;
     min-height: 100vh;
     ${text.body}
     color: ${color.text.primary};

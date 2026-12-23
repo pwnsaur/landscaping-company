@@ -13,6 +13,7 @@
     "build": "next build",
     "start": "next build && next start -p 4001",
     "latest": "node scripts/latest.mjs",
+    "latest:prod": "node scripts/latest.mjs --prod",
     "lint": "eslint .",
     "analyze": "next experimental-analyze",
     "weigh": "next build && node scripts/weigh.mjs",

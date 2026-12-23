@@ -17,9 +17,11 @@ import {
   Text,
   text,
   theme,
+  tokens,
   transition,
 } from '@/design-system';
 import { Link } from '@/i18n/navigation';
+import { besideBar } from '@/lib/besideBar';
 import { phoneHref } from '@/lib/siteSettings';
 
 const FOOTER_LINKS = [
@@ -36,7 +38,7 @@ const Footer = () => {
   const { phone, email, serviceArea } = useSiteSettings();
 
   return (
-    <FooterShell>
+    <FooterShell {...besideBar([{ at: 0, colour: tokens.color.scene.footer }])}>
       <Ground />
       <Edge scene='footer' />
       <Container>

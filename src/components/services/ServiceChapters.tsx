@@ -58,7 +58,7 @@ const ServiceChapters = ({ services }: { services: ServiceChapter[] }) => {
                     <Picture
                       src={imageSrc}
                       alt=''
-                      preset='cardLarge'
+                      preset='chapter'
                       preload={index === 0}
                     />
                   )}

@@ -20,6 +20,8 @@ const SECURITY_HEADERS = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // `npm run latest:prod` serves a copy, so that a new build doesn't pull the files from under it.
+  distDir: process.env.SERVED_BUILD ?? '.next',
   poweredByHeader: false,
   headers: async () => [
     { source: '/:path*', headers: SECURITY_HEADERS },

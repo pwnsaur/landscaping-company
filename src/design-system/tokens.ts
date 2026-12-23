@@ -145,8 +145,8 @@ const textStyles = {
   },
   headline: {
     family: 'display',
-    // Smaller on the narrowest phones, where a long Russian word would stick out.
-    size: `min(${fluid(2.85, 4.75)}, 11.4vw)`,
+    // Smaller on phones, so the longest Russian word (Благоустройство) keeps the page's margin.
+    size: `min(${fluid(2.85, 4.75)}, 10.9vw)`,
     lineHeight: '1.04',
     weight: 'regular',
     tracking: '-0.02em',
