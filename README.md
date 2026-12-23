@@ -63,7 +63,7 @@ It stays understated and elegant. Something belongs if it is what a garden would
 
 App Router pages live in `src/app/[locale]/`. Latvian has no prefix (`/projects`), English and Russian do (`/en/projects`, `/ru/projects`):
 
-- `/` - home (drawn meadow hero, how the work goes as a garden that is planned and built while you scroll, services, featured projects, client quotes, closing call to action)
+- `/` - home (drawn meadow hero, how the work goes as a garden that is planned and built while you scroll, services, featured projects, closing call to action)
 - every page except home opens under a branch dressed for the season, with a title that arrives word by word
 - `/services` - services as chapters beside a stem that grows as you scroll, each with two finished projects
 - `/services/[slug]` - a quiet drawing of the job beside the title, description, two finished projects, the other services in one line
@@ -115,7 +115,7 @@ Space `d0htnyx1pfqm`, environment `master`, one locale (`en-US`; the copy itself
 |---|---|---|
 | `project` | `title`, `slug`, `content` (rich text), `excerpt`, `coverImage`, `date`, `images` (≤10), `category`, `services` (links to `service`, ≤6) | Listing with category filter, detail page with facts, gallery, quote, next project |
 | `service` | `title`, `slug`, `description` (rich text), `excerpt`, `coverImage`, `order` | Listing (sorted by `order`, then title) and detail page; the detail page lists projects that link to it |
-| `testimonial` | `quote` (20–420 chars), `author`, `context`, `project` (optional link) | Home page quotes (newest 3); the linked project's page shows its quote |
+| `testimonial` | `quote` (20–420 chars), `author`, `context`, `project` (optional link) | The page of the linked project. Without a project it isn't shown |
 | `siteSettings` | `title`, `phone`, `email`, `address`, `serviceArea`, `hours`, `facebook`, `instagram`, `aboutImage` | One entry. Contact details in the footer, contacts page, mobile menu and business JSON-LD; `aboutImage` is no longer shown (the About page has a drawn scene). Empty fields are hidden |
 
 - `project.category` is a dropdown: `Privātie dārzi`, `Terases un atpūtas zonas`, `Segumi un celiņi`, `Apstādījumi`, `Uzņēmumu teritorijas`, `Publiskās teritorijas`. The same list (in display order) is `PROJECT_CATEGORIES` in `contentfulTypes.ts`; change both together.
@@ -326,7 +326,7 @@ Setup:
 
 Current suite:
 
-- 208 tests: component snapshots (layout, navigation, cards, form, gallery), mosaic layout (no row is ever left unfinished), the rhythm of the projects walk, the length of the vine, the time of the year and the robin on the About page, photo viewer (navigation, closing, Back button, focus return, zoom and open/close geometry), contact form behaviour (thank-you in place, errors by the button, the kept draft, what the message is about, the growing plant), typographic fixes, validation, the mail API route (paragraphs, spam checks, error codes), the revalidation route, contacts page, swiping the menu, the back-to-top button, media-query hook, message catalogues in sync across languages, stored content translations complete, translation order (stored → DeepL → Latvian), rich-text formatting kept, meadow growth and scene colours, forest outline, services along the path, one client's voice at a time, the garden's timeline, camera and plot, the four steps of the process section, pages put back by the Back button, changing the language in place, photos, words, the branch in its four seasons, leaves in form fields, global styles as plain CSS, language rules (which address leads where, with and without a chosen language), letters covered by the small font files, photo previews
+- 206 tests: component snapshots (layout, navigation, cards, form, gallery), mosaic layout (no row is ever left unfinished), the rhythm of the projects walk, the length of the vine, the time of the year and the robin on the About page, photo viewer (navigation, closing, Back button, focus return, zoom and open/close geometry), contact form behaviour (thank-you in place, errors by the button, the kept draft, what the message is about, the growing plant), typographic fixes, validation, the mail API route (paragraphs, spam checks, error codes), the revalidation route, contacts page, swiping the menu, the back-to-top button, media-query hook, message catalogues in sync across languages, stored content translations complete, translation order (stored → DeepL → Latvian), rich-text formatting kept, meadow growth and scene colours, forest outline, services along the path, the garden's timeline, camera and plot, the four steps of the process section, pages put back by the Back button, changing the language in place, photos, words, the branch in its four seasons, leaves in form fields, global styles as plain CSS, language rules (which address leads where, with and without a chosen language), letters covered by the small font files, photo previews
 - `npm run check` runs type-check + lint + tests; CI runs the same on every push
 
 ## Environment variables
@@ -395,7 +395,7 @@ Required for on-demand ISR:
 - The look follows a design language written in feelings: warm, inviting, at ease, in harmony (`docs/feel.md`). Things show how they work: everything that opens a page has the same round handle, filters are pills, what you write on is a deeper cream.
 - Contact form: a thank-you takes the form's place once a message is sent; problems are explained above the button and the text is kept.
 - Navigation: clicking the current page's nav item, logo or footer link scrolls back to the top, and so does a floating button that appears further down the page. On phones and tablets a swipe right brings the menu in and a swipe left closes it.
-- Content features: project categories with a shareable filter (a swipeable row on phones), project facts (category, date, services), client quotes (home + project), every project leads on to the next, service pages show their projects and the other services, contact details from Contentful.
+- Content features: project categories with a shareable filter (a swipeable row on phones), project facts (category, date, services), client quotes (on their project's page), every project leads on to the next, service pages show their projects and the other services, contact details from Contentful.
 - Content: 15 realistic placeholder projects across Latvia, 5 services in process order, 4 client quotes and placeholder contact details, all tagged `placeholder` in Contentful. Photos were replaced on 23 December 2026: every project now shows one believable garden that matches its text, in one calm northern look.
 - Monitoring: Vercel Analytics + Speed Insights wired in (need enabling in the dashboard); GitHub Actions check on push.
 - Brand: leaf wordmark logo (leaf leaning left), matching favicon and Apple touch icon (also used as the logo in structured data).

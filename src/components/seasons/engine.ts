@@ -311,9 +311,10 @@ export const drawYear = (
     ctx.beginPath();
     ctx.ellipse(x + radius * 0.1, footY + 1, radius * 0.42, radius * 0.055, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.globalAlpha = visible;
+    ctx.globalAlpha = 1;
 
     if (!flowers) return;
+    ctx.globalAlpha = visible;
     const random = createRandom(31);
     for (let index = 0; index < 60; index += 1) {
       const side = between(random, -1.1, 1.1);
