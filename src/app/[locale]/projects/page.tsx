@@ -42,16 +42,16 @@ const ProjectsPage = async () => {
 
   return (
     <Page>
-      <Stack gap={12}>
-        <Container>
+      <Container>
+        <Stack gap={14}>
           <PageIntro eyebrow={t('eyebrow')} title={t('title')} lead={t('lead')} />
-        </Container>
-        {projects.length > 0 && (
-          <ProjectFilter categories={categories} total={projects.length} shownLabels={shownLabels}>
-            <ProjectWalk projects={projects} />
-          </ProjectFilter>
-        )}
-      </Stack>
+          {projects.length > 0 && (
+            <ProjectFilter categories={categories} total={projects.length} shownLabels={shownLabels}>
+              <ProjectWalk projects={projects} />
+            </ProjectFilter>
+          )}
+        </Stack>
+      </Container>
 
       {projects.length === 0 && <EmptyState>{t('empty')}</EmptyState>}
 

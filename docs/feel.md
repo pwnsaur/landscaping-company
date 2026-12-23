@@ -77,7 +77,8 @@ Look at the whole page, on a phone, and not only at the part you changed.
 3. **Does it invite or push?** Think of the third visit. What annoys then, pushes now.
 4. **Blur your eyes.** Is there one quiet centre? Does anything that isn't a photo jump out?
 5. **What can go?** Take it away and look again.
-6. **Would you stay a moment longer than you need to?**
+6. **Does it promise something that isn't there?** A thing that looks different says it *is* different. Things of one kind get one treatment; a special effect on some of them is a small lie, however pretty. Enchant the place, not the links.
+7. **Would you stay a moment longer than you need to?**
 
 Clear is not enough: a sign can be clear. It has to be clear *and* kind.
 
@@ -89,7 +90,7 @@ Our own reading, from close to the feeling to far from it. Update it when a page
 |---|---|---|---|
 | Home, opening and plot | All five | Little | Protect it. Change it only to take away or to deepen |
 | Home, below the plot | Wonder, trust: mist, a path to walk, one voice at a time | A secret to find; the photos' moods differ | The owner: "this is what alive feels like". Let it settle |
-| Projects | Wonder and longing: views out of the mist, grass in front of them, room between | Some photos are cool and grey beside the lush ones | Warmer photos where the mood drops |
+| Projects | Longing: room between the photos, now one, now two | Some photos are cool and grey beside the lush ones | Warmer photos where the mood drops |
 | End of every page | Dusk, the gentle yes | The same everywhere, so it wears off | Small differences by page or season |
 | Contacts | Relief, the gentle yes | "What happens next" is still a list | Fine as it is |
 | About | The tree through the year | The values are a plain list | Let the tree carry them |
@@ -103,6 +104,7 @@ So nobody tries them again. All of them were clear, and all of them broke the fe
 - a contact pill that floats over the page on phones: somebody walking behind you
 - white form fields: a clinic
 - a contact page with icons, labels and every detail we had: a notice board
+- mist and growing grass on three of the fifteen projects: they looked like something special and were links like the rest. Confusing, "almost deceptive"
 - blurred leaf shadows over the page: taken for dirt on the screen
 
 ## Where it comes from
