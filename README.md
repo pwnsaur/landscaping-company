@@ -303,6 +303,7 @@ What makes it so:
 - The header is see-through at the top of a page and gets its bar once you scroll
 - Server components with styled-components emit `<style>` tags next to their elements, so `:first-child` and similar selectors don't work there; pass a prop instead
 - Fixed overlays (photo viewer, mobile menu) render through the `Portal` primitive, so transformed ancestors (e.g. `Reveal`) can't re-anchor them
+- Beside the page: a scrollbar that takes room of its own (Windows, a Mac with a mouse) has the colour of the section beside it, at half the height of the screen (`components/BesideBar.tsx`). A section with a background of its own tells its colours with `besideBar` (`src/lib/besideBar.ts`)
 - `useBodyScrollLock` runs before paint and measures the scrollbar before hiding it, so locking never shifts the page sideways
 - Photo viewer (`src/components/gallery/`): `Gallery` (mosaic) opens `Lightbox`. The photo grows out of its thumbnail and shrinks back into it (Web Animations on transform + clip-path; geometry in `geometry.ts`, unit-tested), shows the thumbnail's already-loaded file at once and fades in the full-size one (`lightbox` image preset) when it arrives; thumbnails download that file on hover/focus/press, and the two photos on each side stay mounted so they are ready. `useLightboxGestures` handles swipe (follows the finger, flick or 18 %), pull up/down to close, double-tap / click / pinch / trackpad-pinch zoom up to the photo's natural size, pan while zoomed, and two-finger trackpad swipes. Only transform and opacity animate; there is no backdrop blur. A history entry makes the phone Back button close it
 - Contact form loads reCAPTCHA on first interaction; its action row reflows on small screens
@@ -400,6 +401,7 @@ Required for on-demand ISR:
 - Photos fetched ahead for the projects page are the ones it shows again (23 December 2026; they still followed its old layout).
 - The iPhone's address bar over the dark part of the landing page: the page keeps its light background there now, as on the other pages, so Safari has no dark colour to paint the bar with (23 December 2026; not yet confirmed on a phone).
 - The seasons on the About page say how and why each job is done (23 December 2026).
+- Three small fixes (24 December 2026): photos on the services page are sharp on tablets (they asked for a file made for half the width), the scrollbar no longer leaves a pale strip beside coloured sections, and the shade garden in Tukums doesn't list lawn work any more (Contentful).
 - Structure and speed (23 December 2026): one shared stage for all drawings, pages that send only their own texts, main pages made again right after a publish, tests for the structure and a weight limit.
 - Phone menu (23 December 2026): the pages moved down to where the thumb is, on a stem that grows up out of the hills; phone and e-mail stand above them.
 - The evening at the end of the pages moves on with the visitor (23 December 2026): from sunset on the first page to lit windows in the hills on the fifth.

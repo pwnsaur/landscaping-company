@@ -1,6 +1,7 @@
 import styled, { css, keyframes } from 'styled-components';
 
 import { color, tokens } from '@/design-system';
+import { besideBar } from '@/lib/besideBar';
 
 import { LANDSCAPE_HEIGHT, LANDSCAPE_WIDTH, type Treeline } from './treeline';
 import TreelinePath from './TreelinePath';
@@ -12,12 +13,21 @@ const RIDGES: { fill: string; line: Treeline }[] = [
   { fill: color.scene.hillMid, line: { seed: 22, land: 345, roll: 24, trees: [14, 44], clearings: 0.5 } },
 ];
 
+/** What the scrollbar stands beside: roughly the colours of the ridges and the mist. */
+const BESIDE = besideBar([
+  { at: 0, colour: tokens.color.scene.ground },
+  { at: 0.3, colour: tokens.color.scene.grassMidDark },
+  { at: 0.5, colour: tokens.color.scene.hillMid },
+  { at: 0.68, colour: tokens.color.scene.dawn },
+  { at: 1, colour: tokens.color.bg.canvas },
+]);
+
 /**
  * The way out of a dark section into a light one: the night thins, forest edges come out of the
  * morning mist, and the mist becomes the page. Stands between the two, without an edge of its own.
  */
 const Daybreak = () => (
-  <Scene aria-hidden='true'>
+  <Scene aria-hidden='true' {...BESIDE}>
     <Ridges viewBox={`0 0 ${LANDSCAPE_WIDTH} ${LANDSCAPE_HEIGHT}`} preserveAspectRatio='xMidYMid slice' focusable='false'>
       <defs>
         {RIDGES.map(({ fill }, index) => (

@@ -693,6 +693,7 @@ exports[`Layout component matches the snapshot 1`] = `
     </div>
     <footer
       class="c24"
+      data-beside-bar="[{"at":0,"colour":"#1d3c27"}]"
     >
       <span
         hidden=""

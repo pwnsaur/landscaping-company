@@ -7,9 +7,10 @@ import EmptyState from '@/components/page/EmptyState';
 import PageIntro from '@/components/page/PageIntro';
 import ProjectFilter from '@/components/projects/ProjectFilter';
 import ProjectWalk from '@/components/projects/ProjectWalk';
-import { color, Container, Page, Stack } from '@/design-system';
+import { color, Container, Page, Stack, tokens } from '@/design-system';
 import { localizeCategory } from '@/i18n/categories';
 import Texts from '@/i18n/Texts';
+import { besideBar, gradientOf, type Stop } from '@/lib/besideBar';
 import { getProjects } from '@/lib/contentfulData';
 import { getCategoryOptions } from '@/lib/projects';
 import { pageMetadata } from '@/lib/site';
@@ -44,7 +45,7 @@ const ProjectsPage = async () => {
 
   return (
     <Texts of={['projects']}>
-      <Day>
+      <Day {...besideBar(LIGHT)}>
         <Container>
           <Stack gap='apart'>
             <PageIntro eyebrow={t('eyebrow')} title={t('title')} lead={t('lead')} />
@@ -71,6 +72,14 @@ const ProjectsPage = async () => {
 
 export default ProjectsPage;
 
+const LIGHT: Stop[] = [
+  { at: 0, rem: 38, colour: 'transparent' },
+  { at: 0.36, colour: tokens.color.day.shade },
+  { at: 0.44, colour: tokens.color.day.shade },
+  { at: 0.68, colour: tokens.color.day.sun },
+  { at: 1, rem: -32, colour: tokens.color.scene.dawn },
+];
+
 /**
  * The light over the walk: morning at the first gardens, shade under the trees, afternoon sun, and
  * then straight into the evening of `ClosingCta`, whose sky starts out clear and lets it through.
@@ -81,11 +90,5 @@ const Day = styled(Page)`
   --color-action-handle: color-mix(in srgb, ${color.accent.default} 22%, transparent);
   --color-action-handle-hover: color-mix(in srgb, ${color.accent.default} 38%, transparent);
 
-  background: linear-gradient(
-    transparent 38rem,
-    ${color.day.shade} 36%,
-    ${color.day.shade} 44%,
-    ${color.day.sun} 68%,
-    ${color.scene.dawn} calc(100% - 32rem)
-  );
+  background: ${gradientOf(LIGHT)};
 `;

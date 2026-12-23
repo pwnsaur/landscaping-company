@@ -19,12 +19,17 @@ export const IMAGE_PRESETS = {
     sizes: `${sharpPhone(94)}(max-width: 640px) 94vw, (max-width: 1280px) 48vw, 33.75rem`,
     quality: 65,
   },
-  // Up to 7 of 12 columns: wide mosaic pictures, services, two cards per row.
+  // Up to 7 of 12 columns: wide mosaic pictures, two cards per row.
   cardLarge: {
     sizes: `${sharpPhone(94)}(max-width: 768px) 94vw, (max-width: 1280px) 57vw, 43rem`,
     quality: 70,
   },
-  // Gallery photos: as above, but two per row from phones up to 1024px.
+  // The services page: the width of the page up to 1024px, then 7 of 12 columns.
+  chapter: {
+    sizes: `${sharpPhone(94)}(max-width: 640px) 94vw, (max-width: 1024px) 90vw, (max-width: 1280px) 57vw, 43rem`,
+    quality: 70,
+  },
+  // Gallery photos: as the cards, but two per row from phones up to 1024px.
   galleryTile: {
     sizes: `${sharpPhone(94)}(max-width: 640px) 94vw, (max-width: 1024px) 48vw, 33.75rem`,
     quality: 65,
