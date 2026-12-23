@@ -56,7 +56,8 @@ const getAhead = async (): Promise<Ahead> => {
     ],
     images: [
       // As their pages show them: ProjectWalk and ServiceChapters.
-      ...[...first.projects, ...first.services].flatMap((entry) => warm(entry, 'cardLarge')),
+      ...first.projects.flatMap((entry) => warm(entry, 'cardLarge')),
+      ...first.services.flatMap((entry) => warm(entry, 'chapter')),
     ],
     photos: [...projects, ...services]
       .map(({ fields }) => getAssetImageData(fields.coverImage)?.src)

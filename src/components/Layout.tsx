@@ -3,6 +3,7 @@ import React from 'react';
 import styled from 'styled-components';
 
 import BackToTop from '@/components/BackToTop';
+import BesideBar from '@/components/BesideBar';
 import Breeze from '@/components/Breeze';
 import Footer from '@/components/Footer';
 import Navigation from '@/components/navigation/Navigation';
@@ -18,6 +19,7 @@ const Layout = ({ children }: Props) => {
 
   return (
     <Shell>
+      <BesideBar />
       <Breeze />
       <SamePageLinkScroll />
       <SkipLink href='#main'>{t('skipToContent')}</SkipLink>

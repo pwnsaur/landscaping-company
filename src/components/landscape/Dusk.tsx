@@ -5,6 +5,7 @@ import styled, { keyframes } from 'styled-components';
 
 import { color, layout } from '@/design-system';
 import { usePathname } from '@/i18n/navigation';
+import { besideBar } from '@/lib/besideBar';
 import { hourOn, noteHour } from '@/utils/evening';
 
 import Air from './Air';
@@ -77,11 +78,19 @@ const Dusk = () => {
   useEffect(() => noteHour(hour), [hour]);
   const { late, sun } = HOURS[hour]!;
   const haze = blend(color.scene.dawn, color.scene.lateSky, late);
+  const lowSky = blend(color.scene.duskSky, color.scene.lateSky, late);
 
   return (
     <Scene
       aria-hidden='true'
-      style={{ '--sky': haze, '--low-sky': blend(color.scene.duskSky, color.scene.lateSky, late) } as CSSProperties}
+      {...besideBar([
+        { at: 0, colour: 'transparent' },
+        { at: 0.48, colour: haze },
+        { at: 1, rem: -14, colour: lowSky },
+        // The hills, on the way to the dark footer.
+        { at: 1, rem: -4, colour: blend(color.scene.duskHillNear, color.scene.lateHillNear, late) },
+      ])}
+      style={{ '--sky': haze, '--low-sky': lowSky } as CSSProperties}
     >
       <Hills
         viewBox={`0 0 ${LANDSCAPE_WIDTH} ${LANDSCAPE_HEIGHT}`}
