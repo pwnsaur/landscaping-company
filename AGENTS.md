@@ -82,8 +82,9 @@ The site should feel **alive, like a garden**, and understated and elegant at th
 ## Styling rules (enforced by ESLint)
 
 1. Import visual building blocks from `@/design-system` only.
-2. No raw colours, font sizes/families, spacing, z-indexes or durations in components — use tokens (`color.*`, `text.*`, `space[n]`, `layout.*`, `z.*`, `transition()`). The lint error names the replacement.
+2. No raw colours, font sizes/families, spacing, z-indexes or durations in components — use tokens (`color.*`, `text.*`, `distance.*`, `space[n]`, `layout.*`, `z.*`, `transition()`). The lint error names the replacement.
 3. Text goes through `<Text variant>`; buttons through `ButtonLink`/`Button`/`TextLink`; icons through `<Icon>`/`IconButton`; layout through `Page`, `Container`, `Stack`, `Inline`, `Grid`, `Split`.
+   The room between two things says what they are to each other: `gap='same' | 'close' | 'next' | 'apart' | 'section'` (`distance.*` in CSS). `space[n]` is only for the inside of one element. See "Distances" in `src/design-system/README.md`.
 4. Dark sections use the `theme.inverse` mixin; components inside adapt on their own. Don't add "on dark" props or colours.
 5. Hover styles go through the `hover` mixin (or `media.canHover`); focus styling is global, don't add your own.
 6. Need a value that doesn't exist? Add a semantic token in `src/design-system/tokens.ts` (with a comment saying what it's for), then use it. Don't inline it.

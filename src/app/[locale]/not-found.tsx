@@ -11,11 +11,13 @@ const NotFound = () => {
     <Page>
       <Horizon fill>
         <Container size='content'>
-          <Words align='center' gap={6}>
-            <Text variant='eyebrow'>{t('eyebrow')}</Text>
-            <Text variant='headline' align='center' measure>
-              {t('title')}
-            </Text>
+          <Words align='center' gap='next'>
+            <Stack align='center'>
+              <Text variant='eyebrow'>{t('eyebrow')}</Text>
+              <Text variant='headline' align='center' measure>
+                {t('title')}
+              </Text>
+            </Stack>
             <Text variant='lead' tone='primary' align='center' measure>
               {t('lead')}
             </Text>

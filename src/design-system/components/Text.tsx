@@ -16,13 +16,12 @@ const defaultElement: Record<TextRole, ElementType> = {
   title: 'h2',
   heading: 'h2',
   subheading: 'h3',
+  voice: 'p',
   lead: 'p',
-  prose: 'p',
   body: 'p',
   small: 'p',
   label: 'span',
   eyebrow: 'p',
-  caption: 'span',
 };
 
 const defaultTone: Record<TextRole, TextTone> = {
@@ -31,13 +30,12 @@ const defaultTone: Record<TextRole, TextTone> = {
   title: 'strong',
   heading: 'strong',
   subheading: 'strong',
+  voice: 'strong',
   lead: 'muted',
-  prose: 'primary',
   body: 'primary',
   small: 'muted',
   label: 'strong',
   eyebrow: 'accent',
-  caption: 'subtle',
 };
 
 export type TextProps = {

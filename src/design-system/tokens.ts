@@ -125,10 +125,12 @@ export type TextStyle = {
   family: 'sans' | 'display';
   size: string;
   lineHeight: string;
-  weight: 'regular' | 'bold';
+  weight: 'regular' | 'semibold';
   tracking: string;
   measure: string;
   uppercase?: boolean;
+  /** Lines of even length, for a few lines that stand alone. */
+  balanced?: boolean;
 };
 
 const textStyles = {
@@ -174,63 +176,61 @@ const textStyles = {
     tracking: '-0.005em',
     measure: '34ch',
   },
+  /** What we say in our own voice: the sentence a story opens with, a client's words. Read slowly, so with air between the lines. */
+  voice: {
+    family: 'display',
+    size: fluid(1.35, 1.75),
+    lineHeight: '1.42',
+    weight: 'regular',
+    tracking: '-0.005em',
+    measure: '38ch',
+  },
+  /** The first words after the title of a page. */
   lead: {
     family: 'sans',
-    size: fluid(1.05, 1.2),
-    lineHeight: '1.7',
+    size: fluid(1.125, 1.3),
+    lineHeight: '1.6',
     weight: 'regular',
     tracking: '0',
-    measure: '58ch',
+    measure: '48ch',
+    balanced: true,
   },
-  prose: {
-    family: 'sans',
-    size: '1.0625rem',
-    lineHeight: '1.75',
-    weight: 'regular',
-    tracking: '0',
-    measure: '66ch',
-  },
+  /** Everything else that is read, and what is written into the form. */
   body: {
     family: 'sans',
-    size: '1rem',
+    size: '1.0625rem',
     lineHeight: '1.65',
     weight: 'regular',
     tracking: '0',
-    measure: '64ch',
+    measure: '62ch',
   },
+  /** On the side: dates, hours, hints. */
   small: {
     family: 'sans',
     size: '0.875rem',
-    lineHeight: '1.55',
+    lineHeight: '1.5',
     weight: 'regular',
     tracking: '0',
     measure: '64ch',
   },
+  /** What can be pressed or filled in. As large as the text around it, never the smaller print. */
   label: {
     family: 'sans',
-    // As large as the text around it: what can be pressed is never the smaller print.
     size: '1rem',
     lineHeight: '1.3',
-    weight: 'bold',
-    tracking: '0.01em',
+    weight: 'semibold',
+    tracking: '0.005em',
     measure: 'none',
   },
+  /** Says what the thing below it is, before it speaks. */
   eyebrow: {
     family: 'sans',
     size: '0.8125rem',
     lineHeight: '1.4',
-    weight: 'bold',
-    tracking: '0.12em',
+    weight: 'semibold',
+    tracking: '0.1em',
     measure: 'none',
     uppercase: true,
-  },
-  caption: {
-    family: 'sans',
-    size: '0.8125rem',
-    lineHeight: '1.45',
-    weight: 'regular',
-    tracking: '0',
-    measure: '64ch',
   },
 } as const satisfies Record<string, TextStyle>;
 
@@ -534,10 +534,10 @@ export const tokens = {
     display: "'Brasika Serif', 'Brasika Serif Stand-in', 'Brasika Serif Stand-in Android', Georgia, serif",
   },
 
-  /** The heading serif ships in `regular` only; `bold` is for the sans. */
+  /** The serif has `regular` only: headings speak through size and room, not through weight. */
   fontWeight: {
     regular: '400',
-    bold: '700',
+    semibold: '600',
   },
 
   /**
@@ -568,14 +568,30 @@ export const tokens = {
     32: '8rem',
   },
 
+  /**
+   * How far things stand from each other says how much they have to do with each other. Five steps,
+   * each about twice the one before, so nobody has to measure to feel which is which. The room above
+   * something is never smaller than the room below its title. `layout.section` is the last step.
+   */
+  distance: {
+    /** Parts of one thing: a name and its date or its sentence, the links of one list. */
+    same: '0.5rem',
+    /** Belong together: the small line over a title, a photo and its name, paragraphs, points of a list. */
+    close: '1rem',
+    /** One leads to the other: a title and what it says, words and the button after them. */
+    next: fluid(1.75, 2),
+    /** Side by side: a section's title and what it shows, neighbours in a row, two thoughts. */
+    apart: fluid(2.75, 4),
+  },
+
   /** Page-level rhythm. Fluid, so it scales smoothly between phone and desktop. */
   layout: {
     gutter: fluid(1, 2),
     pageTop: fluid(3.25, 7),
     /** Leaves room for the meadow that grows out of the footer. */
     pageBottom: fluid(9, 13),
-    /** Between major sections of a page. */
-    section: fluid(4.5, 7.5),
+    /** A new subject. The last step after `distance`. */
+    section: fluid(4.75, 8),
     /** Room below the home hero's text where the low part of the meadow stands. */
     heroMeadow: 'clamp(8rem, 22svh, 15rem)',
     /** The same on phones, where the meadow stands under the text instead of beside it. */
@@ -701,4 +717,5 @@ export const breakpoints = {
 export type Breakpoint = keyof typeof breakpoints;
 export type TextRole = keyof typeof tokens.text;
 export type SpaceStep = keyof typeof tokens.space;
+export type Distance = keyof typeof tokens.distance;
 export type ThemeName = keyof typeof themes;

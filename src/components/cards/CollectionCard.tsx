@@ -7,11 +7,12 @@ import Photo from '@/components/page/Photo';
 import PhotoMorph from '@/components/page/PhotoMorph';
 import {
   color,
+  distance,
   drawnLine,
   drawnLineShown,
   lineClamp,
-  MediaFrame,
   media,
+  MediaFrame,
   onward,
   onwardShown,
   radius,
@@ -111,7 +112,7 @@ const CollectionCard = ({
         )}
         <Description>
           <TitleRow>
-            <Stack gap={1}>
+            <Stack gap='same'>
               <Title variant='subheading' as='h2' tone='link'>
                 <Label>{title}</Label>
               </Title>
@@ -174,8 +175,7 @@ const Description = styled.div`
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: ${space[2]};
-  padding-top: ${space[5]};
+  padding-top: ${distance.close};
 `;
 
 /** The title and the card's handle. */

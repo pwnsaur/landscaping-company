@@ -84,11 +84,13 @@ Most mistakes are a good quality taken a step too far, or its cheaper cousin.
 
 **Depth.** Near, middle, far. Something close enough to touch and something that goes on out of sight.
 
-**Space.** Room around a thing says that it matters. One thing at a time, in its own clearing. Three equal things side by side say that none of them matters.
+**Space.** Room around a thing says that it matters. One thing at a time, in its own clearing. Three equal things side by side say that none of them matters. And the room between two things says what they are to each other: a name stands by its date, a title by its words, and a new subject starts after a real pause. Five distances, each about twice the last, and none of them by chance ("Distances" in `src/design-system/README.md`).
 
 **Time.** Slow enough to breathe with. Things grow, settle, open. Nothing repeats to be noticed, nothing hurries, nothing makes anyone wait.
 
 **Touch.** The place answers, softly and at once: a leaf, a give under the finger, a warmer tone. The visitor acts first.
+
+**Letters.** The serif speaks, the sans explains. A large line needs no weight, a sentence in our own voice needs air, and what can be pressed is a little firmer than what is read.
 
 **Words.** How a good gardener talks: few, plain, sure, looking at your garden and not at themselves. Promise what can be kept: "last for years", not "the best". Never urge.
 

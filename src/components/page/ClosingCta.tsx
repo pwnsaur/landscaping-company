@@ -15,7 +15,7 @@ const ClosingCta = ({ title, text, href, label }: ClosingCtaProps) => (
   <Horizon>
     <Container size='content'>
       <Reveal>
-        <Stack align='center' gap={6}>
+        <Stack align='center' gap='next'>
           <Headline variant='headline' as='h2' align='center'>
             {title}
           </Headline>

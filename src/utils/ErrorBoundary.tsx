@@ -41,7 +41,7 @@ const ErrorFallback = () => {
   const t = useTranslations('error');
 
   return (
-    <Fallback align='center' gap={6}>
+    <Fallback align='center' gap='close'>
       <Text variant='heading' as='h1' align='center'>
         {t('title')}
       </Text>

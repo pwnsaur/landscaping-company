@@ -4,16 +4,7 @@ import styled, { css } from 'styled-components';
 import Daybreak from '@/components/landscape/Daybreak';
 import ClosingCta from '@/components/page/ClosingCta';
 import ProjectCard from '@/components/ProjectCard';
-import {
-  Container,
-  layout,
-  media,
-  Reveal,
-  space,
-  Stack,
-  Text,
-  TextLink,
-} from '@/design-system';
+import { Container, layout, media, Reveal, Stack, Text, TextLink } from '@/design-system';
 import { TypeProject } from '@/types/contentfulTypes';
 
 import Process from './Process';
@@ -38,9 +29,9 @@ const HomeSections = ({ services = [], featuredProjects }: HomeSectionsProps) =>
       <Sections gap='section'>
         {services.length > 0 && (
           <Container as='section'>
-            <Stack gap={12}>
+            <Stack gap='apart'>
               <Reveal>
-                <Stack gap={4}>
+                <Stack gap='close'>
                   <Text variant='eyebrow'>{nav('services')}</Text>
                   <Text variant='title'>{t('servicesTitle')}</Text>
                 </Stack>
@@ -52,9 +43,9 @@ const HomeSections = ({ services = [], featuredProjects }: HomeSectionsProps) =>
 
         {featuredProjects.length > 0 && (
           <Container as='section'>
-            <Stack gap={12}>
+            <Stack gap='apart'>
               <Reveal>
-                <Stack gap={4}>
+                <Stack gap='close'>
                   <Text variant='eyebrow'>{t('projectsEyebrow')}</Text>
                   <Text variant='title'>{t('projectsTitle')}</Text>
                 </Stack>
@@ -94,11 +85,7 @@ const Sections = styled(Stack)`
 const Walk = styled.div`
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  row-gap: ${space[20]};
-
-  ${media.down('md')`
-    row-gap: ${space[14]};
-  `}
+  row-gap: ${layout.section};
 `;
 
 const STOPS = [

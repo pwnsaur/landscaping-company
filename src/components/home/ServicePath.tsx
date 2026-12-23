@@ -3,6 +3,7 @@ import styled, { css, keyframes } from 'styled-components';
 import Photo from '@/components/page/Photo';
 import {
   color,
+  distance,
   drawnLine,
   drawnLineShown,
   media,
@@ -256,7 +257,7 @@ const Label = styled.span`
 const Name = styled(Text)`
   grid-column: var(--place);
   align-self: center;
-  padding-top: ${space[4]};
+  padding-top: ${distance.close};
 
   ${media.down('lg')`
     ${text.subheading}
@@ -272,7 +273,7 @@ const Name = styled(Text)`
 const Handle = styled.span`
   grid-column: var(--lane);
   place-self: center;
-  padding-top: ${space[4]};
+  padding-top: ${distance.close};
   line-height: 0;
 
   &::after {
@@ -286,7 +287,7 @@ const Handle = styled.span`
 
 const Excerpt = styled(Text)`
   grid-column: var(--place);
-  padding-top: ${space[2]};
+  padding-top: ${distance.same};
 
   ${media.up('lg')`
     grid-column: 1;

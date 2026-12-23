@@ -203,7 +203,7 @@ All visual decisions live in `src/design-system/` — see [src/design-system/REA
 - themes re-point colour variables for a subtree: `theme.inverse` makes `Band` sections and the footer dark, and every component inside adapts (no "on dark" variants)
 - translucent colours are `color-mix()` of palette colours; shadows are layered from one shade colour
 - one `<Text variant>` component for all typography (12 roles, each with its own fluid size and reading measure), `ButtonLink`/`Button`/`TextLink`, `Icon` + `IconButton` (one SVG icon set), layout primitives (`Page`, `Container`, `Stack`, `Inline`, `Grid`, `Split`), `Surface`, `MediaFrame`, `Field*`, `Reveal`, `Portal`
-- primitives take plain props (`<Stack gap={4}>`, `<ButtonLink variant='secondary'>`); feature styled components keep `$transient` props
+- primitives take plain props (`<Stack gap='close'>`, `<ButtonLink variant='secondary'>`); feature styled components keep `$transient` props
 - type and page rhythm are fluid via `fluid(min, max)` (rem + vw, interpolated 360 → 1280px, zoom-safe); four breakpoints (`sm` 640, `md` 768, `lg` 1024, `xl` 1280) written as non-overlapping range queries
 - hover styles apply only on hover-capable devices (`hover` mixin); one global `:focus-visible` ring follows the theme
 - ESLint (`no-restricted-syntax` in `eslint.config.mjs`) rejects raw colours, font sizes/families, spacing, z-indexes and durations outside `src/design-system`
@@ -390,6 +390,7 @@ Required for on-demand ISR:
 - Photo viewer: opens out of the thumbnail and closes back into it, instant (thumbnail first, full size preloaded on hover), swipe / pull-to-close / pinch and double-tap zoom / trackpad gestures, phone Back button closes it.
 - Contact page: phone and e-mail stand large beside the form, a plant grows with every field filled in well and flowers when the message is sent. A half-written message survives a look at other pages, and a message started on a project or service page says which one.
 - Home page below the garden: night thins into morning mist (`Daybreak`), services stand along a stepping-stone path whose stones settle as you walk (on phones the arrow of each service is one of the stones), three projects have room around them, and clients speak one at a time, chosen by name.
+- Spacing and type with a meaning (23 December 2026): five distances between things, each about twice the last; a `voice` style for opening sentences and clients' words; one reading size, one small size and a lighter weight for links and labels.
 - Photos fetched ahead for the projects page are the ones it shows again (23 December 2026; they still followed its old layout).
 - The strip behind the iPhone's address bar follows the page: dark in the dark sections, light again after them (23 December 2026; not yet confirmed on a phone).
 - Structure and speed (23 December 2026): one shared stage for all drawings, pages that send only their own texts, main pages made again right after a publish, tests for the structure and a weight limit.

@@ -1,16 +1,16 @@
 import styled from 'styled-components';
 
 import { media } from '../media';
-import type { Breakpoint, SpaceStep } from '../tokens';
-import { layout, space } from '../vars';
+import type { Breakpoint, Distance } from '../tokens';
+import { distance, layout } from '../vars';
 
 import { styleProps } from './styleProps';
 
-/** A gap is either a spacing step (`4` = 1rem) or a page-rhythm token. */
-export type Gap = SpaceStep | 'section';
+/** What the things have to do with each other, from `same` to a new `section` (`distance` in tokens.ts). */
+export type Gap = Distance | 'section';
 
 const gapValue = (gap: Gap) =>
-  gap === 'section' ? layout.section : space[gap];
+  gap === 'section' ? layout.section : distance[gap];
 
 const flexAlign = (value: string) =>
   value === 'start' || value === 'end' ? `flex-${value}` : value;
@@ -64,7 +64,7 @@ export const Stack = styled.div.withConfig(styleProps('gap', 'align'))<StackProp
   display: flex;
   flex-direction: column;
   align-items: ${({ align = 'stretch' }) => flexAlign(align)};
-  gap: ${({ gap = 4 }) => gapValue(gap)};
+  gap: ${({ gap = 'close' }) => gapValue(gap)};
 `;
 
 export type InlineProps = {
@@ -84,13 +84,13 @@ export const Inline = styled.div.withConfig(
   align-items: ${({ align = 'center' }) => flexAlign(align)};
   justify-content: ${({ justify = 'start' }) =>
     justify === 'between' ? 'space-between' : flexAlign(justify)};
-  gap: ${({ gap = 4 }) => gapValue(gap)};
+  gap: ${({ gap = 'close' }) => gapValue(gap)};
 `;
 
 export type GridProps = {
   /** Minimum column width. Defaults to `layout.cardMin`. */
   min?: string;
-  /** Column gap (and row gap unless `rowGap` is set). Defaults: 2rem columns, 3rem rows. */
+  /** Column gap (and row gap unless `rowGap` is set). Defaults: `next` for columns, `apart` for rows. */
   gap?: Gap;
   rowGap?: Gap;
 };
@@ -105,14 +105,16 @@ export const Grid = styled.div.withConfig(styleProps('min', 'gap', 'rowGap'))<Gr
     auto-fill,
     minmax(min(100%, ${({ min }) => min ?? layout.cardMin}), 1fr)
   );
-  column-gap: ${({ gap = 8 }) => gapValue(gap)};
-  row-gap: ${({ rowGap, gap }) => gapValue(rowGap ?? gap ?? 12)};
+  column-gap: ${({ gap = 'next' }) => gapValue(gap)};
+  row-gap: ${({ rowGap, gap }) => gapValue(rowGap ?? gap ?? 'apart')};
 `;
 
 export type SplitProps = {
   /** Relative column widths, e.g. `[1.2, 0.8]`. Defaults to equal columns. */
   ratio?: [number, number];
   gap?: Gap;
+  /** Between the two once they stand below each other. Defaults to `gap`. */
+  stackedGap?: Gap;
   align?: 'start' | 'center' | 'end' | 'stretch';
   /** Stack into one column below this breakpoint. Defaults to `lg`. */
   stackBelow?: Breakpoint;
@@ -120,16 +122,16 @@ export type SplitProps = {
 
 /** Two-column layout that stacks on smaller screens. */
 export const Split = styled.div.withConfig(
-  styleProps('ratio', 'gap', 'align', 'stackBelow')
+  styleProps('ratio', 'gap', 'stackedGap', 'align', 'stackBelow')
 )<SplitProps>`
   display: grid;
   grid-template-columns: ${({ ratio = [1, 1] }) =>
     `minmax(0, ${ratio[0]}fr) minmax(0, ${ratio[1]}fr)`};
   align-items: ${({ align = 'start' }) => align};
-  gap: ${({ gap = 16 }) => gapValue(gap)};
+  gap: ${({ gap = 'apart' }) => gapValue(gap)};
 
-  ${({ stackBelow = 'lg', gap = 16 }) => media.down(stackBelow)`
+  ${({ stackBelow = 'lg', gap = 'apart', stackedGap = gap }) => media.down(stackBelow)`
     grid-template-columns: minmax(0, 1fr);
-    gap: min(${gapValue(gap)}, ${space[8]});
+    gap: ${gapValue(stackedGap)};
   `}
 `;

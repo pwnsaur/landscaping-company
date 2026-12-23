@@ -6,6 +6,7 @@ import styled from 'styled-components';
 import Photo from '@/components/page/Photo';
 import {
   color,
+  distance,
   drawnLine,
   drawnLineShown,
   layout,
@@ -64,7 +65,7 @@ const ServiceChapters = ({ services }: { services: ServiceChapter[] }) => {
                 </Frame>
             </PhotoSide>
 
-            <Copy $side={side} gap={5} data-copy>
+            <Copy $side={side} gap='close' data-copy>
               <TitleLine variant='title'>
                 <Title
                   href={`/services/${slug}`}
@@ -72,9 +73,9 @@ const ServiceChapters = ({ services }: { services: ServiceChapter[] }) => {
                   {title}
                 </Title>
               </TitleLine>
-              {excerpt && <Text variant='lead'>{excerpt}</Text>}
+              {excerpt && <Text tone='muted'>{excerpt}</Text>}
               {projects.length > 0 && (
-                <Work gap={2} align='start'>
+                <Work gap='same' align='start'>
                   <Text variant='eyebrow' tone='subtle'>
                     {t('completedWork')}
                   </Text>
@@ -101,9 +102,6 @@ const List = styled.ol`
   display: grid;
   gap: ${layout.section};
 
-  ${media.down('lg')`
-    gap: ${space[20]};
-  `}
 `;
 
 const Chapter = styled.li<{ $side: 'left' | 'right' }>`
@@ -115,7 +113,7 @@ const Chapter = styled.li<{ $side: 'left' | 'right' }>`
 
   ${({ $side }) => media.down('lg')`
     grid-template-columns: minmax(0, 1fr);
-    row-gap: ${space[6]};
+    row-gap: ${distance.close};
     padding-${$side === 'right' ? 'left' : 'right'}: ${space[8]};
   `}
 `;
@@ -199,5 +197,6 @@ const Work = styled(Stack)`
   position: relative;
   z-index: ${z.raised};
   align-self: flex-start;
-  margin-top: ${space[2]};
+  /* With the gap of the column: "next", like every way on. */
+  margin-top: calc(${distance.next} - ${distance.close});
 `;

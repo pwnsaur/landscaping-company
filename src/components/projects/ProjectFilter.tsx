@@ -96,7 +96,7 @@ const ProjectFilter = ({ categories, total, shownLabels, children }: ProjectFilt
   const shown = categories.find((category) => category.slug === active)?.count ?? total;
 
   return (
-    <Stack gap={8}>
+    <Stack gap='next'>
       <Options ref={optionsRef} role='group' aria-label={t('filterLabel')}>
         <FilterOption aria-pressed={active === null} onClick={() => select(null)}>
           {t('filterAll')} <FilterCount>{total}</FilterCount>
