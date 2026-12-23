@@ -1,17 +1,15 @@
 import { useTranslations } from 'next-intl';
 import styled from 'styled-components';
 
-import { color, layout, media, space, Stack, Text, z } from '@/design-system';
+import { color, layout, leaf, media, space, Stack, Text, unfoldInView, z } from '@/design-system';
 
 import SeasonTree from './SeasonTree';
 
 const SEASONS = ['spring', 'summer', 'autumn', 'winter'] as const;
 
-/**
- * What we stand by, told through a year: one tree stays in view and changes with the season whose
- * words are being read. Every season has the same three things: a principle, what it means for the
- * visitor, and what we do in the garden meanwhile.
- */
+const JOBS = ['first', 'second', 'third'] as const;
+
+/** A year in the garden: one tree stays in view and turns with the season whose jobs are being read. */
 const Seasons = () => {
   const t = useTranslations('seasons');
 
@@ -27,17 +25,17 @@ const Seasons = () => {
         <ol>
           {SEASONS.map((season) => (
             <Passage key={season} data-season>
-              <Stack gap={4}>
-                <Text variant='eyebrow'>{t(`${season}.name`)}</Text>
-                <Principle variant='title' as='h3'>
-                  {t(`${season}.principle`)}
-                </Principle>
-                <Text variant='lead' measure>
-                  {t(`${season}.meaning`)}
+              <Stack gap={6}>
+                <Text variant='title' as='h3'>
+                  {t(`${season}.name`)}
                 </Text>
-                <Text tone='muted' measure>
-                  {t(`${season}.work`)}
-                </Text>
+                <Jobs>
+                  {JOBS.map((job) => (
+                    <Text key={job} as='li' variant='lead'>
+                      {t(`${season}.${job}`)}
+                    </Text>
+                  ))}
+                </Jobs>
               </Stack>
             </Passage>
           ))}
@@ -101,10 +99,22 @@ const Window = styled.div`
   `}
 `;
 
-/** Beside the tree a long Russian word may be wider than the column. */
-const Principle = styled(Text)`
-  hyphens: auto;
-  overflow-wrap: anywhere;
+const Jobs = styled.ul`
+  display: grid;
+  gap: ${space[3]};
+
+  li {
+    position: relative;
+    padding-left: ${space[8]};
+
+    &::before {
+      ${leaf}
+      ${unfoldInView}
+      position: absolute;
+      top: 0.4em;
+      left: 0;
+    }
+  }
 `;
 
 const Passage = styled.li`

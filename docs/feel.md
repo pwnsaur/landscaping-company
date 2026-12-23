@@ -93,7 +93,7 @@ Our own reading, from close to the feeling to far from it. Update it when a page
 | Projects | Longing: room between the photos, now one, now two | Some photos are cool and grey beside the lush ones | Warmer photos where the mood drops |
 | End of every page | Dusk, the gentle yes | The same everywhere, so it wears off | Small differences by page or season |
 | Contacts | Relief, the gentle yes | "What happens next" is still a list | Fine as it is |
-| About | One tree lives through the year while you read what we stand by | The photo and the dark part above it are heavy | Let it settle |
+| About | Wonder, trust: a garden in the making, and one tree that lives through the year beside the season's jobs | Little about the people themselves | Let it settle |
 | Services | Trust; the stem leads on, on phones along the edge with the chapters leaning away from it | Depth | Let it settle |
 
 ## Tried and rejected
@@ -105,6 +105,7 @@ So nobody tries them again. All of them were clear, and all of them broke the fe
 - white form fields: a clinic
 - a contact page with icons, labels and every detail we had: a notice board
 - mist and growing grass on three of the fifteen projects: they looked like something special and were links like the rest. Confusing, "almost deceptive"
+- principles ("Practicality", "Quality", "Patience") under the seasons of a tree: a cliché, and out of place. What we do says it better than what we stand for
 - blurred leaf shadows over the page: taken for dirt on the screen
 
 ## Where it comes from

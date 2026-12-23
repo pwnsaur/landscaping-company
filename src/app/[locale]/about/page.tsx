@@ -2,24 +2,13 @@ import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import styled from 'styled-components';
 
-import Meadow from '@/components/meadow/Meadow';
 import Band from '@/components/page/Band';
 import ClosingCta from '@/components/page/ClosingCta';
 import PageIntro from '@/components/page/PageIntro';
-import Photo from '@/components/page/Photo';
 import Words from '@/components/page/Words';
+import Planting from '@/components/planting/Planting';
 import Seasons from '@/components/seasons/Seasons';
-import {
-  color,
-  Container,
-  media,
-  Page,
-  Split,
-  Stack,
-  Text,
-  z,
-} from '@/design-system';
-import { getSiteSettings } from '@/lib/contentfulData';
+import { Container, Page, Split, Stack, Text } from '@/design-system';
 import { pageMetadata } from '@/lib/site';
 
 export const generateMetadata = async (): Promise<Metadata> => {
@@ -42,12 +31,7 @@ const PILLARS = [
 export const revalidate = 900;
 
 const AboutPage = async () => {
-  const locale = await getLocale();
-  const [{ aboutImage }, t, common] = await Promise.all([
-    getSiteSettings(locale),
-    getTranslations('about'),
-    getTranslations('common'),
-  ]);
+  const [t, common] = await Promise.all([getTranslations('about'), getTranslations('common')]);
 
   return (
     <Page>
@@ -56,13 +40,8 @@ const AboutPage = async () => {
       </Container>
 
       <Scene>
-        {aboutImage && (
-          <PhotoScene>
-            <Photo src={aboutImage.src} alt={t('imageAlt')} preset='cover' preload />
-            <Plants scene='photo' />
-          </PhotoScene>
-        )}
-        <Band crestTop={!aboutImage}>
+        <Planting />
+        <Band>
           <Container>
             <Split gap={16}>
               {PILLARS.map((pillar) => (
@@ -96,41 +75,7 @@ const AboutPage = async () => {
 
 export default AboutPage;
 
-/** The photo and the dark section are one picture: the plants in front root in the section below. */
+/** The scene and the dark section are one picture: the plants in front root in the section below. */
 const Scene = styled.section`
   width: 100%;
-`;
-
-const PhotoScene = styled.div`
-  position: relative;
-  height: min(54vw, 78svh);
-  background: ${color.bg.sunken};
-
-  img {
-    object-fit: cover;
-  }
-
-  /* Low evening haze, so the plants in front stand out from the photo. */
-  &::after {
-    content: '';
-    position: absolute;
-    inset: 45% 0 0;
-    background: linear-gradient(
-      to top,
-      color-mix(in srgb, ${color.scene.duskSky} 62%, transparent),
-      transparent
-    );
-  }
-
-  ${media.down('md')`
-    height: 62svh;
-  `}
-`;
-
-const Plants = styled(Meadow)`
-  position: absolute;
-  z-index: ${z.raised};
-  bottom: -1px;
-  left: 0;
-  height: clamp(9rem, 24vw, 19rem);
 `;
