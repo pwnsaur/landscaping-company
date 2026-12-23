@@ -211,7 +211,6 @@ const ProjectPage = async ({ params }: Props) => {
               <HiddenHeading>{t('testimonial')}</HiddenHeading>
               <Reveal>
                 <TestimonialQuote
-                  size='lg'
                   quote={testimonial.fields.quote}
                   author={testimonial.fields.author}
                   context={testimonial.fields.context}
