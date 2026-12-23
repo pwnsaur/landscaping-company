@@ -42,19 +42,17 @@ const ProjectsPage = async () => {
   );
 
   return (
-    <Page>
-      <Day>
-        <Container>
-          <Stack gap={14}>
-            <PageIntro eyebrow={t('eyebrow')} title={t('title')} lead={t('lead')} />
-            {projects.length > 0 && (
-              <ProjectFilter categories={categories} total={projects.length} shownLabels={shownLabels}>
-                <ProjectWalk projects={projects} />
-              </ProjectFilter>
-            )}
-          </Stack>
-        </Container>
-      </Day>
+    <Day>
+      <Container>
+        <Stack gap={14}>
+          <PageIntro eyebrow={t('eyebrow')} title={t('title')} lead={t('lead')} />
+          {projects.length > 0 && (
+            <ProjectFilter categories={categories} total={projects.length} shownLabels={shownLabels}>
+              <ProjectWalk projects={projects} />
+            </ProjectFilter>
+          )}
+        </Stack>
+      </Container>
 
       {projects.length === 0 && <EmptyState>{t('empty')}</EmptyState>}
 
@@ -64,20 +62,27 @@ const ProjectsPage = async () => {
         href='/contacts'
         label={common('contactUs')}
       />
-    </Page>
+    </Day>
   );
 };
 
 export default ProjectsPage;
 
-/** The light over the walk: morning at the first gardens, shade under the trees, gold in the afternoon. */
-const Day = styled.div`
-  width: 100%;
+/**
+ * The light over the walk: morning at the first gardens, shade under the trees, afternoon sun, and
+ * then straight into the evening of `ClosingCta`, whose sky starts out clear and lets it through.
+ */
+const Day = styled(Page)`
+  /* On the deeper colours the quiet text needs a little more, and the handles tint whatever light they stand in. */
+  --color-text-subtle: ${color.text.muted};
+  --color-action-handle: color-mix(in srgb, ${color.accent.default} 22%, transparent);
+  --color-action-handle-hover: color-mix(in srgb, ${color.accent.default} 38%, transparent);
+
   background: linear-gradient(
-    transparent 6%,
-    color-mix(in srgb, ${color.scene.hillFar} 75%, transparent) 38%,
-    color-mix(in srgb, ${color.scene.hillFar} 45%, transparent) 55%,
-    color-mix(in srgb, ${color.scene.dawn} 60%, transparent) 80%,
-    transparent
+    transparent 38rem,
+    ${color.day.shade} 36%,
+    ${color.day.shade} 44%,
+    ${color.day.sun} 68%,
+    ${color.scene.dawn} calc(100% - 32rem)
   );
 `;

@@ -48,6 +48,8 @@ export const palette = {
   /** The drawn landscape only (see `color.scene`). */
   meadow: {
     dawn: '#f3dcc3',
+    shade: '#c6d5c1',
+    afternoon: '#f5e4bd',
     sun: '#fffaf0',
     hillFar: '#d5dfd2',
     hillMid: '#b3c7b3',
@@ -335,6 +337,13 @@ export const tokens = {
       duskHillFar: palette.meadow.duskHillFar,
       duskHillMid: palette.meadow.duskHillMid,
       duskHillNear: palette.meadow.duskHillNear,
+    },
+    /** The day that passes behind the walk on the projects page. It ends in `scene.dawn`, the sky of `Horizon`. */
+    day: {
+      /** Late morning under the trees. */
+      shade: palette.meadow.shade,
+      /** Afternoon sun. */
+      sun: palette.meadow.afternoon,
     },
     /**
      * The garden that grows out of a plan on the home page (`components/garden`). Read by a
