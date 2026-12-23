@@ -218,6 +218,7 @@ const ContactForm = ({ recaptchaKey, topics = {}, heading }: ContactFormProps) =
         />
       </HoneypotField>
       {topic && <Topic title={topic} onForget={forgetTopic} />}
+      <AllNeeded>{t('allNeeded')}</AllNeeded>
       <Row>
         <Input
           id='name'
@@ -325,6 +326,13 @@ const Growing = styled(Plant)<{ $isInBloom: boolean }>`
     height: 13rem;
     margin-inline: auto;
   `}
+`;
+
+/** Said before writing, so an empty field is no surprise after Send. */
+const AllNeeded = styled.p`
+  margin-bottom: ${space[3]};
+  ${text.small}
+  color: ${color.text.muted};
 `;
 
 const Row = styled.div`
