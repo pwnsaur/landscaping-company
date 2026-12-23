@@ -45,6 +45,7 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 | `src/components/garden/` | Canvas garden on the home page (plot → plan → garden → evening while you scroll). Contents in metres: `plot.ts`; when things happen and where the camera is: `timeline.ts`; colours from `tokens.color.garden`. |
 | `src/components/landscape/` | Drawn landscapes: `Landscape` (morning, home hero), `Horizon` (evening, closes every page), forest edges (`treeline.ts`). |
 | `src/components/landscape/Branch.tsx` | Branch over the top of every page but the home page, dressed for the month. Its shape: `growBranch.ts`; colours from `tokens.color.branch`. |
+| `src/components/contactForm/` | The form, the plant that grows beside it (`Plant.tsx`) and what the message is about (`Topic.tsx`, `src/lib/contactTopic.ts`). |
 | `src/components/seasons/` | Canvas tree in four seasons on the About page: one seeded tree (`tree.ts`), drawn per season (`engine.ts`), colours from `tokens.color.seasons`. |
 | `src/components/home/` | Home page sections: hero, process, services list. |
 | `src/components/services/`, `projects/`, `contacts/` | What those pages are made of: `ServiceChapters`, `ProjectMosaic`, `ProjectFilter`, `ProjectCover`, `ContactsContent`. |

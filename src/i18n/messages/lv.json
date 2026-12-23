@@ -167,10 +167,13 @@
     "step2": "Sazināmies ar jums un piedāvājam, ko darīt un kādā secībā.",
     "step3": "Vienojamies par nākamo soli: konsultāciju vai darbu sākumu.",
     "formTitle": "Nosūtiet ziņojumu",
-    "notice": "Atbildam iespējami ātri darba laikā. Forma izmanto reCAPTCHA aizsardzību pret spamu, uz kuru attiecas Google <privacy>privātuma politika</privacy> un <terms>lietošanas noteikumi</terms>.",
+    "formLead": "Atbildam iespējami ātri darba laikā.",
+    "notice": "Formu no spama sargā reCAPTCHA, uz to attiecas Google <privacy>privātuma politika</privacy> un <terms>lietošanas noteikumi</terms>.",
     "formUnavailable": "Forma šobrīd nav pieejama. Lūdzu, sazinieties ar mums pa tālruni vai e-pastu."
   },
   "form": {
+    "about": "Par: {title}",
+    "forgetTopic": "Rakstīt par ko citu",
     "name": "Vārds",
     "namePlaceholder": "Vārds, uzvārds",
     "email": "E-pasts",

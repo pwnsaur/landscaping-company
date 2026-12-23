@@ -9,19 +9,18 @@ import Words from '@/components/page/Words';
 import {
   color,
   Container,
+  drawnLine,
+  drawnLineShown,
   hover,
   leaf,
   media,
   Page,
   radius,
-  shadow,
   space,
   Split,
   Stack,
-  Surface,
   Text,
   text,
-  transition,
   unfoldInView,
 } from '@/design-system';
 import { phoneHref } from '@/lib/siteSettings';
@@ -30,18 +29,28 @@ type ContactsContentProps = {
   recaptchaKey?: string;
   phone?: string;
   email?: string;
+  /** Opening hours, told under the phone number. */
+  hours?: string;
+  topics?: Record<string, string>;
 };
 
 const STEPS = ['step1', 'step2', 'step3'] as const;
 
-/** Contacts: how to reach us on the left, the form on the right, what happens next below. */
-const ContactsContent = ({ recaptchaKey, phone, email }: ContactsContentProps) => {
+/** Contacts: how to reach us on the left, the form with its plant on the right, what happens next below. */
+const ContactsContent = ({ recaptchaKey, phone, email, hours, topics }: ContactsContentProps) => {
   const t = useTranslations('contacts');
+  const label = useTranslations('contactDetails');
+  const heading = (
+    <Heading gap={2}>
+      <Text variant='title'>{t('formTitle')}</Text>
+      <Text tone='muted'>{t('formLead')}</Text>
+    </Heading>
+  );
 
   return (
     <Page>
       <Container>
-        <Split ratio={[1.05, 0.95]}>
+        <Split ratio={[0.9, 1.1]}>
           <Stack gap={10}>
             <Stack gap={5}>
               <Arrival>
@@ -59,26 +68,49 @@ const ContactsContent = ({ recaptchaKey, phone, email }: ContactsContentProps) =
 
             {(phone || email) && (
               <Arrival turn={4}>
-                <Stack gap={2} align='start'>
-                  {phone && <Direct href={phoneHref(phone)}>{phone}</Direct>}
-                  {email && <Direct href={`mailto:${email}`}>{email}</Direct>}
+                <Stack as='dl' gap={6}>
+                  {phone && (
+                    <Way>
+                      <Text variant='eyebrow' as='dt' tone='subtle'>
+                        {label('phone')}
+                      </Text>
+                      <dd>
+                        <Direct href={phoneHref(phone)}>{phone}</Direct>
+                      </dd>
+                      {hours && (
+                        <Text as='dd' tone='muted'>
+                          {hours}
+                        </Text>
+                      )}
+                    </Way>
+                  )}
+                  {email && (
+                    <Way>
+                      <Text variant='eyebrow' as='dt' tone='subtle'>
+                        {label('email')}
+                      </Text>
+                      <dd>
+                        <Direct href={`mailto:${email}`}>{email}</Direct>
+                      </dd>
+                    </Way>
+                  )}
                 </Stack>
               </Arrival>
             )}
 
             <Details>
-              <ContactDetails fields={['address', 'serviceArea', 'hours', 'social']} />
+              <ContactDetails fields={['address', 'serviceArea', 'social']} />
             </Details>
           </Stack>
 
-          <Panel as='section'>
-            <Text variant='heading' as='h2'>
-              {t('formTitle')}
-            </Text>
+          <Letter>
             {recaptchaKey ? (
-              <ContactForm recaptchaKey={recaptchaKey} />
+              <ContactForm recaptchaKey={recaptchaKey} topics={topics} heading={heading} />
             ) : (
-              <MissingKey>{t('formUnavailable')}</MissingKey>
+              <>
+                {heading}
+                <MissingKey>{t('formUnavailable')}</MissingKey>
+              </>
             )}
             <Notice variant='caption' as='p'>
               {t.rich('notice', {
@@ -94,7 +126,7 @@ const ContactsContent = ({ recaptchaKey, phone, email }: ContactsContentProps) =
                 ),
               })}
             </Notice>
-          </Panel>
+          </Letter>
         </Split>
       </Container>
 
@@ -123,19 +155,24 @@ const Lead = styled(Text)`
   max-width: 44ch;
 `;
 
+const Way = styled.div`
+  display: grid;
+  gap: ${space[1]};
+  justify-items: start;
+`;
+
 /** Phone and e-mail, large enough to read out or tap at once. */
 const Direct = styled.a`
   ${text.title}
-  color: ${color.text.strong};
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-decoration-color: ${color.border.default};
-  text-underline-offset: 0.2em;
-  ${transition(['color', 'text-decoration-color'])}
+  display: inline-block;
+  color: ${color.text.link};
+  ${drawnLine}
+
+  /* Always underlined, faintly; the clay line is drawn over it. */
+  box-shadow: 0 1px 0 ${color.border.default};
 
   ${hover`
-    color: ${color.text.link};
-    text-decoration-color: ${color.accent.default};
+    ${drawnLineShown}
   `}
 `;
 
@@ -153,17 +190,25 @@ const Details = styled.div`
   }
 `;
 
-const Panel = styled(Surface)`
-  border-color: transparent;
-  box-shadow: ${shadow.lg};
-
-  ${media.down('sm')`
-    padding: ${space[8]} ${space[5]};
+/** Starts below the branch, which hangs over this side of the page. */
+const Letter = styled.section`
+  ${media.up('lg')`
+    padding-top: ${space[16]};
   `}
 `;
 
+const Heading = styled(Stack)`
+  margin-bottom: ${space[8]};
+`;
+
+/** Its line is the ground the plant stands on. */
 const Notice = styled(Text)`
-  margin-top: ${space[6]};
+  padding-top: ${space[4]};
+  border-top: 1px solid ${color.border.default};
+
+  ${media.down('md')`
+    margin-top: ${space[8]};
+  `}
 
   a {
     text-decoration: underline;
@@ -172,7 +217,7 @@ const Notice = styled(Text)`
 `;
 
 const MissingKey = styled.p`
-  margin-top: ${space[5]};
+  margin-bottom: ${space[5]};
   padding: ${space[3]} ${space[4]};
   border: 1px solid ${color.feedback.errorBorder};
   border-radius: ${radius.md};

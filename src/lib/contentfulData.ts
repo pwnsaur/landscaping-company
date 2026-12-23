@@ -26,6 +26,9 @@ import {
  * wrapped in React `cache`, so a page and the layout share one request per render.
  */
 
+/** Contentful returns 100 entries unless asked for more, and says nothing about the rest. This is its maximum. */
+const ALL = 1000;
+
 /**
  * Runs a query. On the live site a failure is passed on: Next.js then keeps serving the last
  * good version of the page and tries again later, instead of replacing it with an empty one
@@ -50,6 +53,7 @@ const fetchServices = cache(() =>
       const { items } = await getContentfulClient().getEntries<TypeServiceSkeleton>({
         content_type: 'service',
         order: ['fields.order', 'fields.title'],
+        limit: ALL,
       });
       return items as TypeService[];
     },
@@ -65,6 +69,7 @@ const fetchProjects = cache(() =>
       const { items } = await getContentfulClient().getEntries<TypeProjectSkeleton>({
         content_type: 'project',
         order: ['-fields.date', '-sys.createdAt'],
+        limit: ALL,
         include: 1,
       });
       return items as TypeProject[];
@@ -80,6 +85,7 @@ const fetchTestimonials = cache(() =>
       const { items } = await getContentfulClient().getEntries<TypeTestimonialSkeleton>({
         content_type: 'testimonial',
         order: ['-sys.createdAt'],
+        limit: ALL,
         include: 0,
       });
       return items as TypeTestimonial[];

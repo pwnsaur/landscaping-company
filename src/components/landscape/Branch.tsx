@@ -1,12 +1,13 @@
 'use client';
 
-import { type CSSProperties, useEffect, useRef } from 'react';
-import styled, { keyframes } from 'styled-components';
+import { type CSSProperties, useEffect, useEffectEvent, useRef, useState } from 'react';
+import styled, { css, keyframes } from 'styled-components';
 
 import { color, layout, motion, z } from '@/design-system';
 import { usePathname } from '@/i18n/navigation';
 import { isReturningVisit } from '@/utils/pageReturn';
 
+import BranchFall, { type Fall, letGo } from './BranchFall';
 import { BRANCH_SIZE, type BranchDrawing, growBranch, type Season } from './growBranch';
 
 const drawings = new Map<Season, BranchDrawing>();
@@ -17,33 +18,64 @@ const drawingFor = (season: Season) => {
   return drawing;
 };
 
+/** A pointer that keeps moving about doesn't shake it all the time. */
+const REST_MS = 6000;
+
 /**
  * A branch over the top of every inner page (the home page has its own morning), dressed for the
- * season outside. It belongs to the layout: it unfolds once and then stays from page to page,
- * where a new page only stirs it a little.
+ * season outside. It belongs to the layout: it unfolds once and then stays from page to page.
+ * A new page stirs it a little, and so does a pointer brushing past; then it lets go of a little
+ * snow, a petal or a leaf.
  */
 const Branch = ({ season }: { season: Season }) => {
   const pathname = usePathname();
   const branchRef = useRef<HTMLDivElement>(null);
   const lastPath = useRef(pathname);
+  const lastStir = useRef(0);
+  const [fall, setFall] = useState<Fall>();
+  const isShown = pathname !== '/';
+
+  const stir = useEffectEvent((strength: number) => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    lastStir.current = performance.now();
+    branchRef.current?.animate?.(
+      { rotate: [0, -1.5, 0.7, -0.3, 0].map((angle) => `${angle * strength}deg`) },
+      { duration: 1900, easing: 'ease-in-out' }
+    );
+    setFall(letGo(season, drawingFor(season).growths));
+  });
 
   useEffect(() => {
     if (lastPath.current === pathname) return;
     lastPath.current = pathname;
-    if (isReturningVisit() || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    branchRef.current?.animate?.(
-      { rotate: ['0deg', '-1.5deg', '0.7deg', '-0.3deg', '0deg'] },
-      { duration: 1900, easing: 'ease-in-out' }
-    );
+    if (isReturningVisit()) setFall(undefined);
+    else stir(1);
   }, [pathname]);
 
-  if (pathname === '/') return null;
+  useEffect(() => {
+    if (!isShown) return;
+    // Not while it is still unfolding.
+    lastStir.current = performance.now();
+
+    const brush = ({ clientX, clientY }: PointerEvent) => {
+      if (performance.now() - lastStir.current < REST_MS) return;
+      const box = branchRef.current?.getBoundingClientRect();
+      if (!box || clientX < box.left || clientY < box.top || clientY > box.bottom) return;
+      stir(0.6);
+    };
+
+    window.addEventListener('pointermove', brush, { passive: true });
+    return () => window.removeEventListener('pointermove', brush);
+  }, [isShown]);
+
+  if (!isShown) return null;
 
   return (
     <Place aria-hidden='true'>
       <Stirred ref={branchRef}>
         <BranchPicture season={season} />
       </Stirred>
+      {fall && <Falling key={fall.id} fall={fall} />}
     </Place>
   );
 };
@@ -169,12 +201,20 @@ const Place = styled.div`
   background: radial-gradient(ellipse 70% 80% at 92% 0%, ${color.branch.light}, transparent);
 `;
 
-const Stirred = styled.div`
+const branchPlace = css`
   position: absolute;
   top: calc(${layout.navHeight} - 0.75rem);
   right: 0;
   width: clamp(15rem, 44vw, 37.5rem);
+`;
+
+const Stirred = styled.div`
+  ${branchPlace}
   transform-origin: 100% 14%;
+`;
+
+const Falling = styled(BranchFall)`
+  ${branchPlace}
 `;
 
 /** Unfolds from the edge of the page to its tip, then sways as one piece, which costs nothing. */

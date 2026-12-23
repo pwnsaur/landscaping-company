@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import FactList, { type Fact } from '@/components/page/FactList';
 import { useSiteSettings } from '@/components/SiteSettingsProvider';
 import { Inline, Text, TextLink } from '@/design-system';
-import { phoneHref, socialLinks, type SiteSettings } from '@/lib/siteSettings';
+import { mapHref, phoneHref, socialLinks, type SiteSettings } from '@/lib/siteSettings';
 
 type ContactDetailsProps = {
   /** Which details to show, in order. Defaults to all of them. */
@@ -55,7 +55,14 @@ const ContactDetails = ({ fields = ALL_FIELDS, settings }: ContactDetailsProps) 
         ),
       });
     } else if (field === 'address' && details.address) {
-      rows.push({ label: t('address'), value: <Text>{details.address}</Text> });
+      rows.push({
+        label: t('address'),
+        value: (
+          <TextLink href={mapHref(details.address)} arrow='none' target='_blank' rel='noreferrer'>
+            {details.address}
+          </TextLink>
+        ),
+      });
     } else if (field === 'serviceArea' && details.serviceArea) {
       rows.push({ label: t('serviceArea'), value: <Text>{details.serviceArea}</Text> });
     } else if (field === 'hours' && details.hours) {

@@ -139,6 +139,6 @@ export const TextLink = styled(Link).withConfig(styleProps('arrow'))<TextLinkPro
 
   ${hover`
     gap: ${space[3]};
-    text-decoration-color: currentColor;
+    text-decoration-color: ${color.accent.default};
   `}
 `;

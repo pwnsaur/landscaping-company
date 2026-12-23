@@ -29,6 +29,7 @@ import {
   TextLink,
 } from '@/design-system';
 import { localizedPath } from '@/i18n/routing';
+import { contactsAbout } from '@/lib/contactTopic';
 import { getProjects, getServiceBySlug, getServices } from '@/lib/contentfulData';
 import { getProjectsForService } from '@/lib/projects';
 import { getSchemaCopy } from '@/lib/schemaCopy';
@@ -143,7 +144,7 @@ const ServicePage = async ({ params }: Props) => {
                   </Arrival>
                 )}
                 <Arrival turn={4}>
-                  <ButtonLink href='/contacts'>{common('contactUs')}</ButtonLink>
+                  <ButtonLink href={contactsAbout(slug)}>{common('contactUs')}</ButtonLink>
                 </Arrival>
               </Stack>
             </Intro>
@@ -164,7 +165,7 @@ const ServicePage = async ({ params }: Props) => {
             </Reveal>
             {otherServices.length > 0 && (
               <Others as='nav' aria-labelledby='other-services' gap={4}>
-                <Text variant='small' tone='subtle' as='h2' id='other-services'>
+                <Text variant='eyebrow' tone='subtle' as='h2' id='other-services'>
                   {t('other')}
                 </Text>
                 <LinkList links={otherServices} />
@@ -188,7 +189,7 @@ const ServicePage = async ({ params }: Props) => {
         <ClosingCta
           title={t('ctaTitle')}
           text={t('ctaText')}
-          href='/contacts'
+          href={contactsAbout(slug)}
           label={common('contactUs')}
         />
       </Page>
@@ -219,9 +220,11 @@ const Lead = styled(Text)`
   max-width: 44ch;
 `;
 
+/** Starts below the branch over this side of the page. */
 const Portrait = styled(MediaFrame)`
   ${media.up('lg')`
-    max-height: calc(100svh - ${layout.navHeight} - ${space[24]});
+    margin-top: ${space[14]};
+    max-height: calc(100svh - ${layout.navHeight} - ${space[24]} - ${space[14]});
     min-height: 28rem;
   `}
 

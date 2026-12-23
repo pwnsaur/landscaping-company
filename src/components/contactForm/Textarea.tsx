@@ -9,6 +9,9 @@ import {
   FieldTextarea,
 } from '@/design-system';
 
+/** The counter appears when this many characters are left; before that nobody needs it. */
+const COUNT_FROM = 200;
+
 type TextareaProps = {
   id: string;
   label: string;
@@ -58,7 +61,7 @@ const Textarea = ({
       </FieldControl>
       <FieldMeta>
         <FieldError id={errorId}>{error}</FieldError>
-        {maxLength && <FieldHint>{`${charCount}/${maxLength}`}</FieldHint>}
+        {maxLength && maxLength - charCount <= COUNT_FROM && <FieldHint>{`${charCount}/${maxLength}`}</FieldHint>}
       </FieldMeta>
     </Field>
   );

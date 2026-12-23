@@ -34,6 +34,8 @@ export {
   arrive,
   drawnLine,
   drawnLineShown,
+  onward,
+  onwardShown,
   leaf,
   unfoldInView,
   unfoldNow,

@@ -1,10 +1,10 @@
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
-import styled, { keyframes } from 'styled-components';
+import styled from 'styled-components';
 
-import { Button, color, LEAF_PATH, media, motion, space, Stack, Text } from '@/design-system';
+import { Button, media, space, Stack, Text } from '@/design-system';
 
-/** Takes the form's place once the message is on its way. */
+/** Takes the form's place once the message is on its way, beside the plant that has come into flower. */
 const FormSent = ({ onSendAnother }: { onSendAnother: () => void }) => {
   const t = useTranslations('form');
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -16,14 +16,11 @@ const FormSent = ({ onSendAnother }: { onSendAnother: () => void }) => {
   }, []);
 
   return (
-    <Panel align='center' gap={4}>
-      <Leaf viewBox='0 0 24 24' aria-hidden='true' focusable='false'>
-        <path d={LEAF_PATH} />
-      </Leaf>
-      <Title ref={titleRef} variant='heading' as='h3' align='center' tabIndex={-1}>
+    <Panel gap={4}>
+      <Title ref={titleRef} variant='heading' as='h3' tabIndex={-1}>
         {t('sentTitle')}
       </Title>
-      <Text tone='muted' align='center'>
+      <Text tone='muted'>
         {t('sentText')}
       </Text>
       <Again type='button' variant='secondary' onClick={onSendAnother}>
@@ -35,35 +32,30 @@ const FormSent = ({ onSendAnother }: { onSendAnother: () => void }) => {
 
 export default FormSent;
 
-const unfold = keyframes`
-  from { scale: 0; }
-`;
-
 const Panel = styled(Stack)`
   justify-content: center;
+  align-items: flex-start;
   padding-block: ${space[8]};
+
+  ${media.down('md')`
+    align-items: center;
+    text-align: center;
+  `}
 
   /* About as tall as the form, so the page below stays where it was. */
   ${media.up('md')`
-    min-height: 28rem;
+    min-height: 40rem;
   `}
-`;
-
-/** Grows out of its stem, like the leaves on the other pages. */
-const Leaf = styled.svg`
-  width: 3rem;
-  height: 3rem;
-  fill: ${color.accent.default};
-  transform-origin: 85% 85%;
-
-  @media (prefers-reduced-motion: no-preference) {
-    animation: ${unfold} ${motion.duration.slower} ${motion.easing.out} backwards;
-  }
 `;
 
 /** Focused from code only, to be read out; no outline needed. */
 const Title = styled(Text)`
   scroll-margin-block: ${space[24]};
+
+  /* The flower stands above the words here and should come into view with them. */
+  ${media.down('md')`
+    scroll-margin-top: calc(3.5 * ${space[24]});
+  `}
 
   &:focus {
     outline: none;

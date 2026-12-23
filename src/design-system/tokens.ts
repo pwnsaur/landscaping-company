@@ -206,7 +206,8 @@ const textStyles = {
   },
   label: {
     family: 'sans',
-    size: '0.9375rem',
+    // As large as the text around it: what can be pressed is never the smaller print.
+    size: '1rem',
     lineHeight: '1.3',
     weight: 'bold',
     tracking: '0.01em',
@@ -214,10 +215,10 @@ const textStyles = {
   },
   eyebrow: {
     family: 'sans',
-    size: '0.75rem',
+    size: '0.8125rem',
     lineHeight: '1.4',
     weight: 'bold',
-    tracking: '0.14em',
+    tracking: '0.12em',
     measure: 'none',
     uppercase: true,
   },

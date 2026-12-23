@@ -54,6 +54,8 @@ exports[`MobileNav component matches the snapshot 1`] = `
   max-width: none;
   translate: -0.29em 0;
   fill: var(--color-accent-default);
+  transform-origin: 85% 85%;
+  transition: rotate var(--motion-duration-slower) var(--motion-easing-out);
 }
 
 .c12 {
@@ -118,6 +120,31 @@ exports[`MobileNav component matches the snapshot 1`] = `
   background: transparent;
 }
 
+.c16 {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  color: var(--color-text-link);
+  font-family: var(--text-heading-family);
+  font-size: var(--text-heading-size);
+  line-height: var(--text-heading-line-height);
+  font-weight: var(--text-heading-weight);
+  letter-spacing: var(--text-heading-tracking);
+  width: 100%;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+  transition: color var(--motion-duration-base) var(--motion-easing-standard);
+}
+
+.c16::after {
+  content: '';
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-left: auto;
+  border-radius: var(--radius-pill);
+  background: transparent;
+}
+
 .c2 {
   position: absolute;
   inset: 0;
@@ -168,12 +195,12 @@ exports[`MobileNav component matches the snapshot 1`] = `
   animation: k1 var(--motion-duration-slow) var(--motion-easing-out);
 }
 
-.c16 {
+.c17 {
   margin-top: auto;
   padding-top: var(--space-8);
 }
 
-.c16:empty {
+.c17:empty {
   display: none;
 }
 
@@ -195,6 +222,12 @@ exports[`MobileNav component matches the snapshot 1`] = `
   }
 }
 
+@media (hover: hover) {
+  a:hover .c8 {
+    rotate: 16deg;
+  }
+}
+
 @media (hover:hover) {
   .c14:hover:not(:disabled) {
     color: var(--color-text-link);
@@ -203,6 +236,12 @@ exports[`MobileNav component matches the snapshot 1`] = `
 
 @media (hover:hover) {
   .c15:hover:not(:disabled) {
+    color: var(--color-text-link);
+  }
+}
+
+@media (hover:hover) {
+  .c16:hover:not(:disabled) {
     color: var(--color-text-link);
   }
 }
@@ -345,7 +384,7 @@ exports[`MobileNav component matches the snapshot 1`] = `
           style="animation-delay: 220ms;"
         >
           <a
-            class="c15"
+            class="c16"
             href="/contacts"
           >
             Kontakti
@@ -353,7 +392,7 @@ exports[`MobileNav component matches the snapshot 1`] = `
         </li>
       </ul>
       <div
-        class="c16"
+        class="c17"
       />
     </nav>
   </div>
