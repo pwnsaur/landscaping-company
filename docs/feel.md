@@ -66,6 +66,15 @@ Most mistakes are a good quality taken a step too far, or its cheaper cousin.
 
 **Words.** How a good gardener talks: few, plain, sure, looking at your garden and not at themselves. Promise what can be kept: "last for years", not "the best". Never urge.
 
+*The voice.* A calm narrator at dusk who knows more than they say. Plain sentences, warm and sure, and now and then one that opens a door: "Somewhere, your garden is already growing." "The secret of a lawn lies beneath it." "We suggested not fighting the water, and letting it stay."
+
+- One such line on a screen, at most. The others say plainly what we do, for how long and in what order; without them it is only mist.
+- The dream comes from something true: water that returns every spring, a hedge that got one more chance. Never from adjectives, and never a promise we didn't make before.
+- Short sentences. A full stop does more than a dash or an exclamation mark.
+- Buttons, labels, forms, errors and lists of work stay plain. Nobody wants poetry when something failed.
+- Clients speak in their own words. We don't polish them.
+- Each language is written, not translated: the same feeling, not the same words.
+
 **Silence.** What we leave out. It is part of the picture, not what is left over.
 
 ## Before calling something done
