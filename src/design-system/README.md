@@ -10,28 +10,7 @@ Live reference (dev only): **http://localhost:4000/design-system**
 
 ## What it should feel like
 
-**You come through a gate into a garden on a mild morning. Nobody hurries you. You look around, something catches your eye, you walk on.** Every decision about the look serves that. When a rule below and this feeling disagree, the feeling wins.
-
-| We want visitors to feel | So we | And never |
-|---|---|---|
-| **Warm.** Sun on paper, not a clinic | Use creams that lean towards the sun: the page, a deeper cream to write on, a peach cream under arrows | Use pure white, cold grey or a hard outline on a light page |
-| **Invited.** The gate stands open | Suggest once, in the right place, in a calm voice: one green button where a visitor has seen enough to want it | Follow the visitor around, float over the page, repeat a request, use an alarm colour or a hurry |
-| **At ease.** Room to breathe | Say each thing once and leave space around it. Empty space is part of the picture | Fill a gap because it is there, label what explains itself |
-| **Sure-footed.** The path is clear | Let shapes tell what they do (next section) | Make visitors guess, or explain with a sign what the shape should have said |
-| **In a living place** | Let things grow, sway and answer (`Alive, not animated`) | Put on a show |
-| **In harmony.** Nothing is out of tune | Take every colour from the same garden and light. Photos are the loudest thing on a page | Let one element shout, even if it "works" |
-| **A little enchanted.** Each page is a doorway | Reveal bit by bit: a photo grows into its page, a plot becomes a garden, dusk closes the day | Show everything at once, or make anyone wait for the magic |
-
-**Before calling something done**, look at the whole page, not the part you changed, on a phone:
-
-1. Does it invite, or does it push? If it would annoy you on the third visit, it pushes.
-2. Blur your eyes. Is it in balance, with one quiet centre? Does any spot jump out that isn't a photo?
-3. What can be taken away? Take it away.
-4. Would you like to stay a moment longer?
-
-**Learned the hard way** (December 2026, tried and rejected by the owner): a berry-red contact button (absurd here: no bright red on anything to press), a contact pill floating over the page on phones (spammy), white form fields (clinical), a contact page with icons, labels and every detail we had (cluttered). All were clear, and clear was not enough.
-
-Where this comes from: Christopher Alexander's living places (strong centres, echoes, the void, "simplicity and inner calm"), calm technology (Weiser, Case: inform without demanding attention), the paths of Japanese gardens (*miegakure*, hide and reveal: a bend in the path invites better than a sign) and Don Norman (doors that explain themselves; pleasant things also work better, because people at ease find their way).
+**The quiet joy of stepping into a garden that was waiting for you.** Warm, at ease, alive, a little enchanted; it invites and never pushes. What that means for light, edges, space, time and words, what was tried and rejected, and the questions to ask before calling something done: [`docs/feel.md`](../../docs/feel.md). Read it before any visual work. Where it and this file disagree, it wins.
 
 ## Direction — "editorial calm"
 
