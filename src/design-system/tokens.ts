@@ -26,10 +26,10 @@ export const palette = {
     950: '#0c1a12',
   },
   sand: {
-    50: '#fcfbf7',
-    100: '#f8f5ee',
-    200: '#f2eee5',
-    300: '#e7e1d4',
+    50: '#fdf9f0',
+    100: '#f9f4e9',
+    200: '#f3ebdb',
+    300: '#e9dfcc',
     400: '#d6cfbf',
     500: '#b0a99a',
     600: '#857f71',
@@ -39,11 +39,6 @@ export const palette = {
     200: '#e8d6c3',
     500: '#a86f45',
     600: '#8a5a34',
-  },
-  /** A ripe berry among the leaves: the one colour that asks to be picked (`color.action.invite`). */
-  berry: {
-    500: '#b5502e',
-    600: '#963f22',
   },
   ink: {
     600: '#4f5848',
@@ -242,8 +237,8 @@ export const tokens = {
     bg: {
       /** Page background. */
       canvas: palette.sand[100],
-      /** Where the visitor writes: the brightest paper on the page. */
-      field: palette.white,
+      /** Where the visitor writes: a deeper cream than the page, never white. */
+      field: palette.sand[200],
       /** Raised surfaces: panels, menus. */
       surface: palette.sand[50],
       /** Placeholder behind media while it loads. */
@@ -272,7 +267,7 @@ export const tokens = {
       default: alpha(palette.pine[500], 0.24),
       /** Hovered controls, underlines. */
       strong: alpha(palette.pine[500], 0.42),
-      /** Edge of a form field; dark enough to find the field (3:1). */
+      /** Line under a form field; dark enough to find the field (3:1). */
       control: alpha(palette.ink[700], 0.58),
     },
     action: {
@@ -281,13 +276,9 @@ export const tokens = {
       primaryHover: palette.pine[700],
       /** Text and icons on a primary fill. */
       onPrimary: palette.white,
-      /**
-       * Getting in touch, what every page leads up to. Nothing else on the site is filled with it, so
-       * it is found without reading, like a ripe berry in a green bush.
-       */
-      invite: palette.berry[500],
-      inviteHover: palette.berry[600],
-      onInvite: palette.white,
+      /** The round plate on whatever opens a page (`onward`), and the chosen filter. Sunlit cream. */
+      handle: alpha(palette.clay[200], 0.55),
+      handleHover: palette.clay[200],
       /** Hover wash for ghost and outline controls. */
       ghostHover: alpha(palette.pine[500], 0.07),
       /** Current / pressed state. */

@@ -15,6 +15,7 @@ import {
   media,
   space,
   Text,
+  TextLink,
   z,
 } from '@/design-system';
 import { isReturningVisit } from '@/utils/pageReturn';
@@ -22,6 +23,7 @@ import { isReturningVisit } from '@/utils/pageReturn';
 /** Opening screen: the headline in the morning sky above a meadow that grows in. */
 const Hero = () => {
   const t = useTranslations('home');
+  const nav = useTranslations('nav');
   const common = useTranslations('common');
   /** Put back by the Back button: the scene stands as it was left. */
   const [isSettled] = useState(isReturningVisit);
@@ -37,13 +39,9 @@ const Hero = () => {
         <Lead variant='lead' tone='primary'>
           {t('heroLead')}
         </Lead>
-        <Actions gap={3}>
-          <ButtonLink href='/contacts' variant='invite' data-invite>
-            {common('contactUs')}
-          </ButtonLink>
-          <ButtonLink href='/projects' variant='secondary'>
-            {common('viewProjects')}
-          </ButtonLink>
+        <Actions gap={7}>
+          <ButtonLink href='/projects'>{common('viewProjects')}</ButtonLink>
+          <TextLink href='/services'>{nav('services')}</TextLink>
         </Actions>
       </Content>
     </Section>

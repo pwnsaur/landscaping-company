@@ -8,9 +8,34 @@ import { Text, ButtonLink, Stack, color, space, media } from '@/design-system';
 
 Live reference (dev only): **http://localhost:4000/design-system**
 
+## What it should feel like
+
+**You come through a gate into a garden on a mild morning. Nobody hurries you. You look around, something catches your eye, you walk on.** Every decision about the look serves that. When a rule below and this feeling disagree, the feeling wins.
+
+| We want visitors to feel | So we | And never |
+|---|---|---|
+| **Warm.** Sun on paper, not a clinic | Use creams that lean towards the sun: the page, a deeper cream to write on, a peach cream under arrows | Use pure white, cold grey or a hard outline on a light page |
+| **Invited.** The gate stands open | Suggest once, in the right place, in a calm voice: one green button where a visitor has seen enough to want it | Follow the visitor around, float over the page, repeat a request, use an alarm colour or a hurry |
+| **At ease.** Room to breathe | Say each thing once and leave space around it. Empty space is part of the picture | Fill a gap because it is there, label what explains itself |
+| **Sure-footed.** The path is clear | Let shapes tell what they do (next section) | Make visitors guess, or explain with a sign what the shape should have said |
+| **In a living place** | Let things grow, sway and answer (`Alive, not animated`) | Put on a show |
+| **In harmony.** Nothing is out of tune | Take every colour from the same garden and light. Photos are the loudest thing on a page | Let one element shout, even if it "works" |
+| **A little enchanted.** Each page is a doorway | Reveal bit by bit: a photo grows into its page, a plot becomes a garden, dusk closes the day | Show everything at once, or make anyone wait for the magic |
+
+**Before calling something done**, look at the whole page, not the part you changed, on a phone:
+
+1. Does it invite, or does it push? If it would annoy you on the third visit, it pushes.
+2. Blur your eyes. Is it in balance, with one quiet centre? Does any spot jump out that isn't a photo?
+3. What can be taken away? Take it away.
+4. Would you like to stay a moment longer?
+
+**Learned the hard way** (December 2026, tried and rejected by the owner): a berry-red contact button (absurd here: no bright red on anything to press), a contact pill floating over the page on phones (spammy), white form fields (clinical), a contact page with icons, labels and every detail we had (cluttered). All were clear, and clear was not enough.
+
+Where this comes from: Christopher Alexander's living places (strong centres, echoes, the void, "simplicity and inner calm"), calm technology (Weiser, Case: inform without demanding attention), the paths of Japanese gardens (*miegakure*, hide and reveal: a bend in the path invites better than a sign) and Don Norman (doors that explain themselves; pleasant things also work better, because people at ease find their way).
+
 ## Direction — "editorial calm"
 
-Warm linen paper, deep pine greens, a clay accent used sparingly and one ripe berry red for getting in touch. Serif headlines (Source Serif 4) over a friendly sans (Nunito); both draw Latvian and Cyrillic properly, so every language looks the same. Photography carries the weight; text sits directly on the page with generous, fluid spacing. Boxes are reserved for interactive groups. Motion is slow and quiet: the day starts with a drawn morning meadow on the home page and every page ends at dusk, over the same meadow. The home page has the one big moment: an empty plot that turns into a plan and then a garden while you scroll. Every other page opens under a branch that shows the season outside (blossom, leaves, gold, snow on rowan berries), its title arriving word by word, and adds one idea of its own (a growing stem, a mosaic, a photo that opens, a tree in four seasons); nothing competes with it. Small answers to the visitor are part of it too: a leaf grows in a form field that is filled in well, a flower where the meadow is touched.
+Warm cream paper, deep pine greens, one clay accent used sparingly. Serif headlines (Source Serif 4) over a friendly sans (Nunito); both draw Latvian and Cyrillic properly, so every language looks the same. Photography carries the weight; text sits directly on the page with generous, fluid spacing. Boxes are reserved for interactive groups. Motion is slow and quiet: the day starts with a drawn morning meadow on the home page and every page ends at dusk, over the same meadow. The home page has the one big moment: an empty plot that turns into a plan and then a garden while you scroll. Every other page opens under a branch that shows the season outside (blossom, leaves, gold, snow on rowan berries), its title arriving word by word, and adds one idea of its own (a growing stem, a mosaic, a photo that opens, a tree in four seasons); nothing competes with it. Small answers to the visitor are part of it too: a leaf grows in a form field that is filled in well, a flower where the meadow is touched.
 
 ## It shows how it works
 
@@ -18,12 +43,11 @@ A good door needs no "push" sign: a plate says push, a handle says pull (Don Nor
 
 | Looks like | Does | Made with |
 |---|---|---|
-| Berry red, filled | Starts a conversation: contact buttons and "send". **Nothing else is this colour**, and one is always in sight or one tap away | `variant='invite'` |
-| Round plate with an arrow (the handle) | The whole card, row or chapter opens a page. Fills in under the pointer or finger | `onward` / `onwardShown` |
-| Round plate with a phone or an envelope | Calls or writes | contact page |
-| Outlined pill, one of them filled | A choice; the fill travels to the chosen one | `FilterOption`, `<TravellingLine isFilled />` |
+| Green, filled | The one thing this part of the page suggests | `ButtonLink` / `Button` |
+| Round peach plate with an arrow (the handle) | The whole card, row or chapter opens a page. Warms up under the pointer or finger | `onward` / `onwardShown` |
+| Outlined pill, one of them peach | A choice; the fill travels to the chosen one | `FilterOption`, `<TravellingLine isFilled />` |
 | Underlined words | A smaller link | `TextLink` |
-| White box with an edge | You can write here | `Field*` |
+| Deeper cream with a line under it | You can write here | `Field*` |
 | Plain dark text | Only for reading | `Text` |
 
 Before adding something, blur your eyes: the first thing you still see should be the most important one on that screen, and there should be only one. Don't give a look from this table to something that does anything else.
@@ -68,8 +92,8 @@ Tokens are CSS variables, so there is no ThemeProvider: they work in server and 
 |---|---|---|
 | `color.bg` | Backgrounds | `canvas` (page), `field` (where the visitor writes), `surface` (panels), `sunken` (media placeholder), `glass` (sticky bar) |
 | `color.text` | Text | `primary`, `strong` (headings), `muted` (leads), `subtle` (captions), `accent` (eyebrows), `link` |
-| `color.border` | Lines | `subtle` (hairlines), `default` (controls), `strong` (hover, underlines), `control` (the edge of a form field, 3:1 contrast) |
-| `color.action` | Interactive fills | `invite`, `inviteHover`, `onInvite` (getting in touch only), `primary`, `primaryHover`, `onPrimary`, `ghostHover`, `selected` |
+| `color.border` | Lines | `subtle` (hairlines), `default` (controls), `strong` (hover, underlines), `control` (the line under a form field, 3:1 contrast) |
+| `color.action` | Interactive fills | `primary`, `primaryHover`, `onPrimary`, `handle`, `handleHover` (the plate under an arrow, the chosen filter), `ghostHover`, `selected` |
 | `color.accent` | Clay highlights | `default`, `soft` |
 | `color.focus`, `color.feedback`, `color.overlay`, `color.gradient` | Focus ring, errors, scrims, `deep` brand band | |
 | `color.garden` | The garden that grows out of a plan on the home page | Plain hex values, like `scene` |
@@ -135,10 +159,10 @@ All primitives take plain props (no `$` prefix); they never reach the DOM. Your 
 | Component | Props | Notes |
 |---|---|---|
 | `Text` | `variant`, `tone`, `as`, `align`, `measure` | All text. |
-| `ButtonLink` / `Button` | `variant` invite · primary · secondary, `size` sm · md | One filled button per view; `invite` only for getting in touch. Adapts to themes. |
+| `ButtonLink` / `Button` | `variant` primary · secondary, `size` sm · md | One `primary` per view. Adapts to themes. |
 | `TextLink` | `arrow` forward · back · none | Quiet links next to a button, "see all", back links. |
 | `FilterOption` / `FilterCount` | `aria-pressed` | Outlined pill, filled when `aria-pressed`, with a small raised count. Group them in `<Inline role='group' aria-label=…>` with `lineRow` and `<TravellingLine isFilled />`. |
-| `Icon` | `name`, `label` | Inline SVG, `1em`, current colour. Names: `arrowRight`, `arrowLeft`, `arrowUp`, `chevronLeft`, `chevronRight`, `close`, `menu`, `phone`, `mail`. |
+| `Icon` | `name`, `label` | Inline SVG, `1em`, current colour. Names: `arrowRight`, `arrowLeft`, `arrowUp`, `chevronLeft`, `chevronRight`, `close`, `menu`. |
 | `IconButton` | `variant` outline · glass · ghost, `size` sm · md · lg | Holds an `<Icon>`. Always set `aria-label`. |
 | `Page` | `flush` | Route `<main>` with page padding; children are spaced by `layout.section`. |
 | `Container` | `size` narrow · content · wide | Max width + gutter. Every section starts with one. |
@@ -149,7 +173,7 @@ All primitives take plain props (no `$` prefix); they never reach the DOM. Your 
 | `Surface` | `padding` | Raised panel — only for interactive groups. |
 | `MediaFrame` | `ratio`, `radius` | Rounded image frame with loading tone; put `next/image fill` inside. |
 | `Rule` / `Divider` | — | Short accent line / full hairline. |
-| `Field`, `FieldLabel`, `FieldInput`, `FieldTextarea`, `FieldMeta`, `FieldError`, `FieldHint` | — | Form controls: a white box whose edge thickens in focus and turns red with `aria-invalid`. |
+| `Field`, `FieldLabel`, `FieldInput`, `FieldTextarea`, `FieldMeta`, `FieldError`, `FieldHint` | — | Form controls: a cream patch whose line thickens in focus and turns red with `aria-invalid`. |
 | `FieldControl`, `FieldLeaf` | — | Wrap the control in `FieldControl` and add `FieldLeaf` once it is filled in well: a small leaf unfolds in its corner (decoration, hidden from screen readers). |
 | `Reveal` | — | Fade-up on scroll (CSS scroll-driven, no JS, respects reduced motion). |
 | `Portal` | — | Renders children at the end of `<body>`. **Every `position: fixed` overlay (dialog, drawer, floating button) must use it**: an ancestor with `transform`/animation (e.g. `Reveal`) would otherwise pin the overlay to that section instead of the screen. |

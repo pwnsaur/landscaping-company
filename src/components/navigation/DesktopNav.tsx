@@ -5,13 +5,12 @@ import { media } from '@/design-system';
 
 type DesktopNavProps = {
   currentPath: string;
-  isQuiet?: boolean;
 };
 
-const DesktopNav = ({ currentPath, isQuiet }: DesktopNavProps) => {
+const DesktopNav = ({ currentPath }: DesktopNavProps) => {
   return (
     <StyledDesktopNav>
-      <NavItems currentPath={currentPath} isQuiet={isQuiet} />
+      <NavItems currentPath={currentPath} />
     </StyledDesktopNav>
   );
 };

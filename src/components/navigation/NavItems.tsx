@@ -2,14 +2,12 @@ import { useTranslations } from 'next-intl';
 import { MouseEvent } from 'react';
 import styled, { css } from 'styled-components';
 
-import { arrive, buttonStyles, color, drawnLine, drawnLineShown, hover, lineRow, lineStop, radius, space, text, transition, TravellingLine } from '@/design-system';
+import { arrive, color, drawnLine, drawnLineShown, hover, lineRow, lineStop, radius, space, text, transition, TravellingLine } from '@/design-system';
 import { Link } from '@/i18n/navigation';
 
 type NavItemsProps = {
   currentPath: string;
   isMobile?: boolean;
-  /** The page has a contact button of its own in view: the one here is only outlined. */
-  isQuiet?: boolean;
   /** The links settle one after another (the phone menu sliding in). */
   arrives?: boolean;
   onItemClick?: (event: MouseEvent<HTMLElement>) => void;
@@ -23,7 +21,7 @@ const links = [
   { href: '/contacts', label: 'contacts' },
 ] as const;
 
-/** What the rest of the site leads up to: a button in the menu, so it is found from anywhere. */
+/** What the rest of the site leads up to: outlined in the header, so it is found from anywhere. */
 const MAIN_ACTION = '/contacts';
 
 const isActivePath = (currentPath: string, href: string) => {
@@ -34,7 +32,7 @@ const isActivePath = (currentPath: string, href: string) => {
   return currentPath.startsWith(href);
 };
 
-const NavItems = ({ currentPath, isMobile, isQuiet = false, arrives = false, onItemClick }: NavItemsProps) => {
+const NavItems = ({ currentPath, isMobile, arrives = false, onItemClick }: NavItemsProps) => {
   const t = useTranslations('nav');
 
   return (
@@ -49,7 +47,6 @@ const NavItems = ({ currentPath, isMobile, isQuiet = false, arrives = false, onI
               $active={isActive}
               $mobile={isMobile}
               $isAction={link.href === MAIN_ACTION}
-              $isQuiet={isQuiet}
               onClick={onItemClick}
               aria-current={isActive ? 'page' : undefined}
             >
@@ -101,48 +98,22 @@ const desktopLink = css<{ $active: boolean }>`
   ${({ $active }) => ($active ? lineStop : hover`${drawnLineShown}`)}
 `;
 
-/** Filled like every way to get in touch; on its own page, and beside another one, only outlined. */
-const actionLink = css<{ $active: boolean; $isQuiet: boolean }>`
+/** The header's quiet button. On its own page it is filled in a little instead of underlined. */
+const actionLink = css<{ $active: boolean }>`
   ${text.label}
   justify-content: center;
-  min-height: 2.75rem;
+  min-height: 2.5rem;
   margin-inline: ${space[2]};
-  padding: ${space[2]} ${space[5]};
-  border: 1px solid ${color.action.invite};
+  padding: ${space[2]} ${space[4]};
+  border: 1px solid ${color.border.strong};
   border-radius: ${radius.pill};
-  ${transition(['color', 'background-color', 'border-color'], 'slow')}
-  ${({ $active, $isQuiet }) =>
-    $active || $isQuiet
-      ? css`
-          color: ${color.action.invite};
+  ${transition(['color', 'background-color', 'border-color'])}
+  ${({ $active }) => $active && css`background: ${color.action.selected}; anchor-name: --line-stop;`}
 
-          ${hover`
-            background: ${color.action.ghostHover};
-          `}
-        `
-      : css`
-          background: ${color.action.invite};
-          color: ${color.action.onInvite};
-
-          ${hover`
-            border-color: ${color.action.inviteHover};
-            background: ${color.action.inviteHover};
-          `}
-        `}
-  ${({ $active }) => $active && css`anchor-name: --line-stop;`}
-`;
-
-/** Below the pages in the phone menu. */
-const mobileActionLink = css`
-  ${buttonStyles}
-  width: 100%;
-  margin-top: ${space[7]};
-
-  && {
-    border-color: ${color.action.invite};
-    background: ${color.action.invite};
-    color: ${color.action.onInvite};
-  }
+  ${hover`
+    border-color: ${color.text.link};
+    background: ${color.action.ghostHover};
+  `}
 `;
 
 const mobileLink = css<{ $active: boolean }>`
@@ -162,12 +133,14 @@ const mobileLink = css<{ $active: boolean }>`
   }
 `;
 
-const StyledLink = styled(Link)<{ $active: boolean; $mobile?: boolean; $isAction: boolean; $isQuiet: boolean }>`
+const StyledLink = styled(Link)<{ $active: boolean; $mobile?: boolean; $isAction: boolean }>`
   display: flex;
   align-items: center;
   white-space: nowrap;
-  color: ${({ $active }) => ($active ? color.text.link : color.text.strong)};
-  ${({ $mobile, $isAction }) => ($isAction ? ($mobile ? mobileActionLink : actionLink) : $mobile ? mobileLink : desktopLink)}
+  color: ${({ $active, $isAction }) => ($active || $isAction ? color.text.link : color.text.strong)};
+  ${({ $mobile, $isAction }) => ($mobile ? mobileLink : $isAction ? actionLink : desktopLink)}
 
-  ${({ $isAction }) => !$isAction && hover`color: ${color.text.link};`}
+  ${hover`
+    color: ${color.text.link};
+  `}
 `;

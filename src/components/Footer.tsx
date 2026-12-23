@@ -50,7 +50,7 @@ const Footer = () => {
   }, []);
 
   return (
-    <FooterShell ref={footerRef} data-invite>
+    <FooterShell ref={footerRef}>
       <Edge scene='footer' />
       <Container>
         <Stack gap={10}>

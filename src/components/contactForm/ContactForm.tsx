@@ -280,7 +280,6 @@ const ContactForm = ({ recaptchaKey, topics = {}, heading }: ContactFormProps) =
         <Button type='submit' disabled={isSubmitting} isLoading={isSubmitting}>
           {isSubmitting ? t('sending') : t('submit')}
         </Button>
-        <FormHint>{t('consent')}</FormHint>
       </ActionRow>
     </Form>
   );
@@ -358,12 +357,6 @@ const ActionRow = styled.div`
 /** Spam trap: invisible to people, filled in by naive bots. */
 const HoneypotField = styled.div`
   ${visuallyHidden}
-`;
-
-const FormHint = styled.p`
-  ${text.small}
-  max-width: 46ch;
-  color: ${color.text.muted};
 `;
 
 /** Always in the page, so screen readers notice when the text arrives. */

@@ -16,13 +16,14 @@ export const FieldLabel = styled.label`
   color: ${color.text.strong};
 `;
 
-/** A white slip of paper to write on. Its edge thickens and turns green in focus, red with an error. */
+/** A soft cream patch with a line to write on. The line thickens and turns green in focus, red with an error. */
 const controlStyles = css`
   ${text.prose}
   width: 100%;
   padding: ${space[3]} ${space[10]} ${space[3]} ${space[4]};
-  border: 1px solid ${color.border.control};
-  border-radius: ${radius.md};
+  border: none;
+  border-bottom: 1px solid ${color.border.control};
+  border-radius: ${radius.md} ${radius.md} 0 0;
   background: ${color.bg.field};
   color: ${color.text.strong};
   caret-color: ${color.focus.ring};
@@ -38,16 +39,16 @@ const controlStyles = css`
     }
   `}
 
-  /* The thicker edge replaces the global focus outline. */
+  /* The thicker line replaces the global focus outline. */
   &:focus {
     outline: none;
     border-color: ${color.focus.ring};
-    box-shadow: 0 0 0 1px ${color.focus.ring};
+    box-shadow: 0 1px 0 ${color.focus.ring};
   }
 
   &[aria-invalid='true'] {
     border-color: ${color.feedback.error};
-    box-shadow: 0 0 0 1px ${color.feedback.error};
+    box-shadow: 0 1px 0 ${color.feedback.error};
   }
 
   /* Keeps the browser's autofill colour off the paper. */
