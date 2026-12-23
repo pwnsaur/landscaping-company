@@ -1,13 +1,15 @@
 import { useTranslations } from 'next-intl';
 import { MouseEvent } from 'react';
-import styled, { css } from 'styled-components';
+import styled, { css, keyframes } from 'styled-components';
 
-import { color, hover, radius, space, text, transition } from '@/design-system';
+import { arrive, color, drawnLine, drawnLineShown, hover, leaf, lineRow, lineStop, motion, radius, space, text, transition, TravellingLine } from '@/design-system';
 import { Link } from '@/i18n/navigation';
 
 type NavItemsProps = {
   currentPath: string;
   isMobile?: boolean;
+  /** The links settle one after another, from the ground up (the phone menu sliding in). */
+  arrives?: boolean;
   onItemClick?: (event: MouseEvent<HTMLElement>) => void;
 };
 
@@ -19,6 +21,9 @@ const links = [
   { href: '/contacts', label: 'contacts' },
 ] as const;
 
+/** What the rest of the site leads up to: outlined in the header, so it is found from anywhere. */
+const MAIN_ACTION = '/contacts';
+
 const isActivePath = (currentPath: string, href: string) => {
   if (href === '/') {
     return currentPath === '/';
@@ -27,20 +32,21 @@ const isActivePath = (currentPath: string, href: string) => {
   return currentPath.startsWith(href);
 };
 
-const NavItems = ({ currentPath, isMobile, onItemClick }: NavItemsProps) => {
+const NavItems = ({ currentPath, isMobile, arrives = false, onItemClick }: NavItemsProps) => {
   const t = useTranslations('nav');
 
   return (
-    <List $mobile={isMobile}>
-      {links.map((link) => {
+    <List $mobile={isMobile} $grows={arrives}>
+      {links.map((link, index) => {
         const isActive = isActivePath(currentPath, link.href);
 
         return (
-          <Item key={link.href}>
+          <Item key={link.href} $arrives={arrives} style={arrives ? { animationDelay: `${(links.length - 1 - index) * 55}ms` } : undefined}>
             <StyledLink
               href={link.href}
               $active={isActive}
               $mobile={isMobile}
+              $isAction={link.href === MAIN_ACTION}
               onClick={onItemClick}
               aria-current={isActive ? 'page' : undefined}
             >
@@ -49,21 +55,64 @@ const NavItems = ({ currentPath, isMobile, onItemClick }: NavItemsProps) => {
           </Item>
         );
       })}
+      {!isMobile && (
+        <TravellingLine
+          as='li'
+          // The main action is filled instead: there the line goes in under it and disappears.
+          $isShown={links.some(({ href }) => href !== MAIN_ACTION && isActivePath(currentPath, href))}
+        />
+      )}
     </List>
   );
 };
 
 export default NavItems;
 
-const List = styled.ul<{ $mobile?: boolean }>`
+const growUp = keyframes`
+  from { transform: scaleY(0); }
+`;
+
+/** The phone menu is a plant: its stem grows up out of the hills below it as the menu opens. */
+const stem = css<{ $grows: boolean }>`
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: ${space[4]};
+    /* Down into the hills, unless something else stands below (MobileNav). */
+    bottom: var(--stem-foot, calc(-1 * ${space[14]}));
+    left: 1.25rem;
+    width: 1px;
+    background: linear-gradient(transparent, ${color.border.strong} 25%);
+    transform-origin: bottom;
+    ${({ $grows }) =>
+      $grows &&
+      css`
+        animation: ${growUp} ${motion.duration.arrival} ${motion.easing.out} backwards;
+      `}
+  }
+`;
+
+const List = styled.ul<{ $mobile?: boolean; $grows: boolean }>`
   display: flex;
   flex-direction: ${({ $mobile }) => ($mobile ? 'column' : 'row')};
   align-items: ${({ $mobile }) => ($mobile ? 'stretch' : 'center')};
   gap: ${({ $mobile }) => ($mobile ? space[0] : space[1])};
+
+  ${({ $mobile }) =>
+    $mobile
+      ? stem
+      : css`
+          --line-x: ${space[3]};
+          --line-y: ${space[2]};
+          ${lineRow}
+        `}
 `;
 
-const Item = styled.li`
+const Item = styled.li<{ $arrives: boolean }>`
   display: flex;
+  ${({ $arrives }) => $arrives && arrive}
 `;
 
 const desktopLink = css<{ $active: boolean }>`
@@ -72,39 +121,60 @@ const desktopLink = css<{ $active: boolean }>`
   min-height: 2.5rem;
   padding: ${space[2]} ${space[3]};
   border-radius: ${radius.sm};
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.45em;
-  text-decoration-color: ${({ $active }) => ($active ? color.accent.default : 'transparent')};
+  ${drawnLine}
+  ${({ $active }) => ($active ? lineStop : hover`${drawnLineShown}`)}
+`;
+
+/** The header's quiet button. On its own page it is filled in a little instead of underlined. */
+const actionLink = css<{ $active: boolean }>`
+  ${text.label}
+  justify-content: center;
+  min-height: 2.5rem;
+  margin-inline: ${space[2]};
+  padding: ${space[2]} ${space[4]};
+  border: 1px solid ${color.border.strong};
+  border-radius: ${radius.pill};
+  ${transition(['color', 'background-color', 'border-color'])}
+  ${({ $active }) => $active && css`background: ${color.action.selected}; anchor-name: --line-stop;`}
 
   ${hover`
-    text-decoration-color: ${color.accent.default};
+    border-color: ${color.text.link};
+    background: ${color.action.ghostHover};
   `}
 `;
 
+/** A bud on the stem for every page, open on the page you are on and under your finger. */
 const mobileLink = css<{ $active: boolean }>`
   ${text.heading}
+  position: relative;
   width: 100%;
-  padding: ${space[3]} ${space[2]};
-  border-bottom: 1px solid ${color.border.subtle};
+  padding: ${space[3]} 0 ${space[3]} ${space[12]};
+  ${transition('color')}
 
-  &::after {
-    content: '';
-    width: 0.45rem;
-    height: 0.45rem;
-    margin-left: auto;
-    border-radius: ${radius.pill};
-    background: ${({ $active }) => ($active ? color.accent.default : 'transparent')};
+  &::before {
+    ${leaf}
+    position: absolute;
+    top: calc(50% - 1.2rem);
+    left: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    scale: ${({ $active }) => ($active ? 1 : 0.4)};
+    opacity: ${({ $active }) => ($active ? 1 : 0.5)};
+    ${transition(['scale', 'opacity'], 'slow', 'out')}
+  }
+
+  &:active::before {
+    scale: 1;
+    opacity: 1;
   }
 `;
 
-const StyledLink = styled(Link)<{ $active: boolean; $mobile?: boolean }>`
+const StyledLink = styled(Link)<{ $active: boolean; $mobile?: boolean; $isAction: boolean }>`
   display: flex;
   align-items: center;
   white-space: nowrap;
-  color: ${({ $active }) => ($active ? color.text.link : color.text.strong)};
-  ${transition(['color', 'text-decoration-color'])}
-  ${({ $mobile }) => ($mobile ? mobileLink : desktopLink)}
+  color: ${({ $active, $isAction }) => ($active || $isAction ? color.text.link : color.text.strong)};
+  ${({ $mobile, $isAction }) => ($mobile ? mobileLink : $isAction ? actionLink : desktopLink)}
 
   ${hover`
     color: ${color.text.link};

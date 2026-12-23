@@ -4,10 +4,16 @@ exports[`Gallery matches the snapshot 1`] = `
 <DocumentFragment>
   .c2 {
   position: relative;
-  overflow: hidden;
+  overflow: clip;
   width: 100%;
   border-radius: var(--radius-md);
   background: var(--color-bg-sunken);
+  transition: scale var(--motion-duration-slow) var(--motion-easing-out);
+}
+
+a:active .c2,
+button.c2:active {
+  scale: 0.985;
 }
 
 .c2 img {
@@ -19,20 +25,11 @@ exports[`Gallery matches the snapshot 1`] = `
   grid-template-columns: repeat(12,minmax(0,1fr));
   column-gap: 2.6%;
   row-gap: clamp(var(--space-3), 2.6vw, var(--space-8));
-  --phone-columns: 2;
 }
 
 .c1 {
-  --span: var(--all-span);
-  --pair: var(--all-pair);
-  --mosaic-ratio: var(--all-ratio);
+  --mosaic-ratio: var(--ratio);
   grid-column: span var(--span);
-}
-
-[data-filtered] .c1 {
-  --span: var(--own-span,var(--all-span));
-  --pair: var(--own-pair,var(--all-pair));
-  --mosaic-ratio: var(--own-ratio,var(--all-ratio));
 }
 
 .c5 {
@@ -52,6 +49,13 @@ exports[`Gallery matches the snapshot 1`] = `
   }
 }
 
+@media (width < 640px) {
+  .c0 {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--distance-close);
+  }
+}
+
 @media (width < 1024px) {
   .c1.c1 {
     --mosaic-ratio: 3/2;
@@ -61,7 +65,7 @@ exports[`Gallery matches the snapshot 1`] = `
 
 @media (width < 640px) {
   .c1.c1 {
-    grid-column: span min(var(--pair), var(--phone-columns));
+    grid-column: span 1;
   }
 }
 
@@ -88,7 +92,7 @@ exports[`Gallery matches the snapshot 1`] = `
   >
     <div
       class="c1"
-      style="--all-span: 7; --all-ratio: 1.5; --all-pair: 1;"
+      style="--span: 7; --ratio: 1.5; --pair: 1;"
     >
       <button
         aria-haspopup="dialog"
@@ -99,14 +103,14 @@ exports[`Gallery matches the snapshot 1`] = `
         <img
           alt="Dārzs Ādažos — foto 1 no 2"
           class="c4 c5"
-          sizes="(max-width: 1024px) 48vw, (max-width: 1280px) 57vw, 43rem"
+          sizes="(max-width: 640px) and (min-resolution: 2.5dppx) 63vw, (max-width: 640px) 94vw, (max-width: 1024px) 48vw, (max-width: 1280px) 57vw, 43rem"
           src="https://images.ctfassets.net/sandie-clarke-q13Zq1Jufks-unsplash.jpg"
         />
       </button>
     </div>
     <div
       class="c1"
-      style="--all-span: 5; --all-ratio: 1.052; --all-pair: 1;"
+      style="--span: 5; --ratio: 1.052; --pair: 1;"
     >
       <button
         aria-haspopup="dialog"
@@ -117,7 +121,7 @@ exports[`Gallery matches the snapshot 1`] = `
         <img
           alt="Dārzs Ādažos — foto 2 no 2"
           class="c4 c5"
-          sizes="(max-width: 1024px) 48vw, (max-width: 1280px) 57vw, 43rem"
+          sizes="(max-width: 640px) and (min-resolution: 2.5dppx) 63vw, (max-width: 640px) 94vw, (max-width: 1024px) 48vw, (max-width: 1280px) 57vw, 43rem"
           src="https://images.ctfassets.net/sandie-clarke-q13Zq1Jufks-unsplash.jpg"
         />
       </button>

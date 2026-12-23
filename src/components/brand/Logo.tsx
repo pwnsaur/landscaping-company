@@ -1,8 +1,6 @@
 import styled from 'styled-components';
 
-import { color, font, fontWeight } from '@/design-system';
-
-import { LEAF_PATH } from './leaf';
+import { color, font, fontWeight, LEAF_PATH, media, transition } from '@/design-system';
 
 type LogoProps = {
   /** `md` for the header and menu, `lg` for the footer. */
@@ -57,4 +55,13 @@ const Leaf = styled.svg`
   max-width: none;
   translate: -0.29em 0; /* optical: puts the leaf base (bottom right) over the stem */
   fill: ${color.accent.default};
+  /* Stirs when the logo is touched, on its stem. */
+  transform-origin: 85% 85%;
+  ${transition('rotate', 'slower', 'out')}
+
+  ${media.canHover`
+    a:hover & {
+      rotate: 16deg;
+    }
+  `}
 `;

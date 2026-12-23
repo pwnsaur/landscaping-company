@@ -1,10 +1,17 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import styled from 'styled-components';
 
+import Button from '@/components/contactForm/Button';
+import FormSent from '@/components/contactForm/FormSent';
+import Input from '@/components/contactForm/Input';
+import Plant from '@/components/contactForm/Plant';
+import Textarea from '@/components/contactForm/Textarea';
+import Topic from '@/components/contactForm/Topic';
 import { color, media, space, text, visuallyHidden } from '@/design-system';
+import { CONTACT_TOPIC_PARAM } from '@/lib/contactTopic';
 import type {
   ContactFormErrorCode,
   ContactFormErrors,
@@ -18,39 +25,40 @@ import {
   normalizeContactFormFields,
   validateContactFormFields,
 } from '@/utils/contactFormValidation';
+import useAddressParam, { setAddressParam } from '@/utils/hooks/useAddressParam';
+import useContactForm from '@/utils/hooks/useContactForm';
 import { executeRecaptcha, loadRecaptcha } from '@/utils/recaptcha';
 import { submitEmail } from '@/utils/submitEmail';
-import Button from '@components/contactForm/Button';
-import Input from '@components/contactForm/Input';
-import SubmitModal from '@components/contactForm/SubmitModal';
-import Textarea from '@components/contactForm/Textarea';
-import useContactForm from '@utils/hooks/useContactForm';
 
 const RECAPTCHA_ACTION = 'contact_form_submit';
 const FIELD_ORDER: ContactFormFieldName[] = ['name', 'email', 'phone', 'message'];
 
 type ContactFormProps = {
   recaptchaKey: string;
+  /** Titles of projects and services by slug, for messages that start on their pages (`?par=`). */
+  topics?: Record<string, string>;
+  /** Stands above the form and leaves with it once the message is sent. */
+  heading?: ReactNode;
 };
 
-const ContactForm = ({ recaptchaKey }: ContactFormProps) => {
+const ContactForm = ({ recaptchaKey, topics = {}, heading }: ContactFormProps) => {
   const t = useTranslations('form');
   const locale = useLocale();
-  const [submitResult, setSubmitResult] = useState({
-    isModalOpen: false,
-    message: '',
-    isError: false,
-  });
+  const [isSent, setIsSent] = useState(false);
+  /** What went wrong with the last attempt, shown above the button. */
+  const [problem, setProblem] = useState('');
   const [formErrors, setFormErrors] = useState<ContactFormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [website, setWebsite] = useState('');
-  const openedAtRef = useRef(0);
-
-  useEffect(() => {
-    openedAtRef.current = performance.now();
-  }, []);
-
-  const { formData, handleChange, resetForm } = useContactForm();
+  const { formData, handleChange, resetForm, fillTime } = useContactForm();
+  const { value: topicSlug } = useAddressParam(CONTACT_TOPIC_PARAM);
+  const [forgottenSlug, setForgottenSlug] = useState<string>();
+  const topic =
+    topicSlug && topicSlug !== forgottenSlug && Object.hasOwn(topics, topicSlug) ? topics[topicSlug] : undefined;
+  const forgetTopic = () => {
+    setForgottenSlug(topicSlug ?? undefined);
+    setAddressParam(CONTACT_TOPIC_PARAM, null);
+  };
 
   /** Translated message for a field's error code (`required`, `tooShort`…). */
   const errorMessage = (field: ContactFormFieldName, code?: ContactFormErrorCode) => {
@@ -59,18 +67,16 @@ const ContactForm = ({ recaptchaKey }: ContactFormProps) => {
     return t(`errors.${field}.${code}` as Parameters<typeof t>[0], { min });
   };
 
-  const closeModal = () => {
-    setSubmitResult((prev) => ({ ...prev, isModalOpen: false }));
-  };
-
   const warmUpRecaptcha = () => {
     loadRecaptcha(recaptchaKey).catch(() => {
       // Retried on submit; the submit path reports the failure.
     });
   };
 
-  const openModal = (message: string, isError: boolean) => {
-    setSubmitResult({ isModalOpen: true, message, isError });
+  const startAgain = () => {
+    resetForm();
+    if (topic) forgetTopic();
+    setIsSent(false);
   };
 
   const focusFirstInvalidField = (errors: ContactFormErrors) => {
@@ -115,11 +121,12 @@ const ContactForm = ({ recaptchaKey }: ContactFormProps) => {
       return;
     }
 
-    const normalized = normalizeContactFormFields(formData);
+    const error = getContactFieldError(id, normalizeContactFormFields(formData));
 
+    // Passing through an empty field is no mistake yet; sending it empty is.
     setFormErrors((prevState) => ({
       ...prevState,
-      [id]: getContactFieldError(id, normalized),
+      [id]: error === 'required' ? prevState[id] : error,
     }));
   };
 
@@ -135,16 +142,12 @@ const ContactForm = ({ recaptchaKey }: ContactFormProps) => {
     setFormErrors(validationErrors);
 
     if (hasContactFormErrors(validationErrors)) {
-      setSubmitResult({
-        isModalOpen: false,
-        message: t('status.fixFields'),
-        isError: true,
-      });
+      setProblem(t('status.fixFields'));
       focusFirstInvalidField(validationErrors);
       return;
     }
 
-    setSubmitResult({ isModalOpen: false, message: '', isError: false });
+    setProblem('');
     setIsSubmitting(true);
 
     try {
@@ -154,7 +157,7 @@ const ContactForm = ({ recaptchaKey }: ContactFormProps) => {
       ).catch(() => '');
 
       if (!recaptchaToken) {
-        openModal(t('status.securityCheckFailed'), true);
+        setProblem(t('status.securityCheckFailed'));
         return;
       }
 
@@ -162,9 +165,18 @@ const ContactForm = ({ recaptchaKey }: ContactFormProps) => {
         ...normalized,
         recaptcha: recaptchaToken,
         website,
-        fillTimeMs: Math.round(performance.now() - openedAtRef.current),
+        fillTimeMs: fillTime(),
         locale,
+        topic,
       });
+
+      if (result.status === 'sent') {
+        resetForm();
+        setFormErrors({});
+        setWebsite('');
+        setIsSent(true);
+        return;
+      }
 
       if (result.errors) {
         setFormErrors((prevState) => ({
@@ -173,114 +185,111 @@ const ContactForm = ({ recaptchaKey }: ContactFormProps) => {
         }));
       }
 
-      openModal(t(`status.${result.status}`), !result.isSuccessful);
-
-      if (result.isSuccessful) {
-        openedAtRef.current = performance.now();
-        resetForm();
-        setFormErrors({});
-        setWebsite('');
-      }
+      setProblem(t(`status.${result.status}`));
     } catch {
-      openModal(t('status.failed'), true);
+      setProblem(t('status.failed'));
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  return (
-    <>
-      <Form
-        onSubmit={handleSubmit}
-        onFocus={warmUpRecaptcha}
-        onPointerEnter={warmUpRecaptcha}
-        noValidate
-      >
-        <HoneypotField aria-hidden='true'>
-          <label htmlFor='website'>{t('honeypot')}</label>
-          <input
-            id='website'
-            name='website'
-            type='text'
-            value={website}
-            onChange={(e) => setWebsite(e.target.value)}
-            autoComplete='off'
-            tabIndex={-1}
-          />
-        </HoneypotField>
-        <Row>
-          <Input
-            id='name'
-            label={t('name')}
-            type='text'
-            value={formData.name}
-            onChange={handleFieldChange}
-            onBlur={handleFieldBlur}
-            placeholder={t('namePlaceholder')}
-            autoComplete='name'
-            maxLength={CONTACT_FORM_LIMITS.nameMax}
-            error={errorMessage('name', formErrors.name)}
-            required
-          />
-          <Input
-            id='email'
-            label={t('email')}
-            type='email'
-            onChange={handleFieldChange}
-            onBlur={handleFieldBlur}
-            value={formData.email}
-            placeholder={t('emailPlaceholder')}
-            autoComplete='email'
-            inputMode='email'
-            error={errorMessage('email', formErrors.email)}
-            required
-          />
-        </Row>
+  const currentErrors = validateContactFormFields(normalizeContactFormFields(formData));
+  const isDone = (field: ContactFormFieldName) => !currentErrors[field] && !formErrors[field];
+
+  const doneCount = FIELD_ORDER.filter(isDone).length;
+
+  const form = (
+    <Form
+      onSubmit={handleSubmit}
+      onFocus={warmUpRecaptcha}
+      onPointerEnter={warmUpRecaptcha}
+      noValidate
+    >
+      <HoneypotField aria-hidden='true'>
+        <label htmlFor='website'>{t('honeypot')}</label>
+        <input
+          id='website'
+          name='website'
+          type='text'
+          value={website}
+          onChange={(e) => setWebsite(e.target.value)}
+          autoComplete='off'
+          tabIndex={-1}
+        />
+      </HoneypotField>
+      {topic && <Topic title={topic} onForget={forgetTopic} />}
+      <Row>
         <Input
-          id='phone'
-          label={t('phone')}
-          type='tel'
+          id='name'
+          label={t('name')}
+          type='text'
+          value={formData.name}
           onChange={handleFieldChange}
           onBlur={handleFieldBlur}
-          value={formData.phone}
-          placeholder={t('phonePlaceholder')}
-          autoComplete='tel'
-          inputMode='tel'
-          maxLength={CONTACT_FORM_LIMITS.phoneMax}
-          error={errorMessage('phone', formErrors.phone)}
+          placeholder={t('namePlaceholder')}
+          autoComplete='name'
+          maxLength={CONTACT_FORM_LIMITS.nameMax}
+          error={errorMessage('name', formErrors.name)}
+          isDone={isDone('name')}
           required
         />
-        <Textarea
-          id='message'
-          label={t('message')}
+        <Input
+          id='email'
+          label={t('email')}
+          type='email'
           onChange={handleFieldChange}
           onBlur={handleFieldBlur}
-          value={formData.message}
-          placeholder={t('messagePlaceholder')}
-          maxLength={CONTACT_FORM_LIMITS.messageMax}
-          error={errorMessage('message', formErrors.message)}
+          value={formData.email}
+          placeholder={t('emailPlaceholder')}
+          autoComplete='email'
+          inputMode='email'
+          error={errorMessage('email', formErrors.email)}
+          isDone={isDone('email')}
           required
         />
-        <ActionRow>
-          <Button type='submit' disabled={isSubmitting} isLoading={isSubmitting}>
-            {isSubmitting ? t('sending') : t('submit')}
-          </Button>
-          <FormHint>{t('consent')}</FormHint>
-        </ActionRow>
-        <FormStatus
-          role={submitResult.isError ? 'alert' : 'status'}
-          $isError={submitResult.isError}
-        >
-          {submitResult.message}
-        </FormStatus>
-      </Form>
-      <SubmitModal
-        isOpen={submitResult.isModalOpen}
-        message={submitResult.message}
-        isError={submitResult.isError}
-        onClose={closeModal}
+      </Row>
+      <Input
+        id='phone'
+        label={t('phone')}
+        type='tel'
+        onChange={handleFieldChange}
+        onBlur={handleFieldBlur}
+        value={formData.phone}
+        placeholder={t('phonePlaceholder')}
+        autoComplete='tel'
+        inputMode='tel'
+        maxLength={CONTACT_FORM_LIMITS.phoneMax}
+        error={errorMessage('phone', formErrors.phone)}
+        isDone={isDone('phone')}
+        required
       />
-    </>
+      <Textarea
+        id='message'
+        label={t('message')}
+        onChange={handleFieldChange}
+        onBlur={handleFieldBlur}
+        value={formData.message}
+        placeholder={t('messagePlaceholder')}
+        maxLength={CONTACT_FORM_LIMITS.messageMax}
+        error={errorMessage('message', formErrors.message)}
+        isDone={isDone('message')}
+        required
+      />
+      <Problem role='alert'>{problem}</Problem>
+      <ActionRow>
+        <Button type='submit' disabled={isSubmitting} isLoading={isSubmitting}>
+          {isSubmitting ? t('sending') : t('submit')}
+        </Button>
+      </ActionRow>
+    </Form>
+  );
+
+  return (
+    <Bed>
+      {!isSent && heading}
+      <Growing stage={doneCount} isInBloom={isSent} $isInBloom={isSent} />
+      {isSent ? <FormSent onSendAnother={startAgain} /> : form}
+    </Bed>
   );
 };
 
@@ -289,9 +298,33 @@ export default ContactForm;
 const Form = styled.form`
   display: flex;
   flex-direction: column;
-  gap: ${space[5]};
+  gap: ${space[3]};
   width: 100%;
-  margin-top: ${space[8]};
+`;
+
+/** The form and the plant that grows beside it. On phones the plant waits until it flowers. */
+const Bed = styled.div`
+  position: relative;
+
+  ${media.up('md')`
+    padding-left: ${space[28]};
+  `}
+`;
+
+const Growing = styled(Plant)<{ $isInBloom: boolean }>`
+  ${media.up('md')`
+    position: absolute;
+    bottom: 0;
+    left: calc(-1 * ${space[2]});
+    width: 7rem;
+    height: min(100%, 30rem);
+  `}
+
+  ${({ $isInBloom }) => media.down('md')`
+    display: ${$isInBloom ? 'block' : 'none'};
+    height: 13rem;
+    margin-inline: auto;
+  `}
 `;
 
 const Row = styled.div`
@@ -311,6 +344,10 @@ const ActionRow = styled.div`
   gap: ${space[6]};
   margin-top: ${space[2]};
 
+  ${media.up('md')`
+    padding-bottom: ${space[6]};
+  `}
+
   ${media.down('sm')`
     flex-direction: column;
     align-items: stretch;
@@ -322,14 +359,12 @@ const HoneypotField = styled.div`
   ${visuallyHidden}
 `;
 
-const FormHint = styled.p`
-  ${text.small}
-  max-width: 46ch;
-  color: ${color.text.muted};
-`;
+/** Always in the page, so screen readers notice when the text arrives. */
+const Problem = styled.p`
+  ${text.label}
+  color: ${color.feedback.errorText};
 
-const FormStatus = styled.p<{ $isError: boolean }>`
-  ${text.caption}
-  min-height: 1.25rem;
-  color: ${({ $isError }) => ($isError ? color.feedback.errorText : color.text.muted)};
+  &:empty {
+    display: none;
+  }
 `;

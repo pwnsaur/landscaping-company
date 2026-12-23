@@ -1,58 +1,72 @@
 import type { Document } from '@contentful/rich-text-types';
 import styled from 'styled-components';
 
-import { color, space, Text, text } from '@/design-system';
+import { color, distance, leaf, media, space, Text, text, unfoldInView, vars } from '@/design-system';
 
 import RichText from './RichText';
 
-/** Long text from Contentful: the first paragraph opens in the serif, lists read as ruled lines. */
-const Prose = ({ document }: { document?: Document }) => (
-  <Article as='article' variant='prose'>
+type ProseProps = {
+  document?: Document;
+  /** On wide screens the opening words stand on the left and the rest on the right. */
+  isSplit?: boolean;
+};
+
+/** Long text from Contentful: the first paragraph opens in the serif, every point in a list has a leaf. */
+const Prose = ({ document, isSplit = false }: ProseProps) => (
+  <Article as='article' variant='body' $isSplit={isSplit}>
     <RichText document={document} />
   </Article>
 );
 
 export default Prose;
 
-const Article = styled(Text)`
+const Article = styled(Text)<{ $isSplit: boolean }>`
   > * + * {
-    margin-top: ${space[5]};
+    margin-top: ${distance.close};
   }
 
   > p {
-    max-width: 62ch;
+    max-width: ${vars.text.body.measure};
   }
 
   > p:first-child {
-    ${text.heading}
-    max-width: 38ch;
+    ${text.voice}
+    max-width: ${vars.text.voice.measure};
     color: ${color.text.strong};
   }
 
-  h2,
-  h3 {
+  > p:first-child + *,
+  > ul + p,
+  > ol + p {
+    margin-top: ${distance.next};
+  }
+
+  && > h2,
+  && > h3 {
     ${text.subheading}
-    margin-top: ${space[12]};
+    margin-top: ${distance.apart};
   }
 
-  ul,
-  ol {
-    border-bottom: 1px solid ${color.border.subtle};
+  li + li {
+    margin-top: ${distance.close};
   }
 
-  li {
-    padding: ${space[3]} 0;
-    border-top: 1px solid ${color.border.subtle};
+  ul > li {
+    position: relative;
+    padding-left: ${space[8]};
+
+    &::before {
+      ${leaf}
+      ${unfoldInView}
+      position: absolute;
+      top: 0.4em;
+      left: 0;
+    }
   }
 
   ol {
     padding-left: ${space[5]};
     list-style: decimal;
-  }
-
-  ul + p,
-  ol + p {
-    margin-top: ${space[8]};
   }
 
   b,
@@ -65,4 +79,26 @@ const Article = styled(Text)`
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
+
+  ${({ $isSplit }) =>
+    $isSplit &&
+    media.up('lg')`
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: ${distance.apart};
+      align-items: start;
+
+      > * {
+        grid-column: 2;
+      }
+
+      > p:first-child {
+        grid-column: 1;
+        grid-row: 1 / span 12;
+      }
+
+      && > p:first-child + * {
+        margin-top: 0;
+      }
+    `}
 `;

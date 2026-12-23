@@ -11,6 +11,7 @@ export const CONTACT_FORM_LIMITS = {
   phoneMax: 32,
   messageMin: 10,
   messageMax: 1500,
+  topicMax: 120,
 } as const;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i;
@@ -51,6 +52,10 @@ export const normalizeContactFormFields = (
     message: sanitizeMultiline(asString(input.message)),
   };
 };
+
+/** What the message is about, if the visitor came from a project or service. Never an error: it is only a hint. */
+export const normalizeTopic = (value: unknown) =>
+  sanitizeSingleLine(asString(value)).slice(0, CONTACT_FORM_LIMITS.topicMax);
 
 /** Returns an error code per invalid field (see ContactFormErrorCode); the UI translates it. */
 export const validateContactFormFields = (

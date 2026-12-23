@@ -10,18 +10,31 @@ import {
   FilterOption,
   Inline,
   layout,
+  lineRow,
   media,
   space,
   Stack,
+  TravellingLine,
   visuallyHidden,
 } from '@/design-system';
 import type { CategoryOption } from '@/lib/projects';
+import useAddressParam, { setAddressParam } from '@/utils/hooks/useAddressParam';
 
 const PARAM = 'kategorija';
+
+/** For the first moments of a shared link: sets the category before React runs, so no other cards flash by. */
+const earlyFilter = (slugs: string[]) =>
+  `(function(scope){var c=new URLSearchParams(location.search).get('${PARAM}');` +
+  `if(${JSON.stringify(slugs)}.includes(c))scope.dataset.filtered=c})(document.currentScript.parentNode)`;
 
 type ProjectFilterProps = {
   categories: CategoryOption[];
   total: number;
+  /**
+   * "15 projects shown" for each of the counts, in words. Written on the server: number and plural
+   * rules are the most expensive thing a browser can be asked for while a page starts.
+   */
+  shownLabels: Record<number, string>;
   /** Server-rendered cards; each grid item carries `data-category={slug}`. */
   children: ReactNode;
 };
@@ -31,19 +44,20 @@ type ProjectFilterProps = {
  * non-matching ones with CSS, and mirrors the choice in `?kategorija=` so a filtered view
  * can be shared. Where the browser can, the remaining photos glide to their new places.
  */
-const ProjectFilter = ({ categories, total, children }: ProjectFilterProps) => {
+const ProjectFilter = ({ categories, total, shownLabels, children }: ProjectFilterProps) => {
   const t = useTranslations('projects');
-  const [active, setActive] = useState<string | null>(null);
+  const { isHydrating, value: requested } = useAddressParam(PARAM);
+  const fromAddress = categories.some(({ slug }) => slug === requested) ? requested : null;
+  const [active, setActive] = useState(fromAddress);
+  const [address, setAddress] = useState(fromAddress);
   const scopeRef = useRef<HTMLDivElement>(null);
   const optionsRef = useRef<HTMLDivElement>(null);
 
-  // Read a shared filter from the URL once on load (the page itself is static).
-  useEffect(() => {
-    const initial = new URLSearchParams(window.location.search).get(PARAM);
-    if (initial && categories.some((category) => category.slug === initial)) {
-      setActive(initial);
-    }
-  }, [categories]);
+  // The address changed (a link to a category, Back, "Projects" in the menu): follow it.
+  if (address !== fromAddress) {
+    setAddress(fromAddress);
+    setActive(fromAddress);
+  }
 
   // On phones the options are one swipeable row: keep the chosen one in sight, without moving the page.
   useEffect(() => {
@@ -54,15 +68,12 @@ const ProjectFilter = ({ categories, total, children }: ProjectFilterProps) => {
     row.scrollLeft += offset - (row.clientWidth - option.offsetWidth) / 2;
   }, [active]);
 
-  if (categories.length < 2) return <>{children}</>;
+  if (categories.length < 2) return children;
 
   const select = (slug: string | null) => {
     if (slug === active) return;
 
-    const url = new URL(window.location.href);
-    if (slug) url.searchParams.set(PARAM, slug);
-    else url.searchParams.delete(PARAM);
-    window.history.replaceState(window.history.state, '', url);
+    setAddressParam(PARAM, slug);
 
     const scope = scopeRef.current;
     const canGlide =
@@ -85,7 +96,7 @@ const ProjectFilter = ({ categories, total, children }: ProjectFilterProps) => {
   const shown = categories.find((category) => category.slug === active)?.count ?? total;
 
   return (
-    <Stack gap={8}>
+    <Stack gap='next'>
       <Options ref={optionsRef} role='group' aria-label={t('filterLabel')}>
         <FilterOption aria-pressed={active === null} onClick={() => select(null)}>
           {t('filterAll')} <FilterCount>{total}</FilterCount>
@@ -99,9 +110,18 @@ const ProjectFilter = ({ categories, total, children }: ProjectFilterProps) => {
             {category.label} <FilterCount>{category.count}</FilterCount>
           </FilterOption>
         ))}
+        <TravellingLine isFilled />
       </Options>
-      <Status role='status'>{t('shown', { count: shown })}</Status>
-      <Scope ref={scopeRef} $active={active} data-filtered={active ?? undefined}>
+      <Status role='status'>{shownLabels[shown]}</Status>
+      <Scope
+        ref={scopeRef}
+        $slugs={categories.map(({ slug }) => slug)}
+        data-filtered={active ?? undefined}
+        suppressHydrationWarning
+      >
+        {isHydrating && (
+          <script dangerouslySetInnerHTML={{ __html: earlyFilter(categories.map(({ slug }) => slug)) }} />
+        )}
         {children}
       </Scope>
     </Stack>
@@ -112,7 +132,8 @@ export default ProjectFilter;
 
 /** Wraps on wide screens; on phones it becomes one swipeable row that runs to the screen edges. */
 const Options = styled(Inline)`
-  gap: ${space[1]} ${space[7]};
+  gap: ${space[2]};
+  ${lineRow}
 
   ${media.down('md')`
     flex-wrap: nowrap;
@@ -132,17 +153,18 @@ const Status = styled.p`
   ${visuallyHidden}
 `;
 
-const Scope = styled.div<{ $active: string | null }>`
+const Scope = styled.div<{ $slugs: string[] }>`
   &[data-gliding] [data-category] {
     view-transition-name: match-element;
     view-transition-class: glide;
   }
 
-  ${({ $active }) =>
-    $active &&
-    css`
-      [data-category]:not([data-category='${$active}']) {
-        display: none;
-      }
-    `}
+  ${({ $slugs }) =>
+    $slugs.map(
+      (slug) => css`
+        &[data-filtered='${slug}'] [data-category]:not([data-category='${slug}']) {
+          display: none;
+        }
+      `
+    )}
 `;

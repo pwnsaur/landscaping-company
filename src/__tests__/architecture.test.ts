@@ -1,0 +1,119 @@
+/** @jest-environment node */
+import fs from 'node:fs';
+import path from 'node:path';
+
+import { FRAME_TEXTS } from '@/i18n/Texts';
+
+/** The shape of the code, held by tests: what may use what, and what each page sends to the browser. */
+
+jest.mock('next-intl/server', () => ({ getMessages: jest.fn() }));
+
+const ROOT = path.join(process.cwd(), 'src');
+
+const files = (fs.readdirSync(ROOT, { recursive: true }) as string[])
+  .filter((file) => /\.tsx?$/.test(file) && !/__(tests|mocks)__|\.d\.ts$|test-utils/.test(file))
+  .map((file) => file.split(path.sep).join('/'));
+
+const known = new Set(files);
+/** Without the comments, which show examples of imports. */
+const code = new Map(
+  files.map((file) => [file, fs.readFileSync(path.join(ROOT, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')])
+);
+
+const IMPORT = /(?:import|export)\s+(type\s+)?[^;'"]*?\s*from\s*['"]([^'"]+)['"]|import\(\s*['"]([^'"]+)['"]/g;
+
+/** What a file needs when it runs (types don't count). */
+const importsOf = (file: string): string[] =>
+  [...code.get(file)!.matchAll(IMPORT)].flatMap(([, isType, from, lazy]) => {
+    const target = (from ?? lazy)!;
+    if (isType || !/^[@.]\/|^\.\./.test(target)) return [];
+    const base = target.startsWith('@/') ? target.slice(2) : path.posix.join(path.posix.dirname(file), target);
+    return [base, `${base}.ts`, `${base}.tsx`, `${base}/index.ts`].find((name) => known.has(name)) ?? [];
+  });
+
+const uses = new Map(files.map((file) => [file, importsOf(file)]));
+
+test('nothing goes round in circles', () => {
+  const done = new Set<string>();
+  const circles: string[] = [];
+
+  const follow = (file: string, trail: string[]) => {
+    if (trail.includes(file)) circles.push([...trail.slice(trail.indexOf(file)), file].join(' > '));
+    if (done.has(file) || trail.includes(file)) return;
+    for (const next of uses.get(file)!) follow(next, [...trail, file]);
+    done.add(file);
+  };
+
+  for (const file of files) follow(file, []);
+  expect(circles).toEqual([]);
+});
+
+test('each layer stands only on the ones below it', () => {
+  /** What each may use besides itself. Pages (`app`) may use everything. */
+  const below: Record<string, string[]> = {
+    components: ['design-system', 'drawing', 'i18n', 'lib', 'types', 'utils'],
+    drawing: ['design-system', 'utils'],
+    'design-system': ['i18n'],
+    i18n: ['lib', 'types'],
+    lib: ['i18n', 'types', 'utils'],
+    utils: ['design-system', 'i18n', 'lib', 'types'],
+    types: [],
+  };
+
+  const reachingUp = files.flatMap((file) => {
+    const layer = file.split('/')[0]!;
+    if (!below[layer]) return [];
+    return uses
+      .get(file)!
+      .filter((target) => ![layer, ...below[layer]!].includes(target.split('/')[0]!))
+      .map((target) => `${file} uses ${target}`);
+  });
+
+  expect(reachingUp).toEqual([]);
+});
+
+test('every canvas runs on the shared stage', () => {
+  const ownClock = files.filter(
+    (file) =>
+      file.startsWith('components/') &&
+      code.get(file)!.includes("getContext('2d')") &&
+      /requestAnimationFrame|new ResizeObserver/.test(code.get(file)!)
+  );
+  expect(ownClock).toEqual([]);
+});
+
+test('what is held on screen leaves the strip behind the iPhone address bar alone', () => {
+  // The header only ever touches the top.
+  const held = files.filter((file) => /position: sticky/.test(code.get(file)!) && !file.endsWith('/Navigation.tsx'));
+  expect(held.filter((file) => !code.get(file)!.includes('${heldInPlace}'))).toEqual([]);
+});
+
+describe('texts sent to the browser', () => {
+  /** Namespaces read by client components, starting from a page or the layout. */
+  const readInBrowser = (entry: string) => {
+    const names = new Set<string>();
+    const seen = new Set<string>();
+
+    const follow = (file: string, isAbove: boolean) => {
+      const isClient = isAbove || /^\s*'use client'/.test(code.get(file)!);
+      const key = `${file}${isClient}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      if (isClient) {
+        for (const [, name] of code.get(file)!.matchAll(/useTranslations\('(\w+)/g)) names.add(name!);
+      }
+      for (const next of uses.get(file)!) follow(next, isClient);
+    };
+
+    follow(entry, false);
+    return names;
+  };
+
+  const entries = files.filter((file) => /^app\/\[locale\]\/.*(page|layout|not-found)\.tsx$/.test(file));
+
+  test.each(entries)('%s names what it uses, and nothing else', (entry) => {
+    const named = [...(code.get(entry)!.match(/<Texts of=\{\[([^\]]*)\]/)?.[1] ?? '').matchAll(/'(\w+)'/g)].map(([, name]) => name!);
+    const needed = [...readInBrowser(entry)].filter((name) => !(FRAME_TEXTS as readonly string[]).includes(name));
+    expect(named.sort()).toEqual(needed.sort());
+  });
+});

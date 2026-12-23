@@ -14,7 +14,6 @@ export type ButtonProps = {
   /** `primary`: filled, one per view. `secondary`: outlined. Both adapt to dark themes. */
   variant?: ButtonVariant;
   size?: ButtonSize;
-  fullWidth?: boolean;
 };
 
 const variants: Record<ButtonVariant, ReturnType<typeof css>> = {
@@ -60,17 +59,18 @@ export const buttonStyles = css<ButtonProps>`
   align-items: center;
   justify-content: center;
   gap: ${space[2]};
-  width: ${({ fullWidth }) => (fullWidth ? '100%' : 'auto')};
   border: 1px solid;
   border-radius: ${radius.pill};
   white-space: nowrap;
   cursor: pointer;
-  ${transition(['background-color', 'border-color', 'color', 'box-shadow', 'transform'])}
+  ${transition(['background-color', 'border-color', 'color', 'box-shadow', 'transform', 'scale'])}
   ${({ size = 'md' }) => sizes[size]}
   ${({ variant = 'primary' }) => variants[variant]}
 
   &:active:not(:disabled) {
     transform: translateY(0);
+    /* Gives a little under the finger. */
+    scale: 0.97;
     box-shadow: none;
   }
 
@@ -82,11 +82,11 @@ export const buttonStyles = css<ButtonProps>`
   }
 `;
 
-const buttonProps = styleProps('variant', 'size', 'fullWidth');
+const buttonProps = styleProps('variant', 'size');
 
 /**
  * Navigation that looks like a button: `<ButtonLink href='/contacts'>Sazināties</ButtonLink>`.
- * Props: `variant` (primary | secondary), `size` (sm | md), `fullWidth`.
+ * Props: `variant` (primary | secondary), `size` (sm | md).
  */
 export const ButtonLink = styled(Link).withConfig(buttonProps)<ButtonProps>`
   ${buttonStyles}
@@ -117,7 +117,12 @@ export const TextLink = styled(Link).withConfig(styleProps('arrow'))<TextLinkPro
   text-underline-offset: 0.3em;
   text-decoration-color: ${color.border.strong};
   border-radius: ${radius.sm};
-  ${transition(['text-decoration-color', 'gap', 'color'])}
+  ${transition(['text-decoration-color', 'color'])}
+
+  &::before,
+  &::after {
+    ${transition('translate', 'slow', 'out')}
+  }
 
   ${({ arrow = 'forward' }) =>
     arrow === 'forward' &&
@@ -137,8 +142,13 @@ export const TextLink = styled(Link).withConfig(styleProps('arrow'))<TextLinkPro
       }
     `}
 
-  ${hover`
-    gap: ${space[3]};
-    text-decoration-color: currentColor;
+  /* The arrow takes a step; nothing beside the link moves. */
+  ${({ arrow = 'forward' }) => hover`
+    text-decoration-color: ${color.accent.default};
+
+    &::before,
+    &::after {
+      translate: ${arrow === 'back' ? '-0.25em' : '0.25em'} 0;
+    }
   `}
 `;

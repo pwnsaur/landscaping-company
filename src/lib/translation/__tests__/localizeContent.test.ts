@@ -41,9 +41,13 @@ describe('toXml / fromXml', () => {
 describe('localizeProject', () => {
   beforeEach(() => mockedTranslate.mockImplementation(shout));
 
-  test('returns Latvian entries untouched', async () => {
-    const project = createMockProject();
-    expect(await localizeProject(project, 'lv')).toBe(project);
+  test('keeps the Latvian text, with dashes tied to the word before', async () => {
+    const project = createMockProject({ title: 'Dārzs — un terase' });
+    const latvian = await localizeProject(project, 'lv');
+    expect(latvian).toEqual({
+      ...project,
+      fields: { ...project.fields, title: 'Dārzs\u00a0— un terase' },
+    });
     expect(mockedTranslate).not.toHaveBeenCalled();
   });
 

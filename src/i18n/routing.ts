@@ -8,13 +8,19 @@ export const routing = defineRouting({
   locales: ['lv', 'en', 'ru'],
   defaultLocale: 'lv',
   localePrefix: 'as-needed',
-  // Remember an explicit choice for a year. The proxy hides the browser language from
-  // detection, so only this cookie can redirect `/`. It is set when a visitor picks a language
-  // in the switcher or opens an `/en` or `/ru` page.
-  localeCookie: { maxAge: 60 * 60 * 24 * 365 },
+  // The choice is remembered by `rememberLocale` below and read by the redirects in localeRules.mjs.
+  localeCookie: false,
   // hreflang comes from page metadata and the sitemap instead of a Link header.
   alternateLinks: false,
 });
+
+/** Also named in localeRules.mjs. */
+const LOCALE_COOKIE = 'NEXT_LOCALE';
+
+/** Pages opened without a language prefix lead to this language from now on, for a year. */
+export const rememberLocale = (locale: Locale) => {
+  document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
+};
 
 export type Locale = (typeof routing.locales)[number];
 

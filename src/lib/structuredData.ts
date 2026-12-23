@@ -1,6 +1,6 @@
 import { localizedPath, routing, type Locale } from '@/i18n/routing';
 import { absoluteUrl, getSiteUrl, SITE_NAME } from '@/lib/site';
-import { EMPTY_SITE_SETTINGS, socialLinks, type SiteSettings } from '@/lib/siteSettings';
+import { EMPTY_SITE_SETTINGS, type SiteSettings } from '@/lib/siteSettings';
 
 /** Translated words the schemas need (from the `metadata` message namespace). */
 export type SchemaCopy = { description: string; country: string; serviceType: string };
@@ -11,7 +11,6 @@ export const businessSchema = (
   copy: SchemaCopy,
   settings: SiteSettings = EMPTY_SITE_SETTINGS
 ) => {
-  const sameAs = socialLinks(settings).map((link) => link.href);
 
   return {
     '@context': 'https://schema.org',
@@ -29,7 +28,6 @@ export const businessSchema = (
     areaServed: settings.serviceArea
       ? { '@type': 'Place', name: settings.serviceArea }
       : { '@type': 'Country', name: copy.country },
-    ...(sameAs.length > 0 && { sameAs }),
     knowsLanguage: [...routing.locales],
   };
 };

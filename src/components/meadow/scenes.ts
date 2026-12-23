@@ -34,6 +34,8 @@ export type SceneSpec = {
   /** Drifting seeds in the light. */
   seeds: number;
   seedColor: string;
+  /** What grows where the visitor presses the meadow. Leave out where nothing should. */
+  planted?: Pick<LayerSpec, 'colors' | 'mix' | 'stroke' | 'scale'>;
 };
 
 const silhouette = (color: string) => ({
@@ -114,6 +116,19 @@ export const SCENES = {
     ],
     seeds: 16,
     seedColor: scene.petal,
+    planted: {
+      colors: {
+        stems: [scene.grassMidDark],
+        petal: scene.petal,
+        petalShade: scene.petalShade,
+        heart: scene.heart,
+        poppy: scene.poppy,
+        spire: scene.lupin,
+      },
+      mix: { daisy: 4, poppy: 2, umbel: 1.5, spire: 1.5 },
+      stroke: 1.7,
+      scale: 1.1,
+    },
   },
   /** Low silhouette growing out of the footer on every page. */
   footer: {
@@ -149,9 +164,23 @@ export const SCENES = {
     ],
     seeds: 0,
     seedColor: scene.petal,
+    // In colour, so the visitor can tell their own flowers from the evening silhouettes.
+    planted: {
+      colors: {
+        stems: [scene.footer],
+        petal: scene.petal,
+        petalShade: scene.petalShade,
+        heart: scene.heart,
+        poppy: scene.poppy,
+        spire: scene.lupin,
+      },
+      mix: { daisy: 4, poppy: 3, umbel: 1.5, spire: 1.5 },
+      stroke: 1.5,
+      scale: 0.8,
+    },
   },
-  /** Dark plants in front of a photo, growing out of the `Band` below it (About page). */
-  photo: {
+  /** Dark plants in front of a picture, growing out of the `Band` below it (`Planting`). */
+  front: {
     seed: 31,
     wide: [
       [0, 0.86],

@@ -4,7 +4,17 @@ import Textarea from '@/components/contactForm/Textarea';
 import { render, screen } from '@/utils/test-utils';
 
 describe('Textarea component', () => {
-  test('renders the counter and links error messaging accessibly', () => {
+  test('counts only when the end is near', () => {
+    const textarea = (length: number) => (
+      <Textarea id='message' label='Ziņojums' value={'a'.repeat(length)} placeholder='' onChange={() => {}} maxLength={1500} />
+    );
+    const { rerender } = render(textarea(1299));
+    expect(screen.queryByText('1299/1500')).not.toBeInTheDocument();
+    rerender(textarea(1300));
+    expect(screen.getByText('1300/1500')).toBeInTheDocument();
+  });
+
+  test('links error messaging accessibly', () => {
     render(
       <Textarea
         id='message'
@@ -23,6 +33,5 @@ describe('Textarea component', () => {
     expect(textarea).toHaveAttribute('aria-invalid', 'true');
     expect(textarea).toHaveAttribute('aria-describedby', 'message-error');
     expect(error).toHaveAttribute('id', 'message-error');
-    expect(screen.getByText('7/1500')).toBeInTheDocument();
   });
 });

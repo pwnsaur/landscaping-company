@@ -24,4 +24,24 @@ describe('Input component', () => {
     expect(input).toHaveAttribute('aria-describedby', 'email-error');
     expect(error).toHaveAttribute('id', 'email-error');
   });
+
+  test('grows a leaf on the line once the field is filled in well', () => {
+    const input = (isDone: boolean) => (
+      <Input
+        id='name'
+        type='text'
+        label='Vārds'
+        value='Anna'
+        placeholder='Vārds'
+        onChange={() => {}}
+        isDone={isDone}
+      />
+    );
+    const { rerender } = render(input(false));
+    const control = screen.getByLabelText('Vārds').parentElement;
+
+    expect(control?.querySelector('[aria-hidden="true"]')).toBeNull();
+    rerender(input(true));
+    expect(control?.querySelector('[aria-hidden="true"]')).toBeInTheDocument();
+  });
 });

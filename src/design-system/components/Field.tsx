@@ -1,14 +1,14 @@
 import styled, { css } from 'styled-components';
 
 import { media } from '../media';
-import { text, transition } from '../mixins';
-import { color, space } from '../vars';
+import { leaf, text, transition, unfoldNow } from '../mixins';
+import { color, radius, space } from '../vars';
 
 /** Wraps label + control + hint/error. */
 export const Field = styled.div`
   display: flex;
   flex-direction: column;
-  gap: ${space[1]};
+  gap: ${space[2]};
 `;
 
 export const FieldLabel = styled.label`
@@ -16,16 +16,17 @@ export const FieldLabel = styled.label`
   color: ${color.text.strong};
 `;
 
-/** A ruled line to write on. The line thickens and turns green in focus, red with an error. */
+/** A soft cream patch with a line to write on. The line thickens and turns green in focus, clay when something is missing. */
 const controlStyles = css`
-  ${text.prose}
+  ${text.body}
   width: 100%;
-  padding: ${space[2]} 0 ${space[3]};
+  padding: ${space[3]} ${space[10]} ${space[3]} ${space[4]};
   border: none;
   border-bottom: 1px solid ${color.border.control};
-  border-radius: 0;
-  background: transparent;
+  border-radius: ${radius.md} ${radius.md} 0 0;
+  background: ${color.bg.field};
   color: ${color.text.strong};
+  caret-color: ${color.focus.ring};
   ${transition(['border-color', 'box-shadow'], 'fast')}
 
   &::placeholder {
@@ -59,7 +60,7 @@ const controlStyles = css`
 
 export const FieldInput = styled.input`
   ${controlStyles}
-  min-height: 3rem;
+  min-height: 3.25rem;
 `;
 
 /** Grows with the text where the browser can; otherwise it can be dragged taller. */
@@ -69,6 +70,24 @@ export const FieldTextarea = styled.textarea`
   max-height: 24rem;
   resize: vertical;
   field-sizing: content;
+`;
+
+/** Holds a control, so a `FieldLeaf` can grow in its corner. */
+export const FieldControl = styled.div`
+  position: relative;
+  display: grid;
+`;
+
+/** Unfolds in the corner of the field once the field is filled in well. Only a kind word: errors are told in text. */
+export const FieldLeaf = styled.span.attrs({ 'aria-hidden': true })`
+  ${leaf}
+  ${unfoldNow}
+  position: absolute;
+  right: ${space[3]};
+  bottom: 1.05rem;
+  width: 1.15rem;
+  height: 1.15rem;
+  pointer-events: none;
 `;
 
 /** Row under a control: error on the left, counter/hint on the right. */
@@ -81,12 +100,12 @@ export const FieldMeta = styled.div`
 `;
 
 export const FieldError = styled.p`
-  ${text.caption}
+  ${text.small}
   color: ${color.feedback.errorText};
 `;
 
 export const FieldHint = styled.span`
-  ${text.caption}
+  ${text.small}
   margin-left: auto;
   color: ${color.text.subtle};
   font-variant-numeric: tabular-nums;

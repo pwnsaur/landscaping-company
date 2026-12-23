@@ -31,7 +31,7 @@ const designSystemRules = [
   ),
   raw(
     '/z-index:\\s*-?[0-9]/',
-    'Raw z-index. Use `z.nav` / `z.overlay` / `z.toast`.'
+    'Raw z-index. Use `z.raised` / `z.nav` / `z.overlay`.'
   ),
   raw(
     '/[0-9.]+m?s\\s+(ease|linear|cubic-bezier)/',
@@ -61,7 +61,7 @@ const config = [
   },
   {
     rules: {
-      '@typescript-eslint/no-unused-vars': 'off',
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', ignoreRestSiblings: true }],
       '@typescript-eslint/no-non-null-assertion': 'off',
       '@typescript-eslint/no-empty-function': 'off',
       '@typescript-eslint/no-var-requires': 'off',

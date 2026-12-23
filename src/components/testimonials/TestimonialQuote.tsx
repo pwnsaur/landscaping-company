@@ -1,30 +1,25 @@
-import { useTranslations } from 'next-intl';
 import styled from 'styled-components';
 
-import { color, space, Split, Stack, Text, text, TextLink, vars } from '@/design-system';
+import Words from '@/components/page/Words';
+import { distance, media, space, Split, Stack, Text, vars } from '@/design-system';
 
 type TestimonialQuoteProps = {
+  /** With the quotation marks of its language. */
   quote: string;
   author: string;
   context?: string;
-  /** Link to the project the quote is about. */
-  projectHref?: string;
-  /** `lg` for a single quote in its own section, `md` in a grid. */
-  size?: 'md' | 'lg';
 };
 
-/** A client's words, set as an editorial pull quote with attribution. */
-const TestimonialQuote = ({
-  quote,
-  author,
-  context,
-  projectHref,
-  size = 'md',
-}: TestimonialQuoteProps) => {
-  const t = useTranslations('common');
-
-  const attribution = (
-    <Stack as='figcaption' gap={1}>
+/**
+ * A client's words beside the garden they are about, on the page like the rest of its story and in
+ * the same size: who says it in the margin, what they say in the column of the text.
+ */
+const TestimonialQuote = ({ quote, author, context }: TestimonialQuoteProps) => (
+  <Figure as='figure' ratio={[0.8, 2.2]}>
+    <Quote as='blockquote' variant='voice'>
+      <Words effect='light'>{quote}</Words>
+    </Quote>
+    <Author as='figcaption' gap='same'>
       <Text variant='label' tone='strong'>
         {author}
       </Text>
@@ -33,65 +28,27 @@ const TestimonialQuote = ({
           {context}
         </Text>
       )}
-      {projectHref && <Link href={projectHref}>{t('viewProject')}</Link>}
-    </Stack>
-  );
-
-  if (size === 'lg') {
-    return (
-      <Split as='figure' ratio={[0.8, 2.2]}>
-        <LargeMark aria-hidden='true'>“</LargeMark>
-        <Stack gap={8}>
-          <LargeQuote as='blockquote' variant='title'>
-            {quote}
-          </LargeQuote>
-          {attribution}
-        </Stack>
-      </Split>
-    );
-  }
-
-  return (
-    <Figure>
-      <Mark aria-hidden='true'>“</Mark>
-      <Stack gap={6}>
-        <Text as='blockquote' variant='subheading' measure>
-          {quote}
-        </Text>
-        {attribution}
-      </Stack>
-    </Figure>
-  );
-};
+    </Author>
+  </Figure>
+);
 
 export default TestimonialQuote;
 
-const Figure = styled.figure`
-  display: flex;
-  flex-direction: column;
-  gap: ${space[2]};
-  height: 100%;
-  padding-top: ${space[6]};
-  border-top: 1px solid ${color.border.default};
+/** On small screens the name follows the words, as it is read out. */
+const Figure = styled(Split)`
+  ${media.down('lg')`
+    gap: ${distance.close};
+  `}
 `;
 
-const Mark = styled.span`
-  ${text.display}
-  height: 0.55em;
-  line-height: 1;
-  color: ${color.accent.default};
+const Author = styled(Stack)`
+  ${media.up('lg')`
+    order: -1;
+    padding-top: ${space[1]};
+  `}
 `;
 
-const Link = styled(TextLink)`
-  margin-top: ${space[3]};
-`;
-
-const LargeQuote = styled(Text)`
-  max-width: 32ch;
+const Quote = styled(Text)`
+  max-width: ${vars.text.voice.measure};
   text-wrap: pretty;
-`;
-
-const LargeMark = styled(Mark)`
-  height: 0.4em;
-  font-size: calc(${vars.text.display.size} * 1.6);
 `;

@@ -4,6 +4,7 @@ import nodemailer from 'nodemailer';
 import { LOCALE_TAGS, routing } from '@/i18n/routing';
 import type {
   ContactFormApiResponse,
+  ContactFormFields,
   ContactFormMailErrorCode,
   ContactFormPayload,
 } from '@/types/contactForm';
@@ -11,6 +12,7 @@ import {
   escapeHtml,
   hasContactFormErrors,
   normalizeContactFormFields,
+  normalizeTopic,
   validateContactFormFields,
 } from '@/utils/contactFormValidation';
 
@@ -73,6 +75,8 @@ const verifyRecaptcha = async (recaptchaToken: string, clientIp?: string) => {
       },
       body: params,
       cache: 'no-store',
+      // The form gives up after 15 s; answer before that.
+      signal: AbortSignal.timeout(8_000),
     });
 
     if (!recaptchaResponse.ok) {
@@ -173,19 +177,16 @@ const languageName = (locale: unknown) => {
   return LOCALE_TAGS[known ?? routing.defaultLocale].label;
 };
 
+type EmailContent = ContactFormFields & { language: string; topic: string };
+
 const asEmailHtml = ({
   name,
   email,
   phone,
   message,
   language,
-}: {
-  name: string;
-  email: string;
-  phone: string;
-  message: string;
-  language: string;
-}) => {
+  topic,
+}: EmailContent) => {
   const safeName = escapeHtml(name);
   const safeEmail = escapeHtml(email);
   const safePhone = escapeHtml(phone);
@@ -197,6 +198,7 @@ const asEmailHtml = ({
       <p><strong>E-pasts:</strong> ${safeEmail}</p>
       <p><strong>Tālrunis:</strong> ${safePhone}</p>
       <p><strong>Valoda:</strong> ${escapeHtml(language)}</p>
+      ${topic && `<p><strong>Par:</strong> ${escapeHtml(topic)}</p>`}
       <p><strong>Ziņojums:</strong></p>
       <p>${safeMessage}</p>
     </div>
@@ -209,18 +211,14 @@ const asEmailText = ({
   phone,
   message,
   language,
-}: {
-  name: string;
-  email: string;
-  phone: string;
-  message: string;
-  language: string;
-}) => {
+  topic,
+}: EmailContent) => {
   return [
     `Vārds: ${name}`,
     `E-pasts: ${email}`,
     `Tālrunis: ${phone}`,
     `Valoda: ${language}`,
+    ...(topic ? [`Par: ${topic}`] : []),
     '',
     'Ziņojums:',
     message,
@@ -257,6 +255,7 @@ export const POST = async (request: Request) => {
 
   const normalizedFields = normalizeContactFormFields(payload);
   const language = languageName(payload.locale);
+  const topic = normalizeTopic(payload.topic);
   const validationErrors = validateContactFormFields(normalizedFields);
 
   if (hasContactFormErrors(validationErrors)) {
@@ -312,8 +311,8 @@ export const POST = async (request: Request) => {
       to: mailConfig.to,
       replyTo: normalizedFields.email,
       subject: `Jauns pieprasījums no ${normalizedFields.name}`,
-      text: asEmailText({ ...normalizedFields, language }),
-      html: asEmailHtml({ ...normalizedFields, language }),
+      text: asEmailText({ ...normalizedFields, language, topic }),
+      html: asEmailHtml({ ...normalizedFields, language, topic }),
     });
 
     return jsonResponse(

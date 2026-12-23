@@ -9,7 +9,7 @@ import { styleProps } from './styleProps';
 export type IconButtonProps = {
   /**
    * `outline`: bordered square for UI chrome. `glass`: round, floating over media.
-   * `ghost`: borderless round, for toasts and dense rows.
+   * `ghost`: borderless round, for dense rows.
    */
   variant?: 'outline' | 'glass' | 'ghost';
   /** `sm` 2rem · `md` 2.75rem (default) · `lg` 3.25rem (2.75rem on phones). */
@@ -72,7 +72,7 @@ export const IconButton = styled.button.withConfig(styleProps('variant', 'size')
   font-size: ${({ size = 'md' }) => dimensions[size].glyph};
   color: ${color.text.strong};
   cursor: pointer;
-  ${transition(['background-color', 'border-color', 'box-shadow', 'transform', 'opacity'])}
+  ${transition(['background-color', 'border-color', 'box-shadow', 'transform', 'scale', 'opacity'])}
   ${({ variant = 'outline' }) => variants[variant]}
 
   ${({ size }) =>
@@ -82,6 +82,11 @@ export const IconButton = styled.button.withConfig(styleProps('variant', 'size')
       height: ${dimensions.md.box};
       font-size: ${dimensions.md.glyph};
     `}
+
+  &:active:not(:disabled) {
+    /* Gives a little under the finger. */
+    scale: 0.94;
+  }
 
   &:disabled {
     opacity: 0.35;

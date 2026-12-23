@@ -26,10 +26,10 @@ export const palette = {
     950: '#0c1a12',
   },
   sand: {
-    50: '#fcfbf7',
-    100: '#f8f5ee',
-    200: '#f2eee5',
-    300: '#e7e1d4',
+    50: '#fdf9f0',
+    100: '#f9f4e9',
+    200: '#f3ebdb',
+    300: '#e9dfcc',
     400: '#d6cfbf',
     500: '#b0a99a',
     600: '#857f71',
@@ -48,6 +48,8 @@ export const palette = {
   /** The drawn landscape only (see `color.scene`). */
   meadow: {
     dawn: '#f3dcc3',
+    shade: '#c6d5c1',
+    afternoon: '#f5e4bd',
     sun: '#fffaf0',
     hillFar: '#d5dfd2',
     hillMid: '#b3c7b3',
@@ -66,10 +68,29 @@ export const palette = {
     duskHillFar: '#cfc8bb',
     duskHillMid: '#a3ae9c',
     duskHillNear: '#64846b',
-  },
-  red: {
-    600: '#b3412e',
-    700: '#8e2a1d',
+    lateSky: '#e9c3aa',
+    lateHillFar: '#a3a198',
+    lateHillMid: '#6c8170',
+    lateHillNear: '#365641',
+    lawn: '#456f4d',
+    lawnLight: '#50805a',
+    leafDeep: '#2f5a3b',
+    soil: '#4a3a2c',
+    soilDeep: '#33281f',
+    water: '#2c4f4a',
+    waterLight: '#7fa39a',
+    roof: '#7c5138',
+    roofShade: '#5f3d2a',
+    lamp: '#ffd9a0',
+    blossom: '#e8b7a6',
+    blossomLight: '#f7dfd3',
+    gold: '#dcae5f',
+    frost: '#dde3e2',
+    frostShade: '#c3cfce',
+    bark: '#5b4a3a',
+    wood: '#8a7763',
+    rowan: '#c4573a',
+    rowanDeep: '#96402a',
   },
   white: '#ffffff',
 } as const;
@@ -104,17 +125,19 @@ export type TextStyle = {
   family: 'sans' | 'display';
   size: string;
   lineHeight: string;
-  weight: 'regular' | 'medium' | 'bold';
+  weight: 'regular' | 'semibold';
   tracking: string;
   measure: string;
   uppercase?: boolean;
+  /** Lines of even length, for a few lines that stand alone. */
+  balanced?: boolean;
 };
 
 const textStyles = {
   display: {
     family: 'display',
-    // Also follows the screen height, so the home hero fits on short laptop screens.
-    size: `min(${fluid(2.6, 5.75)}, max(2.6rem, 12.5svh))`,
+    // Also follows the screen height, so four lines and the buttons fit on short laptop screens.
+    size: `min(${fluid(3.1, 6.25)}, max(2.6rem, 11svh), 12.6vw)`,
     lineHeight: '1.02',
     weight: 'regular',
     tracking: '-0.02em',
@@ -122,7 +145,8 @@ const textStyles = {
   },
   headline: {
     family: 'display',
-    size: fluid(2.4, 4.75),
+    // Smaller on the narrowest phones, where a long Russian word would stick out.
+    size: `min(${fluid(2.85, 4.75)}, 11.4vw)`,
     lineHeight: '1.04',
     weight: 'regular',
     tracking: '-0.02em',
@@ -130,7 +154,7 @@ const textStyles = {
   },
   title: {
     family: 'display',
-    size: fluid(1.8, 2.8),
+    size: fluid(2.15, 3.35),
     lineHeight: '1.12',
     weight: 'regular',
     tracking: '-0.015em',
@@ -138,7 +162,7 @@ const textStyles = {
   },
   heading: {
     family: 'display',
-    size: fluid(1.4, 2),
+    size: fluid(1.5, 2.1),
     lineHeight: '1.18',
     weight: 'regular',
     tracking: '-0.01em',
@@ -152,62 +176,61 @@ const textStyles = {
     tracking: '-0.005em',
     measure: '34ch',
   },
+  /** What we say in our own voice: the sentence a story opens with, a client's words. Read slowly, so with air between the lines. */
+  voice: {
+    family: 'display',
+    size: fluid(1.35, 1.75),
+    lineHeight: '1.42',
+    weight: 'regular',
+    tracking: '-0.005em',
+    measure: '38ch',
+  },
+  /** The first words after the title of a page. */
   lead: {
     family: 'sans',
-    size: fluid(1.05, 1.2),
-    lineHeight: '1.7',
+    size: fluid(1.125, 1.3),
+    lineHeight: '1.6',
     weight: 'regular',
     tracking: '0',
-    measure: '58ch',
+    measure: '48ch',
+    balanced: true,
   },
-  prose: {
-    family: 'sans',
-    size: '1.0625rem',
-    lineHeight: '1.75',
-    weight: 'regular',
-    tracking: '0',
-    measure: '66ch',
-  },
+  /** Everything else that is read, and what is written into the form. */
   body: {
     family: 'sans',
-    size: '1rem',
+    size: '1.0625rem',
     lineHeight: '1.65',
     weight: 'regular',
     tracking: '0',
-    measure: '64ch',
+    measure: '62ch',
   },
+  /** On the side: dates, hours, hints. */
   small: {
     family: 'sans',
     size: '0.875rem',
-    lineHeight: '1.55',
+    lineHeight: '1.5',
     weight: 'regular',
     tracking: '0',
     measure: '64ch',
   },
+  /** What can be pressed or filled in. As large as the text around it, never the smaller print. */
   label: {
     family: 'sans',
-    size: '0.9375rem',
+    size: '1rem',
     lineHeight: '1.3',
-    weight: 'bold',
-    tracking: '0.01em',
+    weight: 'semibold',
+    tracking: '0.005em',
     measure: 'none',
   },
+  /** Says what the thing below it is, before it speaks. */
   eyebrow: {
     family: 'sans',
-    size: '0.75rem',
+    size: '0.8125rem',
     lineHeight: '1.4',
-    weight: 'bold',
-    tracking: '0.14em',
+    weight: 'semibold',
+    tracking: '0.1em',
     measure: 'none',
     uppercase: true,
-  },
-  caption: {
-    family: 'sans',
-    size: '0.8125rem',
-    lineHeight: '1.45',
-    weight: 'regular',
-    tracking: '0',
-    measure: '64ch',
   },
 } as const satisfies Record<string, TextStyle>;
 
@@ -216,12 +239,14 @@ export const tokens = {
     bg: {
       /** Page background. */
       canvas: palette.sand[100],
-      /** Raised surfaces: panels, form fields, menus. */
+      /** Where the visitor writes: a deeper cream than the page, never white. */
+      field: palette.sand[200],
+      /** Raised surfaces: panels, menus. */
       surface: palette.sand[50],
       /** Placeholder behind media while it loads. */
       sunken: palette.sand[300],
-      /** Translucent sticky header bar. */
-      glass: alpha(palette.sand[50], 0.92),
+      /** Header bar, over the `frosted` mixin. Solid enough to read on over any photo. */
+      glass: alpha(palette.sand[50], 0.86),
     },
     text: {
       /** Body copy. */
@@ -253,6 +278,9 @@ export const tokens = {
       primaryHover: palette.pine[700],
       /** Text and icons on a primary fill. */
       onPrimary: palette.white,
+      /** The round plate on whatever opens a page (`onward`), and the chosen filter. Sunlit cream. */
+      handle: alpha(palette.clay[200], 0.55),
+      handleHover: palette.clay[200],
       /** Hover wash for ghost and outline controls. */
       ghostHover: alpha(palette.pine[500], 0.07),
       /** Current / pressed state. */
@@ -268,11 +296,11 @@ export const tokens = {
       ring: palette.pine[500],
     },
     feedback: {
-      error: palette.red[600],
-      errorText: palette.red[700],
-      errorSurface: alpha(palette.red[600], 0.07),
-      errorBorder: alpha(palette.red[600], 0.32),
-      success: palette.pine[500],
+      /** Something is missing or went wrong: earth, not alarm. The words say what it is. */
+      error: palette.clay[500],
+      errorText: palette.clay[600],
+      errorSurface: alpha(palette.clay[500], 0.07),
+      errorBorder: alpha(palette.clay[500], 0.32),
     },
     overlay: {
       /** Behind drawers and dialogs. */
@@ -305,11 +333,189 @@ export const tokens = {
       heart: palette.meadow.ochre,
       poppy: palette.meadow.terracotta,
       lupin: palette.meadow.lupin,
+      /** Stepping stones on the light page. */
+      stone: palette.sand[300],
+      stoneShade: palette.sand[400],
       duskSky: palette.meadow.duskSky,
       duskSun: palette.meadow.duskSun,
       duskHillFar: palette.meadow.duskHillFar,
       duskHillMid: palette.meadow.duskHillMid,
       duskHillNear: palette.meadow.duskHillNear,
+      /** The same evening when the sun has set (`utils/evening`), and the light in the windows. */
+      lateSky: palette.meadow.lateSky,
+      lateHillFar: palette.meadow.lateHillFar,
+      lateHillMid: palette.meadow.lateHillMid,
+      lateHillNear: palette.meadow.lateHillNear,
+      window: palette.meadow.lamp,
+    },
+    /** The day that passes behind the walk on the projects page. It ends in `scene.dawn`, the sky of `Horizon`. */
+    day: {
+      /** Late morning under the trees. */
+      shade: palette.meadow.shade,
+      /** Afternoon sun. */
+      sun: palette.meadow.afternoon,
+    },
+    /**
+     * The garden that grows out of a plan on the home page (`components/garden`). Read by a
+     * canvas like `scene`, so plain hex values only. It stands on `themes.inverse.bg.canvas`.
+     */
+    garden: {
+      /** Pencil lines of the plan, and its measurements. */
+      line: palette.sand[100],
+      measure: palette.clay[200],
+      /** The plot before anything grows on it, and the cut through the soil below. */
+      plot: palette.pine[700],
+      soil: palette.meadow.soil,
+      soilDeep: palette.meadow.soilDeep,
+      shadow: palette.pine[950],
+      lawn: palette.meadow.lawn,
+      lawnLight: palette.meadow.lawnLight,
+      stone: palette.sand[400],
+      stoneShade: palette.sand[500],
+      water: palette.meadow.water,
+      waterLight: palette.meadow.waterLight,
+      wall: palette.sand[200],
+      wallShade: palette.sand[400],
+      roof: palette.meadow.roof,
+      roofShade: palette.meadow.roofShade,
+      wood: palette.clay[500],
+      glass: palette.pine[900],
+      /** Windows, path lights and the fire in the evening. */
+      lamp: palette.meadow.lamp,
+      ember: palette.meadow.duskSun,
+      leafDeep: palette.meadow.leafDeep,
+      leaf: palette.meadow.grassMid,
+      leafLight: palette.meadow.grassFar,
+      leafPale: palette.meadow.hillMid,
+      petal: palette.meadow.cream,
+      heart: palette.meadow.ochre,
+      poppy: palette.meadow.terracotta,
+      lupin: palette.meadow.lupin,
+    },
+    /** The garden in the making on the About page (`components/planting`). Read by a canvas: plain hex. */
+    planting: {
+      bark: palette.meadow.bark,
+      leafDeep: palette.meadow.leafDeep,
+      leaf: palette.meadow.grassMid,
+      leafLight: palette.meadow.grassMidLight,
+      leafPale: palette.meadow.grassFar,
+      petal: palette.meadow.cream,
+      lupin: palette.meadow.lupin,
+      heart: palette.meadow.ochre,
+      soil: palette.meadow.soil,
+      soilLight: palette.meadow.bark,
+      soilDeep: palette.meadow.soilDeep,
+      /** Under things that stand on the grass. */
+      shade: palette.meadow.grassMidDark,
+      stake: palette.meadow.wood,
+      stakeLight: palette.sand[500],
+      tie: palette.meadow.creamShade,
+      handle: palette.meadow.roof,
+      handleLight: palette.meadow.ochre,
+      metal: palette.sand[500],
+      metalLight: palette.sand[400],
+      tray: palette.pine[700],
+      trayLight: palette.meadow.grassMid,
+      can: palette.meadow.waterLight,
+      canShade: palette.meadow.duskHillNear,
+      canLight: palette.meadow.hillMid,
+      bird: palette.meadow.wood,
+      birdDeep: palette.meadow.bark,
+      birdBelly: palette.meadow.cream,
+      birdBreast: palette.meadow.terracotta,
+    },
+    /** What is beautiful in each of our jobs, in ink and watercolour on the service pages (`components/craft`). Read by a canvas: plain hex. */
+    craft: {
+      /** The page itself, under a petal or a stone that must not be seen through. */
+      paper: palette.sand[100],
+      hill: palette.meadow.hillMid,
+      grassFar: palette.meadow.grassFar,
+      grassLight: palette.meadow.grassMidLight,
+      grass: palette.meadow.grassMid,
+      grassDeep: palette.meadow.leafDeep,
+      soil: palette.meadow.soil,
+      bark: palette.meadow.bark,
+      stonePale: palette.sand[300],
+      stoneLight: palette.sand[400],
+      stone: palette.sand[500],
+      stoneShade: palette.meadow.wood,
+      petal: palette.meadow.cream,
+      gold: palette.meadow.gold,
+      lupin: palette.meadow.lupin,
+      lupinLight: palette.meadow.frostShade,
+      blossom: palette.meadow.blossom,
+      terracotta: palette.meadow.terracotta,
+      water: palette.meadow.waterLight,
+      ink: palette.pine[700],
+    },
+    /**
+     * One tree through the year on the About page (`components/seasons`). Read by a canvas like
+     * `scene`, so plain hex values only. Leaves go from the shaded to the lit side of the crown.
+     */
+    seasons: {
+      bark: palette.meadow.bark,
+      snow: palette.white,
+      sun: palette.meadow.sun,
+      spring: {
+        sky: palette.meadow.hillFar,
+        hill: palette.meadow.hillMid,
+        ground: palette.meadow.grassFar,
+        shade: palette.meadow.grassFar,
+        leaf: palette.meadow.blossom,
+        lit: palette.meadow.blossomLight,
+        glint: palette.meadow.cream,
+        flower: palette.meadow.cream,
+        flowerAlt: palette.meadow.gold,
+      },
+      summer: {
+        sky: palette.meadow.dawn,
+        hill: palette.meadow.hillNear,
+        ground: palette.meadow.grassMid,
+        shade: palette.meadow.leafDeep,
+        leaf: palette.meadow.grassMid,
+        lit: palette.meadow.grassMidLight,
+        glint: palette.meadow.grassFar,
+        flower: palette.meadow.cream,
+        flowerAlt: palette.meadow.terracotta,
+      },
+      autumn: {
+        sky: palette.meadow.duskSky,
+        hill: palette.meadow.duskHillMid,
+        ground: palette.meadow.grassFar,
+        shade: palette.clay[600],
+        leaf: palette.meadow.terracotta,
+        lit: palette.meadow.ochre,
+        glint: palette.meadow.gold,
+        flower: palette.meadow.ochre,
+        flowerAlt: palette.meadow.terracotta,
+      },
+      winter: {
+        sky: palette.meadow.frost,
+        hill: palette.meadow.frostShade,
+        ground: palette.white,
+      },
+    },
+    /** The branch over the top of the inner pages (hidden for now), dressed for the season (`landscape/Branch`). */
+    branch: {
+      /** Warm morning light around it. */
+      light: alpha(palette.meadow.dawn, 0.42),
+      wood: palette.meadow.wood,
+      /** The side of a leaf or berry that faces the sun. */
+      lit: alpha(palette.white, 0.24),
+      springLeaf: palette.meadow.grassFar,
+      springLeafAlt: palette.meadow.hillNear,
+      summerLeaf: palette.meadow.grassMid,
+      summerLeafAlt: palette.meadow.grassMidLight,
+      autumnLeaf: palette.meadow.terracotta,
+      autumnLeafAlt: palette.meadow.ochre,
+      blossom: palette.meadow.blossomLight,
+      blossomPink: palette.meadow.blossom,
+      heart: palette.meadow.gold,
+      berry: palette.meadow.rowan,
+      berryShade: palette.meadow.rowanDeep,
+      bud: palette.clay[600],
+      snow: palette.white,
+      snowShade: palette.meadow.frostShade,
     },
     gradient: {
       /** Dark brand band (footer). Vertical, so its top edge is one colour for the meadow above. */
@@ -319,17 +525,16 @@ export const tokens = {
     },
   },
 
-  /** `--font-nunito` / `--font-source-serif` are set on <html> by next/font in app/[locale]/layout.tsx. */
+  /** The files behind these names, and their stand-ins until they arrive: `fonts.ts`. */
   font: {
-    sans: 'var(--font-nunito), system-ui, sans-serif',
-    display: 'var(--font-source-serif), Georgia, serif',
+    sans: "'Brasika Sans', 'Brasika Sans Stand-in', system-ui, sans-serif",
+    display: "'Brasika Serif', 'Brasika Serif Stand-in', 'Brasika Serif Stand-in Android', Georgia, serif",
   },
 
-  /** The heading serif ships in `regular` only; `medium` and `bold` are for the sans. */
+  /** The serif has `regular` only: headings speak through size and room, not through weight. */
   fontWeight: {
     regular: '400',
-    medium: '500',
-    bold: '700',
+    semibold: '600',
   },
 
   /**
@@ -360,16 +565,30 @@ export const tokens = {
     32: '8rem',
   },
 
+  /**
+   * How far things stand from each other says how much they have to do with each other. Five steps,
+   * each about twice the one before, so nobody has to measure to feel which is which. The room above
+   * something is never smaller than the room below its title. `layout.section` is the last step.
+   */
+  distance: {
+    /** Parts of one thing: a name and its date or its sentence, the links of one list. */
+    same: '0.5rem',
+    /** Belong together: the small line over a title, a photo and its name, paragraphs, points of a list. */
+    close: '1rem',
+    /** One leads to the other: a title and what it says, words and the button after them. */
+    next: fluid(1.75, 2),
+    /** Side by side: a section's title and what it shows, neighbours in a row, two thoughts. */
+    apart: fluid(2.75, 4),
+  },
+
   /** Page-level rhythm. Fluid, so it scales smoothly between phone and desktop. */
   layout: {
     gutter: fluid(1, 2),
-    pageTop: fluid(5.5, 8),
+    pageTop: fluid(3.25, 7),
     /** Leaves room for the meadow that grows out of the footer. */
     pageBottom: fluid(9, 13),
-    /** Between major sections of a page. */
-    section: fluid(4.5, 7.5),
-    /** Between a section heading and its content. */
-    sectionHead: fluid(1.75, 2.5),
+    /** A new subject. The last step after `distance`. */
+    section: fluid(4.75, 8),
     /** Room below the home hero's text where the low part of the meadow stands. */
     heroMeadow: 'clamp(8rem, 22svh, 15rem)',
     /** The same on phones, where the meadow stands under the text instead of beside it. */
@@ -399,7 +618,7 @@ export const tokens = {
     /** Green-tinted lift for primary actions on hover. */
     lift: `0 2px 4px ${alpha(palette.pine[700], 0.12)}, 0 10px 24px ${alpha(palette.pine[700], 0.18)}`,
     /** Edge shadow for the slide-in drawer. */
-    drawer: `-24px 0 48px ${shade(0.2)}`,
+    drawer: `24px 0 48px ${shade(0.2)}`,
   },
 
   motion: {
@@ -411,20 +630,27 @@ export const tokens = {
       morph: '480ms',
       /** Image zooms and other large, gentle movements. */
       slower: '700ms',
+      /** Words and leaves that arrive when a page opens. */
+      arrival: '1100ms',
     },
     easing: {
       standard: 'ease',
       emphasized: 'cubic-bezier(0.2, 0, 0, 1)',
       out: 'cubic-bezier(0.16, 1, 0.3, 1)',
+      /** Back and forth without end, like a branch in the wind. */
+      sway: 'ease-in-out',
     },
   },
 
   z: {
+    /** Behind the page's content, in front of its background (`landscape/Branch`). */
+    behind: '-1',
     /** Above siblings inside a local stacking context (e.g. text over a hero image). */
     raised: '1',
     nav: '10',
     overlay: '20',
-    toast: '30',
+    /** The skip link, above everything when it has focus. */
+    skipLink: '30',
   },
 } as const;
 
@@ -488,4 +714,5 @@ export const breakpoints = {
 export type Breakpoint = keyof typeof breakpoints;
 export type TextRole = keyof typeof tokens.text;
 export type SpaceStep = keyof typeof tokens.space;
+export type Distance = keyof typeof tokens.distance;
 export type ThemeName = keyof typeof themes;

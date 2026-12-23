@@ -1,4 +1,5 @@
-import { between, pick, type Random } from './random';
+import { between, pick, type Random } from '@/drawing/random';
+
 import type { Sprite, Sprites } from './sprites';
 
 /**

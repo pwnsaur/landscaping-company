@@ -23,9 +23,11 @@ Marketing site for a Latvian landscaping company. Next.js 16 App Router, React 1
 ## Commands
 
 ```bash
-npm run dev        # dev server, http://localhost:4000
+npm run dev        # dev server, http://localhost:4000 (taken by another folder? npx next dev -p 4002)
+npm run latest     # http://localhost:4040, passes on to the folder edited last; the owner looks at work here
 npm run check      # tsc + eslint + jest — run before every commit
 npm run start      # production build + server, http://localhost:4001
+npm run weigh      # build, then weigh every kind of page against its limit
 npx jest -u        # update snapshots after intended visual changes
 ```
 
@@ -35,46 +37,79 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 
 | Path | What |
 |---|---|
+| `docs/how-it-works.svg` | One-picture overview shown in the README. Edit it by hand when a step, service or path in it changes. |
+| `docs/feel.md` | **How the site should feel.** Everything visual and every word follows from it. |
 | `src/design-system/` | **All visual decisions.** Tokens, primitives, mixins. Read its README before styling anything. |
 | `src/app/[locale]/` | Routes. Pages compose templates + design-system primitives. `api/`, `sitemap.ts`, `robots.ts` and icons stay at `src/app/`. |
 | `src/i18n/` | Locales and routing, locale-aware `Link`/router, message catalogues (`messages/{lv,en,ru}.json`), stored translations of CMS text (`content-translations.json`). |
 | `src/lib/translation/` | Translation of Contentful content for `en`/`ru`: which fields (`units.ts`), stored translations then DeepL (`deepl.ts`), applying them (`localizeContent.ts`). |
 | `src/components/brand/` | `Logo` wordmark and the leaf path. Favicon source: `src/app/icon.svg` (`npm run icons` rebuilds the PNG/ICO). |
 | `src/components/meadow/` | Canvas meadow (home hero, footer). Scenes in `scenes.ts`; colours from `tokens.color.scene`. |
-| `src/components/landscape/` | Drawn landscapes: `Landscape` (morning, home hero), `Horizon` (evening, closes every page), forest edges (`treeline.ts`). |
-| `src/components/home/` | Home page sections: hero, process, services list. |
-| `src/components/services/`, `projects/`, `contacts/` | What those pages are made of: `ServiceChapters`, `ProjectMosaic`, `ProjectFilter`, `ProjectCover`, `ContactsContent`. |
-| `src/components/page/` | Shared page parts: `PageIntro`, `Prose`, `Band` (dark section), `Mosaic`, `PhotoMorph`, `FactList`, `LinkList`, `EmptyState`, `ClosingCta`. |
+| `src/components/garden/` | Canvas garden on the home page (plot → plan → garden → evening while you scroll). Contents in metres: `plot.ts`; when things happen and where the camera is: `timeline.ts`; colours from `tokens.color.garden`. |
+| `src/components/landscape/` | Drawn landscapes: `Landscape` (morning, home hero), `Daybreak` (from a `Band`, the dark section on the home and About pages, to the light page), `Horizon` (evening, closes every page; `Dusk` draws it later on every new page, `src/utils/evening.ts`), forest edges (`treeline.ts`). |
+| `src/components/landscape/Branch.tsx` | Branch dressed for the month. Hidden for now (only on `/design-system`). Its shape: `growBranch.ts`; colours from `tokens.color.branch`. |
+| `src/components/landscape/Air.tsx` | Petals, lights or leaves in the evening sky that closes every page, by season; nothing in winter (`airEngine.ts`). |
+| `src/components/contactForm/` | The form, the plant that grows beside it (`Plant.tsx`) and what the message is about (`Topic.tsx`, `src/lib/contactTopic.ts`). |
+| `src/components/seasons/` | A year in the garden on the About page: one seeded tree (`tree.ts`), without a frame, stays in view and turns with the season whose jobs are being read (`engine.ts`, `src/lib/year.ts`), colours from `tokens.color.seasons`. |
+| `src/components/planting/` | The drawn scene at the top of the About page: a garden in the making and a robin (`engine.ts`, `robin.ts`), colours from `tokens.color.planting`. |
+| `src/components/craft/` | The quiet drawings beside the titles of the service pages, each from an ordinary place to what we make of it: `crafts.ts` says which service has which and how far it reaches, each scene has its own file (`scene.ts` explains the parts), pen lines, washes and leaves come from `ink.ts`, colours from `tokens.color.craft`. |
+| `src/components/home/` | Home page sections: hero, process, services along a stepping-stone path (`ServicePath`), projects. No client quotes here: they stand on the page of their own project. |
+| `src/components/services/`, `projects/`, `contacts/` | What those pages are made of: `ServiceChapters` with the `Vine` growing between them, `OtherServices` (small photos at the end of a service page), `ProjectWalk` (all projects; its rhythm is in `src/lib/walk.ts`, the day that passes behind it in the page itself), `ProjectMosaic` (a few, on other pages), `ProjectFilter`, `ProjectCover`, `ContactsContent`. |
+| `src/components/page/` | Shared page parts: `PageIntro`, `Prose`, `Band` (dark section), `Mosaic`, `Photo` (every content photo), `PhotoMorph`, `Arrival` and `Words` (how a page's text appears), `FactList`, `AlsoLinks` (related pages in a short list), `EmptyState`, `ClosingCta`. |
 | `src/components/` | Feature components (navigation, cards, contact form, gallery, lightbox). |
 | `src/lib/contentfulData.ts` | CMS queries (wrapped in React `cache`). Content model: README "Content model". |
 | `src/lib/projects.ts`, `src/lib/siteSettings.ts` | Pure helpers for categories, related content and contact details. |
 | `src/lib/site.ts` | Site URL, `pageMetadata()` for every page's metadata, Contentful link-preview image helper. |
-| `src/lib/imagePresets.ts` | `sizes`/`quality` per image slot. Components and image warm-up must use the same preset. |
-| `src/utils/` | Validation, reCAPTCHA loader, image warm-up, hooks. |
+| `src/lib/imagePresets.ts` | `sizes`/`quality` per image slot. Components and warm-up must use the same preset; widths end just below a `deviceSizes` entry of `next.config.mjs`. |
+| `src/i18n/localeRules.mjs` | Which address shows which language, as redirects and rewrites in `next.config.mjs`. There is no `proxy.ts`/middleware, on purpose: it would delay every page. |
+| `src/design-system/fonts.ts` | The two typefaces, their files (`public/fonts/`) and which letters each file has. |
+| `src/components/SiteWarmup.tsx` | Fetches the other pages and their first photos once the browser is idle. |
+| `src/drawing/` | What every canvas stands on. `useDrawing` loads and starts it, `openStage` (`stage.ts`) sizes it and runs its clock: a drawing gives `onSize`, `step` and `draw` and never calls `requestAnimationFrame` itself. `breeze.ts` is the one wind on the site, made by scrolling and page changes (`Breeze`); new drawings read it with `breezeAt` instead of swaying on their own. `random.ts`: the same seed always grows the same plant. |
+| `src/utils/` | Validation, reCAPTCHA loader, image warm-up, photos already seen (`shownPhotos.ts`), pages put back by the Back button (`pageReturn.ts`), hooks. |
+
+## Structure
+
+`app` → `components` → `drawing` → `design-system`, with `lib`, `i18n` and `utils` beside them. Each uses only what is below it, nothing goes round in circles, and `src/__tests__/architecture.test.ts` holds all of it. When it fails, move the code to the layer it belongs to; don't widen the rule.
+
+## The feel
+
+**The kernel is beauty.** The owner's word for what everything else grows from. When two ways both work, take the more beautiful one; when something works and isn't beautiful, it isn't finished.
+
+The site should feel **alive, like a garden**, and understated and elegant at the same time: warm, inviting, harmonic, a little enchanted. It invites and gently suggests; it never pushes. The owner loves this and wants more of it, so look for a fitting touch in whatever you build: growing, unfolding, swaying, answering the visitor or the season. Never tacky, flashy or in the way.
+
+**Read `docs/feel.md` before any visual work.** The point everything else follows from: the site is a first taste of the garden, and that feeling runs through every element like a vine and connects them ("The first taste of the garden"). Filter every decision through it. The page is our design language in feelings: the one sentence, why the opening of the home page works (the owner's favourite and the measure for the rest), the feeling each part of a visit gives, what was tried and rejected, where each page stands, and the questions to ask before calling something done. Update "Where the pages stand" when you change a page. Check ideas for movement against "Alive, not animated" in `src/design-system/README.md`; when in doubt, make it smaller or leave it out.
 
 ## Styling rules (enforced by ESLint)
 
 1. Import visual building blocks from `@/design-system` only.
-2. No raw colours, font sizes/families, spacing, z-indexes or durations in components — use tokens (`color.*`, `text.*`, `space[n]`, `layout.*`, `z.*`, `transition()`). The lint error names the replacement.
+2. No raw colours, font sizes/families, spacing, z-indexes or durations in components — use tokens (`color.*`, `text.*`, `distance.*`, `space[n]`, `layout.*`, `z.*`, `transition()`). The lint error names the replacement.
 3. Text goes through `<Text variant>`; buttons through `ButtonLink`/`Button`/`TextLink`; icons through `<Icon>`/`IconButton`; layout through `Page`, `Container`, `Stack`, `Inline`, `Grid`, `Split`.
+   The room between two things says what they are to each other: `gap='same' | 'close' | 'next' | 'apart' | 'section'` (`distance.*` in CSS). `space[n]` is only for the inside of one element. See "Distances" in `src/design-system/README.md`.
 4. Dark sections use the `theme.inverse` mixin; components inside adapt on their own. Don't add "on dark" props or colours.
 5. Hover styles go through the `hover` mixin (or `media.canHover`); focus styling is global, don't add your own.
 6. Need a value that doesn't exist? Add a semantic token in `src/design-system/tokens.ts` (with a comment saying what it's for), then use it. Don't inline it.
-7. Text content sits on the page; `Surface` (a boxed panel) is only for interactive groups like the form.
+7. Things look like what they do: the `onward` handle on everything that opens a page and on nothing else, cream to write on, no white and no bright red. See "It shows how it works" in `src/design-system/README.md`.
+8. Text content sits on the page; `Surface` (a boxed panel) is only for interactive groups like the form.
 
 ## Languages
 
 1. Never hard-code visitor-facing text. Add a key to `src/i18n/messages/lv.json` **and** write the English (`en.json`, British) and Russian (`ru.json`, polite «Вы») versions in the same change. `messages.test.ts` fails if keys or `{placeholders}` differ.
 2. Read text with `useTranslations('namespace')` (client components and non-async server components) or `await getTranslations('namespace')` / `await getLocale()` (async server components and `generateMetadata`).
+   Client components only have the texts their page sends: name the namespace in `<Texts of={['form']}>` (`src/i18n/Texts.tsx`) around the page. Header, menu and footer texts are always there. `architecture.test.ts` tells when one is missing or no longer needed.
 3. Links: `Link`/`useRouter`/`usePathname` from `@/i18n/navigation` (ESLint enforces it); `ButtonLink`/`TextLink` are already locale-aware. Write paths without a locale (`/projects`); for absolute URLs, JSON-LD and breadcrumbs use `localizedPath(locale, path)`.
 4. Contentful data: call `getProjects(locale)` etc. Translations of CMS text live in `src/i18n/content-translations.json` (keyed by the Latvian text); DeepL fills gaps at runtime if configured. After content changes in Contentful, run `npm run translations`; if texts are missing, `--missing` lists them, translate them yourself to the same standard and `--merge` the file. New translatable fields go in `src/lib/translation/units.ts`. Category names come from the `categories` messages.
-5. Latvian copy uses the informal «tu»; English and Russian are polite and plain.
+5. All three languages address the visitor politely: Latvian «jūs» (lower case), Russian «Вы». Keep it plain and warm, never stiff. Talk to the visitor, not about «the client».
+6. Write plain spaces around dashes: `src/lib/typeset.ts` adds the non-breaking ones to messages and Contentful text.
 
 ## Verifying changes
 
 - Visual: open `http://localhost:4000/design-system` (dev only) for tokens/components, then the affected pages at desktop (1280px) and mobile (375px), in Latvian and at least one of `/en`, `/ru` (Russian runs longest).
 - `.claude/launch.json` has `brasika-dev` (port 4000) and `brasika-prod` (production build) preview configs.
 - Every page is statically prerendered in all three languages with ISR (15 min). `npx next build` shows which routes are static.
+
+## Pull requests
+
+Codex reviews every pull request within a few minutes. Before merging, read its inline comments and check each one against the code (some are wrong; test instead of guessing). Fix what is useful in the same pull request, and answer every comment: what was done and in which commit, or why not, with the evidence. Short and friendly.
 
 ## Gotchas
 
@@ -83,11 +118,17 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 
 - Contentful MCP connector: `update_content_type` replaces the whole field list (send existing fields too), and `patch_entry` can't add a field that has no value yet (use `update_entry`). Keep `src/types/contentfulTypes.ts` and the README "Content model" table in sync with any model change. Placeholder entries carry the private `placeholder` tag.
 - Language: everything a site visitor sees comes from the message catalogues or Contentful (Latvian source); everything for developers (code, comments, logs, the `/design-system` page, Contentful field names and help text) is English. Contentful content is entered in Latvian only.
-- Fixed overlays (dialogs, drawers, toasts) must render through `Portal` from `@/design-system`. `Reveal` animates `transform`, which makes any ancestor a containing block for `position: fixed`.
+- Fixed overlays (dialogs, drawers, floating buttons) must render through `Portal` from `@/design-system`. `Reveal` animates `transform`, which makes any ancestor a containing block for `position: fixed`.
 - `styled(Text)` and `as` work normally (Text is a styled component). When wrapping a plain React component with `styled()`, use `forwardedAs` instead of `as`.
 - In server components, styled-components puts `<style>` tags beside the elements: `:first-child`/`:nth-child` match the wrong thing (use a `$prop`), and React's `<ViewTransition>` would name the tag instead of the element (use `PhotoMorph`). Styles of an extended primitive (`styled(Text)`) land in `:where()`, so element rules in `GlobalStyles` must stay in `:where()` too.
 - `ClosingCta`/`Horizon` must be the last child of `Page`: it cancels the page's bottom padding to meet the footer.
-- `PhotoMorph` names (`project-<slug>`, `service-<slug>`) may appear once per page.
+- Back and Forward must show a page exactly as it was left, from the first frame (`pageReturn.ts` also remembers the place, because the browser scrolls before a page that has to be fetched again is there): no `scroll-behavior: smooth` (use `scrollToTop`), every entrance skips itself when `isReturningVisit()`, content photos go through `Photo`. Changing the language counts as the same page (`keepPage`).
+- `GlobalStyles` is not a `createGlobalStyle`: changing the language replaces the root layout, and colours would be undefined for a moment. Keep it flat CSS.
+- `header` and `menu` are view transition names of the header and the phone menu (rules in `GlobalStyles`); don't reuse them.
+- `PhotoMorph` names (`project-<slug>`) may appear once per page. Projects also say `kind`: `cover` on the project's own page, `card` in lists.
 - Design-system primitives take plain props (`gap`, `variant`, `size`) and filter them from the DOM (`components/styleProps.ts`). Your own styled components use `$transient` props.
-- next/font exposes `--font-nunito` / `--font-source-serif`; tokens reference them. Don't name tokens `--font-*` after those. Before changing a font, look at Ā Ē Ī Ū Ģ Ķ and Cyrillic at a large size (`/design-system`, Typography): several Google serifs draw Latvian macrons wrong.
+- Fonts are our own files, not `next/font`. The small ones hold only the letters the site is written in; a new character in the messages may need adding to them (`fonts.test.ts` tells; how to cut them is in `fonts.ts`). Browsers keep them for a year: changed files go in a new folder (`public/fonts/v2`). Before changing a typeface, look at Ā Ē Ī Ū Ģ Ķ and Cyrillic at a large size (`/design-system`, Typography): several Google serifs draw Latvian macrons wrong.
+- No `Intl` formatting or plural messages in client components that every visitor loads: the first use costs a slow phone about 45 ms. Write the text on the server and pass it down (`shownLabels` in `ProjectFilter`).
+- A page change animates only if the page keeps its layout width, so nothing may overflow sideways, also at 320px and in Russian.
+- Inside an SVG `<symbol>` colours go in `style`: rules that depend on what is around the symbol don't reach the copies `<use>` makes.
 - TypeScript 7 is installed side by side with the TS 6 API (`typescript` → `@typescript/typescript6`) because typescript-eslint needs it.

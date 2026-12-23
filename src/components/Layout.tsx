@@ -2,10 +2,12 @@ import { useTranslations } from 'next-intl';
 import React from 'react';
 import styled from 'styled-components';
 
+import BackToTop from '@/components/BackToTop';
+import Breeze from '@/components/Breeze';
+import Footer from '@/components/Footer';
+import Navigation from '@/components/navigation/Navigation';
+import SamePageLinkScroll from '@/components/SamePageLinkScroll';
 import { color, radius, space, text, z } from '@/design-system';
-import Footer from '@components/Footer';
-import Navigation from '@components/navigation/Navigation';
-import SamePageLinkScroll from '@components/SamePageLinkScroll';
 
 type Props = {
   children: React.ReactNode;
@@ -16,11 +18,13 @@ const Layout = ({ children }: Props) => {
 
   return (
     <Shell>
+      <Breeze />
       <SamePageLinkScroll />
       <SkipLink href='#main'>{t('skipToContent')}</SkipLink>
       <Navigation />
       <Content>{children}</Content>
       <Footer />
+      <BackToTop />
     </Shell>
   );
 };
@@ -28,6 +32,9 @@ const Layout = ({ children }: Props) => {
 export default Layout;
 
 const Shell = styled.div`
+  position: relative;
+  /* Keeps what is drawn behind the page (z.behind) between this background and the page. */
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -46,7 +53,7 @@ const SkipLink = styled.a`
   position: absolute;
   top: ${space[2]};
   left: ${space[2]};
-  z-index: ${z.toast};
+  z-index: ${z.skipLink};
   padding: ${space[3]} ${space[5]};
   border-radius: ${radius.pill};
   background: ${color.action.primary};

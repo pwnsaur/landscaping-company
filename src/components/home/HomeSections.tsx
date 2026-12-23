@@ -1,42 +1,22 @@
 import { useTranslations } from 'next-intl';
-import styled from 'styled-components';
+import styled, { css } from 'styled-components';
 
+import Daybreak from '@/components/landscape/Daybreak';
 import ClosingCta from '@/components/page/ClosingCta';
 import ProjectCard from '@/components/ProjectCard';
-import TestimonialQuote from '@/components/testimonials/TestimonialQuote';
-import {
-  Container,
-  Grid,
-  Inline,
-  layout,
-  media,
-  Reveal,
-  space,
-  Stack,
-  Text,
-  TextLink,
-} from '@/design-system';
+import { Container, layout, media, Reveal, Stack, Text, TextLink } from '@/design-system';
 import { TypeProject } from '@/types/contentfulTypes';
 
 import Process from './Process';
-import ServiceIndex, { type ServiceIndexItem } from './ServiceIndex';
-
-export type HomeTestimonial = {
-  id: string;
-  quote: string;
-  author: string;
-  context?: string;
-  projectHref?: string;
-};
+import ServicePath, { type ServicePathItem } from './ServicePath';
 
 type HomeSectionsProps = {
-  services?: ServiceIndexItem[];
+  services?: ServicePathItem[];
   featuredProjects: TypeProject[];
-  testimonials?: HomeTestimonial[];
 };
 
 /** Everything on the home page below the hero. */
-const HomeSections = ({ services = [], featuredProjects, testimonials = [] }: HomeSectionsProps) => {
+const HomeSections = ({ services = [], featuredProjects }: HomeSectionsProps) => {
   const t = useTranslations('home');
   const nav = useTranslations('nav');
   const common = useTranslations('common');
@@ -44,61 +24,42 @@ const HomeSections = ({ services = [], featuredProjects, testimonials = [] }: Ho
   return (
     <>
       <Process />
+      <Daybreak />
 
       <Sections gap='section'>
         {services.length > 0 && (
           <Container as='section'>
-            <Stack gap={12}>
+            <Stack gap='apart'>
               <Reveal>
-                <Stack gap={4}>
+                <Stack gap='close'>
                   <Text variant='eyebrow'>{nav('services')}</Text>
                   <Text variant='title'>{t('servicesTitle')}</Text>
                 </Stack>
               </Reveal>
-              <ServiceIndex services={services} />
+              <ServicePath services={services} />
             </Stack>
           </Container>
         )}
 
         {featuredProjects.length > 0 && (
           <Container as='section'>
-            <Stack gap={12}>
+            <Stack gap='apart'>
               <Reveal>
-                <Inline justify='between' align='end' gap={6}>
-                  <Stack gap={4}>
-                    <Text variant='eyebrow'>{t('projectsEyebrow')}</Text>
-                    <Text variant='title'>{t('projectsTitle')}</Text>
-                  </Stack>
-                  <TextLink href='/projects'>{common('allProjects')}</TextLink>
-                </Inline>
-              </Reveal>
-              <Showcase>
-                {featuredProjects.map((project, index) => (
-                  <ShowcaseItem key={project.sys.id} $wide={index === 0}>
-                    <ProjectCard project={project} size={index === 0 ? 'xl' : 'lg'} withExcerpt />
-                  </ShowcaseItem>
-                ))}
-              </Showcase>
-            </Stack>
-          </Container>
-        )}
-
-        {testimonials.length > 0 && (
-          <Container as='section'>
-            <Stack gap={12}>
-              <Reveal>
-                <Stack gap={4}>
-                  <Text variant='eyebrow'>{t('testimonialsEyebrow')}</Text>
-                  <Text variant='title'>{t('testimonialsTitle')}</Text>
+                <Stack gap='close'>
+                  <Text variant='eyebrow'>{t('projectsEyebrow')}</Text>
+                  <Text variant='title'>{t('projectsTitle')}</Text>
                 </Stack>
               </Reveal>
-              <Grid min='20rem' gap={12}>
-                {testimonials.map(({ id, ...testimonial }) => (
-                  <Reveal key={id}>
-                    <TestimonialQuote {...testimonial} />
-                  </Reveal>
+              <Walk>
+                {featuredProjects.map((project, index) => (
+                  <Stop key={project.sys.id} $stop={index}>
+                    <ProjectCard project={project} size={index === 0 ? 'xl' : 'lg'} />
+                  </Stop>
                 ))}
-              </Grid>
+              </Walk>
+              <Onward>
+                <TextLink href='/projects'>{common('allProjects')}</TextLink>
+              </Onward>
             </Stack>
           </Container>
         )}
@@ -117,21 +78,39 @@ const HomeSections = ({ services = [], featuredProjects, testimonials = [] }: Ho
 export default HomeSections;
 
 const Sections = styled(Stack)`
-  padding: calc(${layout.section} * 0.6) 0 ${layout.pageBottom};
+  padding: 0 0 ${layout.pageBottom};
 `;
 
-/** One panoramic project with two below it; a plain stack on small screens. */
-const Showcase = styled.div`
+/** Three places to stop at, each with room around it: one wide view, then one on either side of the way. */
+const Walk = styled.div`
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: ${space[14]} ${space[10]};
-
-  ${media.down('md')`
-    grid-template-columns: minmax(0, 1fr);
-    gap: ${space[12]};
-  `}
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  row-gap: ${layout.section};
 `;
 
-const ShowcaseItem = styled(Reveal)<{ $wide: boolean }>`
-  grid-column: ${({ $wide }) => ($wide ? '1 / -1' : 'auto')};
+const STOPS = [
+  { wide: '1 / -1', phone: '1 / -1', ratio: '1', lower: false },
+  { wide: '6 / -1', phone: '3 / -1', ratio: '4 / 5', lower: false },
+  { wide: '1 / 5', phone: '1 / -3', ratio: '1', lower: true },
+] as const;
+
+const Stop = styled(Reveal)<{ $stop: number }>`
+  ${({ $stop }) => {
+    const { wide, phone, ratio, lower } = STOPS[$stop % STOPS.length]!;
+    return css`
+      grid-column: ${wide};
+      ${lower && 'grid-row: 2; align-self: end;'}
+
+      ${media.down('md')`
+        --mosaic-ratio: ${ratio};
+        grid-column: ${phone};
+        grid-row: auto;
+      `}
+    `;
+  }}
+`;
+
+const Onward = styled(Reveal)`
+  display: flex;
+  justify-content: center;
 `;

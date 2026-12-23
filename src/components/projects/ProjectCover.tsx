@@ -1,9 +1,12 @@
-import Image from 'next/image';
+'use client';
+
+import { useLayoutEffect, useRef } from 'react';
 import styled, { keyframes } from 'styled-components';
 
+import Photo from '@/components/page/Photo';
 import PhotoMorph from '@/components/page/PhotoMorph';
-import { clipToContainer, color, media } from '@/design-system';
-import { IMAGE_PRESETS } from '@/lib/imagePresets';
+import { clipToContainer, color, media, tokens } from '@/design-system';
+import { isArriving } from '@/utils/shownPhotos';
 
 type ProjectCoverProps = {
   src: string;
@@ -12,25 +15,34 @@ type ProjectCoverProps = {
 };
 
 /** The project's main photo. Starts as wide as the text and opens to the full screen width as you scroll. */
-const ProjectCover = ({ src, alt, morphName }: ProjectCoverProps) => (
-  <PhotoMorph name={morphName} isCover>
-    <Frame>
-      <Picture
-        src={src}
-        alt={alt}
-        fill
-        preload
-        quality={IMAGE_PRESETS.cover.quality}
-        sizes={IMAGE_PRESETS.cover.sizes}
-      />
-    </Frame>
-  </PhotoMorph>
-);
+const ProjectCover = ({ src, alt, morphName }: ProjectCoverProps) => {
+  const frameRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    if (!isArriving(src)) return;
+    // While it travels the moving frame does the clipping (`clip-cover` in GlobalStyles). Clipped
+    // here as well, the photo would arrive with see-through edges. Ends just before it lands.
+    frameRef.current?.animate(
+      { clipPath: [UNCLIPPED, UNCLIPPED] },
+      { duration: Number.parseFloat(tokens.motion.duration.morph) - 20 }
+    );
+  }, [src]);
+
+  return (
+    <PhotoMorph name={morphName} kind='cover'>
+      <Frame ref={frameRef}>
+        <Photo src={src} alt={alt} preset='cover' preload />
+      </Frame>
+    </PhotoMorph>
+  );
+};
 
 export default ProjectCover;
 
+const UNCLIPPED = 'inset(0 0 round 0)';
+
 const open = keyframes`
-  to { clip-path: inset(0 0 round 0); }
+  to { clip-path: ${UNCLIPPED}; }
 `;
 
 /** Clipped, not resized, so opening it moves nothing else on the page. */
@@ -40,6 +52,10 @@ const Frame = styled.div`
   height: min(56vw, 86svh);
   background: ${color.bg.sunken};
   clip-path: ${clipToContainer};
+
+  img {
+    object-fit: cover;
+  }
 
   ${media.down('md')`
     height: auto;
@@ -54,8 +70,4 @@ const Frame = styled.div`
       animation-range: 0 26rem;
     }
   }
-`;
-
-const Picture = styled(Image)`
-  object-fit: cover;
 `;

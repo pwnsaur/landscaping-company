@@ -1,34 +1,33 @@
 import type { Document } from '@contentful/rich-text-types';
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import styled from 'styled-components';
 
+import CraftDrawing from '@/components/craft/CraftDrawing';
+import { craftFor } from '@/components/craft/crafts';
+import Arrival from '@/components/page/Arrival';
 import ClosingCta from '@/components/page/ClosingCta';
-import LinkList from '@/components/page/LinkList';
-import PhotoMorph from '@/components/page/PhotoMorph';
 import Prose from '@/components/page/Prose';
+import Words from '@/components/page/Words';
 import ProjectMosaic from '@/components/projects/ProjectMosaic';
 import JsonLd from '@/components/seo/JsonLd';
+import OtherServices from '@/components/services/OtherServices';
 import {
-  ButtonLink,
   Container,
+  distance,
   Inline,
-  layout,
   media,
-  MediaFrame,
   Page,
   Reveal,
-  space,
   Split,
   Stack,
   Text,
   TextLink,
 } from '@/design-system';
 import { localizedPath } from '@/i18n/routing';
+import { contactsAbout } from '@/lib/contactTopic';
 import { getProjects, getServiceBySlug, getServices } from '@/lib/contentfulData';
-import { IMAGE_PRESETS } from '@/lib/imagePresets';
 import { getProjectsForService } from '@/lib/projects';
 import { getSchemaCopy } from '@/lib/schemaCopy';
 import { contentfulOgImage, pageMetadata } from '@/lib/site';
@@ -67,7 +66,7 @@ export const generateMetadata = async ({ params }: Props): Promise<Metadata> => 
 
 export const revalidate = 900;
 
-const PROJECT_COUNT = 3;
+const PROJECT_COUNT = 2;
 export const dynamicParams = true;
 
 export const generateStaticParams = async () => {
@@ -98,9 +97,15 @@ const ServicePage = async ({ params }: Props) => {
 
   const { coverImage, description, title, excerpt } = service.fields;
   const coverImageData = getAssetImageData(coverImage);
-  const otherServices = services
-    .filter((item) => item.fields.slug !== slug)
-    .map(({ sys, fields }) => ({ id: sys.id, label: fields.title, href: `/services/${fields.slug}` }));
+  // In the order of the services page, beginning with the one after this.
+  const position = services.findIndex((item) => item.fields.slug === slug);
+  const otherServices = [...services.slice(position + 1), ...services.slice(0, Math.max(position, 0))].map(
+    ({ fields }) => ({
+      slug: fields.slug,
+      title: fields.title,
+      imageSrc: getAssetImageData(fields.coverImage)?.src,
+    })
+  );
   const serviceProjects = getProjectsForService(service.sys.id, projects);
   const path = `/services/${slug}`;
 
@@ -125,58 +130,40 @@ const ServicePage = async ({ params }: Props) => {
       />
       <Page>
         <Container>
-          <Opening as='header' ratio={[1.1, 0.9]} align='stretch'>
+          <Opening as='header' align='center' gap='apart'>
             <Intro>
               <TextLink href='/services' arrow='back'>
                 {common('allServices')}
               </TextLink>
-              <Stack gap={6} align='start'>
-                <Text variant='headline'>{title}</Text>
+              <Stack gap='next' align='start'>
+                <Text variant='headline'>
+                  <Words effect='arrive'>{title}</Words>
+                </Text>
                 {excerpt && (
-                  <Lead variant='lead' measure>
-                    {excerpt}
-                  </Lead>
+                  <Arrival turn={3}>
+                    <Lead variant='lead' measure>
+                      {excerpt}
+                    </Lead>
+                  </Arrival>
                 )}
-                <ButtonLink href='/contacts'>{common('contactUs')}</ButtonLink>
               </Stack>
             </Intro>
-            {coverImageData && (
-              <PhotoMorph name={`service-${slug}`}>
-                <Portrait ratio='4 / 5'>
-                  <Image
-                    src={coverImageData.src}
-                    alt={title}
-                    fill
-                    preload
-                    quality={IMAGE_PRESETS.portrait.quality}
-                    sizes={IMAGE_PRESETS.portrait.sizes}
-                  />
-                </Portrait>
-              </PhotoMorph>
-            )}
+            <Drawing>
+              <CraftDrawing craft={craftFor(slug)} />
+            </Drawing>
           </Opening>
         </Container>
 
         <Container>
-          <Body>
-            <Reveal>
-              <Prose document={description as Document} />
-            </Reveal>
-            {otherServices.length > 0 && (
-              <Others as='nav' aria-labelledby='other-services' gap={4}>
-                <Text variant='small' tone='subtle' as='h2' id='other-services'>
-                  {t('other')}
-                </Text>
-                <LinkList links={otherServices} />
-              </Others>
-            )}
-          </Body>
+          <Reveal>
+            <Prose document={description as Document} isSplit />
+          </Reveal>
         </Container>
 
         {serviceProjects.length > 0 && (
           <Container as='section'>
-            <Stack gap={10}>
-              <Inline justify='between' align='baseline' gap={6}>
+            <Stack gap='apart'>
+              <Inline justify='between' align='baseline' gap='close'>
                 <Text variant='title'>{t('completedWork')}</Text>
                 <TextLink href='/projects'>{common('allProjects')}</TextLink>
               </Inline>
@@ -185,10 +172,24 @@ const ServicePage = async ({ params }: Props) => {
           </Container>
         )}
 
+        {otherServices.length > 0 && (
+          <Container as='section'>
+            <Stack gap='apart'>
+              <Text variant='title'>{t('other')}</Text>
+              <Stack gap='next'>
+                <OtherServices services={otherServices} />
+                <div>
+                  <TextLink href='/services'>{common('allServices')}</TextLink>
+                </div>
+              </Stack>
+            </Stack>
+          </Container>
+        )}
+
         <ClosingCta
           title={t('ctaTitle')}
           text={t('ctaText')}
-          href='/contacts'
+          href={contactsAbout(slug)}
           label={common('contactUs')}
         />
       </Page>
@@ -198,20 +199,21 @@ const ServicePage = async ({ params }: Props) => {
 
 export default ServicePage;
 
-/** Back link at the top, the title at the foot of the photo. */
+/** Back link at the top, the words beside the drawing. */
 const Intro = styled.div`
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  justify-content: space-between;
-  gap: ${space[8]};
+  gap: ${distance.next};
+
+  ${media.up('lg')`
+    gap: ${distance.apart};
+  `}
 `;
 
 const Opening = styled(Split)`
-  ${media.up('lg')`
-    ${Intro} {
-      padding-bottom: ${space[10]};
-    }
+  ${media.down('lg')`
+    gap: ${distance.next};
   `}
 `;
 
@@ -219,32 +221,10 @@ const Lead = styled(Text)`
   max-width: 44ch;
 `;
 
-const Portrait = styled(MediaFrame)`
-  ${media.up('lg')`
-    max-height: calc(100svh - ${layout.navHeight} - ${space[24]});
-    min-height: 28rem;
-  `}
-
+const Drawing = styled.div`
   ${media.down('lg')`
-    aspect-ratio: 4 / 3;
-  `}
-`;
-
-/** Description with the other services beside it; below it on smaller screens. */
-const Body = styled.div`
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  gap: ${space[16]};
-  align-items: start;
-
-  ${media.down('lg')`
-    grid-template-columns: minmax(0, 1fr);
-  `}
-`;
-
-const Others = styled(Stack)`
-  ${media.up('lg')`
-    position: sticky;
-    top: calc(${layout.navHeight} + ${space[8]});
+    width: 100%;
+    max-width: 34rem;
+    margin-inline: auto;
   `}
 `;

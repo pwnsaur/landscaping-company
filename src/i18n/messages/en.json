@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "siteDescription": "Brasika is a landscaping company in Latvia. Garden design, planting, paving and maintenance, done to a clear plan and built to last.",
+    "siteDescription": "Brasika designs, builds and looks after gardens and landscapes across Latvia: planting, paving, lawns. A clear plan, and gardens that grow more beautiful every year.",
     "ogImageAlt": "Brasika — landscapes that look natural and last for years",
     "serviceType": "Landscaping",
     "country": "Latvia"
@@ -11,7 +11,8 @@
     "viewProject": "View project",
     "viewProjects": "View projects",
     "allProjects": "All projects",
-    "allServices": "All services"
+    "allServices": "All services",
+    "backToTop": "Back to top"
   },
   "nav": {
     "home": "Home",
@@ -26,7 +27,7 @@
     "language": "Language"
   },
   "footer": {
-    "tagline": "Landscaping where function and beauty work together for the long run.",
+    "tagline": "Gardens that grow more beautiful every year.",
     "copyright": "© {year} Brasika"
   },
   "contactDetails": {
@@ -34,56 +35,49 @@
     "email": "Email",
     "address": "Address",
     "serviceArea": "Where we work",
-    "hours": "Hours",
-    "social": "Follow us"
+    "hours": "Hours"
   },
   "home": {
     "metaTitle": "Brasika — landscapes that look natural and last for years",
-    "metaDescription": "Brasika is a landscaping company in Latvia: garden design, construction and maintenance. Sustainable landscapes built to last.",
+    "metaDescription": "Brasika is a landscaping company in Latvia. We design, build and look after gardens that feel natural, follow a clear plan and last for years.",
     "heroEyebrow": "Brasika · landscaping",
-    "heroTitle": "Landscapes that look natural and last for years",
-    "heroLead": "We design, build and look after outdoor spaces with a clear plan, clean workmanship and as little disruption to your day as possible.",
+    "heroTitle": "Somewhere, your garden is already growing",
+    "heroLead": "We design, build and look after gardens. Calmly, to a clear plan, and so that they live for a long time.",
     "approachEyebrow": "Our approach",
-    "approachTitle": "One team, from the first site visit to the finished garden.",
-    "approachText": "You see a clear process, timeline and result, with no guesswork along the way. We plan the site, lay out planting, paving and garden structures, and help you look after it once the work is done.",
+    "approachTitle": "At first there is only earth, and quiet",
+    "approachText": "Then the work begins, and one team carries it from the first visit to the last plant. From the start you know the process, the timeline and what will one day be here. We plan, we plant, we lay paving and build garden structures.",
     "visitName": "Visit",
-    "visitText": "We come to you, walk the site together and listen to how you want to use it.",
+    "visitText": "We come and walk the place with you. We listen to you, and a little to the place itself.",
     "planName": "Plan",
-    "planText": "You get a clear plan, order of works and budget, all agreed before we start.",
+    "planText": "On paper, the garden already exists. Beside it are the order of works and the budget, all agreed before we begin.",
     "buildName": "Build",
-    "buildText": "We prepare the soil, lay the paving and plant. You always know what’s happening and what comes next.",
+    "buildText": "We prepare the soil, lay the paving and plant. You always know what is happening today and what comes tomorrow.",
     "careName": "Care",
-    "careText": "We stay close after the work is done, so the garden gets better every year.",
-    "servicesTitle": "Everything a garden needs",
+    "careText": "The work ends, the garden goes on. We stay close, so that it grows more beautiful every year.",
+    "servicesTitle": "What a garden asks for",
     "projectsEyebrow": "Projects",
-    "projectsTitle": "Work you can see for yourself",
-    "testimonialsEyebrow": "Testimonials",
-    "testimonialsTitle": "What our clients say",
-    "ctaTitle": "Tell us about your outdoor space",
-    "ctaText": "Write to us, and we’ll work out the next step together."
+    "projectsTitle": "Places where you want to stay",
+    "ctaTitle": "Tell us about your place",
+    "ctaText": "A few words are enough. We’ll find the next step together."
   },
   "projects": {
     "metaTitle": "Projects",
-    "metaDescription": "Completed landscaping projects: private gardens, terraces, paving and planting. Take a look at our work.",
+    "metaDescription": "Private gardens, terraces, paving and planting that already live a life of their own. Take a look at Brasika’s work.",
     "eyebrow": "Projects",
-    "title": "Gardens already growing",
-    "lead": "From small backyards to school and office grounds, each one made for its place.",
+    "title": "Gardens already awake",
+    "lead": "From small courtyards to school and office grounds, each one grown out of its own place.",
     "empty": "We’re adding projects to the gallery. If you’d like to see similar work, get in touch.",
-    "ctaTitle": "Looking for something similar?",
-    "ctaText": "Describe your site and we’ll put together a recommended plan of work.",
+    "ctaTitle": "Did something stay with you?",
+    "ctaText": "Tell us what it was, and we’ll work out how it might grow at your place.",
     "filterLabel": "Project categories",
     "filterAll": "All",
     "shown": "{count, plural, one {Showing # project} other {Showing # projects}}",
     "cardMeta": "Project",
-    "cardFallbackExcerpt": "A balance of function, composition and easy long-term care.",
     "notFound": "Project not found",
     "fallbackDescription": "{title}, a landscaping project by Brasika.",
-    "category": "Category",
-    "services": "Services",
     "gallery": "Gallery",
     "testimonial": "In the client’s words",
-    "similar": "Similar projects",
-    "other": "More projects",
+    "quoted": "“{quote}”",
     "photoAlt": "{title} — photo {index} of {total}",
     "photoAltUntitled": "Project photo {index} of {total}",
     "openPhoto": "Open photo {index} of {total}",
@@ -92,7 +86,8 @@
     "closePhoto": "Close photo",
     "previousPhoto": "Previous photo",
     "nextPhoto": "Next photo",
-    "completed": "Completed"
+    "servicesHere": "In this project",
+    "next": "Next project"
   },
   "categories": {
     "privatie-darzi": "Private gardens",
@@ -104,13 +99,13 @@
   },
   "services": {
     "metaTitle": "Services",
-    "metaDescription": "Landscaping services: garden design, hard landscaping, planting, lawns and garden maintenance.",
+    "metaDescription": "Garden design, hard landscaping, planting, lawns and garden maintenance. The whole way from a thought to a garden.",
     "eyebrow": "Services",
-    "title": "From idea to garden",
-    "lead": "We plan, build and tidy up outdoor spaces so the result is beautiful, sustainable and easy to look after.",
+    "title": "From a thought to a garden",
+    "lead": "We plan, build and look after gardens that last for years, ask for little and give a great deal.",
     "empty": "We’re updating our services. Write to us and we’ll suggest the best approach for your site.",
-    "ctaTitle": "Need advice before you start?",
-    "ctaText": "Write to us, and we’ll agree on the best approach for your site.",
+    "ctaTitle": "Not sure yet where to begin?",
+    "ctaText": "Describe your place, and we’ll suggest the first step. It’s often a small one.",
     "notFound": "Service not found",
     "fallbackDescription": "{title}, a landscaping service by Brasika.",
     "other": "Other services",
@@ -118,40 +113,74 @@
   },
   "about": {
     "metaTitle": "About us",
-    "metaDescription": "Meet the Brasika landscaping team: a clear plan, clean workmanship and results that last.",
+    "metaDescription": "Brasika is a landscaping team that thinks in seasons. We plan, plant and build gardens that are still beautiful many years on.",
     "eyebrow": "About us",
     "title": "A team that thinks in seasons",
-    "lead": "We plan, build and develop outdoor spaces so they look clear and calm, work well every day and are easy to look after for years.",
-    "imageAlt": "The Brasika team at work",
+    "lead": "A garden isn’t finished the day we leave. That is the day it begins. So we make it to feel good now, and better still many years on.",
     "whatTitle": "What we do",
-    "whatText": "From the first idea to the finished site: planning, planting, paving, garden structures and a complete look without unnecessary complexity.",
+    "whatText": "We plan sites, plant, lay paving and build garden structures. One team does it all, with materials that last for years and age gracefully.",
     "howTitle": "How we work",
-    "howText": "We start by assessing the site, then set out a clear sequence of work and a solution that fits your budget. Every step is agreed with you before we move on to the next.",
-    "valuesTitle": "What we stand by",
-    "practicalName": "Practicality",
-    "practicalText": "Design isn’t just about looks. Every decision is based on how the space will really be used and maintained.",
-    "qualityName": "Quality",
-    "qualityText": "We choose materials and techniques that work for years, not just for the first season.",
-    "clarityName": "Clear collaboration",
-    "clarityText": "You always know what is being done, in what order and what to expect at each stage.",
+    "howText": "First we watch the place: where the light falls, where the water lingers, where you want to sit down. Then we prepare a solution and an order of works to fit your budget, and agree every step with you.",
     "ctaTitle": "Let’s meet in person",
-    "ctaText": "We’ll come over, walk the site with you and hear what you have in mind."
+    "ctaText": "We’ll come over, walk the place with you and hear what you see in it."
+  },
+  "seasons": {
+    "title": "A year in your garden",
+    "text": "Every job in a garden has its time. Here is what we do, and when.",
+    "spring": {
+      "name": "Spring",
+      "first": "We clear up after the winter",
+      "firstText": "We cut back last year’s stems, gather the leaves and see how the trees and shrubs have come through.",
+      "second": "We sow lawns",
+      "secondText": "Once the soil is warm, we loosen it, level it and sow. A few weeks later the garden is green.",
+      "third": "We plant perennials and shrubs",
+      "thirdText": "Planted in spring, they take root before the summer heat. We’ll also tell you how to water them at first."
+    },
+    "summer": {
+      "name": "Summer",
+      "first": "We lay paths and terraces",
+      "firstText": "First we prepare the base, so that the paving doesn’t sink and water runs away from the house.",
+      "second": "We put in irrigation",
+      "secondText": "The pipes are hidden in the ground, and the garden gets its water even while you’re on holiday.",
+      "third": "We mow lawns and trim hedges",
+      "thirdText": "We come as often as we agree with you. Hedges are trimmed once the birds have left their nests."
+    },
+    "autumn": {
+      "name": "Autumn",
+      "first": "We plant trees and hedges",
+      "firstText": "The soil is still warm and damp, so the roots settle before the frost. By spring the tree is at home.",
+      "second": "We put bulbs in the ground",
+      "secondText": "We plant crocuses, daffodils and tulips in groups, so that spring comes to you early.",
+      "third": "We get the garden ready for winter",
+      "thirdText": "We gather the leaves from the lawn, cover the more delicate plants and empty the irrigation pipes."
+    },
+    "winter": {
+      "name": "Winter",
+      "first": "We prune the trees",
+      "firstText": "When the branches are bare, the shape of a tree is easiest to see. We take out what is dry or too dense.",
+      "second": "We draw the gardens for spring",
+      "secondText": "Winter leaves time to talk calmly about how you’ll live in the garden. By spring the plan is ready.",
+      "third": "We order plants and materials",
+      "thirdText": "We choose the plants at the nurseries early, so that work can start as soon as spring does."
+    }
   },
   "contacts": {
     "metaTitle": "Contact",
-    "metaDescription": "Get in touch with the Brasika landscaping team. Describe your site and we’ll put together a recommended plan of work.",
+    "metaDescription": "Get in touch with the Brasika landscaping team. Tell us about your garden or grounds, and we’ll find the first step together.",
     "eyebrow": "Contact",
-    "title": "Tell us about your outdoor space",
-    "lead": "Fill in the form with a short description. The more specific you are, the sooner we can give you an accurate recommendation.",
-    "stepsTitle": "How we work together",
-    "step1": "We receive your request and look into your situation.",
-    "step2": "We get back to you with a suggested approach and sequence of work.",
-    "step3": "We agree on the next step: a consultation or the start of the project.",
+    "title": "Where shall we start?",
+    "lead": "Write a few words about the place, and what you see there when you close your eyes. Or simply call us.",
+    "stepsTitle": "What happens next",
+    "step1": "We read your message and begin to picture the place.",
+    "step2": "We get back to you with a suggested approach and order of work.",
+    "step3": "We agree on the next step: a consultation or the start of work.",
     "formTitle": "Send us a message",
-    "notice": "We reply as quickly as we can during working hours. This form is protected from spam by reCAPTCHA, and Google’s <privacy>Privacy Policy</privacy> and <terms>Terms of Service</terms> apply.",
+    "notice": "This form is protected from spam by reCAPTCHA, and Google’s <privacy>Privacy Policy</privacy> and <terms>Terms of Service</terms> apply.",
     "formUnavailable": "The form isn’t available right now. Please contact us by phone or email."
   },
   "form": {
+    "about": "About: {title}",
+    "forgetTopic": "Write about something else",
     "name": "Name",
     "namePlaceholder": "First and last name",
     "email": "Email",
@@ -159,49 +188,51 @@
     "phone": "Phone",
     "phonePlaceholder": "+371",
     "message": "Message",
-    "messagePlaceholder": "Describe the site, what you’d like and roughly how large the area is",
+    "messagePlaceholder": "What kind of place is it, how big, and what would you like to see there?",
     "submit": "Send",
     "sending": "Sending…",
     "consent": "By pressing “Send”, you agree that we may use your details to contact you about your request.",
     "honeypot": "Website",
-    "closeNotice": "Close message",
     "errors": {
       "name": {
-        "required": "Please enter your name.",
+        "required": "Your name is still missing.",
         "tooShort": "Your name must be at least {min} characters long.",
         "tooLong": "Your name is too long."
       },
       "email": {
-        "required": "Please enter your email.",
-        "invalid": "Please enter a valid email address."
+        "required": "Your email is still missing.",
+        "invalid": "There seems to be a slip in the email address."
       },
       "phone": {
-        "required": "Please enter your phone number.",
-        "invalid": "Please enter a valid phone number."
+        "required": "Your phone number is still missing.",
+        "invalid": "There seems to be a slip in the phone number."
       },
       "message": {
-        "required": "Please enter a message.",
+        "required": "Your message is still missing.",
         "tooShort": "Your message must be at least {min} characters long.",
         "tooLong": "Your message is too long."
       }
     },
     "status": {
-      "fixFields": "Please correct the highlighted fields and try again.",
+      "fixFields": "Please take a look at the marked fields.",
       "securityCheckFailed": "We couldn’t complete the security check. Please try again, or call or email us.",
-      "sent": "Message sent. We’ll get back to you soon.",
       "invalid_request": "We couldn’t process the request. Please try again.",
       "invalid_fields": "Please check the information you entered.",
       "security_failed": "The security check failed. Please try again, or call or email us.",
       "unavailable": "We couldn’t send your message right now. Please try again in a moment or call us.",
       "timeout": "The request took too long. Please try again, or call or email us.",
       "failed": "Your message couldn’t be sent. Please try again, or call or email us."
-    }
+    },
+    "sentTitle": "Thank you, message sent",
+    "sentText": "We’ll read it with care and get back to you soon.",
+    "sendAnother": "Write another message"
   },
   "notFound": {
     "eyebrow": "Error 404",
     "title": "Nothing grows here yet",
     "lead": "The link may be out of date, or the page may have moved.",
-    "home": "Back to home"
+    "home": "Back to home",
+    "hint": "Touch the meadow and something will grow."
   },
   "error": {
     "title": "The page failed to load.",

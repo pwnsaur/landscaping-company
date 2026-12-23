@@ -11,6 +11,7 @@ export {
   vars,
   color,
   space,
+  distance,
   layout,
   radius,
   shadow,
@@ -20,6 +21,7 @@ export {
   fontWeight,
 } from './vars';
 export { media } from './media';
+export { fontFilesFor, loadAllLetters } from './fonts';
 export {
   text,
   theme,
@@ -27,10 +29,25 @@ export {
   transition,
   lineClamp,
   icon,
+  frosted,
+  throughWindow,
+  unveil,
+  arrive,
+  drawnLine,
+  drawnLineShown,
+  lineStop,
+  yielding,
+  onward,
+  onwardShown,
+  leaf,
+  unfoldInView,
+  unfoldNow,
   visuallyHidden,
   clipToContainer,
+  heldInPlace,
+  HELD_OVERHANG,
 } from './mixins';
-export { iconPaths } from './icons';
+export { iconPaths, LEAF_PATH } from './icons';
 export type { IconName } from './icons';
 export { default as GlobalStyles } from './GlobalStyles';
 
@@ -39,6 +56,7 @@ export type { TextProps, TextTone } from './components/Text';
 export { Button, ButtonLink, TextLink, buttonStyles } from './components/Button';
 export type { ButtonProps, ButtonSize, ButtonVariant, TextLinkProps } from './components/Button';
 export { FilterOption, FilterCount } from './components/FilterOption';
+export { TravellingLine, lineRow } from './components/TravellingLine';
 export { Icon } from './components/Icon';
 export { IconButton } from './components/IconButton';
 export type { IconButtonProps } from './components/IconButton';
@@ -48,7 +66,9 @@ export { Surface, MediaFrame, Rule, Divider } from './components/Surface';
 export type { MediaFrameProps } from './components/Surface';
 export {
   Field,
+  FieldControl,
   FieldLabel,
+  FieldLeaf,
   FieldInput,
   FieldTextarea,
   FieldMeta,

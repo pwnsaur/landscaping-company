@@ -1,3 +1,4 @@
+import { SearchParamsContext } from 'next/dist/shared/lib/hooks-client-context.shared-runtime';
 import React from 'react';
 
 import ProjectFilter from '@/components/projects/ProjectFilter';
@@ -8,13 +9,17 @@ const categories = [
   { label: 'Apstādījumi', slug: 'apstadijumi', count: 2 },
 ];
 
+const shownLabels = { 1: 'Rādīts 1 projekts', 2: 'Rādīti 2 projekti', 3: 'Rādīti 3 projekti' };
+
 const renderFilter = () =>
   render(
-    <ProjectFilter categories={categories} total={3}>
-      <div data-category='privatie-darzi'>A</div>
-      <div data-category='apstadijumi'>B</div>
-      <div data-category='apstadijumi'>C</div>
-    </ProjectFilter>
+    <SearchParamsContext value={new URLSearchParams(window.location.search)}>
+      <ProjectFilter categories={categories} total={3} shownLabels={shownLabels}>
+        <div data-category='privatie-darzi'>A</div>
+        <div data-category='apstadijumi'>B</div>
+        <div data-category='apstadijumi'>C</div>
+      </ProjectFilter>
+    </SearchParamsContext>
   );
 
 describe('ProjectFilter', () => {
@@ -34,15 +39,17 @@ describe('ProjectFilter', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Rādīts 1 projekts');
   });
 
-  test('restores a shared filter from the URL', () => {
+  test('has the filter from the address in its very first render', () => {
     window.history.replaceState(null, '', '/projects?kategorija=privatie-darzi');
     renderFilter();
     expect(screen.getByRole('button', { name: /Privātie dārzi/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('A')).toBeVisible();
+    expect(screen.getByText('B')).not.toBeVisible();
   });
 
   test('shows no chips with fewer than two categories', () => {
     render(
-      <ProjectFilter categories={categories.slice(0, 1)} total={1}>
+      <ProjectFilter categories={categories.slice(0, 1)} total={1} shownLabels={shownLabels}>
         <div>A</div>
       </ProjectFilter>
     );

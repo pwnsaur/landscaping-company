@@ -56,7 +56,7 @@ export interface TypeTestimonialFields {
 export type TypeTestimonialSkeleton = EntrySkeletonType<TypeTestimonialFields, 'testimonial'>;
 export type TypeTestimonial = Entry<TypeTestimonialSkeleton, undefined>;
 
-/** Single entry with the business's contact details and About photo. Empty fields are hidden on the site. */
+/** Single entry with the business's contact details. Empty fields are hidden on the site. */
 export interface TypeSiteSettingsFields {
   title: EntryFieldTypes.Symbol;
   phone?: EntryFieldTypes.Symbol;
@@ -64,9 +64,11 @@ export interface TypeSiteSettingsFields {
   address?: EntryFieldTypes.Symbol;
   serviceArea?: EntryFieldTypes.Symbol;
   hours?: EntryFieldTypes.Symbol;
+  /** Not shown: the company has no social media (December 2026). */
   facebook?: EntryFieldTypes.Symbol;
   instagram?: EntryFieldTypes.Symbol;
   /** Photo on the About page. */
+  /** Still in Contentful, no longer shown: the About page has a drawn scene. */
   aboutImage?: EntryFieldTypes.AssetLink;
 }
 

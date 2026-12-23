@@ -2,16 +2,16 @@
 
 exports[`ProjectCard renders correctly 1`] = `
 <DocumentFragment>
-  .c7 {
+  .c9 {
   font-family: var(--text-subheading-family);
   font-size: var(--text-subheading-size);
   line-height: var(--text-subheading-line-height);
   font-weight: var(--text-subheading-weight);
   letter-spacing: var(--text-subheading-tracking);
-  color: var(--color-text-strong);
+  color: var(--color-text-link);
 }
 
-.c9 {
+.c12 {
   font-family: var(--text-small-family);
   font-size: var(--text-small-size);
   line-height: var(--text-small-line-height);
@@ -20,12 +20,25 @@ exports[`ProjectCard renders correctly 1`] = `
   color: var(--color-text-subtle);
 }
 
+.c8 {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--distance-same);
+}
+
 .c3 {
   position: relative;
-  overflow: hidden;
+  overflow: clip;
   width: 100%;
   border-radius: var(--radius-lg);
   background: var(--color-bg-sunken);
+  transition: scale var(--motion-duration-slow) var(--motion-easing-out);
+}
+
+a:active .c3,
+button.c3:active {
+  scale: 0.985;
 }
 
 .c3 img {
@@ -56,21 +69,40 @@ exports[`ProjectCard renders correctly 1`] = `
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-2);
-  padding-top: var(--space-5);
+  padding-top: var(--distance-close);
 }
 
-.c8 {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-decoration-color: transparent;
-  text-underline-offset: 0.22em;
-  transition: text-decoration-color var(--motion-duration-slow) var(--motion-easing-standard);
+.c7 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  width: 100%;
+}
+
+.c7::after {
+  content: '';
+  display: inline-block;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-pill);
+  background: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%232b5437%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%2012h14M13%206l6%206-6%206%22%2F%3E%3C%2Fsvg%3E') 50% 50%/1.15rem no-repeat var(--color-action-handle);
+  transition: background-color var(--motion-duration-slow) var(--motion-easing-out),background-position var(--motion-duration-slow) var(--motion-easing-out);
+}
+
+.c1:active .c7::after {
+  background-color: var(--color-action-handle-hover);
+  background-position: calc(50% + 0.15rem) 50%;
+}
+
+.c10 {
+  overflow-wrap: anywhere;
+}
+
+.c11 {
+  background: linear-gradient(var(--color-accent-default),var(--color-accent-default)) 100% 100%/0 1px no-repeat content-box;
+  transition: color var(--motion-duration-slower) var(--motion-easing-out),background-size var(--motion-duration-slower) var(--motion-easing-out);
 }
 
 @media (hover: hover) {
@@ -80,8 +112,36 @@ exports[`ProjectCard renders correctly 1`] = `
 }
 
 @media (hover: hover) {
-  .c1:hover .c8 {
-    text-decoration-color: var(--color-accent-default);
+  .c1:hover .c7::after {
+    background-color: var(--color-action-handle-hover);
+    background-position: calc(50% + 0.15rem) 50%;
+  }
+}
+
+@media (width >= 768px) {
+  .c10 {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+}
+
+@media (hover: hover) {
+  .c1:hover .c11 {
+    background-position: 0 100%;
+    background-size: 100% 1px;
+  }
+}
+
+@keyframes k0 {
+  from {
+    translate: 0 -3.5%;
+  }
+
+  to {
+    translate: 0 3.5%;
   }
 }
 
@@ -99,7 +159,7 @@ exports[`ProjectCard renders correctly 1`] = `
           <img
             alt="Fifteenth Project"
             class="c5"
-            sizes="(max-width: 640px) 94vw, (max-width: 1280px) 48vw, 34rem"
+            sizes="(max-width: 640px) and (min-resolution: 2.5dppx) 63vw, (max-width: 640px) 94vw, (max-width: 1280px) 48vw, 33.75rem"
             src="https://images.ctfassets.net/sandie-clarke-q13Zq1Jufks-unsplash.jpg"
           />
         </div>
@@ -107,16 +167,28 @@ exports[`ProjectCard renders correctly 1`] = `
       <div
         class="c6"
       >
-        <h2
-          class="c7 c8"
+        <div
+          class="c7"
         >
-          Fifteenth Project
-        </h2>
-        <p
-          class="c9"
-        >
-          Projekts · 2023
-        </p>
+          <div
+            class="c8"
+          >
+            <h2
+              class="c9 c10"
+            >
+              <span
+                class="c11"
+              >
+                Fifteenth Project
+              </span>
+            </h2>
+            <p
+              class="c12"
+            >
+              Projekts · 2023
+            </p>
+          </div>
+        </div>
       </div>
     </a>
   </div>

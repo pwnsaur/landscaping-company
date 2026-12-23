@@ -19,6 +19,8 @@ export type ContactFormPayload = ContactFormFields & {
   fillTimeMs: number;
   /** Site language the visitor used, so the reply can be in the same language. */
   locale?: string;
+  /** The project or service whose page the visitor came from, by its title. */
+  topic?: string;
 };
 
 /** Outcome of `/api/send-mail`; the form shows a translated message for each. */

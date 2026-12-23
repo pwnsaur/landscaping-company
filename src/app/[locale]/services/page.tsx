@@ -6,6 +6,7 @@ import EmptyState from '@/components/page/EmptyState';
 import PageIntro from '@/components/page/PageIntro';
 import ServiceChapters from '@/components/services/ServiceChapters';
 import { Container, Page } from '@/design-system';
+import Texts from '@/i18n/Texts';
 import { getProjects, getServices } from '@/lib/contentfulData';
 import { getProjectsForService } from '@/lib/projects';
 import { pageMetadata } from '@/lib/site';
@@ -57,26 +58,28 @@ const ServicesPage = async () => {
   });
 
   return (
-    <Page>
-      <Container>
-        <PageIntro eyebrow={t('eyebrow')} title={t('title')} lead={t('lead')} />
-      </Container>
-
-      {chapters.length > 0 ? (
+    <Texts of={['services']}>
+      <Page>
         <Container>
-          <ServiceChapters services={chapters} />
+          <PageIntro eyebrow={t('eyebrow')} title={t('title')} lead={t('lead')} />
         </Container>
-      ) : (
-        <EmptyState>{t('empty')}</EmptyState>
-      )}
 
-      <ClosingCta
-        title={t('ctaTitle')}
-        text={t('ctaText')}
-        href='/contacts'
-        label={common('contactUs')}
-      />
-    </Page>
+        {chapters.length > 0 ? (
+          <Container>
+            <ServiceChapters services={chapters} />
+          </Container>
+        ) : (
+          <EmptyState>{t('empty')}</EmptyState>
+        )}
+
+        <ClosingCta
+          title={t('ctaTitle')}
+          text={t('ctaText')}
+          href='/contacts'
+          label={common('contactUs')}
+        />
+      </Page>
+    </Texts>
   );
 };
 

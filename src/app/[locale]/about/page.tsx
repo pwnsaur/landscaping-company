@@ -1,27 +1,15 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import { getLocale, getTranslations } from 'next-intl/server';
 import styled from 'styled-components';
 
-import Meadow from '@/components/meadow/Meadow';
+import Daybreak from '@/components/landscape/Daybreak';
 import Band from '@/components/page/Band';
 import ClosingCta from '@/components/page/ClosingCta';
 import PageIntro from '@/components/page/PageIntro';
-import {
-  color,
-  Container,
-  layout,
-  media,
-  Page,
-  Reveal,
-  space,
-  Split,
-  Stack,
-  Text,
-  z,
-} from '@/design-system';
-import { getSiteSettings } from '@/lib/contentfulData';
-import { IMAGE_PRESETS } from '@/lib/imagePresets';
+import Words from '@/components/page/Words';
+import Planting from '@/components/planting/Planting';
+import Seasons from '@/components/seasons/Seasons';
+import { Container, Page, Split, Stack, Text } from '@/design-system';
 import { pageMetadata } from '@/lib/site';
 
 export const generateMetadata = async (): Promise<Metadata> => {
@@ -41,21 +29,10 @@ const PILLARS = [
   { label: 'howTitle', text: 'howText' },
 ] as const;
 
-const VALUES = [
-  { name: 'practicalName', text: 'practicalText' },
-  { name: 'qualityName', text: 'qualityText' },
-  { name: 'clarityName', text: 'clarityText' },
-] as const;
-
 export const revalidate = 900;
 
 const AboutPage = async () => {
-  const locale = await getLocale();
-  const [{ aboutImage }, t, common] = await Promise.all([
-    getSiteSettings(locale),
-    getTranslations('about'),
-    getTranslations('common'),
-  ]);
+  const [t, common] = await Promise.all([getTranslations('about'), getTranslations('common')]);
 
   return (
     <Page>
@@ -64,59 +41,28 @@ const AboutPage = async () => {
       </Container>
 
       <Scene>
-        {aboutImage && (
-          <Photo>
-            <Image
-              src={aboutImage.src}
-              alt={t('imageAlt')}
-              fill
-              preload
-              quality={IMAGE_PRESETS.cover.quality}
-              sizes={IMAGE_PRESETS.cover.sizes}
-            />
-            <Plants scene='photo' />
-          </Photo>
-        )}
-        <Band crestTop={!aboutImage}>
+        <Planting />
+        <Band>
           <Container>
-            <Split gap={16}>
+            <Split>
               {PILLARS.map((pillar) => (
-                <Reveal key={pillar.label}>
-                  <Stack gap={5}>
-                    <Text variant='eyebrow' as='h2'>
-                      {t(pillar.label)}
-                    </Text>
-                    <Text variant='heading' as='p'>
-                      {t(pillar.text)}
-                    </Text>
-                  </Stack>
-                </Reveal>
+                <Stack key={pillar.label} gap='close'>
+                  <Text variant='eyebrow' as='h2'>
+                    {t(pillar.label)}
+                  </Text>
+                  <Text variant='voice'>
+                    <Words effect='light'>{t(pillar.text)}</Words>
+                  </Text>
+                </Stack>
               ))}
             </Split>
           </Container>
         </Band>
+        <Daybreak />
       </Scene>
 
-      <Container as='section'>
-        <Split ratio={[0.8, 1.2]}>
-          <Heading variant='title' measure>
-            {t('valuesTitle')}
-          </Heading>
-          <Values>
-            {VALUES.map((value) => (
-              <Reveal as='li' key={value.name}>
-                <Value gap={3}>
-                  <Text variant='heading' as='h3'>
-                    {t(value.name)}
-                  </Text>
-                  <Text variant='lead' measure>
-                    {t(value.text)}
-                  </Text>
-                </Value>
-              </Reveal>
-            ))}
-          </Values>
-        </Split>
+      <Container>
+        <Seasons />
       </Container>
 
       <ClosingCta
@@ -131,57 +77,7 @@ const AboutPage = async () => {
 
 export default AboutPage;
 
-/** The photo and the dark section are one picture: the plants in front root in the section below. */
+/** One picture: the plants in front root in the dark section, and a new morning comes up below it. */
 const Scene = styled.section`
   width: 100%;
-`;
-
-const Photo = styled.div`
-  position: relative;
-  height: min(54vw, 78svh);
-  background: ${color.bg.sunken};
-
-  img {
-    object-fit: cover;
-  }
-
-  /* Low evening haze, so the plants in front stand out from the photo. */
-  &::after {
-    content: '';
-    position: absolute;
-    inset: 45% 0 0;
-    background: linear-gradient(
-      to top,
-      color-mix(in srgb, ${color.scene.duskSky} 62%, transparent),
-      transparent
-    );
-  }
-
-  ${media.down('md')`
-    height: 62svh;
-  `}
-`;
-
-const Plants = styled(Meadow)`
-  position: absolute;
-  z-index: ${z.raised};
-  bottom: -1px;
-  left: 0;
-  height: clamp(9rem, 24vw, 19rem);
-`;
-
-const Heading = styled(Text)`
-  ${media.up('lg')`
-    position: sticky;
-    top: calc(${layout.navHeight} + ${space[8]});
-  `}
-`;
-
-const Values = styled.ul`
-  border-top: 1px solid ${color.border.subtle};
-`;
-
-const Value = styled(Stack)`
-  padding: ${space[8]} 0;
-  border-bottom: 1px solid ${color.border.subtle};
 `;

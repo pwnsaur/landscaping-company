@@ -1,27 +1,31 @@
 'use client';
 
-import Image from 'next/image';
 import { useTranslations } from 'next-intl';
-import styled, { css, keyframes } from 'styled-components';
+import styled from 'styled-components';
 
-import { LEAF_PATH } from '@/components/brand/leaf';
-import PhotoMorph from '@/components/page/PhotoMorph';
+import Photo from '@/components/page/Photo';
 import {
   color,
-  icon,
+  distance,
+  drawnLine,
+  drawnLineShown,
   layout,
   media,
   MediaFrame,
+  onward,
+  onwardShown,
   space,
   Stack,
   Text,
   TextLink,
+  throughWindow,
   transition,
+  unveil,
   z,
 } from '@/design-system';
 import { Link } from '@/i18n/navigation';
-import { IMAGE_PRESETS } from '@/lib/imagePresets';
-import { warmImage } from '@/utils/imageWarmup';
+
+import Vine from './Vine';
 
 export type ServiceChapter = {
   slug: string;
@@ -32,11 +36,10 @@ export type ServiceChapter = {
   projects: { slug: string; title: string }[];
 };
 
-const GUTTER = { left: 37.25, right: 62.75 } as const;
-
 /**
- * Services as chapters: a large photo and a few words, swapping sides. On wide screens a stem
- * grows down the page as you scroll, crossing from side to side, with a leaf at every service.
+ * Services as chapters: a large photo and a few words, swapping sides. A vine grows down
+ * the page between them (`Vine`). On small screens it runs along the edge and the chapters lean away
+ * from it.
  */
 const ServiceChapters = ({ services }: { services: ServiceChapter[] }) => {
   const t = useTranslations('services');
@@ -45,53 +48,35 @@ const ServiceChapters = ({ services }: { services: ServiceChapter[] }) => {
     <List>
       {services.map(({ slug, title, excerpt, imageSrc, projects }, index) => {
         const isPhotoLeft = index % 2 === 0;
-        const [from, to] = isPhotoLeft ? [GUTTER.right, GUTTER.left] : [GUTTER.left, GUTTER.right];
-        const isLast = index === services.length - 1;
+        const side = isPhotoLeft ? 'right' : 'left';
 
         return (
-          <Chapter key={slug}>
-            <Photo $side={isPhotoLeft ? 'left' : 'right'}>
-              <PhotoMorph name={`service-${slug}`}>
-                <Frame ratio='5 / 4'>
+          <Chapter key={slug} $side={side} data-chapter>
+            <PhotoSide $side={isPhotoLeft ? 'left' : 'right'} data-photo>
+                <Frame ratio='5 / 4' $opens={index > 0}>
                   {imageSrc && (
                     <Picture
                       src={imageSrc}
                       alt=''
-                      fill
+                      preset='cardLarge'
                       preload={index === 0}
-                      sizes={IMAGE_PRESETS.cardLarge.sizes}
-                      quality={IMAGE_PRESETS.cardLarge.quality}
                     />
                   )}
                 </Frame>
-              </PhotoMorph>
-            </Photo>
+            </PhotoSide>
 
-            <Stem $side={isPhotoLeft ? 'right' : 'left'} $isLast={isLast} aria-hidden='true' />
-            {!isLast && (
-              <Crossing viewBox='0 0 100 100' preserveAspectRatio='none' aria-hidden='true' focusable='false'>
-                <path d={`M${from} 0C${from} 62 ${to} 38 ${to} 100`}/>
-              </Crossing>
-            )}
-            <Bud $side={isPhotoLeft ? 'right' : 'left'} viewBox='0 0 24 24' aria-hidden='true' focusable='false'>
-              <path d={LEAF_PATH} />
-            </Bud>
-
-            <Copy $side={isPhotoLeft ? 'right' : 'left'} gap={5}>
-              <Text variant='title'>
+            <Copy $side={side} gap='close' data-copy>
+              <TitleLine variant='title'>
                 <Title
                   href={`/services/${slug}`}
-                  onPointerEnter={() => {
-                    if (imageSrc) void warmImage({ src: imageSrc, preset: 'portrait', decode: true });
-                  }}
                 >
                   {title}
                 </Title>
-              </Text>
-              {excerpt && <Text variant='lead'>{excerpt}</Text>}
+              </TitleLine>
+              {excerpt && <Text tone='muted'>{excerpt}</Text>}
               {projects.length > 0 && (
-                <Work gap={2} align='start'>
-                  <Text variant='small' tone='subtle'>
+                <Work gap='same' align='start'>
+                  <Text variant='eyebrow' tone='subtle'>
                     {t('completedWork')}
                   </Text>
                   {projects.map((project) => (
@@ -105,75 +90,53 @@ const ServiceChapters = ({ services }: { services: ServiceChapter[] }) => {
           </Chapter>
         );
       })}
+      <Vine />
     </List>
   );
 };
 
 export default ServiceChapters;
 
-const growDown = keyframes`
-  from { transform: scaleY(0); }
-`;
-
-const growAcross = keyframes`
-  from { clip-path: inset(0 0 100%); }
-  to { clip-path: inset(0); }
-`;
-
-const openBud = keyframes`
-  from { scale: 0; }
-`;
-
-/** The tip of the stem stays at 60% of the screen height, whichever part it is passing through. */
-const TIP = '0% 40%';
-
-const onScroll = (animation: ReturnType<typeof keyframes>) => css`
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      animation: ${animation} linear both;
-      animation-timeline: view(block ${TIP});
-      animation-range: entry-crossing 0% entry-crossing 100%;
-    }
-  }
-`;
-
 const List = styled.ol`
-  --row-gap: ${layout.section};
+  position: relative;
   display: grid;
-  gap: var(--row-gap);
+  gap: ${layout.section};
 
-  ${media.down('lg')`
-    --row-gap: ${space[16]};
-  `}
 `;
 
-const Chapter = styled.li`
+const Chapter = styled.li<{ $side: 'left' | 'right' }>`
   position: relative;
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: 2%;
   align-items: center;
 
-  ${media.down('lg')`
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: ${space[6]};
+  ${({ $side }) => media.down('lg')`
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: ${distance.close};
+    padding-${$side === 'right' ? 'left' : 'right'}: ${space[8]};
   `}
 `;
 
-const Photo = styled.div<{ $side: 'left' | 'right' }>`
+const PhotoSide = styled.div<{ $side: 'left' | 'right' }>`
   grid-row: 1;
   grid-column: ${({ $side }) => ($side === 'left' ? '1 / 8' : '6 / 13')};
+
+  ${media.down('lg')`
+    grid-column: 1;
+  `}
 `;
 
-const Frame = styled(MediaFrame)`
+/** The first one is there when the page opens, in line with the words above it. */
+const Frame = styled(MediaFrame)<{ $opens: boolean }>`
+  ${({ $opens }) => $opens && unveil}
   ${media.down('lg')`
     aspect-ratio: 3 / 2;
   `}
 `;
 
-const Picture = styled(Image)`
+const Picture = styled(Photo)`
+  ${throughWindow}
   ${transition('transform', 'slower', 'emphasized')}
 
   ${media.canHover`
@@ -186,15 +149,22 @@ const Picture = styled(Image)`
 const Copy = styled(Stack)<{ $side: 'left' | 'right' }>`
   grid-row: 1;
   grid-column: ${({ $side }) => ($side === 'left' ? '1 / 5' : '9 / 13')};
+
+  ${media.down('lg')`
+    grid-area: 2 / 1;
+  `}
+`;
+
+/** Beside the photo a long Russian word may be wider than the column. */
+const TitleLine = styled(Text)`
+  hyphens: auto;
+  overflow-wrap: anywhere;
 `;
 
 /** The whole chapter opens the service; the project links sit above this layer. */
 const Title = styled(Link)`
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-decoration-color: transparent;
-  text-underline-offset: 0.18em;
-  ${transition('text-decoration-color', 'slow')}
+  color: ${color.text.link};
+  ${drawnLine}
 
   &::before {
     content: '';
@@ -203,23 +173,22 @@ const Title = styled(Link)`
   }
 
   &::after {
-    ${icon('arrowRight')}
-    width: 0.6em;
-    height: 0.6em;
+    ${onward}
     margin-left: ${space[3]};
-    color: ${color.text.link};
-    opacity: 0.45;
-    ${transition(['opacity', 'translate'], 'slow', 'out')}
+    vertical-align: -0.12em;
+  }
+
+  &:active::after {
+    ${onwardShown}
   }
 
   ${media.canHover`
     &:hover {
-      text-decoration-color: ${color.accent.default};
+      ${drawnLineShown}
     }
 
     &:hover::after {
-      opacity: 1;
-      translate: 0.25em 0;
+      ${onwardShown}
     }
   `}
 `;
@@ -228,72 +197,6 @@ const Work = styled(Stack)`
   position: relative;
   z-index: ${z.raised};
   align-self: flex-start;
-  margin-top: ${space[2]};
-`;
-
-const stemPart = css`
-  position: absolute;
-  pointer-events: none;
-
-  ${media.down('lg')`
-    display: none;
-  `}
-`;
-
-/** The last one ends in its leaf. */
-const Stem = styled.span<{ $side: 'left' | 'right'; $isLast: boolean }>`
-  ${stemPart}
-  top: 0;
-  bottom: ${({ $isLast }) => ($isLast ? '50%' : '0')};
-  left: ${({ $side }) => GUTTER[$side]}%;
-  width: 1px;
-  background: ${color.border.strong};
-  transform-origin: top;
-  ${onScroll(growDown)}
-`;
-
-const Crossing = styled.svg`
-  ${stemPart}
-  top: 100%;
-  left: 0;
-  width: 100%;
-  height: var(--row-gap);
-  max-width: none;
-  fill: none;
-  stroke: ${color.border.strong};
-  ${onScroll(growAcross)}
-
-  path {
-    vector-effect: non-scaling-stroke;
-  }
-`;
-
-/** Leans towards the words. The path's stem end is its lower right corner. */
-const Bud = styled.svg<{ $side: 'left' | 'right' }>`
-  ${stemPart}
-  top: calc(50% - 1.3rem);
-  left: ${({ $side }) => GUTTER[$side]}%;
-  width: 1.5rem;
-  height: 1.5rem;
-  fill: ${color.accent.default};
-  transform: ${({ $side }) => ($side === 'left' ? 'translateX(-86%)' : 'translateX(-14%) scaleX(-1)')};
-  transform-origin: center;
-
-  path {
-    transform-origin: 20.5px 20.5px;
-  }
-
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      view-timeline: --bud block;
-      /* Just after the stem has reached it. */
-      view-timeline-inset: 0% 41%;
-
-      path {
-        animation: ${openBud} linear both;
-        animation-timeline: --bud;
-        animation-range: entry-crossing 0% entry-crossing 300%;
-      }
-    }
-  }
+  /* With the gap of the column: "next", like every way on. */
+  margin-top: calc(${distance.next} - ${distance.close});
 `;

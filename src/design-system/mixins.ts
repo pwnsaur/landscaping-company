@@ -1,6 +1,6 @@
-import { css } from 'styled-components';
+import { css, keyframes } from 'styled-components';
 
-import { type IconName, iconSvg } from './icons';
+import { type IconName, iconSvg, LEAF_PATH } from './icons';
 import { tokens, type TextRole, type TextStyle, type ThemeName } from './tokens';
 import { color, layout, motion, radius, themeVariables, vars } from './vars';
 
@@ -8,7 +8,7 @@ type CssArgs = Parameters<typeof css>;
 
 const textRole = (role: TextRole) => {
   const style = vars.text[role];
-  const { uppercase } = tokens.text[role] as TextStyle;
+  const { uppercase, balanced } = tokens.text[role] as TextStyle;
 
   return css`
     font-family: ${style.family};
@@ -17,6 +17,7 @@ const textRole = (role: TextRole) => {
     font-weight: ${style.weight};
     letter-spacing: ${style.tracking};
     ${uppercase && 'text-transform: uppercase;'}
+    ${balanced && 'text-wrap: balance;'}
   `;
 };
 
@@ -74,13 +75,92 @@ export const transition = (
     .join(', ')};
 `;
 
-/** Truncates text to the given number of lines with an ellipsis. */
-export const lineClamp = (lines: number) => css`
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: ${lines};
-  line-clamp: ${lines};
+/** Frosted glass: what passes behind is softened but keeps its colour. Use with `color.bg.glass`. */
+export const frosted = css`
+  backdrop-filter: blur(20px) saturate(1.3);
+`;
+
+const passBy = keyframes`
+  from { translate: 0 -3.5%; }
+  to { translate: 0 3.5%; }
+`;
+
+/**
+ * Gives a photo depth: it drifts a little inside its frame while it crosses the screen, as if
+ * seen through a window. For an image inside `MediaFrame`. CSS only; leaves `transform` free.
+ */
+export const throughWindow = css`
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      scale: 1.075;
+      animation: ${passBy} linear both;
+      animation-timeline: view();
+    }
+  }
+`;
+
+const uncover = keyframes`
+  from { clip-path: inset(9% 7% round ${radius.lg}); }
+  to { clip-path: inset(0 round ${radius.lg}); }
+`;
+
+/** Opens a large photo like a shutter while it comes up the screen. For a `MediaFrame`. CSS only. */
+export const unveil = css`
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: ${uncover} linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
+`;
+
+const appear = keyframes`
+  from { opacity: 0.3; translate: 0 0.75rem; }
+`;
+
+/**
+ * Plays once when a page opens: starts faint, not invisible, so words are readable (and counted
+ * as painted) from the first frame. Leave it out on a page put back by the Back button
+ * (`isReturningVisit`); `Arrival` does that for you.
+ */
+export const arrive = css`
+  animation: ${appear} ${motion.duration.arrival} ${motion.easing.out} backwards;
+`;
+
+/**
+ * A thin clay line under a word that draws itself from the left and leaves to the right.
+ * `drawnLine` goes on the element, `drawnLineShown` on its hovered or current state.
+ */
+export const drawnLine = css`
+  background: linear-gradient(${color.accent.default}, ${color.accent.default}) 100% 100% / 0 1px
+    no-repeat content-box;
+  ${transition(['color', 'background-size'], 'slower', 'out')}
+`;
+
+export const drawnLineShown = css`
+  background-position: 0 100%;
+  background-size: 100% 1px;
+`;
+
+/** The current word of a row with a `TravellingLine`: the line rests under it. */
+export const lineStop = css`
+  ${drawnLineShown}
+
+  @supports (anchor-scope: --line-stop) {
+    anchor-name: --line-stop;
+    background-size: 0 1px;
+  }
+`;
+
+/** A photo that opens something gives a little under the finger. For a frame that is, or is in, a link or button. */
+export const yielding = css`
+  ${transition('scale', 'slow', 'out')}
+
+  a:active &,
+  button&:active {
+    scale: 0.985;
+  }
 `;
 
 /**
@@ -100,6 +180,75 @@ export const icon = (name: IconName) => css`
     no-repeat;
 `;
 
+const arrowImage = (colour: string) =>
+  `url('data:image/svg+xml,${encodeURIComponent(iconSvg('arrowRight', colour))}')`;
+
+/**
+ * The handle: a round plate with an arrow after everything that opens a page (cards, rows, service
+ * titles), for its `::after`. A door shows by its handle that it opens and which way; so whatever
+ * has this one opens, and nothing else has it. `onwardShown` goes on the same pseudo-element while
+ * the link is hovered or pressed: the plate warms up and the arrow takes a small step ahead.
+ */
+export const onward = css`
+  content: '';
+  display: inline-block;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: ${radius.pill};
+  background: ${arrowImage(tokens.color.text.link)} 50% 50% / 1.15rem no-repeat ${color.action.handle};
+  ${transition(['background-color', 'background-position'], 'slow', 'out')}
+`;
+
+export const onwardShown = css`
+  background-color: ${color.action.handleHover};
+  background-position: calc(50% + 0.15rem) 50%;
+`;
+
+/** Truncates text to the given number of lines with an ellipsis. */
+export const lineClamp = (lines: number) => css`
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: ${lines};
+  line-clamp: ${lines};
+`;
+
+const unfold = keyframes`
+  from { scale: 0; }
+`;
+
+/**
+ * The Brasika leaf in clay, for a pseudo-element or an empty element. It scales from its stem, the
+ * lower right corner. Give it a place.
+ */
+export const leaf = css`
+  content: '';
+  width: 1rem;
+  height: 1rem;
+  background: ${color.accent.default};
+  mask: url('data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="${LEAF_PATH}"/></svg>`
+  )}') center / contain no-repeat;
+  transform-origin: 85% 85%;
+`;
+
+/** Lets a `leaf` unfold when it comes up the screen. CSS only. */
+export const unfoldInView = css`
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: ${unfold} linear both;
+      animation-timeline: view();
+      animation-range: entry 100% cover 28%;
+    }
+  }
+`;
+
+/** Lets a `leaf` unfold as soon as it appears. */
+export const unfoldNow = css`
+  animation: ${unfold} ${motion.duration.slower} ${motion.easing.out} backwards;
+`;
+
 /** Hides content visually while keeping it available to screen readers. */
 export const visuallyHidden = css`
   position: absolute;
@@ -115,3 +264,26 @@ export const visuallyHidden = css`
 
 /** Clips a full-width element to the width of `Container`, with rounded corners. */
 export const clipToContainer = `inset(0 max(${layout.gutter}, (100% - ${layout.containerWide}) / 2) round ${radius.lg})`;
+
+/**
+ * For what stays in place on the screen while the page scrolls (`position: sticky`). Safari on
+ * iPhones takes such an element for a bar of the page when it is nearly as wide or as high as the
+ * screen, and puts a solid strip behind its address bar where the page should show through
+ * (WebKit: `LocalFrameView::fixedContainerEdges`). So the holder is smaller than the screen and
+ * hidden itself, and its children reach over its sides (`HELD_OVERHANG`) and are visible. They
+ * need a `position` of their own, or they count as part of it.
+ */
+export const heldInPlace = css`
+  width: 80%;
+  margin-inline: auto;
+  visibility: hidden;
+
+  > *,
+  &::before,
+  &::after {
+    visibility: visible;
+  }
+`;
+
+/** The inset at the sides that fills the width again, for an absolute child of what is `heldInPlace`. */
+export const HELD_OVERHANG = '-12.5%';

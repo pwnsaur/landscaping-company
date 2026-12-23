@@ -1,4 +1,4 @@
-import { between, createRandom } from './random';
+import { between, createRandom } from '@/drawing/random';
 
 /**
  * Flower heads, painted once to small off-screen canvases and stamped every frame.

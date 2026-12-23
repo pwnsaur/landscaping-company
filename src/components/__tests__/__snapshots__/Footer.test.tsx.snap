@@ -2,17 +2,16 @@
 
 exports[`Footer Component matches the snapshot 1`] = `
 <DocumentFragment>
-  .c10 {
-  font-family: var(--text-body-family);
-  font-size: var(--text-body-size);
-  line-height: var(--text-body-line-height);
-  font-weight: var(--text-body-weight);
-  letter-spacing: var(--text-body-tracking);
+  .c9 {
+  font-family: var(--text-subheading-family);
+  font-size: var(--text-subheading-size);
+  line-height: var(--text-subheading-line-height);
+  font-weight: var(--text-subheading-weight);
+  letter-spacing: var(--text-subheading-tracking);
   color: var(--color-text-muted);
-  max-width: var(--text-body-measure);
 }
 
-.c15 {
+.c13 {
   font-family: var(--text-small-family);
   font-size: var(--text-small-size);
   line-height: var(--text-small-line-height);
@@ -28,43 +27,14 @@ exports[`Footer Component matches the snapshot 1`] = `
   padding-inline: var(--layout-gutter);
 }
 
-.c4 {
+.c5 {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: var(--space-10);
+  gap: var(--distance-close);
 }
 
 .c6 {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--space-3);
-}
-
-.c13 {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--space-5);
-}
-
-.c11 {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-start;
-  gap: var(--space-8);
-}
-
-.c14 {
-  width: 100%;
-  height: 0;
-  border: none;
-  border-top: 1px solid var(--color-border-subtle);
-}
-
-.c7 {
   display: inline-block;
   font-family: var(--font-display);
   font-weight: var(--font-weight-regular);
@@ -75,11 +45,11 @@ exports[`Footer Component matches the snapshot 1`] = `
   white-space: nowrap;
 }
 
-.c8 {
+.c7 {
   position: relative;
 }
 
-.c9 {
+.c8 {
   position: absolute;
   left: 50%;
   bottom: 0.8em;
@@ -88,6 +58,8 @@ exports[`Footer Component matches the snapshot 1`] = `
   max-width: none;
   translate: -0.29em 0;
   fill: var(--color-accent-default);
+  transform-origin: 85% 85%;
+  transition: rotate var(--motion-duration-slower) var(--motion-easing-out);
 }
 
 .c1 {
@@ -115,13 +87,13 @@ exports[`Footer Component matches the snapshot 1`] = `
   --color-border-default: color-mix(in srgb, #ffffff 34%, transparent);
   --color-border-strong: color-mix(in srgb, #ffffff 62%, transparent);
   --color-border-control: color-mix(in srgb, #ffffff 60%, transparent);
-  --color-action-primary: #fcfbf7;
+  --color-action-primary: #fdf9f0;
   --color-action-primary-hover: #ffffff;
   --color-action-on-primary: #1d3c27;
   --color-action-ghost-hover: color-mix(in srgb, #ffffff 10%, transparent);
   --color-action-selected: color-mix(in srgb, #ffffff 14%, transparent);
   --color-accent-default: #e8d6c3;
-  --color-focus-ring: #fcfbf7;
+  --color-focus-ring: #fdf9f0;
   color: var(--color-text-primary);
   background: var(--color-gradient-deep);
 }
@@ -133,9 +105,20 @@ exports[`Footer Component matches the snapshot 1`] = `
   height: clamp(5.5rem,11vw,9rem);
 }
 
-.c5 {
+.c4 {
   display: grid;
-  gap: var(--space-10);
+  gap: var(--distance-apart);
+}
+
+.c10 {
+  display: grid;
+  justify-items: start;
+  gap: var(--distance-close);
+}
+
+.c11 {
+  display: flex;
+  gap: var(--distance-next);
 }
 
 .c12 {
@@ -151,16 +134,24 @@ exports[`Footer Component matches the snapshot 1`] = `
   transition: text-decoration-color var(--motion-duration-base) var(--motion-easing-standard);
 }
 
-@media (width >= 640px) {
-  .c5 {
-    grid-template-columns: minmax(0, 1fr) auto;
+@media (hover: hover) {
+  a:hover .c8 {
+    rotate: 16deg;
   }
 }
 
-@media (width >= 1024px) {
-  .c5 {
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    column-gap: var(--space-16);
+@media (width >= 768px) {
+  .c4 {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+}
+
+@media (width < 640px) {
+  .c11 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--distance-close);
   }
 }
 
@@ -173,6 +164,9 @@ exports[`Footer Component matches the snapshot 1`] = `
 <footer
     class="c0"
   >
+    <span
+      hidden=""
+    />
     <canvas
       aria-hidden="true"
       class="c1 c2"
@@ -186,93 +180,85 @@ exports[`Footer Component matches the snapshot 1`] = `
         <div
           class="c5"
         >
-          <div
+          <span
+            aria-label="Brasika"
             class="c6"
+            role="img"
           >
             <span
-              aria-label="Brasika"
-              class="c7"
-              role="img"
+              aria-hidden="true"
             >
+              Bras
               <span
-                aria-hidden="true"
+                class="c7"
               >
-                Bras
-                <span
+                ı
+                <svg
                   class="c8"
+                  viewBox="0 0 24 24"
                 >
-                  ı
-                  <svg
-                    class="c9"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      d="M20.5 20.5C21 11 14.5 3.5 3.5 3.5C3 13.5 10.5 21 20.5 20.5Z"
-                    />
-                  </svg>
-                </span>
-                ka
+                  <path
+                    d="M20.5 20.5C21 11 14.5 3.5 3.5 3.5C3 13.5 10.5 21 20.5 20.5Z"
+                  />
+                </svg>
               </span>
+              ka
             </span>
-            <p
-              class="c10"
-            >
-              Ainavu darbi, kur funkcionalitāte un estētika strādā kopā ilgtermiņā.
-            </p>
-          </div>
-          <nav
-            aria-label="Kājene"
-          >
-            <ul
-              class="c11"
-            >
-              <li>
-                <a
-                  class="c12"
-                  href="/services"
-                >
-                  Pakalpojumi
-                </a>
-              </li>
-              <li>
-                <a
-                  class="c12"
-                  href="/projects"
-                >
-                  Projekti
-                </a>
-              </li>
-              <li>
-                <a
-                  class="c12"
-                  href="/about"
-                >
-                  Par mums
-                </a>
-              </li>
-              <li>
-                <a
-                  class="c12"
-                  href="/contacts"
-                >
-                  Kontakti
-                </a>
-              </li>
-            </ul>
-          </nav>
-        </div>
-        <div
-          class="c13"
-        >
-          <hr
-            class="c14"
-          />
+          </span>
           <p
-            class="c15"
+            class="c9"
           >
-            © 2026 Brasika
+            Dārzi, kas ar katru gadu kļūst skaistāki.
           </p>
         </div>
+        <ul
+          class="c10"
+        />
+        <nav
+          aria-label="Izvēlne lapas apakšā"
+        >
+          <ul
+            class="c11"
+          >
+            <li>
+              <a
+                class="c12"
+                href="/services"
+              >
+                Pakalpojumi
+              </a>
+            </li>
+            <li>
+              <a
+                class="c12"
+                href="/projects"
+              >
+                Projekti
+              </a>
+            </li>
+            <li>
+              <a
+                class="c12"
+                href="/about"
+              >
+                Par mums
+              </a>
+            </li>
+            <li>
+              <a
+                class="c12"
+                href="/contacts"
+              >
+                Kontakti
+              </a>
+            </li>
+          </ul>
+        </nav>
+        <p
+          class="c13"
+        >
+          © 2026 Brasika
+        </p>
       </div>
     </div>
   </footer>
