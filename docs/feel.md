@@ -126,7 +126,7 @@ Our own reading, from close to the feeling to far from it. Update it when a page
 |---|---|---|---|
 | Home, opening and plot | All five | Little | Protect it. Change it only to take away or to deepen |
 | Home, below the plot | Wonder, trust: mist, a path to walk, then straight into dusk | A secret to find; the photos' moods differ | The owner: "this is what alive feels like". Let it settle |
-| Projects | Longing: room between the photos, now one, now two, while a day passes behind all of them, from morning cream through green shade to gold | Some photos are cool and grey beside the lush ones | Warmer photos where the mood drops |
+| Projects | Longing: room between the photos, now one, now two, while a day passes behind all of them, from morning cream through green shade and afternoon sun straight into the sunset | Some photos are cool and grey beside the lush ones | Warmer photos where the mood drops |
 | End of every page | Dusk, the gentle yes | The same everywhere, so it wears off | Small differences by page or season |
 | Contacts | Relief, trust, the gentle yes: a missing field is told kindly | "What happens next" is still a list | Fine as it is |
 | About | Wonder, trust: a garden in the making, and one tree, standing in the page without a frame, that lives through the year beside the season's jobs | Little about the people themselves | Let it settle |
@@ -151,6 +151,7 @@ So nobody tries them again. All of them were clear, and all of them broke the fe
 - clients' quotes on the landing page: a sudden block of other people's words between the gardens and the dusk. Crowded, confusing and a bit cheap. They belong beside the garden they are about, on its project page
 - a round window around the tree on the About page: a circle cut out of the page stops the flow. The tree was right, its frame wasn't. Now land and light fade into the page
 - snow falling over the green meadow at the end of the page: two seasons at once
+- a passing day on the projects page so faint that the owner looked for it and missed it. Quiet is not invisible: a visitor should feel it without being told
 - blurred leaf shadows over the page: taken for dirt on the screen
 
 ## Where it comes from

@@ -76,6 +76,7 @@ Tokens are CSS variables, so there is no ThemeProvider: they work in server and 
 | `color.border` | Lines | `subtle` (hairlines), `default` (controls), `strong` (hover, underlines), `control` (the line under a form field, 3:1 contrast) |
 | `color.action` | Interactive fills | `primary`, `primaryHover`, `onPrimary`, `handle`, `handleHover` (the plate under an arrow, the chosen filter), `ghostHover`, `selected` |
 | `color.accent` | Clay highlights | `default`, `soft` |
+| `color.day` | The light behind the walk on the projects page (`shade`, `sun`), ending in `scene.dawn` | |
 | `color.focus`, `color.feedback`, `color.overlay`, `color.gradient` | Focus ring, errors, scrims, `deep` brand band | |
 | `color.garden` | The garden that grows out of a plan on the home page | Plain hex values, like `scene` |
 | `color.branch` | The branch over the top of inner pages, one set per season | |
