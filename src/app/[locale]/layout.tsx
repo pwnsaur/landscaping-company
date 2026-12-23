@@ -19,7 +19,6 @@ import Texts from '@/i18n/Texts';
 import { getProjects, getServices, getSiteSettings } from '@/lib/contentfulData';
 import type { ImagePreset } from '@/lib/imagePresets';
 import { MAIN_PATHS } from '@/lib/mainPaths';
-import { mosaicSpans } from '@/lib/mosaic';
 import { getPhotoPreviews } from '@/lib/photoPreviews';
 import { getSchemaCopy } from '@/lib/schemaCopy';
 import { defaultOgImage, getSiteUrl, isLaunched, SITE_NAME } from '@/lib/site';
@@ -43,7 +42,6 @@ type Ahead = {
 
 const getAhead = async (): Promise<Ahead> => {
   const [projects, services] = await Promise.all([getProjects(), getServices()]);
-  const spans = mosaicSpans(projects.length);
   const warm = (entry: TypeProject | TypeService, preset: ImagePreset): WarmImage[] => {
     const image = getAssetImageData(entry.fields.coverImage);
     return image ? [{ src: image.src, preset }] : [];
@@ -58,10 +56,8 @@ const getAhead = async (): Promise<Ahead> => {
       ...first.services.map(({ fields }) => `/services/${fields.slug}`),
     ],
     images: [
-      ...first.projects.flatMap((project, index) =>
-        warm(project, spans[index] === 4 ? 'card' : 'cardLarge')
-      ),
-      ...first.services.flatMap((service) => warm(service, 'cardLarge')),
+      // As their pages show them: ProjectWalk and ServiceChapters.
+      ...[...first.projects, ...first.services].flatMap((entry) => warm(entry, 'cardLarge')),
     ],
     photos: [...projects, ...services]
       .map(({ fields }) => getAssetImageData(fields.coverImage)?.src)
