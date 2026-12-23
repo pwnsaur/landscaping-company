@@ -1,5 +1,6 @@
 import { between, createRandom } from '@/components/meadow/random';
 import { tokens } from '@/design-system';
+import { breezeAt } from '@/utils/breeze';
 
 import { growLeaves, growTree, type Leaf, type Tree } from './tree';
 
@@ -23,7 +24,7 @@ type SeasonSpec = {
   flowers?: readonly [string, string];
   /** Leaves per twig and their size. The first pass fills the crown, the second catches the light. */
   foliage: { shade: number; lit: number; size: readonly [number, number] } | null;
-  /** Height of the sun above the middle of the window, in window radiuses: high in summer, low in winter. */
+  /** Height of the sun above the middle of the drawing, in halves of its size: high in summer, low in winter. */
   sun: { x: number; y: number; size: number; strength: number };
   drift: Drift;
 };
@@ -70,6 +71,8 @@ const SHEETS = 4;
 const MAX_PIXEL_RATIO = 2;
 const MAX_STEP_MS = 100;
 const GROW_MS = 2600;
+/** Stops in a gradient that fades out: enough for a soft curve, and a power of two so the last one is exactly at 1. */
+const FADE_STEPS = 16;
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 const easeOut = (value: number) => 1 - (1 - value) ** 3;
@@ -77,9 +80,9 @@ const smooth = (value: number) => clamp(value) ** 2 * (3 - 2 * clamp(value));
 const mixNumber = (from: number, to: number, share: number) => from + (to - from) * share;
 
 /** Between two `#rrggbb` colours. */
-const mixColor = (from: string, to: string, share: number) => {
+const mixColor = (from: string, to: string, share: number, alpha = 1) => {
   const channel = (color: string, index: number) => parseInt(color.slice(1 + index * 2, 3 + index * 2), 16);
-  return `rgb(${[0, 1, 2].map((index) => Math.round(mixNumber(channel(from, index), channel(to, index), share))).join(' ')})`;
+  return `rgb(${[0, 1, 2].map((index) => Math.round(mixNumber(channel(from, index), channel(to, index), share))).join(' ')} / ${alpha})`;
 };
 
 /** How fast the tree follows the page, per second: a quick scroll doesn't make the year flicker by. */
@@ -111,6 +114,7 @@ export const drawYear = (
 
   let width = 0;
   let height = 0;
+  let left = 0;
   let ratio = 1;
   let sheets: Partial<Record<Season, HTMLCanvasElement[]>> = {};
   let flakes: Record<Season, Flake[]>;
@@ -123,10 +127,11 @@ export const drawYear = (
   let gust = 0;
   let gustSpeed = 0;
 
-  /** The round window, the foot of the tree and its height, in px. */
+  /** The middle of the drawing and half its size, the foot of the tree and its height, in px. The canvas is wider: room to fade. */
   const layout = () => {
-    const radius = width * 0.48;
-    return { radius, x: width / 2, y: height - radius - 2, footY: height - radius * 0.36, tall: width * 0.84 };
+    const size = height * 0.94;
+    const radius = size * 0.48;
+    return { radius, x: width / 2, y: height - radius - 2, footY: height - radius * 0.36, tall: size * 0.84 };
   };
 
   /** The season it is, the one that follows, and how far it has turned into it. */
@@ -208,6 +213,7 @@ export const drawYear = (
     ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
     width = canvas.clientWidth;
     height = canvas.clientHeight;
+    left = canvas.getBoundingClientRect().left;
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -222,58 +228,76 @@ export const drawYear = (
     };
   };
 
-  const drawWindow = (open: number) => {
+  /**
+   * The land and the light around the tree. Nothing has an edge: the land thins out to both sides and
+   * towards the front, the sky is a haze behind the crown, and all of it passes into the page.
+   */
+  const drawLand = (open: number) => {
     const { radius, x, y } = layout();
     const { from, to, turned } = now();
     const [before, after] = [SPECS[from], SPECS[to]];
-    const tint = (name: 'sky' | 'hill' | 'ground') => mixColor(before[name], after[name], turned);
+    const tint = (name: 'sky' | 'hill' | 'ground', alpha = 1) => mixColor(before[name], after[name], turned, alpha);
     const sun = {
       x: mixNumber(before.sun.x, after.sun.x, turned),
       y: mixNumber(before.sun.y, after.sun.y, turned),
       size: mixNumber(before.sun.size, after.sun.size, turned),
       strength: mixNumber(before.sun.strength, after.sun.strength, turned),
     };
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(x, y, radius * open, 0, Math.PI * 2);
-    ctx.clip();
-
-    ctx.fillStyle = tint('sky');
-    ctx.fillRect(0, 0, width, height);
-
-    const sunX = x + sun.x * radius;
-    // Rises to its place for the time of the year.
-    const sunY = y - sun.y * radius + (1 - open) * radius * 0.5;
-    const glow = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, radius * 0.9);
-    glow.addColorStop(0, `${seasons.sun}b0`);
-    glow.addColorStop(1, `${seasons.sun}00`);
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, width, height);
-    ctx.globalAlpha = sun.strength;
-    ctx.fillStyle = seasons.sun;
-    ctx.beginPath();
-    ctx.arc(sunX, sunY, sun.size * radius, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalAlpha = 1;
+    const half = width / 2;
 
     ctx.fillStyle = tint('hill');
     ctx.beginPath();
-    ctx.moveTo(x - radius, y + radius * 0.42);
-    ctx.bezierCurveTo(x - radius * 0.4, y + radius * 0.22, x + radius * 0.2, y + radius * 0.6, x + radius, y + radius * 0.34);
-    ctx.lineTo(x + radius, y + radius);
-    ctx.lineTo(x - radius, y + radius);
+    ctx.moveTo(0, y + radius * 0.5);
+    ctx.bezierCurveTo(x - half * 0.45, y + radius * 0.16, x + half * 0.2, y + radius * 0.62, width, y + radius * 0.3);
+    ctx.lineTo(width, height);
+    ctx.lineTo(0, height);
     ctx.fill();
 
-    ctx.fillStyle = tint('ground');
+    const lawn = ctx.createLinearGradient(0, y + radius * 0.52, 0, y + radius * 0.8);
+    lawn.addColorStop(0, mixColor(before.hill, after.hill, turned));
+    lawn.addColorStop(1, tint('ground'));
+    ctx.fillStyle = lawn;
     ctx.beginPath();
-    ctx.moveTo(x - radius, y + radius * 0.66);
-    ctx.quadraticCurveTo(x, y + radius * 0.5, x + radius, y + radius * 0.68);
-    ctx.lineTo(x + radius, y + radius);
-    ctx.lineTo(x - radius, y + radius);
+    ctx.moveTo(0, y + radius * 0.7);
+    ctx.quadraticCurveTo(x, y + radius * 0.5, width, y + radius * 0.66);
+    ctx.lineTo(width, height);
+    ctx.lineTo(0, height);
     ctx.fill();
 
     drawGround(from, 1 - turned);
     drawGround(to, turned);
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-in';
+    const fade = (gradient: CanvasGradient, strengthAt: (at: number) => number) => {
+      for (let at = 0; at <= 1; at += 1 / FADE_STEPS) {
+        gradient.addColorStop(at, mixColor(seasons.bark, seasons.bark, 0, strengthAt(at)));
+      }
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, width, height);
+    };
+    fade(ctx.createLinearGradient(0, 0, width, 0), (at) => open * smooth(1.12 - 1.12 * Math.abs(at * 2 - 1)));
+    fade(ctx.createLinearGradient(0, y + radius * 0.5, 0, height), (at) => 1 - smooth(at));
+
+    // The sun and the sky come in behind the land.
+    ctx.globalCompositeOperation = 'destination-over';
+    const sunX = x + sun.x * radius;
+    // Rises to its place for the time of the year.
+    const sunY = y - sun.y * radius + (1 - open) * radius * 0.5;
+    ctx.globalAlpha = sun.strength * open;
+    ctx.fillStyle = seasons.sun;
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, sun.size * radius, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.globalAlpha = open;
+    // Wider than high, like haze over a field.
+    ctx.translate(x + sun.x * radius * 0.3, y + radius * 0.05);
+    ctx.scale(half / radius, 1);
+    const haze = ctx.createRadialGradient(0, 0, 0, 0, 0, radius);
+    for (let at = 0; at <= 1; at += 1 / FADE_STEPS) haze.addColorStop(at, tint('sky', 1 - smooth(at)));
+    ctx.fillStyle = haze;
+    ctx.fillRect(-radius * 2, -radius, radius * 4, radius * 2);
     ctx.restore();
   };
 
@@ -291,8 +315,8 @@ export const drawYear = (
 
     if (!flowers) return;
     const random = createRandom(31);
-    for (let index = 0; index < 46; index += 1) {
-      const side = between(random, -0.85, 0.85);
+    for (let index = 0; index < 60; index += 1) {
+      const side = between(random, -1.1, 1.1);
       const down = between(random, 0.63, 0.96);
       const size = radius * between(random, 0.011, 0.02) * (0.6 + down * 0.6);
       ctx.fillStyle = random() < 0.62 ? flowers[0] : flowers[1];
@@ -343,14 +367,7 @@ export const drawYear = (
   const drawFlakes = (season: Season, seconds: number, visible: number) => {
     if (!visible) return;
     const { drift } = SPECS[season];
-    const { radius, x, y, footY, tall } = layout();
-    ctx.save();
-    if (season === 'winter' || season === 'summer') {
-      ctx.beginPath();
-      ctx.arc(x, y, radius, 0, Math.PI * 2);
-      ctx.clip();
-    }
-
+    const { radius, x, footY, tall } = layout();
     for (const flake of flakes[season]) {
       const way = (((flake.y + (seconds * flake.fall) / 1.1) % 1) + 1) % 1;
       // Snow falls from the sky, petals and leaves from the crown, seeds rise from the grass.
@@ -360,7 +377,9 @@ export const drawYear = (
         x + (flake.x * (fromCrown ? 0.95 : 2.2) + Math.sin(seconds * 0.9 + flake.phase) * drift.sideways + gust * 1.6 * way) * tall * 0.5 +
         way * drift.sideways * tall;
       const size = flake.size * tall;
-      ctx.globalAlpha = visible * clamp(way * 6) * clamp((1 - way) * 5) * (season === 'summer' ? 0.8 : 1);
+      // What is in the air ends where the haze does.
+      const near = smooth(2.4 - (2.4 * Math.abs(flakeX - x)) / (width / 2));
+      ctx.globalAlpha = visible * near * clamp(way * 6) * clamp((1 - way) * 5) * (season === 'summer' ? 0.8 : 1);
       ctx.fillStyle =
         season === 'winter' ? seasons.snow : season === 'summer' ? seasons.sun : toneOf(season, flake.tone * 1.4 - 0.4, 1);
       ctx.beginPath();
@@ -369,7 +388,7 @@ export const drawYear = (
       ctx.ellipse(flakeX, flakeY, size, size * (fromCrown ? 0.7 : 1) * flat, Math.sin(seconds * flake.turn * 0.7 + flake.phase) * 1.2, 0, Math.PI * 2);
       ctx.fill();
     }
-    ctx.restore();
+    ctx.globalAlpha = 1;
   };
 
   const draw = () => {
@@ -377,11 +396,13 @@ export const drawYear = (
     const grown = clamp(elapsed / GROW_MS);
     const { x, footY } = layout();
     const { from, to, turned } = now();
+    // The wind that bows the meadow and stirs the branch goes through this crown too.
+    const breeze = isStill ? 0 : 0.03 * breezeAt(performance.now(), left + x, window.innerWidth);
     const sway = (phase: number) =>
-      isStill ? 0 : 0.011 * Math.sin(seconds * 0.8 + phase) + 0.005 * Math.sin(seconds * 1.9 + phase * 2.3) + gust;
+      isStill ? 0 : 0.011 * Math.sin(seconds * 0.8 + phase) + 0.005 * Math.sin(seconds * 1.9 + phase * 2.3) + gust + breeze;
 
     ctx.clearRect(0, 0, width, height);
-    drawWindow(easeOut(clamp(elapsed / 1000)));
+    drawLand(easeOut(clamp(elapsed / 1000)));
 
     // Leaning is a shear around the foot: the higher, the further.
     const lean = (amount: number, paint: () => void) => {

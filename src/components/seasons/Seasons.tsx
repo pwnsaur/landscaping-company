@@ -19,10 +19,10 @@ const Seasons = () => {
         {t('title')}
       </Text>
       <Year data-year>
-        <Window>
+        <Place>
           <SeasonTree />
-        </Window>
-        <ol>
+        </Place>
+        <Passages>
           {SEASONS.map((season) => (
             <Passage key={season} data-season>
               <Stack gap={6}>
@@ -39,7 +39,7 @@ const Seasons = () => {
               </Stack>
             </Passage>
           ))}
-        </ol>
+        </Passages>
       </Year>
     </section>
   );
@@ -64,7 +64,7 @@ const Year = styled.div`
   `}
 `;
 
-const Window = styled.div`
+const Place = styled.div`
   --size: min(100%, 68svh);
   position: sticky;
   top: calc((100svh + ${layout.navHeight} - 68svh) / 2);
@@ -83,10 +83,6 @@ const Window = styled.div`
     padding-top: calc(${layout.navHeight} + ${space[2]});
     background: ${color.bg.canvas};
 
-    canvas {
-      width: min(72%, 36svh);
-    }
-
     &::after {
       content: '';
       position: absolute;
@@ -97,6 +93,11 @@ const Window = styled.div`
       background: linear-gradient(${color.bg.canvas}, transparent);
     }
   `}
+`;
+
+/** Over the drawing, whose haze reaches behind the words. */
+const Passages = styled.ol`
+  position: relative;
 `;
 
 const Jobs = styled.ul`
