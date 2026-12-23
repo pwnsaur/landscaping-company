@@ -2,7 +2,7 @@ import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
-import { hasLocale, NextIntlClientProvider } from 'next-intl';
+import { hasLocale } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import { preload } from 'react-dom';
 
@@ -15,8 +15,10 @@ import { SiteSettingsProvider } from '@/components/SiteSettingsProvider';
 import SiteWarmup from '@/components/SiteWarmup';
 import { fontFilesFor, tokens } from '@/design-system';
 import { LOCALE_TAGS, routing } from '@/i18n/routing';
+import Texts from '@/i18n/Texts';
 import { getProjects, getServices, getSiteSettings } from '@/lib/contentfulData';
 import type { ImagePreset } from '@/lib/imagePresets';
+import { MAIN_PATHS } from '@/lib/mainPaths';
 import { mosaicSpans } from '@/lib/mosaic';
 import { getPhotoPreviews } from '@/lib/photoPreviews';
 import { getSchemaCopy } from '@/lib/schemaCopy';
@@ -51,7 +53,7 @@ const getAhead = async (): Promise<Ahead> => {
 
   return {
     paths: [
-      ...['/projects', '/services', '/about', '/contacts'],
+      ...MAIN_PATHS,
       ...first.projects.map(({ fields }) => `/projects/${fields.slug}`),
       ...first.services.map(({ fields }) => `/services/${fields.slug}`),
     ],
@@ -133,7 +135,7 @@ const RootLayout = async ({ children, params }: Props) => {
     <html lang={locale}>
       <body>
         <JsonLd data={businessSchema(locale, schemaCopy, siteSettings)} />
-        <NextIntlClientProvider>
+        <Texts>
           <Providers>
             <SiteSettingsProvider value={siteSettings}>
               <PhotoPreviewsProvider previews={previews}>
@@ -145,7 +147,7 @@ const RootLayout = async ({ children, params }: Props) => {
             <Analytics />
             <SpeedInsights />
           </Providers>
-        </NextIntlClientProvider>
+        </Texts>
       </body>
     </html>
   );

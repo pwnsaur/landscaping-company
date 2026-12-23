@@ -1,4 +1,4 @@
-import { between, createRandom, type Random } from '@/components/meadow/random';
+import { between, createRandom, type Random } from '@/drawing/random';
 
 /**
  * The branch at the top of the inner pages, grown from a seed: a bough that comes in from the

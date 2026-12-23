@@ -1,8 +1,8 @@
 import type { CSSProperties } from 'react';
 import styled, { keyframes } from 'styled-components';
 
-import { between } from '@/components/meadow/random';
 import { color, motion } from '@/design-system';
+import { between } from '@/drawing/random';
 
 import { BRANCH_SIZE, type Growth, type Season } from './growBranch';
 

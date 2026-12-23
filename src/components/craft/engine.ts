@@ -1,6 +1,7 @@
-import { createBrush } from '@/components/planting/brush';
 import { tokens } from '@/design-system';
-import { breezeAt } from '@/utils/breeze';
+import { breezeAt } from '@/drawing/breeze';
+import { createBrush } from '@/drawing/brush';
+import { openStage, prefersStill } from '@/drawing/stage';
 
 import { bed } from './bed';
 import { type Craft, REACH } from './crafts';
@@ -14,8 +15,6 @@ const colors = tokens.color.craft;
 
 const SCENES: Record<Craft, Scene> = { design, paving, bed, lawn, pruning };
 
-const MAX_PIXEL_RATIO = 2;
-const MAX_STEP_MS = 100;
 /** The title comes first. */
 const START_MS = 500;
 
@@ -31,25 +30,13 @@ export const drawCraft = (
   const ctx = canvas.getContext('2d');
   if (!ctx) return () => {};
 
-  const isStill = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isStill = prefersStill();
   const scene = SCENES[craft];
   const brush = createBrush(ctx);
 
   let width = 0;
   let height = 0;
-  let frame = 0;
-  let last = 0;
   let elapsed = isStill || isDone ? 60_000 : 0;
-  let isOnScreen = true;
-
-  const setUp = () => {
-    const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
-    width = canvas.clientWidth;
-    height = canvas.clientHeight;
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-  };
 
   const wind = (x: number, phase: number) => {
     if (isStill) return 0;
@@ -92,47 +79,16 @@ export const drawCraft = (
     ctx.restore();
   };
 
-  const tick = (time: number) => {
-    elapsed += Math.min(time - last, MAX_STEP_MS);
-    last = time;
-    draw();
-    // On a plan there is no wind: once it is drawn there is nothing left to move.
-    const isOver = !scene.ground && elapsed > START_MS + scene.ms;
-    frame = isOver ? 0 : window.requestAnimationFrame(tick);
-  };
-
-  const play = () => {
-    if (isStill || frame || !isOnScreen) return;
-    last = window.performance.now();
-    frame = window.requestAnimationFrame(tick);
-  };
-
-  const pause = () => {
-    window.cancelAnimationFrame(frame);
-    frame = 0;
-  };
-
-  const visibility = new IntersectionObserver(([entry]) => {
-    isOnScreen = Boolean(entry?.isIntersecting);
-    if (isOnScreen) play();
-    else pause();
-  });
-
-  const resize = new ResizeObserver(() => {
-    // It has no size while the page is being left.
-    if (!canvas.clientWidth || (canvas.clientWidth === width && canvas.clientHeight === height)) return;
-    setUp();
-    draw();
-  });
-
-  setUp();
-  draw();
-  visibility.observe(canvas);
-  resize.observe(canvas);
-
-  return () => {
-    pause();
-    visibility.disconnect();
-    resize.disconnect();
-  };
+  return openStage(canvas, ctx, {
+    onSize: (size) => {
+      ({ width, height } = size);
+    },
+    step: (ms) => {
+      elapsed += ms;
+      // On a plan there is no wind: once it is drawn there is nothing left to move.
+      return Boolean(scene.ground) || elapsed <= START_MS + scene.ms;
+    },
+    draw,
+    isStill,
+  }).close;
 };

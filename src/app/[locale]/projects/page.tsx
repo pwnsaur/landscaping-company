@@ -9,6 +9,7 @@ import ProjectFilter from '@/components/projects/ProjectFilter';
 import ProjectWalk from '@/components/projects/ProjectWalk';
 import { color, Container, Page, Stack } from '@/design-system';
 import { localizeCategory } from '@/i18n/categories';
+import Texts from '@/i18n/Texts';
 import { getProjects } from '@/lib/contentfulData';
 import { getCategoryOptions } from '@/lib/projects';
 import { pageMetadata } from '@/lib/site';
@@ -42,27 +43,29 @@ const ProjectsPage = async () => {
   );
 
   return (
-    <Day>
-      <Container>
-        <Stack gap={14}>
-          <PageIntro eyebrow={t('eyebrow')} title={t('title')} lead={t('lead')} />
-          {projects.length > 0 && (
-            <ProjectFilter categories={categories} total={projects.length} shownLabels={shownLabels}>
-              <ProjectWalk projects={projects} />
-            </ProjectFilter>
-          )}
-        </Stack>
-      </Container>
+    <Texts of={['projects']}>
+      <Day>
+        <Container>
+          <Stack gap={14}>
+            <PageIntro eyebrow={t('eyebrow')} title={t('title')} lead={t('lead')} />
+            {projects.length > 0 && (
+              <ProjectFilter categories={categories} total={projects.length} shownLabels={shownLabels}>
+                <ProjectWalk projects={projects} />
+              </ProjectFilter>
+            )}
+          </Stack>
+        </Container>
 
-      {projects.length === 0 && <EmptyState>{t('empty')}</EmptyState>}
+        {projects.length === 0 && <EmptyState>{t('empty')}</EmptyState>}
 
-      <ClosingCta
-        title={t('ctaTitle')}
-        text={t('ctaText')}
-        href='/contacts'
-        label={common('contactUs')}
-      />
-    </Day>
+        <ClosingCta
+          title={t('ctaTitle')}
+          text={t('ctaText')}
+          href='/contacts'
+          label={common('contactUs')}
+        />
+      </Day>
+    </Texts>
   );
 };
 

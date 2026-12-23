@@ -1,6 +1,7 @@
-import { between, createRandom } from '@/components/meadow/random';
 import { tokens } from '@/design-system';
-import { breezeAt } from '@/utils/breeze';
+import { breezeAt } from '@/drawing/breeze';
+import { between, createRandom } from '@/drawing/random';
+import { openStage, prefersStill } from '@/drawing/stage';
 
 import type { Season } from './growBranch';
 
@@ -34,8 +35,6 @@ const KINDS: Partial<Record<Season, Kind>> = {
 
 type Speck = { x: number; y: number; size: number; fall: number; phase: number; pace: number; color: string };
 
-const MAX_PIXEL_RATIO = 2;
-const MAX_STEP_MS = 100;
 /** The air fills slowly, not at once. */
 const FILL_MS = 2400;
 /** Specks appear and disappear this far from the edges they cross, as a share of the height. */
@@ -52,7 +51,7 @@ export const fillAir = (
 ): (() => void) | undefined => {
   const ctx = canvas.getContext('2d');
   const kind = KINDS[season];
-  if (!ctx || !kind || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!ctx || !kind || prefersStill()) return;
 
   const random = createRandom(7);
   const leaf = season === 'autumn' ? new Path2D(LEAF) : undefined;
@@ -60,18 +59,10 @@ export const fillAir = (
   let width = 0;
   let height = 0;
   let elapsed = isFilled ? FILL_MS : 0;
-  let last = 0;
-  let frame = 0;
 
-  const measure = () => {
-    if (canvas.clientWidth === width && canvas.clientHeight === height) return;
+  const spread = (size: { width: number; height: number }) => {
     const [oldWidth, oldHeight] = [width || 1, height || 1];
-    width = canvas.clientWidth;
-    height = canvas.clientHeight;
-    const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ({ width, height } = size);
 
     if (specks.length) {
       for (const speck of specks) {
@@ -123,27 +114,31 @@ export const fillAir = (
     }
   };
 
-  const tick = (now: number) => {
-    const step = Math.min(now - last, MAX_STEP_MS);
-    last = now;
-    elapsed += step;
+  const step = (ms: number, now: number) => {
+    elapsed += ms;
+    const top = height * kind.top;
+    for (const speck of specks) {
+      // Small ones are further away: slower, and the wind moves them less.
+      const near = speck.size / kind.size[1];
+      const gust = breezeAt(now, speck.x, width);
+      speck.x += (5 + gust * kind.carried) * near * (ms / 1000);
+      // A gust holds up what falls.
+      speck.y += speck.fall * (1 - Math.abs(gust) * 0.5) * (ms / 1000);
+      if (speck.x > width + MARGIN) speck.x = -MARGIN;
+      if (speck.x < -MARGIN) speck.x = width + MARGIN;
+      if (speck.y > height) speck.y = top;
+      if (speck.y < top) speck.y = height;
+    }
+  };
+
+  const draw = () => {
     const seconds = elapsed / 1000;
     const filled = Math.min(1, elapsed / FILL_MS);
     const top = height * kind.top;
 
     ctx.clearRect(0, 0, width, height);
     for (const speck of specks) {
-      // Small ones are further away: slower, and the wind moves them less.
       const near = speck.size / kind.size[1];
-      const gust = breezeAt(now, speck.x, width);
-      speck.x += (5 + gust * kind.carried) * near * (step / 1000);
-      // A gust holds up what falls.
-      speck.y += speck.fall * (1 - Math.abs(gust) * 0.5) * (step / 1000);
-      if (speck.x > width + MARGIN) speck.x = -MARGIN;
-      if (speck.x < -MARGIN) speck.x = width + MARGIN;
-      if (speck.y > height) speck.y = top;
-      if (speck.y < top) speck.y = height;
-
       const edge = Math.min(1, Math.min(speck.y - top, height - speck.y) / ((height - top) * SOFT_EDGE));
       const glow = season === 'summer' ? 0.5 + 0.5 * Math.sin(seconds * speck.pace * 1.3 + speck.phase) : 1;
       const opacity = filled * edge * glow * kind.opacity;
@@ -154,24 +149,7 @@ export const fillAir = (
       drawSpeck(speck, seconds, opacity);
       ctx.restore();
     }
-    frame = window.requestAnimationFrame(tick);
   };
 
-  const visibility = new IntersectionObserver(([entry]) => {
-    window.cancelAnimationFrame(frame);
-    if (!entry?.isIntersecting) return;
-    last = performance.now();
-    frame = window.requestAnimationFrame(tick);
-  });
-  const resize = new ResizeObserver(measure);
-
-  measure();
-  visibility.observe(canvas);
-  resize.observe(canvas);
-
-  return () => {
-    window.cancelAnimationFrame(frame);
-    visibility.disconnect();
-    resize.disconnect();
-  };
+  return openStage(canvas, ctx, { onSize: spread, step, draw }).close;
 };

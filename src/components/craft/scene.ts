@@ -1,4 +1,4 @@
-import type { Brush } from '@/components/planting/brush';
+import type { Brush } from '@/drawing/brush';
 
 /** What a scene gets to draw one frame: 0,0 is the middle, x reaches from -1 to 1, y points down (how far: `REACH`). */
 export type Frame = Brush & {

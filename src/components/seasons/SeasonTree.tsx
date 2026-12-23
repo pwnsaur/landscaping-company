@@ -4,8 +4,8 @@ import { useRef } from 'react';
 import styled from 'styled-components';
 
 import { media } from '@/design-system';
+import useDrawing, { lazyEngine } from '@/drawing/useDrawing';
 import { yearAt } from '@/lib/year';
-import useDrawing, { lazyEngine } from '@/utils/hooks/useDrawing';
 
 const engine = lazyEngine(() => import('./engine'));
 

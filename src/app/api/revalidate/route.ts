@@ -1,7 +1,9 @@
 import { revalidatePath } from 'next/cache';
-import { NextRequest, NextResponse } from 'next/server';
+import { after, NextRequest, NextResponse } from 'next/server';
 
+import { localizedPath, routing } from '@/i18n/routing';
 import { getContentfulClient } from '@/lib/contentfulClient';
+import { MAIN_PATHS } from '@/lib/mainPaths';
 
 type RevalidatePayload = {
   /** Revalidate just this path instead of the whole site. */
@@ -21,6 +23,21 @@ const isContentfulAnswering = async () => {
   } catch (error) {
     console.error('[revalidate] Contentful is not answering, keeping the current pages', error);
     return false;
+  }
+};
+
+/**
+ * Opens the main pages once, so they are made again before a visitor asks for them. The dropped
+ * pages are otherwise made while the first visitor waits.
+ */
+const openMainPages = async (origin: string) => {
+  for (const path of MAIN_PATHS) {
+    await Promise.allSettled(
+      routing.locales.map(async (locale) => {
+        const response = await fetch(new URL(localizedPath(locale, path), origin), { cache: 'no-store' });
+        await response.arrayBuffer();
+      })
+    );
   }
 };
 
@@ -57,6 +74,7 @@ export const POST = async (request: NextRequest) => {
     revalidatePath(path);
   } else {
     revalidatePath('/', 'layout');
+    after(() => openMainPages(request.nextUrl.origin));
   }
 
   return NextResponse.json({

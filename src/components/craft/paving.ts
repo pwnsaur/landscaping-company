@@ -1,6 +1,6 @@
-import { between, createRandom } from '@/components/meadow/random';
-import type { Point } from '@/components/planting/brush';
 import { tokens } from '@/design-system';
+import type { Point } from '@/drawing/brush';
+import { between, createRandom } from '@/drawing/random';
 
 import { drawFoliage, drawLand, drawShadow, growFoliage, HORIZON } from './land';
 import { type Frame, type Scene, smooth, step } from './scene';

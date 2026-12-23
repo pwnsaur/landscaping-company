@@ -1,4 +1,4 @@
-import { between, createRandom } from '@/components/meadow/random';
+import { between, createRandom } from '@/drawing/random';
 
 /**
  * One tree, grown once from a seed and shared by all four seasons, so it is recognisably the

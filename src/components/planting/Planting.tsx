@@ -7,7 +7,7 @@ import { LANDSCAPE_HEIGHT, LANDSCAPE_WIDTH, type Treeline } from '@/components/l
 import TreelinePath from '@/components/landscape/TreelinePath';
 import Meadow from '@/components/meadow/Meadow';
 import { color, media, z } from '@/design-system';
-import useDrawing, { lazyEngine } from '@/utils/hooks/useDrawing';
+import useDrawing, { lazyEngine } from '@/drawing/useDrawing';
 
 import { groundPath } from './ground';
 
