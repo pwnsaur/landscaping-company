@@ -29,16 +29,8 @@ button.c2:active {
 }
 
 .c1 {
-  --span: var(--all-span);
-  --pair: var(--all-pair);
-  --mosaic-ratio: var(--all-ratio);
+  --mosaic-ratio: var(--ratio);
   grid-column: span var(--span);
-}
-
-[data-filtered] .c1 {
-  --span: var(--own-span,var(--all-span));
-  --pair: var(--own-pair,var(--all-pair));
-  --mosaic-ratio: var(--own-ratio,var(--all-ratio));
 }
 
 .c5 {
@@ -94,7 +86,7 @@ button.c2:active {
   >
     <div
       class="c1"
-      style="--all-span: 7; --all-ratio: 1.5; --all-pair: 1;"
+      style="--span: 7; --ratio: 1.5; --pair: 1;"
     >
       <button
         aria-haspopup="dialog"
@@ -112,7 +104,7 @@ button.c2:active {
     </div>
     <div
       class="c1"
-      style="--all-span: 5; --all-ratio: 1.052; --all-pair: 1;"
+      style="--span: 5; --ratio: 1.052; --pair: 1;"
     >
       <button
         aria-haspopup="dialog"

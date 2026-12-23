@@ -88,12 +88,12 @@ Our own reading, from close to the feeling to far from it. Update it when a page
 | | Has | Lacks | Direction |
 |---|---|---|---|
 | Home, opening and plot | All five | Little | Protect it. Change it only to take away or to deepen |
-| Home, below the plot | Wonder, trust: mist, a path to walk, one voice at a time | A secret to find; the photos' moods differ | Let it settle, then deepen |
+| Home, below the plot | Wonder, trust: mist, a path to walk, one voice at a time | A secret to find; the photos' moods differ | The owner: "this is what alive feels like". Let it settle |
+| Projects | Wonder and longing: views out of the mist, grass in front of them, room between | Some photos are cool and grey beside the lush ones | Warmer photos where the mood drops |
 | End of every page | Dusk, the gentle yes | The same everywhere, so it wears off | Small differences by page or season |
 | Contacts | Relief, the gentle yes | "What happens next" is still a list | Fine as it is |
 | About | The tree through the year | The values are a plain list | Let the tree carry them |
 | Services | Trust, the stem that leads on | Depth; on phones the stem is missing and it is a stack | A path on phones too |
-| Projects | Longing, in the best photos | Wonder: fifteen equal cards are a catalogue | A walk with a rhythm: some large, some alone, room between |
 
 ## Tried and rejected
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import styled, { css } from 'styled-components';
 
 import Photo from '@/components/page/Photo';
@@ -30,12 +30,13 @@ type CollectionCardImage = {
   alt: string;
 };
 
-export type CardSize = 'md' | 'lg' | 'xl';
+export type CardSize = 'md' | 'lg' | 'xl' | 'vista';
 
 const PRESETS = {
   md: 'card',
   lg: 'cardLarge',
   xl: 'panorama',
+  vista: 'vista',
 } as const;
 
 type CollectionCardProps = {
@@ -53,8 +54,10 @@ type CollectionCardProps = {
   priority?: boolean;
   /** Also in view when the page opens. */
   eager?: boolean;
-  /** `md` a third of the page wide, `lg` about half, `xl` the full width with a panoramic photo. */
+  /** `md` a third of the page wide, `lg` about half, `xl` the full width with a panoramic photo, `vista` from edge to edge. */
   size?: CardSize;
+  /** Stands in front of the photo, at its lower edge. */
+  foot?: ReactNode;
   meta: string;
   title: string;
 };
@@ -74,6 +77,7 @@ const CollectionCard = ({
   priority = false,
   eager = false,
   size = 'md',
+  foot,
   meta,
   title,
 }: CollectionCardProps) => {
@@ -92,20 +96,23 @@ const CollectionCard = ({
         onTouchStart={() => warmCover(image?.src)}
       >
         {image ? (
-          <PhotoMorph
-            name={isListing || isPressed ? morphName : undefined}
-            kind={isListing ? 'card' : undefined}
-          >
-            <Media $isPanorama={size === 'xl'}>
-              <StyledImage
-                src={image.src}
-                alt={image.alt}
-                preset={PRESETS[size]}
-                preload={priority}
-                eager={eager}
-              />
-            </Media>
-          </PhotoMorph>
+          <Picture>
+            <PhotoMorph
+              name={isListing || isPressed ? morphName : undefined}
+              kind={isListing ? 'card' : undefined}
+            >
+              <Media $isPanorama={size === 'xl'}>
+                <StyledImage
+                  src={image.src}
+                  alt={image.alt}
+                  preset={PRESETS[size]}
+                  preload={priority}
+                  eager={eager}
+                />
+              </Media>
+            </PhotoMorph>
+            {foot}
+          </Picture>
         ) : (
           <MediaPlaceholder aria-hidden='true' />
         )}
@@ -140,9 +147,15 @@ const StyledLink = styled(Link)`
   border-radius: ${radius.lg};
 `;
 
+const Picture = styled.div`
+  position: relative;
+`;
+
 /** Panoramas become ordinary photos on phones. */
 const Media = styled(MediaFrame)<{ $isPanorama: boolean }>`
   aspect-ratio: var(--mosaic-ratio, 4 / 3);
+  border-radius: var(--card-corner, ${radius.lg});
+  mask: var(--card-mist, none);
 
   ${({ $isPanorama }) =>
     $isPanorama &&
@@ -175,7 +188,7 @@ const Description = styled.div`
   flex-direction: column;
   align-items: flex-start;
   gap: ${space[2]};
-  padding-top: ${space[5]};
+  padding: ${space[5]} var(--card-inset, 0) 0;
 `;
 
 /** The title and the card's handle. */
@@ -202,7 +215,12 @@ const TitleRow = styled.div`
 `;
 
 const Title = styled(Text)`
-  ${lineClamp(2)}
+  overflow-wrap: anywhere;
+
+  /* In a row they stay even; alone on a phone there is room for all of it. */
+  ${media.up('md')`
+    ${lineClamp(2)}
+  `}
 `;
 
 /** A line draws itself under the title on hover: the whole card is one link. */

@@ -214,6 +214,41 @@ export const SCENES = {
     seeds: 0,
     seedColor: scene.petal,
   },
+  /** In the colour of the page, in front of the wide views on the projects page. */
+  page: {
+    seed: 17,
+    wide: [
+      [0, 0.9],
+      [0.12, 0.66],
+      [0.3, 0.4],
+      [0.52, 0.34],
+      [0.72, 0.46],
+      [0.88, 0.74],
+      [1, 0.92],
+    ],
+    narrow: [
+      [0, 0.85],
+      [0.35, 0.45],
+      [0.7, 0.42],
+      [1, 0.8],
+    ],
+    layers: [
+      {
+        colors: silhouette(scene.page),
+        bladeEvery: 5,
+        flowerEvery: 46,
+        reach: 1,
+        mix: { oat: 4, cattail: 1.2, daisy: 1.4, umbel: 3 },
+        stroke: 1.6,
+        scale: 0.85,
+        rise: 0,
+        delay: 200,
+        soil: { color: scene.page, height: 0.3 },
+      },
+    ],
+    seeds: 0,
+    seedColor: scene.petal,
+  },
 } as const satisfies Record<string, SceneSpec>;
 
 export type SceneName = keyof typeof SCENES;

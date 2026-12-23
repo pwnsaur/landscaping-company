@@ -325,6 +325,8 @@ export const tokens = {
       ground: palette.pine[800],
       /** Plants above the footer; same as the top of `gradient.deep`. */
       footer: palette.pine[700],
+      /** Grass in front of a photo, as if the page itself grew; same as `bg.canvas`. */
+      page: palette.sand[100],
       petal: palette.meadow.cream,
       petalShade: palette.meadow.creamShade,
       heart: palette.meadow.ochre,

@@ -2,7 +2,7 @@
 
 exports[`ProjectCard renders correctly 1`] = `
 <DocumentFragment>
-  .c9 {
+  .c10 {
   font-family: var(--text-subheading-family);
   font-size: var(--text-subheading-size);
   line-height: var(--text-subheading-line-height);
@@ -11,7 +11,7 @@ exports[`ProjectCard renders correctly 1`] = `
   color: var(--color-text-link);
 }
 
-.c12 {
+.c13 {
   font-family: var(--text-small-family);
   font-size: var(--text-small-size);
   line-height: var(--text-small-line-height);
@@ -20,14 +20,14 @@ exports[`ProjectCard renders correctly 1`] = `
   color: var(--color-text-subtle);
 }
 
-.c8 {
+.c9 {
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: var(--space-1);
 }
 
-.c3 {
+.c4 {
   position: relative;
   overflow: clip;
   width: 100%;
@@ -36,12 +36,12 @@ exports[`ProjectCard renders correctly 1`] = `
   transition: scale var(--motion-duration-slow) var(--motion-easing-out);
 }
 
-a:active .c3,
-button.c3:active {
+a:active .c4,
+button.c4:active {
   scale: 0.985;
 }
 
-.c3 img {
+.c4 img {
   object-fit: cover;
 }
 
@@ -57,23 +57,29 @@ button.c3:active {
   border-radius: var(--radius-lg);
 }
 
-.c4 {
-  aspect-ratio: var(--mosaic-ratio,4 / 3);
+.c3 {
+  position: relative;
 }
 
 .c5 {
-  transition: transform var(--motion-duration-slower) var(--motion-easing-emphasized);
+  aspect-ratio: var(--mosaic-ratio,4 / 3);
+  border-radius: var(--card-corner,var(--radius-lg));
+  mask: var(--card-mist,none);
 }
 
 .c6 {
+  transition: transform var(--motion-duration-slower) var(--motion-easing-emphasized);
+}
+
+.c7 {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-2);
-  padding-top: var(--space-5);
+  padding: var(--space-5) var(--card-inset,0) 0;
 }
 
-.c7 {
+.c8 {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -81,7 +87,7 @@ button.c3:active {
   width: 100%;
 }
 
-.c7::after {
+.c8::after {
   content: '';
   display: inline-block;
   flex-shrink: 0;
@@ -92,39 +98,45 @@ button.c3:active {
   transition: background-color var(--motion-duration-slow) var(--motion-easing-out),background-position var(--motion-duration-slow) var(--motion-easing-out);
 }
 
-.c1:active .c7::after {
+.c1:active .c8::after {
   background-color: var(--color-action-handle-hover);
   background-position: calc(50% + 0.15rem) 50%;
 }
 
-.c10 {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+.c11 {
+  overflow-wrap: anywhere;
 }
 
-.c11 {
+.c12 {
   background: linear-gradient(var(--color-accent-default),var(--color-accent-default)) 100% 100%/0 1px no-repeat content-box;
   transition: color var(--motion-duration-slower) var(--motion-easing-out),background-size var(--motion-duration-slower) var(--motion-easing-out);
 }
 
 @media (hover: hover) {
-  .c1:hover .c5 {
+  .c1:hover .c6 {
     transform: scale(1.04);
   }
 }
 
 @media (hover: hover) {
-  .c1:hover .c7::after {
+  .c1:hover .c8::after {
     background-color: var(--color-action-handle-hover);
     background-position: calc(50% + 0.15rem) 50%;
   }
 }
 
+@media (width >= 768px) {
+  .c11 {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+}
+
 @media (hover: hover) {
-  .c1:hover .c11 {
+  .c1:hover .c12 {
     background-position: 0 100%;
     background-size: 100% 1px;
   }
@@ -147,38 +159,42 @@ button.c3:active {
       class="c1 c2"
       href="/projects/fifteenth-project"
     >
-      <div>
-        <div
-          class="c3 c4"
-        >
-          <img
-            alt="Fifteenth Project"
-            class="c5"
-            sizes="(max-width: 640px) and (min-resolution: 2.5dppx) 63vw, (max-width: 640px) 94vw, (max-width: 1280px) 48vw, 33.75rem"
-            src="https://images.ctfassets.net/sandie-clarke-q13Zq1Jufks-unsplash.jpg"
-          />
+      <div
+        class="c3"
+      >
+        <div>
+          <div
+            class="c4 c5"
+          >
+            <img
+              alt="Fifteenth Project"
+              class="c6"
+              sizes="(max-width: 640px) and (min-resolution: 2.5dppx) 63vw, (max-width: 640px) 94vw, (max-width: 1280px) 48vw, 33.75rem"
+              src="https://images.ctfassets.net/sandie-clarke-q13Zq1Jufks-unsplash.jpg"
+            />
+          </div>
         </div>
       </div>
       <div
-        class="c6"
+        class="c7"
       >
         <div
-          class="c7"
+          class="c8"
         >
           <div
-            class="c8"
+            class="c9"
           >
             <h2
-              class="c9 c10"
+              class="c10 c11"
             >
               <span
-                class="c11"
+                class="c12"
               >
                 Fifteenth Project
               </span>
             </h2>
             <p
-              class="c12"
+              class="c13"
             >
               Projekts · 2023
             </p>
