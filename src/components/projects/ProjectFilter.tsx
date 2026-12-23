@@ -6,7 +6,6 @@ import { flushSync } from 'react-dom';
 import styled, { css } from 'styled-components';
 
 import {
-  Container,
   FilterCount,
   FilterOption,
   Inline,
@@ -41,7 +40,7 @@ type ProjectFilterProps = {
 };
 
 /**
- * Category filter above the projects, which take the full width of the page. Cards stay server-rendered; the filter only hides
+ * Category filter above the projects. Cards stay server-rendered; the filter only hides
  * non-matching ones with CSS, and mirrors the choice in `?kategorija=` so a filtered view
  * can be shared. Where the browser can, the remaining photos glide to their new places.
  */
@@ -98,24 +97,22 @@ const ProjectFilter = ({ categories, total, shownLabels, children }: ProjectFilt
 
   return (
     <Stack gap={8}>
-      <Container>
-        <Options ref={optionsRef} role='group' aria-label={t('filterLabel')}>
-          <FilterOption aria-pressed={active === null} onClick={() => select(null)}>
-            {t('filterAll')} <FilterCount>{total}</FilterCount>
+      <Options ref={optionsRef} role='group' aria-label={t('filterLabel')}>
+        <FilterOption aria-pressed={active === null} onClick={() => select(null)}>
+          {t('filterAll')} <FilterCount>{total}</FilterCount>
+        </FilterOption>
+        {categories.map((category) => (
+          <FilterOption
+            key={category.slug}
+            aria-pressed={active === category.slug}
+            onClick={() => select(category.slug)}
+          >
+            {category.label} <FilterCount>{category.count}</FilterCount>
           </FilterOption>
-          {categories.map((category) => (
-            <FilterOption
-              key={category.slug}
-              aria-pressed={active === category.slug}
-              onClick={() => select(category.slug)}
-            >
-              {category.label} <FilterCount>{category.count}</FilterCount>
-            </FilterOption>
-          ))}
-          <TravellingLine isFilled />
-        </Options>
-        <Status role='status'>{shownLabels[shown]}</Status>
-      </Container>
+        ))}
+        <TravellingLine isFilled />
+      </Options>
+      <Status role='status'>{shownLabels[shown]}</Status>
       <Scope
         ref={scopeRef}
         $slugs={categories.map(({ slug }) => slug)}

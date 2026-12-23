@@ -1,10 +1,10 @@
 import { walkPlaces } from '@/lib/walk';
 
 test('one alone, two together, taking turns', () => {
-  expect(walkPlaces(6)).toEqual(['vista', 'nook', 'lawn', 'clearing', 'terrace', 'corner']);
-  expect(walkPlaces(3, { withVistas: false })).toEqual(['clearing', 'nook', 'lawn']);
+  expect(walkPlaces(6)).toEqual(['clearing', 'nook', 'lawn', 'clearing', 'terrace', 'corner']);
+  expect(walkPlaces(3)).toEqual(['clearing', 'nook', 'lawn']);
   expect(walkPlaces(2)).toEqual(['nook', 'lawn']);
-  expect(walkPlaces(1, { withVistas: false })).toEqual(['clearing']);
+  expect(walkPlaces(1)).toEqual(['clearing']);
   expect(walkPlaces(0)).toEqual([]);
 });
 

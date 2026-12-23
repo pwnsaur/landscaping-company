@@ -1,5 +1,4 @@
 import { useLocale, useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
 
 import CollectionCard, { type CardSize } from '@/components/cards/CollectionCard';
 import { localizeCategory } from '@/i18n/categories';
@@ -16,8 +15,6 @@ type ProjectCardProps = {
   /** The card stands on the page that lists all projects (see `CollectionCard`). */
   isListing?: boolean;
   size?: CardSize;
-  /** Stands in front of the photo, at its lower edge. */
-  foot?: ReactNode;
 };
 
 const ProjectCard = ({
@@ -26,7 +23,6 @@ const ProjectCard = ({
   eager = false,
   isListing = false,
   size,
-  foot,
 }: ProjectCardProps) => {
   const t = useTranslations('projects');
   const tCategory = useTranslations('categories');
@@ -49,7 +45,6 @@ const ProjectCard = ({
       eager={eager}
       isListing={isListing}
       size={size}
-      foot={foot}
       meta={meta}
       title={title}
     />
