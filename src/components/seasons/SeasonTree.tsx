@@ -3,6 +3,7 @@
 import { useRef } from 'react';
 import styled from 'styled-components';
 
+import { media } from '@/design-system';
 import { yearAt } from '@/lib/year';
 import useDrawing, { lazyEngine } from '@/utils/hooks/useDrawing';
 
@@ -10,7 +11,8 @@ const engine = lazyEngine(() => import('./engine'));
 
 /** The season whose words are being read: beside the tree in the middle of the screen, under it in what is left. */
 const readYear = (canvas: HTMLCanvasElement) => {
-  const tree = canvas.getBoundingClientRect();
+  // The canvas reaches further than the tree, so it can fade out.
+  const tree = (canvas.parentElement ?? canvas).getBoundingClientRect();
   const passages = [...(canvas.closest('[data-year]')?.querySelectorAll('[data-season]') ?? [])].map((passage) =>
     passage.getBoundingClientRect()
   );
@@ -20,7 +22,7 @@ const readYear = (canvas: HTMLCanvasElement) => {
   return yearAt(line, passages.map(({ top, height }) => top + height / 2));
 };
 
-/** One tree in a round window that lives through the year with the words around it. Decorative. */
+/** One tree that lives through the year with the words around it. It has no frame: land and light fade into the page. Decorative. */
 const SeasonTree = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -34,6 +36,15 @@ const SeasonTree = () => {
 export default SeasonTree;
 
 const Canvas = styled.canvas`
-  width: 100%;
-  aspect-ratio: 1 / 1.06;
+  display: block;
+  width: 150%;
+  max-width: none;
+  margin-left: -25%;
+  aspect-ratio: 1.5 / 1.06;
+
+  ${media.down('md')`
+    width: min(100%, 48svh);
+    margin-left: 0;
+    aspect-ratio: 1.34 / 1.06;
+  `}
 `;

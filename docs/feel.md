@@ -8,6 +8,21 @@ The reference for everything we make next. Look, motion, words and layout follow
 
 Two things are in that sentence. *Waiting*: somebody cared for this place before you came, and it shows without being said. *For you*: nothing is asked of you. You may walk, stop, touch, leave. Because nobody pulls, you want to stay.
 
+## The first taste of the garden
+
+People don't buy plants and paving. They buy how it will feel to come home to them. A visitor can't sit in their future garden yet, but they can sit here for a minute. So the site doesn't describe the feeling, it gives a small taste of it: quiet, warm, safe, alive, a bit dreamy. Whoever feels at ease here already knows what we make.
+
+That is why the quiet, drawn, slightly artistic side of the site is not decoration around the message. It *is* the message.
+
+**The vine.** This feeling is one plant that grows through the whole site. It comes up in every single thing, from the opening meadow to the leaf in a form field, the words of an error or the way a photo opens, and ties them together. You notice it the way you notice a vine: rarely the stem, always that everything belongs to one garden.
+
+This is the lens for all further work. Hold every new thing, and every decision between two ways, up to it:
+
+- **Does the vine reach it?** The same light, the same hand, the same wind, the same voice as its neighbours. If it could be lifted out and put on another site without anyone noticing, it isn't connected yet.
+- **Does it grow out of the page or lie on top of it?** A thing with a hard outline of its own cuts the vine. Let it pass into what is around it.
+- **Is it a true taste?** Would a garden of ours give this feeling? If not, it promises the wrong garden, however well it is made.
+- **Is it still quiet?** The vine connects, it doesn't cover the wall.
+
 ## Where we already have it: the opening of the home page
 
 The first half of the home page, from the meadow to the lit windows, is the owner's favourite and the measure for the rest. This is why it works:
@@ -79,7 +94,7 @@ Most mistakes are a good quality taken a step too far, or its cheaper cousin.
 
 ## Before calling something done
 
-Look at the whole page, on a phone, and not only at the part you changed.
+Look at the whole page, on a phone, and not only at the part you changed. Start with the vine ("The first taste of the garden"), then ask:
 
 1. **Which of the five feelings is this for?** If the answer is "it looks good", take it out.
 2. **Is it a place or a layout?** Where are you standing, and where does the light come from?
@@ -102,7 +117,7 @@ Our own reading, from close to the feeling to far from it. Update it when a page
 | Projects | Longing: room between the photos, now one, now two | Some photos are cool and grey beside the lush ones | Warmer photos where the mood drops |
 | End of every page | Dusk, the gentle yes | The same everywhere, so it wears off | Small differences by page or season |
 | Contacts | Relief, the gentle yes | "What happens next" is still a list | Fine as it is |
-| About | Wonder, trust: a garden in the making, and one tree that lives through the year beside the season's jobs | Little about the people themselves | Let it settle |
+| About | Wonder, trust: a garden in the making, and one tree, standing in the page without a frame, that lives through the year beside the season's jobs | Little about the people themselves | Let it settle |
 | Services | Trust; the stem leads on, on phones along the edge with the chapters leaning away from it | Depth | Let it settle |
 | One service | Relief, trust: a drawing of the job, as quiet as the words beside it, then only what a visitor needs | Little | Let it settle |
 | One project | Longing: the photos have room, and one next project leads on | A touch of its own | Let it settle |
@@ -118,6 +133,7 @@ So nobody tries them again. All of them were clear, and all of them broke the fe
 - mist and growing grass on three of the fifteen projects: they looked like something special and were links like the rest. Confusing, "almost deceptive"
 - principles ("Practicality", "Quality", "Patience") under the seasons of a tree: a cliché, and out of place. What we do says it better than what we stand for
 - large round windows with a lively scene in each, in the middle of the service pages: cute, but tacky. They took all the attention and told little. A drawing may be as loud as what it tells
+- a round window around the tree on the About page: a circle cut out of the page stops the flow. The tree was right, its frame wasn't. Now land and light fade into the page
 - snow falling over the green meadow at the end of the page: two seasons at once
 - blurred leaf shadows over the page: taken for dirt on the screen
 

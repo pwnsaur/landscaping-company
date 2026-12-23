@@ -10,7 +10,7 @@ Live reference (dev only): **http://localhost:4000/design-system**
 
 ## What it should feel like
 
-**The quiet joy of stepping into a garden that was waiting for you.** Warm, at ease, alive, a little enchanted; it invites and never pushes. What that means for light, edges, space, time and words, what was tried and rejected, and the questions to ask before calling something done: [`docs/feel.md`](../../docs/feel.md). Read it before any visual work. Where it and this file disagree, it wins.
+**The quiet joy of stepping into a garden that was waiting for you.** Warm, at ease, alive, a little enchanted; it invites and never pushes. The site is a first taste of the garden, and that feeling runs through every element like a vine. What that means for light, edges, space, time and words, what was tried and rejected, and the questions to ask before calling something done: [`docs/feel.md`](../../docs/feel.md). Read it before any visual work. Where it and this file disagree, it wins.
 
 ## Direction — "editorial calm"
 
