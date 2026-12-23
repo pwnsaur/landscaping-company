@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import styled, { css } from 'styled-components';
 
@@ -83,7 +83,7 @@ const Navigation = () => {
     return () => window.removeEventListener('popstate', restoreBar);
   }, []);
 
-  useEffect(notePage, [pathname]);
+  useLayoutEffect(notePage, [pathname]);
 
   useEffect(() => {
     barStatesRef.current.set(window.location.pathname, isNavBarVisible);

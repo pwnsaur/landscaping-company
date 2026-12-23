@@ -11,6 +11,7 @@ describe('pageReturn', () => {
     jest.useFakeTimers();
     window.history.replaceState(null, '', '/projects/a');
     notePage();
+    jest.runAllTimers();
   });
   afterEach(() => {
     jest.runAllTimers();
@@ -27,6 +28,68 @@ describe('pageReturn', () => {
     jest.runAllTimers();
     expect(isRestoringPage()).toBe(false);
     expect(root).not.toHaveAttribute('data-restoring');
+  });
+
+  describe('the place on the page', () => {
+    const scrollTo = (top: number) => {
+      Object.defineProperty(window, 'scrollY', { value: top, configurable: true });
+      window.dispatchEvent(new Event('scroll'));
+    };
+    const open = (path: string) => {
+      window.history.pushState(null, '', path);
+      notePage();
+      scrollTo(0);
+    };
+
+    beforeEach(() => {
+      window.scrollTo = jest.fn();
+    });
+    afterEach(() => scrollTo(0));
+
+    test('a page that arrives after the browser has scrolled still opens where it was left', () => {
+      open('/');
+      scrollTo(4500);
+      const home: unknown = window.history.state;
+      open('/about');
+
+      window.history.replaceState(home, '', '/');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+      // The browser scrolls the page that is still there, and stops at its end.
+      scrollTo(4111);
+      jest.runAllTimers();
+      notePage();
+
+      expect(window.scrollTo).toHaveBeenCalledWith(0, 4500);
+      expect(isRestoringPage()).toBe(true);
+    });
+
+    test('a link followed before the page arrives opens its page at the top', () => {
+      open('/');
+      scrollTo(4500);
+      const home: unknown = window.history.state;
+      open('/about');
+      window.history.replaceState(home, '', '/');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+      open('/projects');
+      jest.runAllTimers();
+
+      expect(window.scrollTo).not.toHaveBeenCalled();
+    });
+
+    test('nothing is corrected when the browser got it right, or on a page opened anew', () => {
+      open('/');
+      scrollTo(4500);
+      const home: unknown = window.history.state;
+      open('/about');
+      window.history.replaceState(home, '', '/');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+      scrollTo(4500);
+      notePage();
+      jest.runAllTimers();
+      open('/');
+
+      expect(window.scrollTo).not.toHaveBeenCalled();
+    });
   });
 
   test('the next press starts something new', () => {
