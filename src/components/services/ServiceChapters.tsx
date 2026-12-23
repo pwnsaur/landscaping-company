@@ -36,11 +36,17 @@ export type ServiceChapter = {
   projects: { slug: string; title: string }[];
 };
 
+/** Where the stem stands beside the words, in percent of the width. */
 const GUTTER = { left: 37.25, right: 62.75 } as const;
+/** On small screens it keeps to the edges: beside a photo on the left it is on the left. */
+const EDGE = { left: 99.85, right: 0.15 } as const;
+
+const crossing = (from: number, to: number) => `M${from} 0C${from} 62 ${to} 38 ${to} 100`;
 
 /**
- * Services as chapters: a large photo and a few words, swapping sides. On wide screens a stem
- * grows down the page as you scroll, crossing from side to side, with a leaf at every service.
+ * Services as chapters: a large photo and a few words, swapping sides. A stem grows down
+ * the page as you scroll, crossing from side to side, with a leaf at every service. On small
+ * screens it runs along the edge and the chapters lean away from it.
  */
 const ServiceChapters = ({ services }: { services: ServiceChapter[] }) => {
   const t = useTranslations('services');
@@ -49,11 +55,12 @@ const ServiceChapters = ({ services }: { services: ServiceChapter[] }) => {
     <List>
       {services.map(({ slug, title, excerpt, imageSrc, projects }, index) => {
         const isPhotoLeft = index % 2 === 0;
-        const [from, to] = isPhotoLeft ? [GUTTER.right, GUTTER.left] : [GUTTER.left, GUTTER.right];
+        const side = isPhotoLeft ? 'right' : 'left';
+        const nextSide = isPhotoLeft ? 'left' : 'right';
         const isLast = index === services.length - 1;
 
         return (
-          <Chapter key={slug}>
+          <Chapter key={slug} $side={side}>
             <PhotoSide $side={isPhotoLeft ? 'left' : 'right'}>
               <PhotoMorph name={`service-${slug}`}>
                 <Frame ratio='5 / 4' $opens={index > 0}>
@@ -69,17 +76,18 @@ const ServiceChapters = ({ services }: { services: ServiceChapter[] }) => {
               </PhotoMorph>
             </PhotoSide>
 
-            <Stem $side={isPhotoLeft ? 'right' : 'left'} $isLast={isLast} aria-hidden='true' />
+            <Stem $side={side} $isLast={isLast} aria-hidden='true' />
             {!isLast && (
               <Crossing viewBox='0 0 100 100' preserveAspectRatio='none' aria-hidden='true' focusable='false'>
-                <path d={`M${from} 0C${from} 62 ${to} 38 ${to} 100`}/>
+                <WidePath d={crossing(GUTTER[side], GUTTER[nextSide])} />
+                <SmallPath d={crossing(EDGE[side], EDGE[nextSide])} />
               </Crossing>
             )}
-            <Bud $side={isPhotoLeft ? 'right' : 'left'} viewBox='0 0 24 24' aria-hidden='true' focusable='false'>
+            <Bud $side={side} viewBox='0 0 24 24' aria-hidden='true' focusable='false'>
               <path d={LEAF_PATH} />
             </Bud>
 
-            <Copy $side={isPhotoLeft ? 'right' : 'left'} gap={5}>
+            <Copy $side={side} gap={5}>
               <TitleLine variant='title'>
                 <Title
                   href={`/services/${slug}`}
@@ -117,9 +125,10 @@ const growDown = keyframes`
   from { transform: scaleY(0); }
 `;
 
+/** With a little room at the sides, or Safari trims the line where it meets the stem at the edge. */
 const growAcross = keyframes`
-  from { clip-path: inset(0 0 100%); }
-  to { clip-path: inset(0); }
+  from { clip-path: inset(0 -2px 100%); }
+  to { clip-path: inset(0 -2px); }
 `;
 
 const openBud = keyframes`
@@ -145,28 +154,34 @@ const List = styled.ol`
   gap: var(--row-gap);
 
   ${media.down('lg')`
-    --row-gap: ${space[16]};
+    --row-gap: ${space[20]};
   `}
 `;
 
-const Chapter = styled.li`
+/** From the top of the words to the middle of their first line, where the leaf is on small screens. */
+const FIRST_LINE = '1.25rem';
+
+const Chapter = styled.li<{ $side: 'left' | 'right' }>`
   position: relative;
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: 2%;
   align-items: center;
 
-  ${media.down('lg')`
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: ${space[6]};
+  ${({ $side }) => media.down('lg')`
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: ${space[6]};
+    padding-${$side === 'right' ? 'left' : 'right'}: ${space[8]};
   `}
 `;
 
 const PhotoSide = styled.div<{ $side: 'left' | 'right' }>`
   grid-row: 1;
   grid-column: ${({ $side }) => ($side === 'left' ? '1 / 8' : '6 / 13')};
+
+  ${media.down('lg')`
+    grid-column: 1;
+  `}
 `;
 
 /** The first one is there when the page opens, in line with the words above it. */
@@ -191,6 +206,10 @@ const Picture = styled(Photo)`
 const Copy = styled(Stack)<{ $side: 'left' | 'right' }>`
   grid-row: 1;
   grid-column: ${({ $side }) => ($side === 'left' ? '1 / 5' : '9 / 13')};
+
+  ${media.down('lg')`
+    grid-area: 2 / 1;
+  `}
 `;
 
 /** Beside the photo a long Russian word may be wider than the column. */
@@ -241,10 +260,6 @@ const Work = styled(Stack)`
 const stemPart = css`
   position: absolute;
   pointer-events: none;
-
-  ${media.down('lg')`
-    display: none;
-  `}
 `;
 
 /** The last one ends in its leaf. */
@@ -257,6 +272,13 @@ const Stem = styled.span<{ $side: 'left' | 'right'; $isLast: boolean }>`
   background: ${color.border.strong};
   transform-origin: top;
   ${onScroll(growDown)}
+
+  ${({ $side, $isLast }) => media.down('lg')`
+    left: ${$side === 'right' ? '0' : 'calc(100% - 1px)'};
+    /* The last one is measured from the end of the photo. */
+    grid-row: ${$isLast ? 'auto / 2' : 'auto'};
+    bottom: ${$isLast ? `calc(-1 * (${space[6]} + ${FIRST_LINE}))` : '0'};
+  `}
 `;
 
 const Crossing = styled.svg`
@@ -266,6 +288,7 @@ const Crossing = styled.svg`
   width: 100%;
   height: var(--row-gap);
   max-width: none;
+  overflow: visible;
   fill: none;
   stroke: ${color.border.strong};
   ${onScroll(growAcross)}
@@ -273,6 +296,18 @@ const Crossing = styled.svg`
   path {
     vector-effect: non-scaling-stroke;
   }
+`;
+
+const WidePath = styled.path`
+  ${media.down('lg')`
+    display: none;
+  `}
+`;
+
+const SmallPath = styled.path`
+  ${media.up('lg')`
+    display: none;
+  `}
 `;
 
 /** Leans towards the words. The path's stem end is its lower right corner. */
@@ -285,6 +320,13 @@ const Bud = styled.svg<{ $side: 'left' | 'right' }>`
   fill: ${color.accent.default};
   transform: ${({ $side }) => ($side === 'left' ? 'translateX(-86%)' : 'translateX(-14%) scaleX(-1)')};
   transform-origin: center;
+
+  ${({ $side }) => media.down('lg')`
+    /* An absolute child with a row is placed within that row: beside the title. */
+    grid-row: 2;
+    top: calc(${FIRST_LINE} - 1.3rem);
+    left: ${$side === 'right' ? '0' : '100%'};
+  `}
 
   path {
     transform-origin: 20.5px 20.5px;
