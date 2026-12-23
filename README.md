@@ -128,6 +128,7 @@ Space `d0htnyx1pfqm`, environment `master`, one locale (`en-US`; the copy itself
 
 `/api/revalidate` (Contentful webhook target):
 
+- queries ask for up to 1000 entries: Contentful returns 100 by default and leaves out the rest without a word
 - any content change revalidates the whole site (`revalidatePath('/', 'layout')`): entries are cross-linked and contact details appear on every page, and the site is small
 - `{ "path": "/projects" }` in the body revalidates just that path
 - it first checks that Contentful answers and returns 503 if not: this kind of refresh drops the stored pages at once, so it must not run while content can't be fetched (the 15-minute refresh keeps the old page by itself)
