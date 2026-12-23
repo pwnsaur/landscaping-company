@@ -11,7 +11,7 @@
  */
 import { execFile, execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
 import net from 'node:net';
 import { homedir, userInfo } from 'node:os';
@@ -21,6 +21,8 @@ import { promisify } from 'node:util';
 
 const PORT = 4040;
 const PROD_PORT = 4001;
+/** What is served there: a copy beside `.next`, which a new build empties before it starts. */
+const SERVED = '.next-served';
 const START_TIMEOUT_MS = 60_000;
 /** How long a server started here stays up after a newer folder took over. */
 const REST_MS = 10 * 60_000;
@@ -229,14 +231,27 @@ const serveProduction = async () => {
   const { folder } = await findLatest();
   const branch = (await git(folder, 'branch', '--show-current')).trim();
   console.log(`Building ${branch || 'no branch'} (${folder})`);
-  const next = (...args) =>
-    spawn(process.execPath, ['node_modules/next/dist/bin/next', ...args], { cwd: folder, stdio: 'inherit' });
+  const next = (args, env) =>
+    spawn(process.execPath, ['node_modules/next/dist/bin/next', ...args], {
+      cwd: folder,
+      stdio: 'inherit',
+      env: { ...process.env, ...env },
+    });
 
   // The old server stays up until the new build is known to work.
-  const [code] = await once(next('build'), 'exit');
+  const [code] = await once(next(['build']), 'exit');
   if (code !== 0) throw new Error('The build failed, see above.');
+  const build = path.join(folder, '.next');
+  const served = path.join(folder, SERVED);
   await clearPort(PROD_PORT);
-  const server = next('start', '-p', String(PROD_PORT));
+  rmSync(served, { recursive: true, force: true });
+  cpSync(build, served, {
+    recursive: true,
+    verbatimSymlinks: true,
+    filter: (file) => !['cache', 'dev'].includes(path.relative(build, file)),
+  });
+  // A folder from before next.config.mjs knew SERVED_BUILD serves `.next` itself.
+  const server = next(['start', '-p', String(PROD_PORT)], { SERVED_BUILD: SERVED });
   for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => server.kill());
   server.once('exit', (exitCode) => process.exit(exitCode ?? 0));
 };
