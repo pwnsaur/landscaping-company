@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import type { CSSProperties } from 'react';
 import styled from 'styled-components';
 
 import Photo from '@/components/page/Photo';
@@ -9,10 +10,12 @@ import {
   distance,
   drawnLine,
   drawnLineShown,
+  fitWords,
   layout,
   media,
   MediaFrame,
-  onward,
+  onwardAfterText,
+  onwardRoom,
   onwardShown,
   space,
   Stack,
@@ -24,6 +27,7 @@ import {
   z,
 } from '@/design-system';
 import { Link } from '@/i18n/navigation';
+import { widestWord } from '@/lib/wordWidth';
 
 import Vine from './Vine';
 
@@ -43,9 +47,11 @@ export type ServiceChapter = {
  */
 const ServiceChapters = ({ services }: { services: ServiceChapter[] }) => {
   const t = useTranslations('services');
+  // One size for all of them, the one that suits the longest.
+  const widest = { '--widest-word': widestWord(services.map(({ title }) => title)) } as CSSProperties;
 
   return (
-    <List>
+    <List style={widest}>
       {services.map(({ slug, title, excerpt, imageSrc, projects }, index) => {
         const isPhotoLeft = index % 2 === 0;
         const side = isPhotoLeft ? 'right' : 'left';
@@ -106,6 +112,7 @@ const List = styled.ol`
 
 const Chapter = styled.li<{ $side: 'left' | 'right' }>`
   position: relative;
+  container-type: inline-size;
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: 2%;
@@ -155,10 +162,14 @@ const Copy = styled(Stack)<{ $side: 'left' | 'right' }>`
   `}
 `;
 
-/** Beside the photo a long Russian word may be wider than the column. */
+/** Beside the photo it has four of the twelve columns: three gaps of 2% and the columns between them. */
 const TitleLine = styled(Text)`
-  hyphens: auto;
-  overflow-wrap: anywhere;
+  ${onwardRoom}
+  ${fitWords('title', '32cqi')}
+
+  ${media.down('lg')`
+    ${fitWords('title', '100cqi')}
+  `}
 `;
 
 /** The whole chapter opens the service; the project links sit above this layer. */
@@ -173,9 +184,7 @@ const Title = styled(Link)`
   }
 
   &::after {
-    ${onward}
-    margin-left: ${space[3]};
-    vertical-align: -0.12em;
+    ${onwardAfterText}
   }
 
   &:active::after {
