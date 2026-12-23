@@ -10,6 +10,8 @@ import Band from '@/components/page/Band';
 import {
   color,
   Container,
+  HELD_OVERHANG,
+  heldWidth,
   LEAF_PATH,
   media,
   Reveal,
@@ -71,24 +73,26 @@ const Process = () => {
 
       <Track ref={trackRef}>
         <Stage>
-          <Picture trackRef={trackRef} textRef={stepsRef} onStory={followStory} />
-          <StageContent>
-            <Steps ref={stepsRef}>
-              {STEPS.map(({ name, text }, index) => (
-                <Step key={name} $order={index} $isActive={index === active} $isReached={index <= active}>
-                  <Bud viewBox='0 0 24 24' aria-hidden='true' focusable='false'>
-                    <path d={LEAF_PATH} />
-                  </Bud>
-                  <Name variant='heading' as='h3'>
-                    {t(name)}
-                  </Name>
-                  <Details>
-                    <Text tone='muted'>{t(text)}</Text>
-                  </Details>
-                </Step>
-              ))}
-            </Steps>
-          </StageContent>
+          <View>
+            <Picture trackRef={trackRef} textRef={stepsRef} onStory={followStory} />
+            <StageContent>
+              <Steps ref={stepsRef}>
+                {STEPS.map(({ name, text }, index) => (
+                  <Step key={name} $order={index} $isActive={index === active} $isReached={index <= active}>
+                    <Bud viewBox='0 0 24 24' aria-hidden='true' focusable='false'>
+                      <path d={LEAF_PATH} />
+                    </Bud>
+                    <Name variant='heading' as='h3'>
+                      {t(name)}
+                    </Name>
+                    <Details>
+                      <Text tone='muted'>{t(text)}</Text>
+                    </Details>
+                  </Step>
+                ))}
+              </Steps>
+            </StageContent>
+          </View>
         </Stage>
       </Track>
     </Band>
@@ -120,9 +124,18 @@ const Stage = styled.div`
     position: sticky;
     top: 0;
     height: 100svh;
+    ${heldWidth}
+  `}
+`;
+
+/** All of the screen, over the sides of the stage. */
+const View = styled.div`
+  position: relative;
+
+  ${held`
+    position: absolute;
+    inset: 0 ${HELD_OVERHANG};
     overflow: clip;
-    /* The same as around it. iPhones colour their address bar like what is held at the edge of the screen. */
-    background: ${color.bg.canvas};
   `}
 `;
 

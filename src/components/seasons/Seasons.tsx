@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 import styled from 'styled-components';
 
-import { color, layout, leaf, media, space, Stack, Text, unfoldInView, z } from '@/design-system';
+import { color, HELD_OVERHANG, heldWidth, layout, leaf, media, space, Stack, Text, unfoldInView, z } from '@/design-system';
 
 import SeasonTree from './SeasonTree';
 
@@ -77,18 +77,25 @@ const Place = styled.div`
     z-index: ${z.raised};
     display: grid;
     justify-items: center;
-    width: auto;
-    /* A little wider than the words, whose letters may reach past their edge. */
-    margin-inline: calc(-1 * ${space[2]});
+    ${heldWidth}
     padding-top: calc(${layout.navHeight} + ${space[2]});
-    background: ${color.bg.canvas};
 
+    &::before,
     &::after {
       content: '';
       position: absolute;
+      /* A little wider than the words, whose letters may reach past their edge. */
+      inset-inline: calc(${HELD_OVERHANG} - ${space[2]});
+    }
+
+    &::before {
+      inset-block: 0;
+      z-index: ${z.behind};
+      background: ${color.bg.canvas};
+    }
+
+    &::after {
       top: 100%;
-      left: 0;
-      right: 0;
       height: ${space[10]};
       background: linear-gradient(${color.bg.canvas}, transparent);
     }

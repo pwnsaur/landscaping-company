@@ -82,6 +82,12 @@ test('every canvas runs on the shared stage', () => {
   expect(ownClock).toEqual([]);
 });
 
+test('what is held on screen leaves the strip behind the iPhone address bar alone', () => {
+  // The header only ever touches the top.
+  const held = files.filter((file) => /position: sticky/.test(code.get(file)!) && !file.endsWith('/Navigation.tsx'));
+  expect(held.filter((file) => !code.get(file)!.includes('${heldWidth}'))).toEqual([]);
+});
+
 describe('texts sent to the browser', () => {
   /** Namespaces read by client components, starting from a page or the layout. */
   const readInBrowser = (entry: string) => {
