@@ -53,7 +53,7 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 | `src/components/planting/` | The drawn scene at the top of the About page: a garden in the making and a robin (`engine.ts`, `robin.ts`), colours from `tokens.color.planting`. |
 | `src/components/craft/` | The quiet drawings beside the titles of the service pages: `crafts.ts` says which service has which and how far it reaches, each scene has its own file (`scene.ts` explains the parts), what they share is in `land.ts`, strokes come from `planting/brush.ts`, colours from `tokens.color.craft`. |
 | `src/components/home/` | Home page sections: hero, process, services along a stepping-stone path (`ServicePath`), projects. No client quotes here: they stand on the page of their own project. |
-| `src/components/services/`, `projects/`, `contacts/` | What those pages are made of: `ServiceChapters` with the `Vine` growing between them, `ProjectWalk` (all projects; its rhythm is in `src/lib/walk.ts`), `ProjectMosaic` (a few, on other pages), `ProjectFilter`, `ProjectCover`, `ContactsContent`. |
+| `src/components/services/`, `projects/`, `contacts/` | What those pages are made of: `ServiceChapters` with the `Vine` growing between them, `ProjectWalk` (all projects; its rhythm is in `src/lib/walk.ts`, the day that passes behind it in the page itself), `ProjectMosaic` (a few, on other pages), `ProjectFilter`, `ProjectCover`, `ContactsContent`. |
 | `src/components/page/` | Shared page parts: `PageIntro`, `Prose`, `Band` (dark section), `Mosaic`, `Photo` (every content photo), `PhotoMorph`, `Arrival` and `Words` (how a page's text appears), `FactList`, `AlsoLinks` (related pages in one quiet line), `EmptyState`, `ClosingCta`. |
 | `src/components/` | Feature components (navigation, cards, contact form, gallery, lightbox). |
 | `src/lib/contentfulData.ts` | CMS queries (wrapped in React `cache`). Content model: README "Content model". |
@@ -67,6 +67,8 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 | `src/utils/` | Validation, reCAPTCHA loader, image warm-up, photos already seen (`shownPhotos.ts`), pages put back by the Back button (`pageReturn.ts`), hooks (`useDrawing` starts every canvas). |
 
 ## The feel
+
+**The kernel is beauty.** The owner's word for what everything else grows from. When two ways both work, take the more beautiful one; when something works and isn't beautiful, it isn't finished.
 
 The site should feel **alive, like a garden**, and understated and elegant at the same time: warm, inviting, harmonic, a little enchanted. It invites and gently suggests; it never pushes. The owner loves this and wants more of it, so look for a fitting touch in whatever you build: growing, unfolding, swaying, answering the visitor or the season. Never tacky, flashy or in the way.
 
