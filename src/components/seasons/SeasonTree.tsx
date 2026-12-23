@@ -36,6 +36,7 @@ const SeasonTree = () => {
 export default SeasonTree;
 
 const Canvas = styled.canvas`
+  position: relative;
   display: block;
   width: 150%;
   max-width: none;
@@ -43,8 +44,7 @@ const Canvas = styled.canvas`
   aspect-ratio: 1.5 / 1.06;
 
   ${media.down('md')`
-    /* All of the column, over the sides of what holds it (heldWidth). */
-    width: min(125%, 48svh);
+    width: min(100%, 48svh);
     margin-left: 0;
     aspect-ratio: 1.34 / 1.06;
   `}

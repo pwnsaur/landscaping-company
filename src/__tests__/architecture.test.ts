@@ -85,7 +85,7 @@ test('every canvas runs on the shared stage', () => {
 test('what is held on screen leaves the strip behind the iPhone address bar alone', () => {
   // The header only ever touches the top.
   const held = files.filter((file) => /position: sticky/.test(code.get(file)!) && !file.endsWith('/Navigation.tsx'));
-  expect(held.filter((file) => !code.get(file)!.includes('${heldWidth}'))).toEqual([]);
+  expect(held.filter((file) => !code.get(file)!.includes('${heldInPlace}'))).toEqual([]);
 });
 
 describe('texts sent to the browser', () => {

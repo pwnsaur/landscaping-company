@@ -4,8 +4,7 @@ import styled from 'styled-components';
 import {
   color,
   distance,
-  HELD_OVERHANG,
-  heldWidth,
+  heldInPlace,
   layout,
   leaf,
   media,
@@ -28,9 +27,10 @@ const Seasons = () => {
 
   return (
     <section>
-      <Text variant='title'>
-        {t('title')}
-      </Text>
+      <Stack gap='close'>
+        <Text variant='title'>{t('title')}</Text>
+        <Text tone='muted'>{t('text')}</Text>
+      </Stack>
       <Year data-year>
         <Place>
           <SeasonTree />
@@ -38,15 +38,16 @@ const Seasons = () => {
         <Passages>
           {SEASONS.map((season) => (
             <Passage key={season} data-season>
-              <Stack gap='close'>
+              <Stack gap='next'>
                 <Text variant='heading' as='h3'>
                   {t(`${season}.name`)}
                 </Text>
                 <Jobs>
                   {JOBS.map((job) => (
-                    <Text key={job} as='li' tone='muted'>
-                      {t(`${season}.${job}`)}
-                    </Text>
+                    <Stack key={job} as='li' gap='same'>
+                      <Text tone='strong'>{t(`${season}.${job}`)}</Text>
+                      <Text tone='muted'>{t(`${season}.${job}Text`)}</Text>
+                    </Stack>
                   ))}
                 </Jobs>
               </Stack>
@@ -83,6 +84,7 @@ const Place = styled.div`
   top: calc((100svh + ${layout.navHeight} - 68svh) / 2);
   align-self: start;
   width: var(--size);
+  ${heldInPlace}
 
   ${media.down('md')`
     /* The words pass under it: it covers everything up to the top of the screen. */
@@ -90,7 +92,7 @@ const Place = styled.div`
     z-index: ${z.raised};
     display: grid;
     justify-items: center;
-    ${heldWidth}
+    width: 100%;
     padding-top: calc(${layout.navHeight} + ${space[2]});
 
     &::before,
@@ -98,7 +100,7 @@ const Place = styled.div`
       content: '';
       position: absolute;
       /* A little wider than the words, whose letters may reach past their edge. */
-      inset-inline: calc(${HELD_OVERHANG} - ${space[2]});
+      inset-inline: calc(-1 * ${space[2]});
     }
 
     &::before {
@@ -122,7 +124,7 @@ const Passages = styled.ol`
 
 const Jobs = styled.ul`
   display: grid;
-  gap: ${distance.close};
+  gap: ${distance.next};
 
   li {
     position: relative;
@@ -142,6 +144,7 @@ const Passage = styled.li`
   display: grid;
   align-content: center;
   min-height: 72svh;
+  padding-block: ${distance.apart};
 
   ${media.down('md')`
     min-height: 50svh;
