@@ -2,13 +2,13 @@ import styled, { css } from 'styled-components';
 
 import { media } from '../media';
 import { leaf, text, transition, unfoldNow } from '../mixins';
-import { color, space } from '../vars';
+import { color, radius, space } from '../vars';
 
 /** Wraps label + control + hint/error. */
 export const Field = styled.div`
   display: flex;
   flex-direction: column;
-  gap: ${space[1]};
+  gap: ${space[2]};
 `;
 
 export const FieldLabel = styled.label`
@@ -16,15 +16,14 @@ export const FieldLabel = styled.label`
   color: ${color.text.strong};
 `;
 
-/** A ruled line to write on. The line thickens and turns green in focus, red with an error. */
+/** A white slip of paper to write on. Its edge thickens and turns green in focus, red with an error. */
 const controlStyles = css`
   ${text.prose}
   width: 100%;
-  padding: ${space[2]} ${space[7]} ${space[3]} 0;
-  border: none;
-  border-bottom: 1px solid ${color.border.control};
-  border-radius: 0;
-  background: transparent;
+  padding: ${space[3]} ${space[10]} ${space[3]} ${space[4]};
+  border: 1px solid ${color.border.control};
+  border-radius: ${radius.md};
+  background: ${color.bg.field};
   color: ${color.text.strong};
   caret-color: ${color.focus.ring};
   ${transition(['border-color', 'box-shadow'], 'fast')}
@@ -39,16 +38,16 @@ const controlStyles = css`
     }
   `}
 
-  /* The thicker line replaces the global focus outline. */
+  /* The thicker edge replaces the global focus outline. */
   &:focus {
     outline: none;
     border-color: ${color.focus.ring};
-    box-shadow: 0 1px 0 ${color.focus.ring};
+    box-shadow: 0 0 0 1px ${color.focus.ring};
   }
 
   &[aria-invalid='true'] {
     border-color: ${color.feedback.error};
-    box-shadow: 0 1px 0 ${color.feedback.error};
+    box-shadow: 0 0 0 1px ${color.feedback.error};
   }
 
   /* Keeps the browser's autofill colour off the paper. */
@@ -60,7 +59,7 @@ const controlStyles = css`
 
 export const FieldInput = styled.input`
   ${controlStyles}
-  min-height: 3rem;
+  min-height: 3.25rem;
 `;
 
 /** Grows with the text where the browser can; otherwise it can be dragged taller. */
@@ -72,19 +71,19 @@ export const FieldTextarea = styled.textarea`
   field-sizing: content;
 `;
 
-/** Holds a control, so a `FieldLeaf` can stand on its line. */
+/** Holds a control, so a `FieldLeaf` can grow in its corner. */
 export const FieldControl = styled.div`
   position: relative;
   display: grid;
 `;
 
-/** Unfolds at the end of the line once the field is filled in well. Only a kind word: errors are told in text. */
+/** Unfolds in the corner of the field once the field is filled in well. Only a kind word: errors are told in text. */
 export const FieldLeaf = styled.span.attrs({ 'aria-hidden': true })`
   ${leaf}
   ${unfoldNow}
   position: absolute;
-  right: 0;
-  bottom: 0;
+  right: ${space[3]};
+  bottom: 1.05rem;
   width: 1.15rem;
   height: 1.15rem;
   pointer-events: none;

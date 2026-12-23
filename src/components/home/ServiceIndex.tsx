@@ -15,6 +15,7 @@ import {
   onwardShown,
   space,
   Text,
+  text,
   transition,
 } from '@/design-system';
 import { Link } from '@/i18n/navigation';
@@ -27,7 +28,7 @@ export type ServiceIndexItem = {
   imageSrc?: string;
 };
 
-/** Services as a reading list. On larger screens a photo beside it follows the row in focus. */
+/** Services as a list. On larger screens a photo beside it follows the row in focus; on small ones every row has its own. */
 const ServiceIndex = ({ services }: { services: ServiceIndexItem[] }) => {
   const [activeId, setActiveId] = useState(services.find(({ imageSrc }) => imageSrc)?.id);
 
@@ -55,6 +56,11 @@ const ServiceIndex = ({ services }: { services: ServiceIndexItem[] }) => {
           return (
             <li key={id}>
               <Row href={href} onPointerEnter={showPhoto} onFocus={showPhoto}>
+                {imageSrc && (
+                  <Thumbnail ratio='1'>
+                    <Photo src={imageSrc} alt='' preset='thumbnail' />
+                  </Thumbnail>
+                )}
                 <Name variant='heading' as='h3' tone='link'>
                   <Label>{title}</Label>
                 </Name>
@@ -101,6 +107,16 @@ const List = styled.ul`
   border-top: 1px solid ${color.border.subtle};
 `;
 
+/** On phones, where the large photo beside the list has no room. */
+const Thumbnail = styled(MediaFrame)`
+  grid-row: span 2;
+  align-self: start;
+
+  ${media.up('lg')`
+    display: none;
+  `}
+`;
+
 const Label = styled.span`
   ${drawnLine}
 `;
@@ -114,6 +130,13 @@ const Name = styled(Text)`
   &::after {
     ${onward}
   }
+
+  /* Between its photo and its handle a long word has little room. */
+  ${media.down('lg')`
+    ${text.subheading}
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  `}
 `;
 
 const Row = styled(Link)`
@@ -124,6 +147,20 @@ const Row = styled(Link)`
 
   p {
     max-width: 34rem;
+  }
+
+  ${media.down('lg')`
+    padding: ${space[5]} 0;
+
+    &:has(img) {
+      grid-template-columns: 5.5rem minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+      column-gap: ${space[4]};
+    }
+  `}
+
+  &:active ${Name}::after {
+    ${onwardShown}
   }
 
   ${media.canHover`

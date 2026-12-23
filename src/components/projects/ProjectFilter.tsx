@@ -110,7 +110,7 @@ const ProjectFilter = ({ categories, total, shownLabels, children }: ProjectFilt
             {category.label} <FilterCount>{category.count}</FilterCount>
           </FilterOption>
         ))}
-        <TravellingLine />
+        <TravellingLine isFilled />
       </Options>
       <Status role='status'>{shownLabels[shown]}</Status>
       <Scope
@@ -132,8 +132,7 @@ export default ProjectFilter;
 
 /** Wraps on wide screens; on phones it becomes one swipeable row that runs to the screen edges. */
 const Options = styled(Inline)`
-  gap: ${space[1]} ${space[7]};
-  --line-y: ${space[2]};
+  gap: ${space[2]};
   ${lineRow}
 
   ${media.down('md')`

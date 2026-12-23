@@ -10,7 +10,23 @@ Live reference (dev only): **http://localhost:4000/design-system**
 
 ## Direction — "editorial calm"
 
-Warm linen paper, deep pine greens, one clay accent used sparingly. Serif headlines (Source Serif 4) over a friendly sans (Nunito); both draw Latvian and Cyrillic properly, so every language looks the same. Photography carries the weight; text sits directly on the page with generous, fluid spacing. Boxes are reserved for interactive groups. Motion is slow and quiet: the day starts with a drawn morning meadow on the home page and every page ends at dusk, over the same meadow. The home page has the one big moment: an empty plot that turns into a plan and then a garden while you scroll. Every other page opens under a branch that shows the season outside (blossom, leaves, gold, snow on rowan berries), its title arriving word by word, and adds one idea of its own (a growing stem, a mosaic, a photo that opens, a tree in four seasons); nothing competes with it. Small answers to the visitor are part of it too: a leaf grows on a form line that is filled in well, a flower where the meadow is touched.
+Warm linen paper, deep pine greens, a clay accent used sparingly and one ripe berry red for getting in touch. Serif headlines (Source Serif 4) over a friendly sans (Nunito); both draw Latvian and Cyrillic properly, so every language looks the same. Photography carries the weight; text sits directly on the page with generous, fluid spacing. Boxes are reserved for interactive groups. Motion is slow and quiet: the day starts with a drawn morning meadow on the home page and every page ends at dusk, over the same meadow. The home page has the one big moment: an empty plot that turns into a plan and then a garden while you scroll. Every other page opens under a branch that shows the season outside (blossom, leaves, gold, snow on rowan berries), its title arriving word by word, and adds one idea of its own (a growing stem, a mosaic, a photo that opens, a tree in four seasons); nothing competes with it. Small answers to the visitor are part of it too: a leaf grows in a form field that is filled in well, a flower where the meadow is touched.
+
+## It shows how it works
+
+A good door needs no "push" sign: a plate says push, a handle says pull (Don Norman, *The Design of Everyday Things*). The same here: what a thing does is said by its shape, always the same one, so visitors learn it once.
+
+| Looks like | Does | Made with |
+|---|---|---|
+| Berry red, filled | Starts a conversation: contact buttons and "send". **Nothing else is this colour**, and one is always in sight or one tap away | `variant='invite'` |
+| Round plate with an arrow (the handle) | The whole card, row or chapter opens a page. Fills in under the pointer or finger | `onward` / `onwardShown` |
+| Round plate with a phone or an envelope | Calls or writes | contact page |
+| Outlined pill, one of them filled | A choice; the fill travels to the chosen one | `FilterOption`, `<TravellingLine isFilled />` |
+| Underlined words | A smaller link | `TextLink` |
+| White box with an edge | You can write here | `Field*` |
+| Plain dark text | Only for reading | `Text` |
+
+Before adding something, blur your eyes: the first thing you still see should be the most important one on that screen, and there should be only one. Don't give a look from this table to something that does anything else.
 
 ## Alive, not animated
 
@@ -22,7 +38,7 @@ The site should feel like a garden: a little alive everywhere, never a show. Lea
 4. **Does it stay out of the way?** Nothing waits for it: content is readable and clickable from the first moment. It plays once, not on every visit to the same page, and not after Back.
 5. **Is it free?** Only `transform` and `opacity`, or a canvas through `useDrawing`; nothing at page start. With reduced motion the finished state is simply there.
 
-Examples to learn from: the branch (`landscape/Branch`) that lets go of a little snow when it is stirred, leaves on form lines, the plant beside the contact form, the stem between the services, planting in the meadow, the tree in four seasons.
+Examples to learn from: the branch (`landscape/Branch`) that lets go of a little snow when it is stirred, leaves in form fields, the plant beside the contact form, the stem between the services, planting in the meadow, the tree in four seasons.
 
 ## Principles
 
@@ -50,10 +66,10 @@ Tokens are CSS variables, so there is no ThemeProvider: they work in server and 
 
 | Group | Use for | Examples |
 |---|---|---|
-| `color.bg` | Backgrounds | `canvas` (page), `surface` (panels, fields), `sunken` (media placeholder), `glass` (sticky bar) |
+| `color.bg` | Backgrounds | `canvas` (page), `field` (where the visitor writes), `surface` (panels), `sunken` (media placeholder), `glass` (sticky bar) |
 | `color.text` | Text | `primary`, `strong` (headings), `muted` (leads), `subtle` (captions), `accent` (eyebrows), `link` |
-| `color.border` | Lines | `subtle` (hairlines), `default` (controls), `strong` (hover, underlines), `control` (the line under a form field, 3:1 contrast) |
-| `color.action` | Interactive fills | `primary`, `primaryHover`, `onPrimary`, `ghostHover`, `selected` |
+| `color.border` | Lines | `subtle` (hairlines), `default` (controls), `strong` (hover, underlines), `control` (the edge of a form field, 3:1 contrast) |
+| `color.action` | Interactive fills | `invite`, `inviteHover`, `onInvite` (getting in touch only), `primary`, `primaryHover`, `onPrimary`, `ghostHover`, `selected` |
 | `color.accent` | Clay highlights | `default`, `soft` |
 | `color.focus`, `color.feedback`, `color.overlay`, `color.gradient` | Focus ring, errors, scrims, `deep` brand band | |
 | `color.garden` | The garden that grows out of a plan on the home page | Plain hex values, like `scene` |
@@ -100,7 +116,7 @@ Use `<Text variant>` (or `${text.role}` inside a styled component). Sizes are fl
 | `eyebrow` | p | — | Small uppercase kicker above a heading (clay) |
 | `caption` | span | 64ch | Errors, counters, image credits |
 
-**Green leads somewhere, dark is for reading.** A title that is a link (or stands in a linked card) gets `tone='link'` and answers hover with `drawnLine` or the `onward` arrow (mixins). Every other title keeps its default colour. Small labels over a list are `eyebrow` with `tone='subtle'`.
+**Green leads somewhere, dark is for reading.** A title that is a link (or stands in a linked card) gets `tone='link'` and has the `onward` handle (mixins). Every other title keeps its default colour. Small labels over a list are `eyebrow` with `tone='subtle'`.
 
 `tone` sets colour (`primary`, `strong`, `muted`, `subtle`, `accent`, `link`, `inherit`); each variant has a sensible default, and themes re-point them. `as` overrides the element; `align` and `measure` are optional.
 
@@ -119,10 +135,10 @@ All primitives take plain props (no `$` prefix); they never reach the DOM. Your 
 | Component | Props | Notes |
 |---|---|---|
 | `Text` | `variant`, `tone`, `as`, `align`, `measure` | All text. |
-| `ButtonLink` / `Button` | `variant` primary · secondary, `size` sm · md | One `primary` per view. Adapts to themes. |
+| `ButtonLink` / `Button` | `variant` invite · primary · secondary, `size` sm · md | One filled button per view; `invite` only for getting in touch. Adapts to themes. |
 | `TextLink` | `arrow` forward · back · none | Quiet links next to a button, "see all", back links. |
-| `FilterOption` / `FilterCount` | `aria-pressed` | Text toggle for filters, underlined when `aria-pressed`, with a small raised count. Group them in `<Inline role='group' aria-label=…>`. |
-| `Icon` | `name`, `label` | Inline SVG, `1em`, current colour. Names: `arrowRight`, `arrowLeft`, `arrowUp`, `chevronLeft`, `chevronRight`, `close`, `menu`. |
+| `FilterOption` / `FilterCount` | `aria-pressed` | Outlined pill, filled when `aria-pressed`, with a small raised count. Group them in `<Inline role='group' aria-label=…>` with `lineRow` and `<TravellingLine isFilled />`. |
+| `Icon` | `name`, `label` | Inline SVG, `1em`, current colour. Names: `arrowRight`, `arrowLeft`, `arrowUp`, `chevronLeft`, `chevronRight`, `close`, `menu`, `phone`, `mail`. |
 | `IconButton` | `variant` outline · glass · ghost, `size` sm · md · lg | Holds an `<Icon>`. Always set `aria-label`. |
 | `Page` | `flush` | Route `<main>` with page padding; children are spaced by `layout.section`. |
 | `Container` | `size` narrow · content · wide | Max width + gutter. Every section starts with one. |
@@ -133,8 +149,8 @@ All primitives take plain props (no `$` prefix); they never reach the DOM. Your 
 | `Surface` | `padding` | Raised panel — only for interactive groups. |
 | `MediaFrame` | `ratio`, `radius` | Rounded image frame with loading tone; put `next/image fill` inside. |
 | `Rule` / `Divider` | — | Short accent line / full hairline. |
-| `Field`, `FieldLabel`, `FieldInput`, `FieldTextarea`, `FieldMeta`, `FieldError`, `FieldHint` | — | Form controls: a line to write on that thickens in focus and turns red with `aria-invalid`. |
-| `FieldControl`, `FieldLeaf` | — | Wrap the control in `FieldControl` and add `FieldLeaf` once it is filled in well: a small leaf unfolds at the end of the line (decoration, hidden from screen readers). |
+| `Field`, `FieldLabel`, `FieldInput`, `FieldTextarea`, `FieldMeta`, `FieldError`, `FieldHint` | — | Form controls: a white box whose edge thickens in focus and turns red with `aria-invalid`. |
+| `FieldControl`, `FieldLeaf` | — | Wrap the control in `FieldControl` and add `FieldLeaf` once it is filled in well: a small leaf unfolds in its corner (decoration, hidden from screen readers). |
 | `Reveal` | — | Fade-up on scroll (CSS scroll-driven, no JS, respects reduced motion). |
 | `Portal` | — | Renders children at the end of `<body>`. **Every `position: fixed` overlay (dialog, drawer, floating button) must use it**: an ancestor with `transform`/animation (e.g. `Reveal`) would otherwise pin the overlay to that section instead of the screen. |
 
@@ -153,7 +169,8 @@ All primitives take plain props (no `$` prefix); they never reach the DOM. Your 
 | `throughWindow` | A photo drifts a little inside its `MediaFrame` while it crosses the screen (CSS scroll-driven). Used by cards and service photos. |
 | `unveil` | A photo opens like a shutter as it scrolls in. |
 | `arrive` | Entrance of a page's first words. Leave it out on a page put back by the Back button: use `Arrival`/`Words` from `components/page`, which do. |
-| `drawnLine` / `drawnLineShown` | A clay underline that draws itself (navigation, filters). |
+| `onward` / `onwardShown` | The handle, for the `::after` of whatever opens a page. |
+| `drawnLine` / `drawnLineShown` | A clay underline that draws itself (navigation). |
 | `leaf` | The Brasika leaf in a pseudo-element, growing from its stem. With `unfoldInView` it unfolds while scrolling in, with `unfoldNow` right away. |
 | `icon(name)` | Icon as a CSS mask in a pseudo-element (`&::after { ${icon('arrowRight')} }`). |
 | `visuallyHidden` | Hide visually, keep for screen readers. |

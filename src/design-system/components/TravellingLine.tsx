@@ -1,15 +1,19 @@
 import styled, { css } from 'styled-components';
 
 import { transition } from '../mixins';
-import { color } from '../vars';
+import { color, radius } from '../vars';
+
+import { styleProps } from './styleProps';
 
 /**
  * For a row where one word is current (menu, filters): one clay line that travels from word to word.
  * Put `lineRow` on the row, `lineStop` on the current word and this last in the row (`as='li'` in a
- * list). `--line-x` and `--line-y` on the row are the padding of its words. Browsers without anchor
+ * list). `isFilled` fills the whole word instead of underlining it. `--line-x` and `--line-y` on the row are the padding of its words. Browsers without anchor
  * positioning draw the word's own line. An element, not a pseudo-element: Safari doesn't animate those here.
  */
-export const TravellingLine = styled.span.attrs({ 'aria-hidden': true })<{ $isShown?: boolean }>`
+export const TravellingLine = styled.span
+  .withConfig(styleProps('isFilled'))
+  .attrs({ 'aria-hidden': true })<{ $isShown?: boolean; isFilled?: boolean }>`
   display: none;
 
   @supports (anchor-scope: --line-stop) {
@@ -23,7 +27,16 @@ export const TravellingLine = styled.span.attrs({ 'aria-hidden': true })<{ $isSh
     background: ${color.accent.default};
     opacity: ${({ $isShown = true }) => ($isShown ? 1 : 0)};
     pointer-events: none;
-    ${transition(['left', 'right', 'bottom', 'opacity'], 'slower', 'emphasized')}
+    ${transition(['left', 'right', 'top', 'bottom', 'opacity'], 'slower', 'emphasized')}
+
+    ${({ isFilled }) =>
+      isFilled &&
+      css`
+        top: anchor(top);
+        height: auto;
+        border-radius: ${radius.pill};
+        background: ${color.action.primary};
+      `}
   }
 `;
 

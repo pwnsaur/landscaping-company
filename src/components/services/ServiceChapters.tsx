@@ -193,11 +193,10 @@ const Copy = styled(Stack)<{ $side: 'left' | 'right' }>`
   grid-column: ${({ $side }) => ($side === 'left' ? '1 / 5' : '9 / 13')};
 `;
 
-/** On small screens a long title leaves room for its arrow, which would widen the page otherwise. */
+/** Beside the photo a long Russian word may be wider than the column. */
 const TitleLine = styled(Text)`
-  ${media.down('lg')`
-    padding-right: ${space[8]};
-  `}
+  hyphens: auto;
+  overflow-wrap: anywhere;
 `;
 
 /** The whole chapter opens the service; the project links sit above this layer. */
@@ -213,12 +212,12 @@ const Title = styled(Link)`
 
   &::after {
     ${onward}
-    --size: 0.6em;
-    width: var(--size);
-    height: var(--size);
     margin-left: ${space[3]};
-    /* Takes up no room, so it never drops to a line of its own after a long word. */
-    margin-right: calc(-1 * (var(--size) + ${space[3]}));
+    vertical-align: -0.12em;
+  }
+
+  &:active::after {
+    ${onwardShown}
   }
 
   ${media.canHover`

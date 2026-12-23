@@ -40,6 +40,11 @@ export const palette = {
     500: '#a86f45',
     600: '#8a5a34',
   },
+  /** A ripe berry among the leaves: the one colour that asks to be picked (`color.action.invite`). */
+  berry: {
+    500: '#b5502e',
+    600: '#963f22',
+  },
   ink: {
     600: '#4f5848',
     700: '#2f362a',
@@ -133,7 +138,7 @@ const textStyles = {
   display: {
     family: 'display',
     // Also follows the screen height, so four lines and the buttons fit on short laptop screens.
-    size: `min(${fluid(2.6, 5.75)}, max(2.6rem, 10.5svh))`,
+    size: `min(${fluid(3.1, 6.25)}, max(2.6rem, 11svh), 12.6vw)`,
     lineHeight: '1.02',
     weight: 'regular',
     tracking: '-0.02em',
@@ -142,7 +147,7 @@ const textStyles = {
   headline: {
     family: 'display',
     // Smaller on the narrowest phones, where a long Russian word would stick out.
-    size: `min(${fluid(2.4, 4.75)}, 11vw)`,
+    size: `min(${fluid(2.85, 4.75)}, 11.4vw)`,
     lineHeight: '1.04',
     weight: 'regular',
     tracking: '-0.02em',
@@ -150,7 +155,7 @@ const textStyles = {
   },
   title: {
     family: 'display',
-    size: fluid(1.8, 2.8),
+    size: fluid(2.15, 3.35),
     lineHeight: '1.12',
     weight: 'regular',
     tracking: '-0.015em',
@@ -158,7 +163,7 @@ const textStyles = {
   },
   heading: {
     family: 'display',
-    size: fluid(1.4, 2),
+    size: fluid(1.5, 2.1),
     lineHeight: '1.18',
     weight: 'regular',
     tracking: '-0.01em',
@@ -237,7 +242,9 @@ export const tokens = {
     bg: {
       /** Page background. */
       canvas: palette.sand[100],
-      /** Raised surfaces: panels, form fields, menus. */
+      /** Where the visitor writes: the brightest paper on the page. */
+      field: palette.white,
+      /** Raised surfaces: panels, menus. */
       surface: palette.sand[50],
       /** Placeholder behind media while it loads. */
       sunken: palette.sand[300],
@@ -265,7 +272,7 @@ export const tokens = {
       default: alpha(palette.pine[500], 0.24),
       /** Hovered controls, underlines. */
       strong: alpha(palette.pine[500], 0.42),
-      /** Line under a form field; dark enough to find the field (3:1). */
+      /** Edge of a form field; dark enough to find the field (3:1). */
       control: alpha(palette.ink[700], 0.58),
     },
     action: {
@@ -274,6 +281,13 @@ export const tokens = {
       primaryHover: palette.pine[700],
       /** Text and icons on a primary fill. */
       onPrimary: palette.white,
+      /**
+       * Getting in touch, what every page leads up to. Nothing else on the site is filled with it, so
+       * it is found without reading, like a ripe berry in a green bush.
+       */
+      invite: palette.berry[500],
+      inviteHover: palette.berry[600],
+      onInvite: palette.white,
       /** Hover wash for ghost and outline controls. */
       ghostHover: alpha(palette.pine[500], 0.07),
       /** Current / pressed state. */

@@ -12,8 +12,11 @@ import {
   lineClamp,
   MediaFrame,
   media,
+  onward,
+  onwardShown,
   radius,
   space,
+  Stack,
   Text,
   throughWindow,
   transition,
@@ -112,21 +115,27 @@ const CollectionCard = ({
         {excerpt ? (
           <Description>
             <Text variant='eyebrow'>{meta}</Text>
-            <Title variant={size === 'xl' ? 'heading' : 'subheading'} as='h2' tone='link'>
-              <Label>{title}</Label>
-            </Title>
+            <TitleRow>
+              <Title variant={size === 'xl' ? 'heading' : 'subheading'} as='h2' tone='link'>
+                <Label>{title}</Label>
+              </Title>
+            </TitleRow>
             <Excerpt variant='body' tone='muted'>
               {excerpt}
             </Excerpt>
           </Description>
         ) : (
           <Description>
-            <Title variant='subheading' as='h2' tone='link'>
-              <Label>{title}</Label>
-            </Title>
-            <Text variant='small' tone='subtle'>
-              {meta}
-            </Text>
+            <TitleRow>
+              <Stack gap={1}>
+                <Title variant='subheading' as='h2' tone='link'>
+                  <Label>{title}</Label>
+                </Title>
+                <Text variant='small' tone='subtle'>
+                  {meta}
+                </Text>
+              </Stack>
+            </TitleRow>
           </Description>
         )}
       </StyledLink>
@@ -184,6 +193,29 @@ const Description = styled.div`
   align-items: flex-start;
   gap: ${space[2]};
   padding-top: ${space[5]};
+`;
+
+/** The title and the card's handle. */
+const TitleRow = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: ${space[4]};
+  width: 100%;
+
+  &::after {
+    ${onward}
+  }
+
+  ${StyledLink}:active &::after {
+    ${onwardShown}
+  }
+
+  ${media.canHover`
+    ${StyledLink}:hover &::after {
+      ${onwardShown}
+    }
+  `}
 `;
 
 const Title = styled(Text)`

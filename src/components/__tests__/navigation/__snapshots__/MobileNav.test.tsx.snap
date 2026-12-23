@@ -128,25 +128,47 @@ exports[`MobileNav component matches the snapshot 1`] = `
   display: flex;
   align-items: center;
   white-space: nowrap;
-  color: var(--color-text-link);
-  font-family: var(--text-heading-family);
-  font-size: var(--text-heading-size);
-  line-height: var(--text-heading-line-height);
-  font-weight: var(--text-heading-weight);
-  letter-spacing: var(--text-heading-tracking);
+  color: var(--color-text-strong);
+  font-family: var(--text-label-family);
+  font-size: var(--text-label-size);
+  line-height: var(--text-label-line-height);
+  font-weight: var(--text-label-weight);
+  letter-spacing: var(--text-label-tracking);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border: 1px solid;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--motion-duration-base) var(--motion-easing-standard),border-color var(--motion-duration-base) var(--motion-easing-standard),color var(--motion-duration-base) var(--motion-easing-standard),box-shadow var(--motion-duration-base) var(--motion-easing-standard),transform var(--motion-duration-base) var(--motion-easing-standard),scale var(--motion-duration-base) var(--motion-easing-standard);
+  min-height: 3rem;
+  padding: var(--space-3) var(--space-6);
+  background: var(--color-action-primary);
+  border-color: var(--color-action-primary);
+  color: var(--color-action-on-primary);
   width: 100%;
-  padding: var(--space-3) 0;
-  border-bottom: 1px solid var(--color-border-subtle);
-  transition: color var(--motion-duration-base) var(--motion-easing-standard);
+  margin-top: var(--space-7);
 }
 
-.c16::after {
-  content: '';
-  width: 0.45rem;
-  height: 0.45rem;
-  margin-left: auto;
-  border-radius: var(--radius-pill);
-  background: transparent;
+.c16:active:not(:disabled) {
+  transform: translateY(0);
+  scale: 0.97;
+  box-shadow: none;
+}
+
+.c16:disabled {
+  cursor: not-allowed;
+  background: var(--color-action-selected);
+  border-color: var(--color-border-default);
+  color: var(--color-text-subtle);
+}
+
+.c16.c16 {
+  border-color: var(--color-action-invite);
+  background: var(--color-action-invite);
+  color: var(--color-action-on-invite);
 }
 
 .c2 {
@@ -247,7 +269,10 @@ exports[`MobileNav component matches the snapshot 1`] = `
 
 @media (hover:hover) {
   .c16:hover:not(:disabled) {
-    color: var(--color-text-link);
+    background: var(--color-action-primary-hover);
+    border-color: var(--color-action-primary-hover);
+    box-shadow: var(--shadow-lift);
+    transform: translateY(-1px);
   }
 }
 
