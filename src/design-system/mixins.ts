@@ -207,8 +207,8 @@ export const onwardShown = css`
   background-position: calc(50% + 0.15rem) 50%;
 `;
 
-/** What the handle takes at the end of a line of text: itself and the room before it. */
-const ONWARD_ROOM = `(${ONWARD_SIZE} + ${space[3]})`;
+/** What the handle takes at the end of a line of text: itself and the room before it. For `calc()`. */
+export const ONWARD_ROOM = `(${ONWARD_SIZE} + ${space[3]})`;
 
 /**
  * The handle right after the last word of a title, for its `::after`. It always stays on the line
@@ -227,18 +227,18 @@ export const onwardRoom = css`
   padding-right: calc(${ONWARD_ROOM});
 `;
 
+/** The smallest a title gets for the sake of a long word: a card title no smaller than reading size. */
+const smallest = (role: TextRole) =>
+  role === 'subheading' ? vars.text.body.size : vars.text.subheading.size;
+
 /**
- * Type of a role that gets smaller where the column is too narrow for its widest word, so words
- * stay whole. The component says how wide the column is (in `cqi` of a size container) and sets
- * `--widest-word` from `widestWord` (`src/lib/wordWidth.ts`). For blocks with `onwardRoom`.
- * Only a word too long even for the size of a card title breaks.
+ * Type of a role that gets smaller where there is too little room for its widest word, so words
+ * stay whole. `room` is the width left for the words, in `cqi` of a size container; `--widest-word`
+ * comes from `widestWord` (`src/lib/wordWidth.ts`). Only a word too long even for the smallest size
+ * breaks.
  */
-export const fitWords = (role: TextRole, column: string) => css`
-  font-size: clamp(
-    ${vars.text.subheading.size},
-    (${column} - ${ONWARD_ROOM}) / var(--widest-word),
-    ${vars.text[role].size}
-  );
+export const fitWords = (role: TextRole, room: string) => css`
+  font-size: clamp(${smallest(role)}, (${room}) / var(--widest-word), ${vars.text[role].size});
   overflow-wrap: anywhere;
 `;
 

@@ -14,6 +14,7 @@ import {
   layout,
   media,
   MediaFrame,
+  ONWARD_ROOM,
   onwardAfterText,
   onwardRoom,
   onwardShown,
@@ -165,10 +166,10 @@ const Copy = styled(Stack)<{ $side: 'left' | 'right' }>`
 /** Beside the photo it has four of the twelve columns: three gaps of 2% and the columns between them. */
 const TitleLine = styled(Text)`
   ${onwardRoom}
-  ${fitWords('title', '32cqi')}
+  ${fitWords('title', `32cqi - ${ONWARD_ROOM}`)}
 
   ${media.down('lg')`
-    ${fitWords('title', '100cqi')}
+    ${fitWords('title', `100cqi - ${ONWARD_ROOM}`)}
   `}
 `;
 

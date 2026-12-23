@@ -28,6 +28,7 @@ npm run latest     # http://localhost:4040, passes on to the folder edited last;
 npm run latest:prod # builds the folder edited last and serves it on http://localhost:4001
 npm run check      # tsc + eslint + jest — run before every commit
 npm run start      # production build + server, http://localhost:4001
+npm run layout     # every page, width and language in a real browser: finds layout problems (after npm run latest:prod)
 npm run weigh      # build, then weigh every kind of page against its limit
 npx jest -u        # update snapshots after intended visual changes
 ```
@@ -105,6 +106,7 @@ The site should feel **alive, like a garden**, and understated and elegant at th
 ## Verifying changes
 
 - Visual: open `http://localhost:4000/design-system` (dev only) for tokens/components, then the affected pages at desktop (1280px) and mobile (375px), in Latvian and at least one of `/en`, `/ru` (Russian runs longest).
+- Layout: after any change to it, run `npm run layout` against a production build (`--page services --lang ru` for a part, `--long` for much longer titles, `--url` for another port), and look at the pictures it leaves in `.layout/`: a script can't judge beauty. It must work at every width, so prefer layouts that adapt to the room they have (`auto-fit`, `cqi`, `fitWords`) to another breakpoint. Known and accepted: the covers of three projects are slightly soft on small phones; with `--long`, titles of five lines and more.
 - `.claude/launch.json` has `brasika-dev` (port 4000) and `brasika-prod` (production build) preview configs.
 - Every page is statically prerendered in all three languages with ISR (15 min). `npx next build` shows which routes are static.
 

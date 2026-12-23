@@ -41,6 +41,7 @@ export {
   onwardShown,
   onwardAfterText,
   onwardRoom,
+  ONWARD_ROOM,
   fitWords,
   leaf,
   unfoldInView,

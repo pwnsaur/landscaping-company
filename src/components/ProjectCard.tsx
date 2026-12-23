@@ -34,7 +34,7 @@ const ProjectCard = ({
     formatProjectDate(date, 'year', locale),
   ]
     .filter(Boolean)
-    .join(' · ');
+    .join('\u00a0· ');
 
   return (
     <CollectionCard

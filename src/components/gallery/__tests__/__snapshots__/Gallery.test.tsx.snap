@@ -103,7 +103,7 @@ button.c2:active {
         <img
           alt="Dārzs Ādažos — foto 1 no 2"
           class="c4 c5"
-          sizes="(max-width: 640px) and (min-resolution: 2.5dppx) 63vw, (max-width: 640px) 94vw, (max-width: 1024px) 48vw, (max-width: 1280px) 57vw, 43rem"
+          sizes="(max-width: 640px) and (min-resolution: 2.5dppx) 69vw, (max-width: 639px) 104vw, (max-width: 1023px) 54vw, (max-width: 1280px) 64vw, 51.5rem"
           src="https://images.ctfassets.net/sandie-clarke-q13Zq1Jufks-unsplash.jpg"
         />
       </button>
@@ -121,7 +121,7 @@ button.c2:active {
         <img
           alt="Dārzs Ādažos — foto 2 no 2"
           class="c4 c5"
-          sizes="(max-width: 640px) and (min-resolution: 2.5dppx) 63vw, (max-width: 640px) 94vw, (max-width: 1024px) 48vw, (max-width: 1280px) 57vw, 43rem"
+          sizes="(max-width: 640px) and (min-resolution: 2.5dppx) 69vw, (max-width: 639px) 104vw, (max-width: 1023px) 54vw, (max-width: 1280px) 64vw, 51.5rem"
           src="https://images.ctfassets.net/sandie-clarke-q13Zq1Jufks-unsplash.jpg"
         />
       </button>
