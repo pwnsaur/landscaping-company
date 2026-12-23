@@ -1,4 +1,4 @@
-import { between, createRandom } from '@/components/meadow/random';
+import { between, createRandom } from '@/drawing/random';
 
 export const LANDSCAPE_WIDTH = 1600;
 export const LANDSCAPE_HEIGHT = 600;

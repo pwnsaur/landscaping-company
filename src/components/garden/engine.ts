@@ -1,4 +1,5 @@
 import { tokens } from '@/design-system';
+import { openStage, prefersStill } from '@/drawing/stage';
 
 import { createCamera, type Point } from './camera';
 import { createFlowers, createLeaves, createShrubs, createTrees, drawPuff, type Flower, type GrownTree } from './foliage';
@@ -24,8 +25,6 @@ import { during, inTurn, settle, shotAt, smooth, storyAt } from './timeline';
 
 const { garden } = tokens.color;
 
-/** Sharper than 2x is invisible here and costs a lot of pixels. */
-const MAX_PIXEL_RATIO = 2;
 /** How quickly the picture catches up with the scroll, per second. Gives the camera some weight. */
 const FOLLOW = 7;
 /** The camera leans this far towards the pointer, in radians. */
@@ -54,7 +53,7 @@ export const growGarden = (canvas: HTMLCanvasElement, { track, text, onStory }: 
   const ctx = canvas.getContext('2d');
   if (!ctx) return () => {};
 
-  const isStill = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isStill = prefersStill();
   const camera = createCamera();
   const leaves = createLeaves();
   const trees = createTrees();
@@ -67,10 +66,7 @@ export const growGarden = (canvas: HTMLCanvasElement, { track, text, onStory }: 
   let free = 0;
   /** The page holds the picture in place while `track` scrolls by. Otherwise the garden is shown finished. */
   let isHeld = false;
-  let frame = 0;
-  let last = 0;
   let seconds = 0;
-  let isOnScreen = false;
   let progress = -1;
   let story = -1;
   const lean = { x: 0, y: 0, toX: 0, toY: 0 };
@@ -693,38 +689,24 @@ export const growGarden = (canvas: HTMLCanvasElement, { track, text, onStory }: 
     onStory(story);
   };
 
-  const tick = (now: number) => {
-    const passed = Math.min(now - last, 100) / 1000;
-    last = now;
-    seconds += passed;
-    const share = 1 - Math.exp(-FOLLOW * passed);
+  const step = (ms: number) => {
+    seconds += ms / 1000;
+    const share = 1 - Math.exp((-FOLLOW * ms) / 1000);
     progress += (readScroll() - progress) * share;
     lean.x += (lean.toX - lean.x) * share * 0.5;
     lean.y += (lean.toY - lean.y) * share * 0.5;
     report();
-    draw();
-    frame = window.requestAnimationFrame(tick);
   };
 
-  const pause = () => {
-    window.cancelAnimationFrame(frame);
-    frame = 0;
-  };
-
-  const resize = () => {
-    if (canvas.clientWidth === width && canvas.clientHeight === height) return;
-    const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
-    width = canvas.clientWidth;
-    height = canvas.clientHeight;
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  const fitPage = (size: { width: number; height: number }) => {
+    ({ width, height } = size);
     const box = canvas.getBoundingClientRect();
     const beside = text.getBoundingClientRect();
     free = beside.top < box.bottom - 1 && beside.bottom > box.top + 1 ? (beside.right + TEXT_GAP - box.left) / width : 0;
     isHeld = window.getComputedStyle(canvas).getPropertyValue('--garden-held').trim() === '1';
-    if (!isHeld) progress = 1;
-    draw();
+    // The first time, and whenever nothing is held, there is nothing to glide from.
+    if (!isHeld || progress < 0) progress = readScroll();
+    report();
   };
 
   const follow = (event: PointerEvent) => {
@@ -733,28 +715,11 @@ export const growGarden = (canvas: HTMLCanvasElement, { track, text, onStory }: 
     lean.toY = (event.clientY / window.innerHeight) * 2 - 1;
   };
 
-  const visibility = new IntersectionObserver(([entry]) => {
-    isOnScreen = Boolean(entry?.isIntersecting);
-    if (!isOnScreen) pause();
-    else if (!isStill && !frame) {
-      last = window.performance.now();
-      frame = window.requestAnimationFrame(tick);
-    }
-  });
-  const sizes = new ResizeObserver(resize);
-
-  resize();
-  progress = readScroll();
-  report();
-  draw();
-  visibility.observe(canvas);
-  sizes.observe(canvas);
+  const stage = openStage(canvas, ctx, { onSize: fitPage, step, draw, isStill });
   if (!isStill) window.addEventListener('pointermove', follow, { passive: true });
 
   return () => {
-    pause();
-    visibility.disconnect();
-    sizes.disconnect();
+    stage.close();
     window.removeEventListener('pointermove', follow);
   };
 };

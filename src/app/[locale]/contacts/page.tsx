@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 
 import ContactsContent from '@/components/contacts/ContactsContent';
+import Texts from '@/i18n/Texts';
 import { getProjects, getServices, getSiteSettings } from '@/lib/contentfulData';
 import { resolveRecaptchaSiteKey } from '@/lib/recaptchaKey';
 import { pageMetadata } from '@/lib/site';
@@ -35,14 +36,16 @@ const ContactsPage = async () => {
   }
 
   return (
-    <ContactsContent
-      recaptchaKey={recaptchaKey}
-      phone={phone}
-      email={email}
-      hours={hours}
-      address={address}
-      topics={topics}
-    />
+    <Texts of={['form']}>
+      <ContactsContent
+        recaptchaKey={recaptchaKey}
+        phone={phone}
+        email={email}
+        hours={hours}
+        address={address}
+        topics={topics}
+      />
+    </Texts>
   );
 };
 

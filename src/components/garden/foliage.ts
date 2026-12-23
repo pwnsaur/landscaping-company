@@ -1,5 +1,5 @@
-import { between, createRandom } from '@/components/meadow/random';
 import { tokens } from '@/design-system';
+import { between, createRandom } from '@/drawing/random';
 
 import type { Camera, Point } from './camera';
 import { beds, shrubs, trees, type Tree } from './plot';

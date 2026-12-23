@@ -3,7 +3,7 @@
 import { useRef } from 'react';
 import styled from 'styled-components';
 
-import useDrawing, { lazyEngine } from '@/utils/hooks/useDrawing';
+import useDrawing, { lazyEngine } from '@/drawing/useDrawing';
 
 import { type Craft, REACH } from './crafts';
 

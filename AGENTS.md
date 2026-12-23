@@ -27,6 +27,7 @@ npm run dev        # dev server, http://localhost:4000 (taken by another folder?
 npm run latest     # http://localhost:4040, passes on to the folder edited last; the owner looks at work here
 npm run check      # tsc + eslint + jest — run before every commit
 npm run start      # production build + server, http://localhost:4001
+npm run weigh      # build, then weigh every kind of page against its limit
 npx jest -u        # update snapshots after intended visual changes
 ```
 
@@ -51,7 +52,7 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 | `src/components/contactForm/` | The form, the plant that grows beside it (`Plant.tsx`) and what the message is about (`Topic.tsx`, `src/lib/contactTopic.ts`). |
 | `src/components/seasons/` | A year in the garden on the About page: one seeded tree (`tree.ts`), without a frame, stays in view and turns with the season whose jobs are being read (`engine.ts`, `src/lib/year.ts`), colours from `tokens.color.seasons`. |
 | `src/components/planting/` | The drawn scene at the top of the About page: a garden in the making and a robin (`engine.ts`, `robin.ts`), colours from `tokens.color.planting`. |
-| `src/components/craft/` | The quiet drawings beside the titles of the service pages: `crafts.ts` says which service has which and how far it reaches, each scene has its own file (`scene.ts` explains the parts), what they share is in `land.ts`, strokes come from `planting/brush.ts`, colours from `tokens.color.craft`. |
+| `src/components/craft/` | The quiet drawings beside the titles of the service pages: `crafts.ts` says which service has which and how far it reaches, each scene has its own file (`scene.ts` explains the parts), what they share is in `land.ts`, strokes come from `src/drawing/brush.ts`, colours from `tokens.color.craft`. |
 | `src/components/home/` | Home page sections: hero, process, services along a stepping-stone path (`ServicePath`), projects. No client quotes here: they stand on the page of their own project. |
 | `src/components/services/`, `projects/`, `contacts/` | What those pages are made of: `ServiceChapters` with the `Vine` growing between them, `OtherServices` (small photos at the end of a service page), `ProjectWalk` (all projects; its rhythm is in `src/lib/walk.ts`, the day that passes behind it in the page itself), `ProjectMosaic` (a few, on other pages), `ProjectFilter`, `ProjectCover`, `ContactsContent`. |
 | `src/components/page/` | Shared page parts: `PageIntro`, `Prose`, `Band` (dark section), `Mosaic`, `Photo` (every content photo), `PhotoMorph`, `Arrival` and `Words` (how a page's text appears), `FactList`, `AlsoLinks` (related pages in a short list), `EmptyState`, `ClosingCta`. |
@@ -63,8 +64,12 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 | `src/i18n/localeRules.mjs` | Which address shows which language, as redirects and rewrites in `next.config.mjs`. There is no `proxy.ts`/middleware, on purpose: it would delay every page. |
 | `src/design-system/fonts.ts` | The two typefaces, their files (`public/fonts/`) and which letters each file has. |
 | `src/components/SiteWarmup.tsx` | Fetches the other pages and their first photos once the browser is idle. |
-| `src/utils/breeze.ts` | The one wind on the site, made by scrolling and page changes (`Breeze`). New drawings read it with `breezeAt` instead of swaying on their own. |
-| `src/utils/` | Validation, reCAPTCHA loader, image warm-up, photos already seen (`shownPhotos.ts`), pages put back by the Back button (`pageReturn.ts`), hooks (`useDrawing` starts every canvas). |
+| `src/drawing/` | What every canvas stands on. `useDrawing` loads and starts it, `openStage` (`stage.ts`) sizes it and runs its clock: a drawing gives `onSize`, `step` and `draw` and never calls `requestAnimationFrame` itself. `breeze.ts` is the one wind on the site, made by scrolling and page changes (`Breeze`); new drawings read it with `breezeAt` instead of swaying on their own. `random.ts`: the same seed always grows the same plant. |
+| `src/utils/` | Validation, reCAPTCHA loader, image warm-up, photos already seen (`shownPhotos.ts`), pages put back by the Back button (`pageReturn.ts`), hooks. |
+
+## Structure
+
+`app` → `components` → `drawing` → `design-system`, with `lib`, `i18n` and `utils` beside them. Each uses only what is below it, nothing goes round in circles, and `src/__tests__/architecture.test.ts` holds all of it. When it fails, move the code to the layer it belongs to; don't widen the rule.
 
 ## The feel
 
@@ -89,6 +94,7 @@ The site should feel **alive, like a garden**, and understated and elegant at th
 
 1. Never hard-code visitor-facing text. Add a key to `src/i18n/messages/lv.json` **and** write the English (`en.json`, British) and Russian (`ru.json`, polite «Вы») versions in the same change. `messages.test.ts` fails if keys or `{placeholders}` differ.
 2. Read text with `useTranslations('namespace')` (client components and non-async server components) or `await getTranslations('namespace')` / `await getLocale()` (async server components and `generateMetadata`).
+   Client components only have the texts their page sends: name the namespace in `<Texts of={['form']}>` (`src/i18n/Texts.tsx`) around the page. Header, menu and footer texts are always there. `architecture.test.ts` tells when one is missing or no longer needed.
 3. Links: `Link`/`useRouter`/`usePathname` from `@/i18n/navigation` (ESLint enforces it); `ButtonLink`/`TextLink` are already locale-aware. Write paths without a locale (`/projects`); for absolute URLs, JSON-LD and breadcrumbs use `localizedPath(locale, path)`.
 4. Contentful data: call `getProjects(locale)` etc. Translations of CMS text live in `src/i18n/content-translations.json` (keyed by the Latvian text); DeepL fills gaps at runtime if configured. After content changes in Contentful, run `npm run translations`; if texts are missing, `--missing` lists them, translate them yourself to the same standard and `--merge` the file. New translatable fields go in `src/lib/translation/units.ts`. Category names come from the `categories` messages.
 5. All three languages address the visitor politely: Latvian «jūs» (lower case), Russian «Вы». Keep it plain and warm, never stiff. Talk to the visitor, not about «the client».

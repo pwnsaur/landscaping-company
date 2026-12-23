@@ -1,5 +1,6 @@
+import { createRandom } from '@/drawing/random';
+
 import { createPlant, growthAt } from '../plants';
-import { createRandom } from '../random';
 import { SCENES } from '../scenes';
 import type { Sprites } from '../sprites';
 

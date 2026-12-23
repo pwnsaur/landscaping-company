@@ -1,8 +1,9 @@
-import { breezeAt } from '@/utils/breeze';
+import { breezeAt } from '@/drawing/breeze';
+import { between, createRandom, type Random } from '@/drawing/random';
+import { openStage, prefersStill } from '@/drawing/stage';
 
 import { type Planted, plantedIn, rememberPlanted } from './planted';
 import { createPlant, drawPlants, growthAt, type Plant, type PlantKind, type Pose } from './plants';
-import { between, createRandom, type Random } from './random';
 import { SCENES, type LayerSpec, type SceneName, type SceneSpec } from './scenes';
 import { createSprites, type Sprites } from './sprites';
 
@@ -13,8 +14,6 @@ type Seed = { x: number; y: number; radius: number; drift: number; phase: number
 /** Phones: a flatter meadow with slightly smaller flowers. */
 const NARROW_BELOW = 768;
 const NARROW_SCALE = 0.85;
-/** Sharper than 2x is invisible on soft shapes and costs a lot of pixels. */
-const MAX_PIXEL_RATIO = 2;
 /** Long gaps (tab in the background) must not make the springs or the growth jump. */
 const MAX_SPRING_STEP_S = 0.05;
 const MAX_STEP_MS = 250;
@@ -91,7 +90,7 @@ const windAt = (x: number, phase: number, seconds: number) => {
 
 /**
  * Grows a meadow on the canvas and keeps it moving in the wind while it is on screen; the visitor's
- * scrolling adds gusts (`utils/breeze`). Press it and a flower grows up to that point.
+ * scrolling adds gusts (`drawing/breeze`). Press it and a flower grows up to that point.
  * `isGrown` skips the growing. With reduced motion it draws the grown meadow once. Returns a cleanup function.
  */
 export const growMeadow = (
@@ -103,7 +102,7 @@ export const growMeadow = (
   if (!ctx) return () => {};
 
   const scene: SceneSpec = SCENES[sceneName];
-  const isStill = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isStill = prefersStill();
 
   let width = 0;
   let height = 0;
@@ -111,10 +110,7 @@ export const growMeadow = (
   let planted: Plant[] = [];
   let plantedSprites: Sprites | undefined;
   let seeds: Seed[] = [];
-  let frame = 0;
-  let isOnScreen = true;
   let elapsed = isStill || isGrown ? FULLY_GROWN_MS : 0;
-  let last = 0;
 
   /** One of the visitor's own flowers, at its place on this canvas. */
   const growPlanted = ({ kind, x, height: tall, seed }: Planted, start: number) => {
@@ -136,12 +132,6 @@ export const growMeadow = (
   };
 
   const plantAll = () => {
-    const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
-    width = canvas.clientWidth;
-    height = canvas.clientHeight;
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
 
     const random = createRandom(scene.seed);
     layers = scene.layers.map((spec) => plantLayer(spec, scene, width, height, random));
@@ -194,7 +184,7 @@ export const growMeadow = (
     return plant.curl + wind * plant.flex + plant.push;
   };
 
-  const draw = (now = 0) => {
+  const draw = (now: number) => {
     const seconds = elapsed / 1000;
     const size = width < NARROW_BELOW ? NARROW_SCALE : 1;
     ctx.clearRect(0, 0, width, height);
@@ -232,7 +222,7 @@ export const growMeadow = (
     };
     rememberPlanted(sceneName, flower);
     planted = [...planted, growPlanted(flower, isStill ? 0 : elapsed)].slice(-plantedIn(sceneName).length);
-    if (isStill) draw();
+    if (isStill) stage.redraw();
   };
 
   const settlePush = (step: number) => {
@@ -248,26 +238,6 @@ export const growMeadow = (
         }
       }
     }
-  };
-
-  const tick = (now: number) => {
-    const step = Math.min(now - last, MAX_STEP_MS);
-    last = now;
-    elapsed += step;
-    settlePush(Math.min(step / 1000, MAX_SPRING_STEP_S));
-    draw(now);
-    frame = window.requestAnimationFrame(tick);
-  };
-
-  const play = () => {
-    if (isStill || frame || !isOnScreen) return;
-    last = window.performance.now();
-    frame = window.requestAnimationFrame(tick);
-  };
-
-  const pause = () => {
-    window.cancelAnimationFrame(frame);
-    frame = 0;
   };
 
   let press: { x: number; y: number; at: number } | null = null;
@@ -308,22 +278,19 @@ export const growMeadow = (
     }
   };
 
-  const visibility = new IntersectionObserver(([entry]) => {
-    isOnScreen = Boolean(entry?.isIntersecting);
-    if (isOnScreen) play();
-    else pause();
+  const stage = openStage(canvas, ctx, {
+    onSize: (size) => {
+      ({ width, height } = size);
+      plantAll();
+    },
+    step: (ms) => {
+      elapsed += ms;
+      settlePush(Math.min(ms / 1000, MAX_SPRING_STEP_S));
+    },
+    draw,
+    isStill,
+    maxStepMs: MAX_STEP_MS,
   });
-
-  const resize = new ResizeObserver(() => {
-    if (canvas.clientWidth === width && canvas.clientHeight === height) return;
-    plantAll();
-    draw();
-  });
-
-  plantAll();
-  draw();
-  visibility.observe(canvas);
-  resize.observe(canvas);
   if (!isStill) window.addEventListener('pointermove', brush, { passive: true });
   if (scene.planted) {
     window.addEventListener('pointerdown', pressStart, { passive: true });
@@ -331,9 +298,7 @@ export const growMeadow = (
   }
 
   return () => {
-    pause();
-    visibility.disconnect();
-    resize.disconnect();
+    stage.close();
     window.removeEventListener('pointermove', brush);
     window.removeEventListener('pointerdown', pressStart);
     window.removeEventListener('pointerup', pressEnd);

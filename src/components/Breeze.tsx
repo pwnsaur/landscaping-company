@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from 'react';
 
+import { blow } from '@/drawing/breeze';
 import { usePathname } from '@/i18n/navigation';
-import { blow } from '@/utils/breeze';
 import { isRestoringPage, isReturningVisit } from '@/utils/pageReturn';
 
 /** Scrolling is gathered into gusts this far apart. */
@@ -12,7 +12,7 @@ const GATHER_MS = 240;
 const CALM = 0.06;
 const STRONGEST = 0.6;
 
-/** Turns the visitor's own movement through the site into wind (`utils/breeze`). Shows nothing. */
+/** Turns the visitor's own movement through the site into wind (`drawing/breeze`). Shows nothing. */
 const Breeze = () => {
   const pathname = usePathname();
   const lastPath = useRef(pathname);

@@ -1,6 +1,7 @@
-import { between, createRandom } from '@/components/meadow/random';
 import { tokens } from '@/design-system';
-import { breezeAt } from '@/utils/breeze';
+import { breezeAt } from '@/drawing/breeze';
+import { between, createRandom } from '@/drawing/random';
+import { openStage, prefersStill } from '@/drawing/stage';
 
 import { growLeaves, growTree, type Leaf, type Tree } from './tree';
 
@@ -68,8 +69,6 @@ const SPECS: Record<Season, SeasonSpec> = {
 
 /** The crown is painted once onto a few sheets that sway out of step, so the foliage shimmers. */
 const SHEETS = 4;
-const MAX_PIXEL_RATIO = 2;
-const MAX_STEP_MS = 100;
 const GROW_MS = 2600;
 /** Stops in a gradient that fades out: enough for a soft curve, and a power of two so the last one is exactly at 1. */
 const FADE_STEPS = 16;
@@ -110,7 +109,7 @@ export const drawYear = (
   if (!ctx) return () => {};
 
   const tree = getTree();
-  const isStill = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isStill = prefersStill();
 
   let width = 0;
   let height = 0;
@@ -119,10 +118,7 @@ export const drawYear = (
   let sheets: Partial<Record<Season, HTMLCanvasElement[]>> = {};
   let flakes: Record<Season, Flake[]>;
   let year = getYear();
-  let frame = 0;
-  let last = 0;
   let elapsed = isStill || isGrown ? 60_000 : 0;
-  let isOnScreen = true;
   /** How much a gust bends the tree right now; a damped spring. */
   let gust = 0;
   let gustSpeed = 0;
@@ -210,13 +206,7 @@ export const drawYear = (
   };
 
   const setUp = () => {
-    ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
-    width = canvas.clientWidth;
-    height = canvas.clientHeight;
     left = canvas.getBoundingClientRect().left;
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     sheets = {};
     paintNext();
     paintNext();
@@ -437,46 +427,10 @@ export const drawYear = (
     drawFlakes(to, seconds, inTheAir * turned);
   };
 
-  const tick = (time: number) => {
-    const step = Math.min(time - last, MAX_STEP_MS);
-    last = time;
-    elapsed += step;
-    gustSpeed += (-14 * gust - 2.6 * gustSpeed) * (step / 1000);
-    gust += gustSpeed * (step / 1000);
-    year += (getYear() - year) * (1 - Math.exp((-FOLLOW * step) / 1000));
-    paintNext();
-    draw();
-    frame = window.requestAnimationFrame(tick);
-  };
-
-  const play = () => {
-    if (isStill || frame || !isOnScreen) return;
-    last = window.performance.now();
-    frame = window.requestAnimationFrame(tick);
-  };
-
-  const pause = () => {
-    window.cancelAnimationFrame(frame);
-    frame = 0;
-  };
-
   const stir = (event: PointerEvent) => {
     const isFromLeft = event.offsetX < width / 2;
     gustSpeed += isFromLeft ? 0.3 : -0.3;
   };
-
-  const visibility = new IntersectionObserver(([entry]) => {
-    isOnScreen = Boolean(entry?.isIntersecting);
-    if (isOnScreen) play();
-    else pause();
-  });
-
-  const resize = new ResizeObserver(() => {
-    // It has no size while the page is being left.
-    if (!canvas.clientWidth || (canvas.clientWidth === width && canvas.clientHeight === height)) return;
-    setUp();
-    draw();
-  });
 
   /** Without motion there are no frames: the season changes when the page has been scrolled to it. */
   const turnPage = () => {
@@ -485,20 +439,29 @@ export const drawYear = (
     year = next;
     paintNext();
     paintNext();
-    draw();
+    stage.redraw();
   };
 
-  setUp();
-  draw();
+  const stage = openStage(canvas, ctx, {
+    onSize: (size) => {
+      ({ width, height, ratio } = size);
+      setUp();
+    },
+    step: (ms) => {
+      elapsed += ms;
+      gustSpeed += (-14 * gust - 2.6 * gustSpeed) * (ms / 1000);
+      gust += gustSpeed * (ms / 1000);
+      year += (getYear() - year) * (1 - Math.exp((-FOLLOW * ms) / 1000));
+      paintNext();
+    },
+    draw,
+    isStill,
+  });
   if (isStill) window.addEventListener('scroll', turnPage, { passive: true });
-  visibility.observe(canvas);
-  resize.observe(canvas);
   canvas.addEventListener('pointerenter', stir);
 
   return () => {
-    pause();
-    visibility.disconnect();
-    resize.disconnect();
+    stage.close();
     canvas.removeEventListener('pointerenter', stir);
     window.removeEventListener('scroll', turnPage);
   };

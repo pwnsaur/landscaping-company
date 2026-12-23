@@ -5,8 +5,13 @@ import { NextRequest } from 'next/server';
 import { POST } from '@/app/api/revalidate/route';
 
 const mockGetEntries = jest.fn();
+const mockAfter = jest.fn();
 
 jest.mock('next/cache', () => ({ revalidatePath: jest.fn() }));
+jest.mock('next/server', () => ({
+  ...jest.requireActual('next/server'),
+  after: (task: () => Promise<void>) => mockAfter(task),
+}));
 jest.mock('../../../../lib/contentfulClient', () => ({
   getContentfulClient: () => ({ getEntries: mockGetEntries }),
 }));
@@ -43,6 +48,17 @@ test('refreshes the whole site, or one path', async () => {
 
   await post('right', { path: 'projects' });
   expect(revalidatePath).toHaveBeenLastCalledWith('/projects');
+});
+
+test('makes the main pages again in every language before anyone asks for them', async () => {
+  const opened = jest.spyOn(global, 'fetch').mockImplementation(async () => new Response(''));
+  await post('right');
+  await mockAfter.mock.calls[0][0]();
+
+  const paths = opened.mock.calls.map(([url]) => new URL(String(url)).pathname);
+  expect(paths).toHaveLength(15);
+  expect(paths).toEqual(expect.arrayContaining(['/', '/en', '/ru/contacts']));
+  opened.mockRestore();
 });
 
 test('keeps the current pages when Contentful is not answering', async () => {

@@ -1,5 +1,5 @@
-import { between, createRandom } from '@/components/meadow/random';
 import { tokens } from '@/design-system';
+import { between, createRandom } from '@/drawing/random';
 
 const colors = tokens.color.planting;
 

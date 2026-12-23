@@ -4,8 +4,8 @@ import { type CSSProperties, useEffect, useEffectEvent, useRef, useState } from 
 import styled, { css, keyframes } from 'styled-components';
 
 import { color, layout, motion, z } from '@/design-system';
+import { onBlow } from '@/drawing/breeze';
 import { usePathname } from '@/i18n/navigation';
-import { onBlow } from '@/utils/breeze';
 import { isReturningVisit } from '@/utils/pageReturn';
 
 import BranchFall, { type Fall, letGo } from './BranchFall';

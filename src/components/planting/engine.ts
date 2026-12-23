@@ -1,15 +1,14 @@
-import { between, createRandom } from '@/components/meadow/random';
 import { tokens } from '@/design-system';
-import { breezeAt } from '@/utils/breeze';
+import { breezeAt } from '@/drawing/breeze';
+import { createBrush, type Point } from '@/drawing/brush';
+import { between, createRandom } from '@/drawing/random';
+import { openStage, prefersStill } from '@/drawing/stage';
 
-import { createBrush, type Point } from './brush';
 import { groundAt } from './ground';
 import { createRobin, type Robin } from './robin';
 
 const colors = tokens.color.planting;
 
-const MAX_PIXEL_RATIO = 2;
-const MAX_STEP_MS = 100;
 const TAU = Math.PI * 2;
 /** Everything has grown by then. */
 const GROWN_MS = 3000;
@@ -114,30 +113,18 @@ export const drawPlanting = (
 
   const { line, shape, oval, perennial } = createBrush(ctx);
 
-  const isStill = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isStill = prefersStill();
   const sapling = growSapling();
   const robin = createRobin({ isThere: isStill || isGrown });
 
   let width = 0;
   let height = 0;
-  let frame = 0;
-  let last = 0;
   let elapsed = isStill || isGrown ? 60_000 : 0;
-  let isOnScreen = true;
   let perch: Point = [0, 0];
 
   const place = () => {
     const layout = width < 700 ? NARROW : WIDE;
     return { ...layout, tall: Math.min(layout.tall * height, width * 0.78) };
-  };
-
-  const setUp = () => {
-    const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
-    width = canvas.clientWidth;
-    height = canvas.clientHeight;
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   };
 
   const footOf = ([across, nearer]: Spot): Point => [across * width, (groundAt(across) + nearer) * height];
@@ -383,52 +370,25 @@ export const drawPlanting = (
     drawRobin(robin.at(elapsed));
   };
 
-  const tick = (now: number) => {
-    elapsed += Math.min(now - last, MAX_STEP_MS);
-    last = now;
-    draw();
-    frame = window.requestAnimationFrame(tick);
-  };
-
-  const play = () => {
-    if (isStill || frame || !isOnScreen) return;
-    last = window.performance.now();
-    frame = window.requestAnimationFrame(tick);
-  };
-
-  const pause = () => {
-    window.cancelAnimationFrame(frame);
-    frame = 0;
-  };
-
   const comeNear = ({ offsetX, offsetY }: PointerEvent) => {
     if (Math.hypot(offsetX - perch[0], offsetY - perch[1]) < SHY * place().tall) robin.startle(elapsed);
   };
 
-  const visibility = new IntersectionObserver(([entry]) => {
-    isOnScreen = Boolean(entry?.isIntersecting);
-    if (isOnScreen) play();
-    else pause();
+  const stage = openStage(canvas, ctx, {
+    onSize: (size) => {
+      ({ width, height } = size);
+    },
+    step: (ms) => {
+      elapsed += ms;
+    },
+    draw,
+    isStill,
   });
-
-  const resize = new ResizeObserver(() => {
-    // It has no size while the page is being left.
-    if (!canvas.clientWidth || (canvas.clientWidth === width && canvas.clientHeight === height)) return;
-    setUp();
-    draw();
-  });
-
-  setUp();
-  draw();
-  visibility.observe(canvas);
-  resize.observe(canvas);
   canvas.addEventListener('pointermove', comeNear);
   canvas.addEventListener('pointerdown', comeNear);
 
   return () => {
-    pause();
-    visibility.disconnect();
-    resize.disconnect();
+    stage.close();
     canvas.removeEventListener('pointermove', comeNear);
     canvas.removeEventListener('pointerdown', comeNear);
   };
