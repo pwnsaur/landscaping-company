@@ -107,42 +107,6 @@
     "en": "Every plant we put in comes with an establishment guarantee.",
     "ru": "На все посаженные нами растения мы даём гарантию приживаемости."
   },
-  "Ainavu projektēšana": {
-    "en": "Landscape design",
-    "ru": "Ландшафтное проектирование"
-  },
-  "No pirmās apskates līdz detalizētam plānam, kas parāda, kā dārzs izskatīsies un ko tas izmaksās.": {
-    "en": "From the first site visit to a detailed plan that shows how your garden will look and what it will cost.",
-    "ru": "От первого осмотра до подробного плана, который показывает, как будет выглядеть сад и сколько он будет стоить."
-  },
-  "Labs dārzs sākas ar plānu. Apskatām teritoriju, uzklausām jūsu vēlmes un sagatavojam projektu, kurā skaidri redzams, kur būs celiņi, apstādījumi un atpūtas vietas.": {
-    "en": "A good garden starts with a plan. We look at the site, listen to what you want and prepare a design that clearly shows where the paths, planting and places to relax will be.",
-    "ru": "Хороший сад начинается с плана. Мы осматриваем участок, выслушиваем Ваши пожелания и готовим проект, в котором чётко видно, где будут дорожки, насаждения и места для отдыха."
-  },
-  "Kas ietilpst projektā": {
-    "en": "What the design includes",
-    "ru": "Что входит в проект"
-  },
-  "Teritorijas apsekošana un uzmērīšana": {
-    "en": "Site survey and measurements",
-    "ru": "Обследование и обмеры участка"
-  },
-  "Plānojuma skice un 3D vizualizācija": {
-    "en": "Layout sketch and 3D visualisation",
-    "ru": "Эскиз планировки и 3D-визуализация"
-  },
-  "Augu saraksts ar stādīšanas plānu": {
-    "en": "Plant list with a planting plan",
-    "ru": "Список растений с планом посадки"
-  },
-  "Darbu tāme un izpildes secība": {
-    "en": "Cost estimate and order of works",
-    "ru": "Смета и порядок выполнения работ"
-  },
-  "Projektu var īstenot pa posmiem — sākot ar svarīgāko un turpinot, kad tam ir laiks un budžets.": {
-    "en": "The design can be carried out in stages — starting with what matters most and continuing when time and budget allow.",
-    "ru": "Проект можно реализовать поэтапно — начиная с самого важного и продолжая, когда позволяют время и бюджет."
-  },
   "Teritorijas labiekārtošana": {
     "en": "Hard landscaping",
     "ru": "Благоустройство территории"
@@ -179,233 +143,97 @@
     "en": "A properly built surface doesn’t sink or crack, and lasts for decades.",
     "ru": "Правильно уложенное покрытие не проседает, не трескается и служит десятилетиями."
   },
-  "Ēnas dārzs Tukumā": {
-    "en": "A shade garden in Tukums",
-    "ru": "Теневой сад в Тукумсе"
+  "Ainavu projektēšana": {
+    "en": "Landscape design",
+    "ru": "Ландшафтное проектирование"
   },
-  "Vietā, kur lielo koku ēnā nekas neauga, tagad ir zaļš un vēss dārzs pat karstākajā dienā.": {
-    "en": "Where nothing would grow in the shade of large trees, there is now a green garden that stays cool even on the hottest day.",
-    "ru": "Там, где в тени больших деревьев ничего не росло, теперь зелёный сад, в котором прохладно даже в самый жаркий день."
+  "No pirmās apskates līdz detalizētam plānam, kas parāda, kā dārzs izskatīsies un ko tas izmaksās.": {
+    "en": "From the first site visit to a detailed plan that shows how your garden will look and what it will cost.",
+    "ru": "От первого осмотра до подробного плана, который показывает, как будет выглядеть сад и сколько он будет стоить."
   },
-  "Vecās liepas dod brīnišķīgu ēnu, bet zem tām nekas neauga — ne zāle, ne puķes. Saimnieki jau bija samierinājušies ar kailu zemi.": {
-    "en": "The old lime trees give wonderful shade, but nothing grew beneath them — neither grass nor flowers. The owners had already resigned themselves to bare earth.",
-    "ru": "Старые липы дают чудесную тень, но под ними ничего не росло — ни трава, ни цветы. Хозяева уже смирились с голой землёй."
+  "Labs dārzs sākas ar plānu. Apskatām teritoriju, uzklausām jūsu vēlmes un sagatavojam projektu, kurā skaidri redzams, kur būs celiņi, apstādījumi un atpūtas vietas.": {
+    "en": "A good garden starts with a plan. We look at the site, listen to what you want and prepare a design that clearly shows where the paths, planting and places to relax will be.",
+    "ru": "Хороший сад начинается с плана. Мы осматриваем участок, выслушиваем Ваши пожелания и готовим проект, в котором чётко видно, где будут дорожки, насаждения и места для отдыха."
+  },
+  "Kas ietilpst projektā": {
+    "en": "What the design includes",
+    "ru": "Что входит в проект"
+  },
+  "Teritorijas apsekošana un uzmērīšana": {
+    "en": "Site survey and measurements",
+    "ru": "Обследование и обмеры участка"
+  },
+  "Plānojuma skice un 3D vizualizācija": {
+    "en": "Layout sketch and 3D visualisation",
+    "ru": "Эскиз планировки и 3D-визуализация"
+  },
+  "Augu saraksts ar stādīšanas plānu": {
+    "en": "Plant list with a planting plan",
+    "ru": "Список растений с планом посадки"
+  },
+  "Darbu tāme un izpildes secība": {
+    "en": "Cost estimate and order of works",
+    "ru": "Смета и порядок выполнения работ"
+  },
+  "Projektu var īstenot pa posmiem — sākot ar svarīgāko un turpinot, kad tam ir laiks un budžets.": {
+    "en": "The design can be carried out in stages — starting with what matters most and continuing when time and budget allow.",
+    "ru": "Проект можно реализовать поэтапно — начиная с самого важного и продолжая, когда позволяют время и бюджет."
+  },
+  "Siltumnīca un sakņu dārzs Ķekavā": {
+    "en": "A greenhouse and kitchen garden in Ķekava",
+    "ru": "Теплица и огород в Кекаве"
+  },
+  "Saimnieki gribēja audzēt paši savus dārzeņus, tāpēc dārza saulainākajā stūrī izveidojām siltumnīcu un pārdomātas dobes.": {
+    "en": "The owners wanted to grow their own vegetables, so we set up a greenhouse and well-planned beds in the sunniest corner of the garden.",
+    "ru": "Хозяева хотели выращивать собственные овощи, поэтому в самом солнечном углу сада мы поставили теплицу и разбили продуманные грядки."
+  },
+  "Ģimene vēlējās savus tomātus, zaļumus un ogas, taču bez nepārtrauktas ravēšanas. Mēs izplānojām sakņu dārzu tā, lai tas būtu ērti kopjams un izskatītos glīti arī no mājas logiem.": {
+    "en": "The family wanted their own tomatoes, greens and berries, but without endless weeding. We planned the kitchen garden to be easy to look after and to look neat from the windows of the house too.",
+    "ru": "Семья хотела свои помидоры, зелень и ягоды, но без бесконечной прополки. Мы спланировали огород так, чтобы за ним было удобно ухаживать и чтобы он аккуратно выглядел даже из окон дома."
   },
   "Ko izdarījām": {
     "en": "What we did",
     "ru": "Что мы сделали"
   },
-  "Izvēlējāmies ēnu mīlošus augus: papardes, hostas un meža zemsedzes.": {
-    "en": "We chose shade-loving plants: ferns, hostas and woodland ground cover.",
-    "ru": "Подобрали тенелюбивые растения: папоротники, хосты и лесные почвопокровники."
+  "Uzstādījām stikla siltumnīcu uz stabila pamata.": {
+    "en": "We put up a glass greenhouse on a solid foundation.",
+    "ru": "Установили стеклянную теплицу на прочном фундаменте."
   },
-  "Zāliena vietā izveidojām sūnu un zemsedzes augu paklāju.": {
-    "en": "In place of a lawn, we created a carpet of moss and ground-cover plants.",
-    "ru": "Вместо газона создали ковёр из мха и почвопокровных растений."
+  "Izbūvējām paaugstinātās dobes no lapegles dēļiem.": {
+    "en": "We built raised beds from larch boards.",
+    "ru": "Сделали приподнятые грядки из лиственничных досок."
   },
-  "Uzlabojām augsni, nebojājot koku saknes.": {
-    "en": "We improved the soil without damaging the tree roots.",
-    "ru": "Улучшили почву, не повреждая корни деревьев."
+  "Starp dobēm ieklājām mulču, lai celiņi nebūtu jāravē.": {
+    "en": "We laid mulch between the beds so the paths never need weeding.",
+    "ru": "Между грядками уложили мульчу, чтобы дорожки не приходилось пропалывать."
   },
-  "Izveidojām akmens plākšņu taku līdz sēdvietai.": {
-    "en": "We laid a stepping-stone path to a seating spot.",
-    "ru": "Проложили дорожку из каменных плит к месту для отдыха."
+  "Pievadījām ūdeni un ierīkojām laistīšanu ar taimeri.": {
+    "en": "We brought in a water supply and set up timer-controlled irrigation.",
+    "ru": "Подвели воду и установили полив с таймером."
   },
-  "Dārzs izskatās kā meža stūrītis, un to gandrīz nav jākopj.": {
-    "en": "The garden looks like a little corner of woodland and needs almost no upkeep.",
-    "ru": "Сад выглядит как уголок леса, и за ним почти не нужно ухаживать."
+  "Jau pirmajā rudenī ģimene novāca vairāk ražas, nekā spēja apēst.": {
+    "en": "By the first autumn, the family was harvesting more than they could eat.",
+    "ru": "Уже первой осенью семья собрала больше урожая, чем смогла съесть."
   },
-  "Skolas parks Valmierā": {
-    "en": "A school park in Valmiera",
-    "ru": "Школьный парк в Валмиере"
+  "Koka un stikla siltumnīca dārza malā": {
+    "en": "A wood and glass greenhouse at the edge of the garden",
+    "ru": "Теплица из дерева и стекла на краю сада"
   },
-  "Skolas apkārtnes atjaunošana: sakopti koki, jauns zāliens un pļava, kas zied visu vasaru.": {
-    "en": "Renewing a school’s grounds: cared-for trees, a new lawn and a meadow that flowers all summer.",
-    "ru": "Обновление территории школы: ухоженные деревья, новый газон и луг, который цветёт всё лето."
+  "Tomāti un lejkanna siltumnīcā": {
+    "en": "Tomatoes and a watering can in the greenhouse",
+    "ru": "Помидоры и лейка в теплице"
   },
-  "Skolas parkā bija nobradāti zālieni, veci koki ar sausiem zariem un neviena vieta, kur atpūsties starpbrīžos. Pašvaldība vēlējās drošu teritoriju, kuras uzturēšana neprasa lielus līdzekļus.": {
-    "en": "The school park had trampled lawns, old trees with dead branches and nowhere to relax between lessons. The municipality wanted safe grounds that would not be expensive to maintain.",
-    "ru": "В школьном парке были вытоптанные газоны, старые деревья с сухими ветками и ни одного места, где можно отдохнуть на перемене. Самоуправление хотело безопасную территорию, содержание которой не требует больших затрат."
+  "Ķiršu tomāti nogatavojas uz zara": {
+    "en": "Cherry tomatoes ripening on the vine",
+    "ru": "Помидоры черри созревают на ветке"
   },
-  "Arborists novērtēja un sakopa vecos kokus.": {
-    "en": "An arborist assessed and tended the old trees.",
-    "ru": "Арборист оценил состояние старых деревьев и привёл их в порядок."
+  "Lapu bietes ar sarkaniem kātiem paaugstinātā dobē": {
+    "en": "Red-stemmed chard in a raised bed",
+    "ru": "Мангольд с красными стеблями на приподнятой грядке"
   },
-  "Atjaunojām zālienu un izveidojām stabilu celiņu tīklu.": {
-    "en": "We renewed the lawn and built a durable network of paths.",
-    "ru": "Восстановили газон и проложили прочную сеть дорожек."
-  },
-  "Daļu teritorijas pārvērtām par ziedošu pļavu, kas jāpļauj tikai divreiz gadā.": {
-    "en": "We turned part of the grounds into a flowering meadow that only needs mowing twice a year.",
-    "ru": "Часть территории превратили в цветущий луг, который нужно косить всего дважды в год."
-  },
-  "Parku kopjam saskaņā ar ilgtermiņa plānu.": {
-    "en": "We look after the park according to a long-term plan.",
-    "ru": "Ухаживаем за парком по долгосрочному плану."
-  },
-  "Pļava ir kļuvusi par skolēnu iecienītāko vietu, un uzturēšanas izmaksas ir samazinājušās.": {
-    "en": "The meadow has become the pupils’ favourite spot, and maintenance costs have gone down.",
-    "ru": "Луг стал любимым местом школьников, а расходы на содержание снизились."
-  },
-  "Iekšpagalms ar vīteņrozēm Pārdaugavā": {
-    "en": "A courtyard with climbing roses in Pārdaugava",
-    "ru": "Внутренний двор с плетистыми розами в Пардаугаве"
-  },
-  "Šaurs koka mājas iekšpagalms kļuva par mājīgu vietu vakariņām, ko ieskauj ziedoša sēta.": {
-    "en": "The narrow courtyard of a wooden house became a cosy place for dinner, framed by a flowering fence.",
-    "ru": "Узкий двор деревянного дома превратился в уютное место для ужинов в окружении цветущего забора."
-  },
-  "Pārdaugavas koka mājas pagalms bija ēnains, šaurs un aizņemts ar velosipēdiem. Iedzīvotāji vēlējās kopīgu vietu, kur vasarā paēst vakariņas.": {
-    "en": "The yard of this wooden house in Pārdaugava was shady, narrow and taken up by bicycles. The residents wanted a shared place to have dinner in summer.",
-    "ru": "Двор деревянного дома в Пардаугаве был тенистым, узким и заставленным велосипедами. Жильцы хотели общее место, где летом можно поужинать."
-  },
-  "Ieklājām koka terasi ar vietu lielam galdam.": {
-    "en": "We laid a timber deck with room for a large table.",
-    "ru": "Настелили деревянную террасу с местом для большого стола."
-  },
-  "Pie sētas iestādījām vīteņrozes un mežvīnu.": {
-    "en": "We planted climbing roses and Virginia creeper along the fence.",
-    "ru": "Вдоль забора посадили плетистые розы и девичий виноград."
-  },
-  "Velosipēdiem izbūvējām nojumi ar zaļo jumtu.": {
-    "en": "We built a bike shelter with a green roof.",
-    "ru": "Построили навес для велосипедов с зелёной крышей."
-  },
-  "Ēnainajā stūrī iestādījām papardes un hostas.": {
-    "en": "We planted ferns and hostas in the shady corner.",
-    "ru": "В тенистом углу посадили папоротники и хосты."
-  },
-  "Pagalms, kuram agrāk tikai izgāja cauri, tagad ir iemīļota kaimiņu tikšanās vieta.": {
-    "en": "A yard people used to just walk through is now a favourite place for neighbours to meet.",
-    "ru": "Двор, через который раньше просто проходили, стал любимым местом встреч соседей."
-  },
-  "Dzīvžogs un zāliens Garkalnē": {
-    "en": "A hedge and lawn in Garkalne",
-    "ru": "Живая изгородь и газон в Гаркалне"
-  },
-  "Pārauguša dzīvžoga atjaunošana un nogurušā zāliena pārsēšana deva dārzam otro elpu.": {
-    "en": "Restoring an overgrown hedge and reseeding a tired lawn gave the garden a second wind.",
-    "ru": "Восстановление разросшейся живой изгороди и подсев уставшего газона подарили саду второе дыхание."
-  },
-  "Pirms divdesmit gadiem iestādītais tūju dzīvžogs bija izretojies, bet zāliens — sūnains un nelīdzens. Saimnieki apsvēra visu nocirst un sākt no jauna, taču mēs ieteicām atjaunot.": {
-    "en": "The thuja hedge planted twenty years ago had grown thin, and the lawn was mossy and uneven. The owners were considering cutting everything down and starting over, but we recommended restoring it.",
-    "ru": "Изгородь из туй, посаженная двадцать лет назад, поредела, а газон зарос мхом и стал неровным. Хозяева подумывали всё вырубить и начать заново, но мы посоветовали восстановить."
-  },
-  "Izretinājām un formējām veco dzīvžogu, tukšās vietas aizpildījām ar jauniem augiem.": {
-    "en": "We thinned and reshaped the old hedge and filled the gaps with new plants.",
-    "ru": "Проредили и сформировали старую изгородь, а пустоты заполнили новыми растениями."
-  },
-  "Zālienu aerējām, izlīdzinājām un pārsējām.": {
-    "en": "We aerated, levelled and reseeded the lawn.",
-    "ru": "Газон аэрировали, выровняли и подсеяли."
-  },
-  "Sastādījām mēslošanas un pļaušanas grafiku.": {
-    "en": "We drew up a feeding and mowing schedule.",
-    "ru": "Составили график подкормки и стрижки."
-  },
-  "Pie terases iestādījām ziedošus krūmus.": {
-    "en": "We planted flowering shrubs by the terrace.",
-    "ru": "У террасы посадили цветущие кустарники."
-  },
-  "Pēc vienas sezonas dzīvžogs atkal ir blīvs, un zāliens zaļo bez sūnām.": {
-    "en": "After one season, the hedge is dense again and the lawn is green and moss-free.",
-    "ru": "Всего через сезон изгородь снова густая, а газон зеленеет без мха."
-  },
-  "Pastaigu celiņi Mežaparkā": {
-    "en": "Walking paths in Mežaparks",
-    "ru": "Прогулочные дорожки в Межапарке"
-  },
-  "Lielā, ēnainā dārzā izveidojām celiņu tīklu, kas ved cauri visai teritorijai un saudzē veco koku saknes.": {
-    "en": "In a large, shady garden we created a network of paths that runs through the whole property and spares the roots of the old trees.",
-    "ru": "В большом тенистом саду мы проложили сеть дорожек, которая проходит через весь участок и бережёт корни старых деревьев."
-  },
-  "Gruntsgabalā aug simtgadīgas priedes un ozoli, un saimnieki vēlējās pa dārzu pastaigāties, nebojājot kokus. Celiņiem bija jābūt dabiskiem un mīkstiem, bez masīva betona.": {
-    "en": "Century-old pines and oaks grow on the plot, and the owners wanted to stroll through the garden without harming the trees. The paths had to feel natural and soft, with no heavy concrete.",
-    "ru": "На участке растут столетние сосны и дубы, и хозяева хотели гулять по саду, не повреждая деревья. Дорожки должны были быть естественными и мягкими, без массивного бетона."
-  },
-  "Celiņus trasējām apkārt koku sakņu zonām.": {
-    "en": "We routed the paths around the trees’ root zones.",
-    "ru": "Проложили дорожки в обход корневых зон деревьев."
-  },
-  "Ieklājām ūdens caurlaidīgu grants segumu ar stabilām apmalēm.": {
-    "en": "We laid a permeable gravel surface with sturdy edging.",
-    "ru": "Уложили водопроницаемое гравийное покрытие с прочным бордюром."
-  },
-  "Krustojumos izveidojām nelielus laukumus ar soliem.": {
-    "en": "Where paths meet, we added small seating areas with benches.",
-    "ru": "На пересечениях дорожек устроили небольшие площадки со скамейками."
-  },
-  "Gar celiņiem iestādījām ēnu mīlošus krūmus.": {
-    "en": "We planted shade-loving shrubs along the paths.",
-    "ru": "Вдоль дорожек посадили тенелюбивые кустарники."
-  },
-  "Dārzs, kas agrāk šķita pārāk liels, lai to izmantotu, tagad ir kā mazs parks.": {
-    "en": "A garden that once felt too big to use is now like a small park.",
-    "ru": "Сад, который раньше казался слишком большим, чтобы им пользоваться, теперь похож на маленький парк."
-  },
-  "Viesu nama dārzs Kuldīgā": {
-    "en": "A guesthouse garden in Kuldīga",
-    "ru": "Сад гостевого дома в Кулдиге"
-  },
-  "Rožu arkas, ziedošas dobes un ēnainas sēdvietas — dārzs, kas viesiem paliek atmiņā.": {
-    "en": "Rose arches, flowering borders and shady seats — a garden guests remember.",
-    "ru": "Арки с розами, цветущие клумбы и тенистые места для отдыха — сад, который запоминается гостям."
-  },
-  "Viesu nams vecpilsētas malā vēlējās dārzu, kurā viesi labprāt pavadītu laiku un fotografētos. Tam bija jāizskatās labi visu sezonu un jāiztur arī kāzu viesību slodze.": {
-    "en": "A guesthouse on the edge of the old town wanted a garden where guests would enjoy spending time and taking photos. It had to look good all season and stand up to the wear of wedding parties.",
-    "ru": "Гостевой дом на краю старого города хотел сад, в котором гостям приятно проводить время и фотографироваться. Он должен был хорошо выглядеть весь сезон и выдерживать нагрузку свадебных торжеств."
-  },
-  "Uzstādījām metāla arkas un iestādījām vīteņrozes.": {
-    "en": "We put up metal arches and planted climbing roses.",
-    "ru": "Установили металлические арки и посадили плетистые розы."
-  },
-  "Izveidojām ziedošas dobes ar ziemcietēm un sīpolpuķēm.": {
-    "en": "We created flowering borders with perennials and bulbs.",
-    "ru": "Разбили цветущие клумбы с многолетниками и луковичными."
-  },
-  "Zem kokiem iekārtojām sēdvietas mazākām kompānijām.": {
-    "en": "We set up seating for smaller groups under the trees.",
-    "ru": "Под деревьями обустроили места для отдыха небольших компаний."
-  },
-  "Dārzu kopjam visu sezonu pēc saskaņota grafika.": {
-    "en": "We look after the garden all season to an agreed schedule.",
-    "ru": "Ухаживаем за садом весь сезон по согласованному графику."
-  },
-  "Rožu aleja tagad ir viesu nama vizītkarte, un to bieži redzam arī viesu fotogrāfijās.": {
-    "en": "The rose walk is now the guesthouse’s calling card, and we often spot it in guests’ photos.",
-    "ru": "Розовая аллея стала визитной карточкой гостевого дома, и мы часто видим её на фотографиях гостей."
-  },
-  "Ieeja un piebraucamais ceļš Mārupē": {
-    "en": "An entrance and driveway in Mārupe",
-    "ru": "Вход и подъездная дорога в Марупе"
-  },
-  "Dubļains piebraucamais ceļš un nepievilcīga ieeja kļuva par sakoptu pirmo iespaidu par visu māju.": {
-    "en": "A muddy driveway and an uninviting entrance became a neat first impression of the whole house.",
-    "ru": "Грязная подъездная дорога и неприглядный вход превратились в аккуратное первое впечатление обо всём доме."
-  },
-  "Pēc katra lietus piebraucamajā ceļā stāvēja peļķes, bet ceļš no vārtiem līdz durvīm veda pa zāli. Saimnieki vēlējās risinājumu, kas izturēs gan automašīnas, gan laikapstākļus.": {
-    "en": "After every rain, puddles stood on the driveway, and the way from the gate to the door went across the grass. The owners wanted a solution that would stand up to both cars and the weather.",
-    "ru": "После каждого дождя на подъездной дороге стояли лужи, а путь от калитки до двери шёл по траве. Хозяева хотели решение, которое выдержит и автомобили, и непогоду."
-  },
-  "Izbūvējām nesošo pamatni un ieklājām betona bruģi.": {
-    "en": "We built a load-bearing sub-base and laid concrete paving.",
-    "ru": "Устроили несущее основание и уложили бетонную брусчатку."
-  },
-  "Ierīkojām ūdens novadi un lietus ūdens teknes.": {
-    "en": "We installed drainage and rainwater channels.",
-    "ru": "Обустроили водоотвод и дождевые лотки."
-  },
-  "Gar celiņu uzstādījām zemus gaismas stabiņus.": {
-    "en": "We added low bollard lights along the path.",
-    "ru": "Вдоль дорожки установили низкие светильники-столбики."
-  },
-  "Abās ieejas pusēs iestādījām zemu dzīvžogu.": {
-    "en": "We planted a low hedge on both sides of the entrance.",
-    "ru": "По обе стороны от входа посадили низкую живую изгородь."
-  },
-  "Tagad māja izskatās sakopta jau no ielas, un mājā vairs netiek ienesti dubļi.": {
-    "en": "Now the house looks well kept from the street, and no more mud gets carried indoors.",
-    "ru": "Теперь дом выглядит ухоженным уже с улицы, и в дом больше не заносят грязь."
+  "Gurķi un dzeltens gurķa zieds": {
+    "en": "Cucumbers and a yellow cucumber flower",
+    "ru": "Огурцы и жёлтый цветок огурца"
   },
   "Skolas dārzs Cēsīs": {
     "en": "A school garden in Cēsis",
@@ -439,133 +267,77 @@
     "en": "The garden has become an open-air classroom, and in autumn the school canteen serves soup made from vegetables the children grew themselves.",
     "ru": "Огород стал классом под открытым небом, а осенью в школьной столовой подают суп из овощей, выращенных своими руками."
   },
-  "Jumta terase Vecrīgā": {
-    "en": "A roof terrace in Old Riga",
-    "ru": "Терраса на крыше в Старой Риге"
+  "Skolas dārzs ar koka dobēm un diviem dārza kopējiem": {
+    "en": "A school garden with wooden beds and two people tending it",
+    "ru": "Школьный сад с деревянными грядками и двумя людьми за работой"
   },
-  "Neliela jumta terase ar skatu uz Vecrīgas dakstiņu jumtiem kļuva par zaļu atpūtas istabu zem klajas debess.": {
-    "en": "A small roof terrace overlooking the tiled roofs of Old Riga became a green open-air living room.",
-    "ru": "Небольшая терраса на крыше с видом на черепичные крыши Старой Риги превратилась в зелёную гостиную под открытым небом."
+  "Dažāda augstuma dobes ar ķirbjiem un garšaugiem": {
+    "en": "Beds of different heights with squash and herbs",
+    "ru": "Грядки разной высоты с тыквами и пряными травами"
   },
-  "Terasei bija tikai 30 kvadrātmetri, vējs no visām pusēm un ierobežota jumta nestspēja. Uzdevums — iegūt pēc iespējas vairāk zaļuma, nepārslogojot konstrukcijas.": {
-    "en": "The terrace had just 30 square metres, wind from every side and a roof with limited load capacity. The brief: as much greenery as possible without overloading the structure.",
-    "ru": "У террасы было всего 30 квадратных метров, ветер со всех сторон и ограниченная несущая способность крыши. Задача — получить как можно больше зелени, не перегружая конструкции."
+  "Jauni dēsti koka dobē ar uzrakstu plāksnītēm": {
+    "en": "Young seedlings in a wooden bed with name labels",
+    "ru": "Молодые всходы в деревянной грядке с табличками"
   },
-  "Izvēlējāmies vieglus podus un speciālu jumta substrātu.": {
-    "en": "We chose lightweight planters and a special roof-garden substrate.",
-    "ru": "Подобрали лёгкие кашпо и специальный субстрат для кровельного озеленения."
+  "Rokas ar lāpstiņu gatavo dobi stādīšanai": {
+    "en": "Hands with a trowel preparing a bed for planting",
+    "ru": "Руки с совком готовят грядку к посадке"
   },
-  "Iestādījām vēja izturīgus krūmus, lavandas un garšaugus.": {
-    "en": "We planted wind-tolerant shrubs, lavender and herbs.",
-    "ru": "Посадили ветроустойчивые кустарники, лаванду и пряные травы."
+  "Tikko izrauti burkāni ar zemi": {
+    "en": "Freshly pulled carrots, still covered in soil",
+    "ru": "Только что выдернутая морковь в земле"
   },
-  "Ierīkojām pilienveida laistīšanu ar ūdens taupīšanas režīmu.": {
-    "en": "We installed drip irrigation with a water-saving mode.",
-    "ru": "Установили капельный полив с режимом экономии воды."
+  "Dzīvžogs un zāliens Garkalnē": {
+    "en": "A hedge and lawn in Garkalne",
+    "ru": "Живая изгородь и газон в Гаркалне"
   },
-  "Sezonas sākumā un beigās augus kopjam paši.": {
-    "en": "We tend the plants ourselves at the start and end of each season.",
-    "ru": "В начале и в конце сезона ухаживаем за растениями сами."
+  "Pārauguša dzīvžoga atjaunošana un nogurušā zāliena pārsēšana deva dārzam otro elpu.": {
+    "en": "Restoring an overgrown hedge and reseeding a tired lawn gave the garden a second wind.",
+    "ru": "Восстановление разросшейся живой изгороди и подсев уставшего газона подарили саду второе дыхание."
   },
-  "Pilsētas vidū tagad ir vieta, kur var ieelpot lavandas smaržu un dzirdēt bites.": {
-    "en": "Right in the middle of the city, there is now a place to breathe in the scent of lavender and hear the bees.",
-    "ru": "Посреди города теперь есть место, где можно вдохнуть аромат лаванды и услышать пчёл."
+  "Pirms divdesmit gadiem iestādītais tūju dzīvžogs bija izretojies, bet zāliens — sūnains un nelīdzens. Saimnieki apsvēra visu nocirst un sākt no jauna, taču mēs ieteicām atjaunot.": {
+    "en": "The thuja hedge planted twenty years ago had grown thin, and the lawn was mossy and uneven. The owners were considering cutting everything down and starting over, but we recommended restoring it.",
+    "ru": "Изгородь из туй, посаженная двадцать лет назад, поредела, а газон зарос мхом и стал неровным. Хозяева подумывали всё вырубить и начать заново, но мы посоветовали восстановить."
   },
-  "Siltumnīca un sakņu dārzs Ķekavā": {
-    "en": "A greenhouse and kitchen garden in Ķekava",
-    "ru": "Теплица и огород в Кекаве"
+  "Izretinājām un formējām veco dzīvžogu, tukšās vietas aizpildījām ar jauniem augiem.": {
+    "en": "We thinned and reshaped the old hedge and filled the gaps with new plants.",
+    "ru": "Проредили и сформировали старую изгородь, а пустоты заполнили новыми растениями."
   },
-  "Saimnieki gribēja audzēt paši savus dārzeņus, tāpēc dārza saulainākajā stūrī izveidojām siltumnīcu un pārdomātas dobes.": {
-    "en": "The owners wanted to grow their own vegetables, so we set up a greenhouse and well-planned beds in the sunniest corner of the garden.",
-    "ru": "Хозяева хотели выращивать собственные овощи, поэтому в самом солнечном углу сада мы поставили теплицу и разбили продуманные грядки."
+  "Zālienu aerējām, izlīdzinājām un pārsējām.": {
+    "en": "We aerated, levelled and reseeded the lawn.",
+    "ru": "Газон аэрировали, выровняли и подсеяли."
   },
-  "Ģimene vēlējās savus tomātus, zaļumus un ogas, taču bez nepārtrauktas ravēšanas. Mēs izplānojām sakņu dārzu tā, lai tas būtu ērti kopjams un izskatītos glīti arī no mājas logiem.": {
-    "en": "The family wanted their own tomatoes, greens and berries, but without endless weeding. We planned the kitchen garden to be easy to look after and to look neat from the windows of the house too.",
-    "ru": "Семья хотела свои помидоры, зелень и ягоды, но без бесконечной прополки. Мы спланировали огород так, чтобы за ним было удобно ухаживать и чтобы он аккуратно выглядел даже из окон дома."
+  "Sastādījām mēslošanas un pļaušanas grafiku.": {
+    "en": "We drew up a feeding and mowing schedule.",
+    "ru": "Составили график подкормки и стрижки."
   },
-  "Uzstādījām stikla siltumnīcu uz stabila pamata.": {
-    "en": "We put up a glass greenhouse on a solid foundation.",
-    "ru": "Установили стеклянную теплицу на прочном фундаменте."
+  "Pie terases iestādījām ziedošus krūmus.": {
+    "en": "We planted flowering shrubs by the terrace.",
+    "ru": "У террасы посадили цветущие кустарники."
   },
-  "Izbūvējām paaugstinātās dobes no lapegles dēļiem.": {
-    "en": "We built raised beds from larch boards.",
-    "ru": "Сделали приподнятые грядки из лиственничных досок."
+  "Pēc vienas sezonas dzīvžogs atkal ir blīvs, un zāliens zaļo bez sūnām.": {
+    "en": "After one season, the hedge is dense again and the lawn is green and moss-free.",
+    "ru": "Всего через сезон изгородь снова густая, а газон зеленеет без мха."
   },
-  "Starp dobēm ieklājām mulču, lai celiņi nebūtu jāravē.": {
-    "en": "We laid mulch between the beds so the paths never need weeding.",
-    "ru": "Между грядками уложили мульчу, чтобы дорожки не приходилось пропалывать."
+  "Svaigi pļauts zāliens ar pļāvēja svītrām": {
+    "en": "A freshly cut lawn with mower stripes",
+    "ru": "Свежескошенный газон с полосами от косилки"
   },
-  "Pievadījām ūdeni un ierīkojām laistīšanu ar taimeri.": {
-    "en": "We brought in a water supply and set up timer-controlled irrigation.",
-    "ru": "Подвели воду и установили полив с таймером."
+  "Blīvs, līdzeni apgriezts dzīvžogs": {
+    "en": "A dense, evenly clipped hedge",
+    "ru": "Густая, ровно подстриженная живая изгородь"
   },
-  "Jau pirmajā rudenī ģimene novāca vairāk ražas, nekā spēja apēst.": {
-    "en": "By the first autumn, the family was harvesting more than they could eat.",
-    "ru": "Уже первой осенью семья собрала больше урожая, чем смогла съесть."
+  "Zāliens un zems dzīvžogs ar lavandām aiz tā": {
+    "en": "A lawn and a low hedge with lavender behind it",
+    "ru": "Газон и низкая живая изгородь с лавандой за ней"
   },
-  "Dārzs ar dīķi Babītē": {
-    "en": "A garden with a pond in Babīte",
-    "ru": "Сад с прудом в Бабите"
+  "Terase ar baltām mēbelēm dzīvžoga aizvējā": {
+    "en": "A terrace with white furniture, sheltered by a hedge",
+    "ru": "Терраса с белой мебелью под защитой живой изгороди"
   },
-  "Mitra ieplaka, kurā pavasarī stāvēja ūdens, pārtapa par dīķi ar bagātīgiem krasta apstādījumiem.": {
-    "en": "A damp hollow that flooded every spring was turned into a pond with lush planting along its banks.",
-    "ru": "Сырая низина, где весной стояла вода, превратилась в пруд с пышными береговыми посадками."
-  },
-  "Gruntsgabala zemākajā vietā katru pavasari krājās ūdens, un zāliens tur nekad neizdevās. Mēs ieteicām ar ūdeni necīnīties, bet to izmantot.": {
-    "en": "Water collected every spring in the lowest part of the plot, and the lawn there never took. We suggested working with the water instead of fighting it.",
-    "ru": "В самой низкой части участка каждую весну скапливалась вода, и газон там никогда не получался. Мы предложили не бороться с водой, а использовать её."
-  },
-  "Izrakām dīķi un izklājām to ar izturīgu membrānu.": {
-    "en": "We dug a pond and lined it with a durable membrane.",
-    "ru": "Выкопали пруд и выстелили его прочной мембраной."
-  },
-  "Krastus nostiprinājām ar akmeņiem un mitrumu mīlošiem augiem.": {
-    "en": "We secured the banks with stones and moisture-loving plants.",
-    "ru": "Укрепили берега камнями и влаголюбивыми растениями."
-  },
-  "Pie ūdens izveidojām koka laipu un sēdvietu.": {
-    "en": "We built a timber boardwalk and a seating spot by the water.",
-    "ru": "У воды сделали деревянный мостик и место для отдыха."
-  },
-  "Iestādījām ūdensrozes un niedres, kas dīķi uztur tīru.": {
-    "en": "We planted water lilies and reeds, which keep the pond clean.",
-    "ru": "Посадили кувшинки и тростник, которые поддерживают чистоту пруда."
-  },
-  "Tagad dīķī dzīvo vardes un spāres, bet saimnieki saka, ka tā ir viņu iecienītākā vieta vakaros.": {
-    "en": "Frogs and dragonflies now live in the pond, and the owners say it’s their favourite place to spend the evening.",
-    "ru": "Теперь в пруду живут лягушки и стрекозы, а хозяева говорят, что по вечерам это их любимое место."
-  },
-  "Biroja kvartāla pagalms Skanstē": {
-    "en": "An office courtyard in Skanste",
-    "ru": "Двор офисного квартала в Скансте"
-  },
-  "Pelēks iekšpagalms starp biroja ēkām kļuva par zaļu vietu, kur darbinieki pusdieno un tiekas.": {
-    "en": "A grey courtyard between office buildings became a green space where staff have lunch and meet.",
-    "ru": "Серый двор между офисными зданиями стал зелёным местом, где сотрудники обедают и встречаются."
-  },
-  "Jaunā biroja kvartāla iekšpagalms bija noklāts ar betona plāksnēm, un tajā neviens neuzkavējās. Pasūtītājs vēlējās vietu, kas strādā visu gadu — gan darbiniekiem, gan apmeklētājiem.": {
-    "en": "The courtyard of the new office quarter was covered in concrete slabs, and nobody lingered there. The client wanted a space that works all year round — for staff and visitors alike.",
-    "ru": "Двор нового офисного квартала был выложен бетонными плитами, и в нём никто не задерживался. Заказчик хотел место, которое работает круглый год, — и для сотрудников, и для посетителей."
-  },
-  "Daļu cietā seguma aizstājām ar puķu dobēm un zālienu.": {
-    "en": "We replaced part of the hard surface with flower beds and lawn.",
-    "ru": "Часть твёрдого покрытия заменили цветниками и газоном."
-  },
-  "Izveidojām ēnainas sēdvietas zem jaunajiem kokiem.": {
-    "en": "We created shaded seating under the newly planted trees.",
-    "ru": "Под молодыми деревьями устроили тенистые места для отдыха."
-  },
-  "Izvēlējāmies augus, kas izskatās labi arī ziemā.": {
-    "en": "We chose plants that look good in winter too.",
-    "ru": "Подобрали растения, которые хорошо выглядят и зимой."
-  },
-  "Ierīkojām pilienveida laistīšanu un kopjam teritoriju katru mēnesi.": {
-    "en": "We installed drip irrigation and look after the grounds every month.",
-    "ru": "Установили капельный полив и ухаживаем за территорией каждый месяц."
-  },
-  "Pagalms ir kļuvis par kvartāla sirdi, un siltās dienās tajā notiek pat komandas sanāksmes.": {
-    "en": "The courtyard has become the heart of the quarter, and on warm days even team meetings are held there.",
-    "ru": "Двор стал сердцем квартала, а в тёплые дни здесь проходят даже командные совещания."
+  "Baltas hortenzijas un rozā flokši": {
+    "en": "White hydrangeas and pink phlox",
+    "ru": "Белые гортензии и розовые флоксы"
   },
   "Rožu dārzs Jūrmalā": {
     "en": "A rose garden in Jūrmala",
@@ -599,6 +371,238 @@
     "en": "By the third summer the roses fill the beds completely, and the garden has become the owner’s pride and joy.",
     "ru": "К третьему лету розы уже заполнили клумбы целиком, а сад стал гордостью хозяйки."
   },
+  "Rozā un sarkanas rozes zāliena malā": {
+    "en": "Pink and red roses at the edge of the lawn",
+    "ru": "Розовые и красные розы у края газона"
+  },
+  "Rožu dobes zemu dzīvžogu ielokā": {
+    "en": "Rose beds framed by low hedges",
+    "ru": "Клумбы с розами в обрамлении низкой живой изгороди"
+  },
+  "Rozā rožu ķekars tuvplānā": {
+    "en": "A cluster of pink roses, close up",
+    "ru": "Гроздь розовых роз крупным планом"
+  },
+  "Rozes un formēti dzīvžogi pie mājas": {
+    "en": "Roses and clipped hedges beside the house",
+    "ru": "Розы и стриженые живые изгороди у дома"
+  },
+  "Sīkas gaiši rozā rozes starp tumšām lapām": {
+    "en": "Small pale pink roses among dark leaves",
+    "ru": "Мелкие нежно-розовые розы среди тёмных листьев"
+  },
+  "Baltas rozes ēnā": {
+    "en": "White roses in the shade",
+    "ru": "Белые розы в тени"
+  },
+  "Pastaigu celiņi Mežaparkā": {
+    "en": "Walking paths in Mežaparks",
+    "ru": "Прогулочные дорожки в Межапарке"
+  },
+  "Lielā, ēnainā dārzā izveidojām celiņu tīklu, kas ved cauri visai teritorijai un saudzē veco koku saknes.": {
+    "en": "In a large, shady garden we created a network of paths that runs through the whole property and spares the roots of the old trees.",
+    "ru": "В большом тенистом саду мы проложили сеть дорожек, которая проходит через весь участок и бережёт корни старых деревьев."
+  },
+  "Gruntsgabalā aug simtgadīgas priedes un ozoli, un saimnieki vēlējās pa dārzu pastaigāties, nebojājot kokus. Celiņiem bija jābūt dabiskiem un mīkstiem, bez masīva betona.": {
+    "en": "Century-old pines and oaks grow on the plot, and the owners wanted to stroll through the garden without harming the trees. The paths had to feel natural and soft, with no heavy concrete.",
+    "ru": "На участке растут столетние сосны и дубы, и хозяева хотели гулять по саду, не повреждая деревья. Дорожки должны были быть естественными и мягкими, без массивного бетона."
+  },
+  "Celiņus trasējām apkārt koku sakņu zonām.": {
+    "en": "We routed the paths around the trees’ root zones.",
+    "ru": "Проложили дорожки в обход корневых зон деревьев."
+  },
+  "Ieklājām ūdens caurlaidīgu grants segumu ar stabilām apmalēm.": {
+    "en": "We laid a permeable gravel surface with sturdy edging.",
+    "ru": "Уложили водопроницаемое гравийное покрытие с прочным бордюром."
+  },
+  "Krustojumos izveidojām nelielus laukumus ar soliem.": {
+    "en": "Where paths meet, we added small seating areas with benches.",
+    "ru": "На пересечениях дорожек устроили небольшие площадки со скамейками."
+  },
+  "Gar celiņiem iestādījām ēnu mīlošus krūmus.": {
+    "en": "We planted shade-loving shrubs along the paths.",
+    "ru": "Вдоль дорожек посадили тенелюбивые кустарники."
+  },
+  "Dārzs, kas agrāk šķita pārāk liels, lai to izmantotu, tagad ir kā mazs parks.": {
+    "en": "A garden that once felt too big to use is now like a small park.",
+    "ru": "Сад, который раньше казался слишком большим, чтобы им пользоваться, теперь похож на маленький парк."
+  },
+  "Grantēts celiņš starp vecu koku stumbriem": {
+    "en": "A gravel path between the trunks of old trees",
+    "ru": "Гравийная дорожка между стволами старых деревьев"
+  },
+  "Neliels laukums ar soliem krūmu ielokā": {
+    "en": "A small clearing with benches, framed by shrubs",
+    "ru": "Небольшая площадка со скамьями в окружении кустов"
+  },
+  "Koka soli zem kastaņām": {
+    "en": "Wooden benches under chestnut trees",
+    "ru": "Деревянные скамьи под каштанами"
+  },
+  "Gaišs celiņš ieved koku ēnā": {
+    "en": "A pale path leading into the shade of the trees",
+    "ru": "Светлая дорожка уходит в тень деревьев"
+  },
+  "Sols celiņa līkumā pie dzīvžoga": {
+    "en": "A bench by the hedge where the path curves",
+    "ru": "Скамья у живой изгороди на повороте дорожки"
+  },
+  "Iekšpagalms ar vīteņrozēm Pārdaugavā": {
+    "en": "A courtyard with climbing roses in Pārdaugava",
+    "ru": "Внутренний двор с плетистыми розами в Пардаугаве"
+  },
+  "Šaurs koka mājas iekšpagalms kļuva par mājīgu vietu vakariņām, ko ieskauj ziedoša sēta.": {
+    "en": "The narrow courtyard of a wooden house became a cosy place for dinner, framed by a flowering fence.",
+    "ru": "Узкий двор деревянного дома превратился в уютное место для ужинов в окружении цветущего забора."
+  },
+  "Pārdaugavas koka mājas pagalms bija ēnains, šaurs un aizņemts ar velosipēdiem. Iedzīvotāji vēlējās kopīgu vietu, kur vasarā paēst vakariņas.": {
+    "en": "The yard of this wooden house in Pārdaugava was shady, narrow and taken up by bicycles. The residents wanted a shared place to have dinner in summer.",
+    "ru": "Двор деревянного дома в Пардаугаве был тенистым, узким и заставленным велосипедами. Жильцы хотели общее место, где летом можно поужинать."
+  },
+  "Ieklājām koka terasi ar vietu lielam galdam.": {
+    "en": "We laid a timber deck with room for a large table.",
+    "ru": "Настелили деревянную террасу с местом для большого стола."
+  },
+  "Pie sētas iestādījām vīteņrozes un mežvīnu.": {
+    "en": "We planted climbing roses and Virginia creeper along the fence.",
+    "ru": "Вдоль забора посадили плетистые розы и девичий виноград."
+  },
+  "Velosipēdiem izbūvējām nojumi ar zaļo jumtu.": {
+    "en": "We built a bike shelter with a green roof.",
+    "ru": "Построили навес для велосипедов с зелёной крышей."
+  },
+  "Ēnainajā stūrī iestādījām papardes un hostas.": {
+    "en": "We planted ferns and hostas in the shady corner.",
+    "ru": "В тенистом углу посадили папоротники и хосты."
+  },
+  "Pagalms, kuram agrāk tikai izgāja cauri, tagad ir iemīļota kaimiņu tikšanās vieta.": {
+    "en": "A yard people used to just walk through is now a favourite place for neighbours to meet.",
+    "ru": "Двор, через который раньше просто проходили, стал любимым местом встреч соседей."
+  },
+  "Pagalms ar galdu un sēdvietām pie baltas koka mājas": {
+    "en": "A courtyard with a table and seating beside a white wooden house",
+    "ru": "Двор со столом и местами для отдыха у белого деревянного дома"
+  },
+  "Mežvīns pie sarkanas koka mājas loga": {
+    "en": "Virginia creeper by the window of a red wooden house",
+    "ru": "Девичий виноград у окна красного деревянного дома"
+  },
+  "Liels koka galds ar soliem uz terases": {
+    "en": "A large wooden table with benches on the terrace",
+    "ru": "Большой деревянный стол со скамьями на террасе"
+  },
+  "Rozes pie koka mājas sienas saulē": {
+    "en": "Roses against a wooden house wall in the sun",
+    "ru": "Розы у стены деревянного дома на солнце"
+  },
+  "Sarkana vīteņroze pie sienas un velosipēds": {
+    "en": "A red climbing rose on the wall and a bicycle",
+    "ru": "Красная плетистая роза у стены и велосипед"
+  },
+  "Viesu nama dārzs Kuldīgā": {
+    "en": "A guesthouse garden in Kuldīga",
+    "ru": "Сад гостевого дома в Кулдиге"
+  },
+  "Rožu arkas, ziedošas dobes un ēnainas sēdvietas — dārzs, kas viesiem paliek atmiņā.": {
+    "en": "Rose arches, flowering borders and shady seats — a garden guests remember.",
+    "ru": "Арки с розами, цветущие клумбы и тенистые места для отдыха — сад, который запоминается гостям."
+  },
+  "Viesu nams vecpilsētas malā vēlējās dārzu, kurā viesi labprāt pavadītu laiku un fotografētos. Tam bija jāizskatās labi visu sezonu un jāiztur arī kāzu viesību slodze.": {
+    "en": "A guesthouse on the edge of the old town wanted a garden where guests would enjoy spending time and taking photos. It had to look good all season and stand up to the wear of wedding parties.",
+    "ru": "Гостевой дом на краю старого города хотел сад, в котором гостям приятно проводить время и фотографироваться. Он должен был хорошо выглядеть весь сезон и выдерживать нагрузку свадебных торжеств."
+  },
+  "Uzstādījām metāla arkas un iestādījām vīteņrozes.": {
+    "en": "We put up metal arches and planted climbing roses.",
+    "ru": "Установили металлические арки и посадили плетистые розы."
+  },
+  "Izveidojām ziedošas dobes ar ziemcietēm un sīpolpuķēm.": {
+    "en": "We created flowering borders with perennials and bulbs.",
+    "ru": "Разбили цветущие клумбы с многолетниками и луковичными."
+  },
+  "Zem kokiem iekārtojām sēdvietas mazākām kompānijām.": {
+    "en": "We set up seating for smaller groups under the trees.",
+    "ru": "Под деревьями обустроили места для отдыха небольших компаний."
+  },
+  "Dārzu kopjam visu sezonu pēc saskaņota grafika.": {
+    "en": "We look after the garden all season to an agreed schedule.",
+    "ru": "Ухаживаем за садом весь сезон по согласованному графику."
+  },
+  "Rožu aleja tagad ir viesu nama vizītkarte, un to bieži redzam arī viesu fotogrāfijās.": {
+    "en": "The rose walk is now the guesthouse’s calling card, and we often spot it in guests’ photos.",
+    "ru": "Розовая аллея стала визитной карточкой гостевого дома, и мы часто видим её на фотографиях гостей."
+  },
+  "Rozā vīteņrozes uz arkām pār celiņu": {
+    "en": "Pink climbing roses on arches over the path",
+    "ru": "Розовые плетистые розы на арках над дорожкой"
+  },
+  "Sarkanas vīteņrozes metāla pergolā": {
+    "en": "Red climbing roses on a metal pergola",
+    "ru": "Красные плетистые розы на металлической перголе"
+  },
+  "Gara ziemciešu dobe gar vecu mūri": {
+    "en": "A long perennial border along an old wall",
+    "ru": "Длинная клумба с многолетниками вдоль старой стены"
+  },
+  "Balts galdiņš ar diviem krēsliem koku ēnā": {
+    "en": "A white table with two chairs in the shade of the trees",
+    "ru": "Белый столик с двумя стульями в тени деревьев"
+  },
+  "Celiņš starp zemiem dzīvžogiem uz vecu mūra namiņu": {
+    "en": "A path between low hedges leading to an old brick cottage",
+    "ru": "Дорожка между низкими живыми изгородями к старому кирпичному домику"
+  },
+  "Dārzs ar dīķi Babītē": {
+    "en": "A garden with a pond in Babīte",
+    "ru": "Сад с прудом в Бабите"
+  },
+  "Mitra ieplaka, kurā pavasarī stāvēja ūdens, pārtapa par dīķi ar bagātīgiem krasta apstādījumiem.": {
+    "en": "A damp hollow that flooded every spring was turned into a pond with lush planting along its banks.",
+    "ru": "Сырая низина, где весной стояла вода, превратилась в пруд с пышными береговыми посадками."
+  },
+  "Gruntsgabala zemākajā vietā katru pavasari krājās ūdens, un zāliens tur nekad neizdevās. Mēs ieteicām ar ūdeni necīnīties, bet to izmantot.": {
+    "en": "Water collected every spring in the lowest part of the plot, and the lawn there never took. We suggested working with the water instead of fighting it.",
+    "ru": "В самой низкой части участка каждую весну скапливалась вода, и газон там никогда не получался. Мы предложили не бороться с водой, а использовать её."
+  },
+  "Izrakām dīķi un izklājām to ar izturīgu membrānu.": {
+    "en": "We dug a pond and lined it with a durable membrane.",
+    "ru": "Выкопали пруд и выстелили его прочной мембраной."
+  },
+  "Krastus nostiprinājām ar akmeņiem un mitrumu mīlošiem augiem.": {
+    "en": "We secured the banks with stones and moisture-loving plants.",
+    "ru": "Укрепили берега камнями и влаголюбивыми растениями."
+  },
+  "Pie ūdens izveidojām koka laipu un sēdvietu.": {
+    "en": "We built a timber boardwalk and a seating spot by the water.",
+    "ru": "У воды сделали деревянный мостик и место для отдыха."
+  },
+  "Iestādījām ūdensrozes un niedres, kas dīķi uztur tīru.": {
+    "en": "We planted water lilies and reeds, which keep the pond clean.",
+    "ru": "Посадили кувшинки и тростник, которые поддерживают чистоту пруда."
+  },
+  "Tagad dīķī dzīvo vardes un spāres, bet saimnieki saka, ka tā ir viņu iecienītākā vieta vakaros.": {
+    "en": "Frogs and dragonflies now live in the pond, and the owners say it’s their favourite place to spend the evening.",
+    "ru": "Теперь в пруду живут лягушки и стрекозы, а хозяева говорят, что по вечерам это их любимое место."
+  },
+  "Dīķis ar ūdensrozēm un koka tiltiņu": {
+    "en": "A pond with water lilies and a wooden footbridge",
+    "ru": "Пруд с кувшинками и деревянным мостиком"
+  },
+  "Atpūtas krēsls uz koka laipas pie niedrēm": {
+    "en": "A lounge chair on a wooden deck beside the reeds",
+    "ru": "Шезлонг на деревянном настиле у камышей"
+  },
+  "Balta ūdensroze starp tumšām lapām": {
+    "en": "A white water lily among dark leaves",
+    "ru": "Белая кувшинка среди тёмных листьев"
+  },
+  "Zila spāre uz niedres lapas": {
+    "en": "A blue damselfly on a reed leaf",
+    "ru": "Синяя стрекоза на листе камыша"
+  },
+  "Varde sildās uz koka laipas": {
+    "en": "A frog warming itself on the wooden deck",
+    "ru": "Лягушка греется на деревянном настиле"
+  },
   "Atpūtas vieta Gaujas krastā": {
     "en": "A place to relax on the banks of the Gauja",
     "ru": "Место отдыха на берегу Гауи"
@@ -631,6 +635,234 @@
     "en": "The seating area looks as though it has always been there — which is exactly what we were aiming for.",
     "ru": "Площадка выглядит так, будто была здесь всегда, — именно этого мы и добивались."
   },
+  "Sols zem veca koka ar skatu uz upes ieleju": {
+    "en": "A bench under an old tree overlooking the river valley",
+    "ru": "Скамья под старым деревом с видом на речную долину"
+  },
+  "Grantēts laukums ar krēsliem ap ugunskura vietu": {
+    "en": "A gravel clearing with chairs around a fire pit",
+    "ru": "Гравийная площадка с креслами вокруг костровища"
+  },
+  "Sūnaini akmens pakāpieni nogāzē": {
+    "en": "Mossy stone steps on the slope",
+    "ru": "Мшистые каменные ступени на склоне"
+  },
+  "Taka starp slaidām priedēm": {
+    "en": "A path among slender pines",
+    "ru": "Тропинка среди стройных сосен"
+  },
+  "Upes līkums starp mežiem rudenī": {
+    "en": "A bend in the river between autumn woods",
+    "ru": "Излучина реки среди осенних лесов"
+  },
+  "Ieeja un piebraucamais ceļš Mārupē": {
+    "en": "An entrance and driveway in Mārupe",
+    "ru": "Вход и подъездная дорога в Марупе"
+  },
+  "Dubļains piebraucamais ceļš un nepievilcīga ieeja kļuva par sakoptu pirmo iespaidu par visu māju.": {
+    "en": "A muddy driveway and an uninviting entrance became a neat first impression of the whole house.",
+    "ru": "Грязная подъездная дорога и неприглядный вход превратились в аккуратное первое впечатление обо всём доме."
+  },
+  "Pēc katra lietus piebraucamajā ceļā stāvēja peļķes, bet ceļš no vārtiem līdz durvīm veda pa zāli. Saimnieki vēlējās risinājumu, kas izturēs gan automašīnas, gan laikapstākļus.": {
+    "en": "After every rain, puddles stood on the driveway, and the way from the gate to the door went across the grass. The owners wanted a solution that would stand up to both cars and the weather.",
+    "ru": "После каждого дождя на подъездной дороге стояли лужи, а путь от калитки до двери шёл по траве. Хозяева хотели решение, которое выдержит и автомобили, и непогоду."
+  },
+  "Izbūvējām nesošo pamatni un ieklājām betona bruģi.": {
+    "en": "We built a load-bearing sub-base and laid concrete paving.",
+    "ru": "Устроили несущее основание и уложили бетонную брусчатку."
+  },
+  "Ierīkojām ūdens novadi un lietus ūdens teknes.": {
+    "en": "We installed drainage and rainwater channels.",
+    "ru": "Обустроили водоотвод и дождевые лотки."
+  },
+  "Gar celiņu uzstādījām zemus gaismas stabiņus.": {
+    "en": "We added low bollard lights along the path.",
+    "ru": "Вдоль дорожки установили низкие светильники-столбики."
+  },
+  "Abās ieejas pusēs iestādījām zemu dzīvžogu.": {
+    "en": "We planted a low hedge on both sides of the entrance.",
+    "ru": "По обе стороны от входа посадили низкую живую изгородь."
+  },
+  "Tagad māja izskatās sakopta jau no ielas, un mājā vairs netiek ienesti dubļi.": {
+    "en": "Now the house looks well kept from the street, and no more mud gets carried indoors.",
+    "ru": "Теперь дом выглядит ухоженным уже с улицы, и в дом больше не заносят грязь."
+  },
+  "Mūsdienīga māja ar piebraucamo ceļu un zemu dzīvžogu": {
+    "en": "A modern house with a driveway and a low hedge",
+    "ru": "Современный дом с подъездной дорожкой и низкой живой изгородью"
+  },
+  "Mājas ieeja ar koka durvīm un augiem baltos podos": {
+    "en": "A house entrance with a wooden door and plants in white pots",
+    "ru": "Вход в дом с деревянной дверью и растениями в белых горшках"
+  },
+  "Pelēks bruģis tuvplānā": {
+    "en": "Grey paving, close up",
+    "ru": "Серая брусчатка крупным планом"
+  },
+  "Gaismas stabiņš starp krūmiem vakarā": {
+    "en": "A bollard light among shrubs in the evening",
+    "ru": "Светильник-столбик среди кустов вечером"
+  },
+  "Betona plāksnes ar zāli starp šuvēm": {
+    "en": "Concrete slabs with grass growing in the joints",
+    "ru": "Бетонные плиты с травой в швах"
+  },
+  "Skolas parks Valmierā": {
+    "en": "A school park in Valmiera",
+    "ru": "Школьный парк в Валмиере"
+  },
+  "Skolas apkārtnes atjaunošana: sakopti koki, jauns zāliens un pļava, kas zied visu vasaru.": {
+    "en": "Renewing a school’s grounds: cared-for trees, a new lawn and a meadow that flowers all summer.",
+    "ru": "Обновление территории школы: ухоженные деревья, новый газон и луг, который цветёт всё лето."
+  },
+  "Skolas parkā bija nobradāti zālieni, veci koki ar sausiem zariem un neviena vieta, kur atpūsties starpbrīžos. Pašvaldība vēlējās drošu teritoriju, kuras uzturēšana neprasa lielus līdzekļus.": {
+    "en": "The school park had trampled lawns, old trees with dead branches and nowhere to relax between lessons. The municipality wanted safe grounds that would not be expensive to maintain.",
+    "ru": "В школьном парке были вытоптанные газоны, старые деревья с сухими ветками и ни одного места, где можно отдохнуть на перемене. Самоуправление хотело безопасную территорию, содержание которой не требует больших затрат."
+  },
+  "Arborists novērtēja un sakopa vecos kokus.": {
+    "en": "An arborist assessed and tended the old trees.",
+    "ru": "Арборист оценил состояние старых деревьев и привёл их в порядок."
+  },
+  "Atjaunojām zālienu un izveidojām stabilu celiņu tīklu.": {
+    "en": "We renewed the lawn and built a durable network of paths.",
+    "ru": "Восстановили газон и проложили прочную сеть дорожек."
+  },
+  "Daļu teritorijas pārvērtām par ziedošu pļavu, kas jāpļauj tikai divreiz gadā.": {
+    "en": "We turned part of the grounds into a flowering meadow that only needs mowing twice a year.",
+    "ru": "Часть территории превратили в цветущий луг, который нужно косить всего дважды в год."
+  },
+  "Parku kopjam saskaņā ar ilgtermiņa plānu.": {
+    "en": "We look after the park according to a long-term plan.",
+    "ru": "Ухаживаем за парком по долгосрочному плану."
+  },
+  "Pļava ir kļuvusi par skolēnu iecienītāko vietu, un uzturēšanas izmaksas ir samazinājušās.": {
+    "en": "The meadow has become the pupils’ favourite spot, and maintenance costs have gone down.",
+    "ru": "Луг стал любимым местом школьников, а расходы на содержание снизились."
+  },
+  "Ziedoša pļava zem veciem parka kokiem": {
+    "en": "A flowering meadow under old park trees",
+    "ru": "Цветущий луг под старыми деревьями парка"
+  },
+  "Grantēta aleja starp veciem kokiem": {
+    "en": "A gravel avenue between old trees",
+    "ru": "Гравийная аллея между старыми деревьями"
+  },
+  "Taka gar lielu koku un margrietiņu pilnu zālienu": {
+    "en": "A path past a large tree and a lawn full of daisies",
+    "ru": "Тропинка мимо большого дерева и газона с маргаритками"
+  },
+  "Rudzupuķes un magones pļavā": {
+    "en": "Cornflowers and poppies in the meadow",
+    "ru": "Васильки и маки на лугу"
+  },
+  "Pieneņu pūkas koku ēnā": {
+    "en": "Dandelion clocks in the shade of the trees",
+    "ru": "Пушистые одуванчики в тени деревьев"
+  },
+  "Biroja kvartāla pagalms Skanstē": {
+    "en": "An office courtyard in Skanste",
+    "ru": "Двор офисного квартала в Скансте"
+  },
+  "Pelēks iekšpagalms starp biroja ēkām kļuva par zaļu vietu, kur darbinieki pusdieno un tiekas.": {
+    "en": "A grey courtyard between office buildings became a green space where staff have lunch and meet.",
+    "ru": "Серый двор между офисными зданиями стал зелёным местом, где сотрудники обедают и встречаются."
+  },
+  "Jaunā biroja kvartāla iekšpagalms bija noklāts ar betona plāksnēm, un tajā neviens neuzkavējās. Pasūtītājs vēlējās vietu, kas strādā visu gadu — gan darbiniekiem, gan apmeklētājiem.": {
+    "en": "The courtyard of the new office quarter was covered in concrete slabs, and nobody lingered there. The client wanted a space that works all year round — for staff and visitors alike.",
+    "ru": "Двор нового офисного квартала был выложен бетонными плитами, и в нём никто не задерживался. Заказчик хотел место, которое работает круглый год, — и для сотрудников, и для посетителей."
+  },
+  "Daļu cietā seguma aizstājām ar puķu dobēm un zālienu.": {
+    "en": "We replaced part of the hard surface with flower beds and lawn.",
+    "ru": "Часть твёрдого покрытия заменили цветниками и газоном."
+  },
+  "Izveidojām ēnainas sēdvietas zem jaunajiem kokiem.": {
+    "en": "We created shaded seating under the newly planted trees.",
+    "ru": "Под молодыми деревьями устроили тенистые места для отдыха."
+  },
+  "Izvēlējāmies augus, kas izskatās labi arī ziemā.": {
+    "en": "We chose plants that look good in winter too.",
+    "ru": "Подобрали растения, которые хорошо выглядят и зимой."
+  },
+  "Ierīkojām pilienveida laistīšanu un kopjam teritoriju katru mēnesi.": {
+    "en": "We installed drip irrigation and look after the grounds every month.",
+    "ru": "Установили капельный полив и ухаживаем за территорией каждый месяц."
+  },
+  "Pagalms ir kļuvis par kvartāla sirdi, un siltās dienās tajā notiek pat komandas sanāksmes.": {
+    "en": "The courtyard has become the heart of the quarter, and on warm days even team meetings are held there.",
+    "ru": "Двор стал сердцем квартала, а в тёплые дни здесь проходят даже командные совещания."
+  },
+  "Pagalms ar apaļiem kociņiem, graudzālēm un gaišām plāksnēm": {
+    "en": "A courtyard with rounded trees, grasses and pale paving",
+    "ru": "Двор с округлыми деревцами, злаками и светлой плиткой"
+  },
+  "Koka sols pie sudrabainu augu dobes": {
+    "en": "A wooden bench beside a bed of silvery plants",
+    "ru": "Деревянная скамья у клумбы с серебристыми растениями"
+  },
+  "Zāliena laukums un sēdvietas zem jauna koka": {
+    "en": "A square of lawn and seating under a young tree",
+    "ru": "Участок газона и места для отдыха под молодым деревом"
+  },
+  "Sausas miskantes skaras pret ziemas debesīm": {
+    "en": "Dry miscanthus plumes against a winter sky",
+    "ru": "Сухие метёлки мискантуса на фоне зимнего неба"
+  },
+  "Paaugstināta dobe ar graudzālēm pie biroja ēkas": {
+    "en": "A raised bed of grasses beside an office building",
+    "ru": "Приподнятая клумба со злаками у офисного здания"
+  },
+  "Jumta terase Vecrīgā": {
+    "en": "A roof terrace in Old Riga",
+    "ru": "Терраса на крыше в Старой Риге"
+  },
+  "Neliela jumta terase ar skatu uz Vecrīgas dakstiņu jumtiem kļuva par zaļu atpūtas istabu zem klajas debess.": {
+    "en": "A small roof terrace overlooking the tiled roofs of Old Riga became a green open-air living room.",
+    "ru": "Небольшая терраса на крыше с видом на черепичные крыши Старой Риги превратилась в зелёную гостиную под открытым небом."
+  },
+  "Terasei bija tikai 30 kvadrātmetri, vējs no visām pusēm un ierobežota jumta nestspēja. Uzdevums — iegūt pēc iespējas vairāk zaļuma, nepārslogojot konstrukcijas.": {
+    "en": "The terrace had just 30 square metres, wind from every side and a roof with limited load capacity. The brief: as much greenery as possible without overloading the structure.",
+    "ru": "У террасы было всего 30 квадратных метров, ветер со всех сторон и ограниченная несущая способность крыши. Задача — получить как можно больше зелени, не перегружая конструкции."
+  },
+  "Izvēlējāmies vieglus podus un speciālu jumta substrātu.": {
+    "en": "We chose lightweight planters and a special roof-garden substrate.",
+    "ru": "Подобрали лёгкие кашпо и специальный субстрат для кровельного озеленения."
+  },
+  "Iestādījām vēja izturīgus krūmus, lavandas un garšaugus.": {
+    "en": "We planted wind-tolerant shrubs, lavender and herbs.",
+    "ru": "Посадили ветроустойчивые кустарники, лаванду и пряные травы."
+  },
+  "Ierīkojām pilienveida laistīšanu ar ūdens taupīšanas režīmu.": {
+    "en": "We installed drip irrigation with a water-saving mode.",
+    "ru": "Установили капельный полив с режимом экономии воды."
+  },
+  "Sezonas sākumā un beigās augus kopjam paši.": {
+    "en": "We tend the plants ourselves at the start and end of each season.",
+    "ru": "В начале и в конце сезона ухаживаем за растениями сами."
+  },
+  "Pilsētas vidū tagad ir vieta, kur var ieelpot lavandas smaržu un dzirdēt bites.": {
+    "en": "Right in the middle of the city, there is now a place to breathe in the scent of lavender and hear the bees.",
+    "ru": "Посреди города теперь есть место, где можно вдохнуть аромат лаванды и услышать пчёл."
+  },
+  "Jumta terase ar augu kastēm, māla podu un baltu krēslu": {
+    "en": "A roof terrace with planters, a clay pot and a white chair",
+    "ru": "Терраса на крыше с кашпо, глиняным горшком и белым креслом"
+  },
+  "Māla podi ar hostu un garšaugiem uz koka terases": {
+    "en": "Clay pots with a hosta and herbs on a wooden terrace",
+    "ru": "Глиняные горшки с хостой и пряными травами на деревянной террасе"
+  },
+  "Lavandas pītos podos": {
+    "en": "Lavender in woven pots",
+    "ru": "Лаванда в плетёных кашпо"
+  },
+  "Sarkani dakstiņu jumti un atvērts jumta logs": {
+    "en": "Red tiled roofs and an open dormer window",
+    "ru": "Красные черепичные крыши и открытое мансардное окно"
+  },
+  "Kamene uz lavandas zieda": {
+    "en": "A bumblebee on a lavender flower",
+    "ru": "Шмель на цветке лаванды"
+  },
   "Ģimenes dārzs Ādažos": {
     "en": "A family garden in Ādaži",
     "ru": "Семейный сад в Адажи"
@@ -662,6 +894,82 @@
   "Dārzs tika plānots tā, lai tas augtu kopā ar ģimeni: koku vietas ir atstātas, un rotaļu laukumu vēlāk varēs pārvērst par dārza mājas vietu.": {
     "en": "The garden was planned to grow with the family: spaces have been left for trees, and the play area can later become the spot for a garden house.",
     "ru": "Сад спланирован так, чтобы расти вместе с семьёй: места для деревьев оставлены, а детскую площадку позже можно будет превратить в место для садового домика."
+  },
+  "Bruģēta terase un zāliens pie jaunas privātmājas": {
+    "en": "A paved terrace and lawn beside a new family home",
+    "ru": "Мощёная терраса и газон у нового частного дома"
+  },
+  "Zilas kaķumētras un augstas graudzāles celiņa malā": {
+    "en": "Blue catmint and tall grasses at the edge of a path",
+    "ru": "Синий котовник и высокие злаки у края дорожки"
+  },
+  "Plakanu akmeņu celiņš pāri zālienam vakara saulē": {
+    "en": "A flagstone path across the lawn in evening sun",
+    "ru": "Дорожка из плоских камней через газон в лучах вечернего солнца"
+  },
+  "Ziedošas kaķumētras tuvplānā": {
+    "en": "Catmint in bloom, close up",
+    "ru": "Цветущий котовник крупным планом"
+  },
+  "Līdzens zāliens ar maziem futbola vārtiem un koka nojumi": {
+    "en": "A level lawn with a small football goal and a wooden pergola",
+    "ru": "Ровный газон с маленькими футбольными воротами и деревянной перголой"
+  },
+  "Ziepju burbuļi virs rotaļu stūrīša ar koka namiņu": {
+    "en": "Soap bubbles above a play corner with a wooden playhouse",
+    "ru": "Мыльные пузыри над игровым уголком с деревянным домиком"
+  },
+  "Ēnas dārzs Tukumā": {
+    "en": "A shade garden in Tukums",
+    "ru": "Теневой сад в Тукумсе"
+  },
+  "Vietā, kur lielo koku ēnā nekas neauga, tagad ir zaļš un vēss dārzs pat karstākajā dienā.": {
+    "en": "Where nothing would grow in the shade of large trees, there is now a green garden that stays cool even on the hottest day.",
+    "ru": "Там, где в тени больших деревьев ничего не росло, теперь зелёный сад, в котором прохладно даже в самый жаркий день."
+  },
+  "Vecās liepas dod brīnišķīgu ēnu, bet zem tām nekas neauga — ne zāle, ne puķes. Saimnieki jau bija samierinājušies ar kailu zemi.": {
+    "en": "The old lime trees give wonderful shade, but nothing grew beneath them — neither grass nor flowers. The owners had already resigned themselves to bare earth.",
+    "ru": "Старые липы дают чудесную тень, но под ними ничего не росло — ни трава, ни цветы. Хозяева уже смирились с голой землёй."
+  },
+  "Izvēlējāmies ēnu mīlošus augus: papardes, hostas un meža zemsedzes.": {
+    "en": "We chose shade-loving plants: ferns, hostas and woodland ground cover.",
+    "ru": "Подобрали тенелюбивые растения: папоротники, хосты и лесные почвопокровники."
+  },
+  "Zāliena vietā izveidojām sūnu un zemsedzes augu paklāju.": {
+    "en": "In place of a lawn, we created a carpet of moss and ground-cover plants.",
+    "ru": "Вместо газона создали ковёр из мха и почвопокровных растений."
+  },
+  "Uzlabojām augsni, nebojājot koku saknes.": {
+    "en": "We improved the soil without damaging the tree roots.",
+    "ru": "Улучшили почву, не повреждая корни деревьев."
+  },
+  "Izveidojām akmens plākšņu taku līdz sēdvietai.": {
+    "en": "We laid a stepping-stone path to a seating spot.",
+    "ru": "Проложили дорожку из каменных плит к месту для отдыха."
+  },
+  "Dārzs izskatās kā meža stūrītis, un to gandrīz nav jākopj.": {
+    "en": "The garden looks like a little corner of woodland and needs almost no upkeep.",
+    "ru": "Сад выглядит как уголок леса, и за ним почти не нужно ухаживать."
+  },
+  "Akmens taka starp papardēm un sūnām lielo koku ēnā": {
+    "en": "A stone path between ferns and moss in the shade of tall trees",
+    "ru": "Каменная дорожка среди папоротников и мха в тени больших деревьев"
+  },
+  "Akmens plāksnes ved gar hostām saules plankumos": {
+    "en": "Stone slabs leading past hostas in dappled sunlight",
+    "ru": "Каменные плиты ведут мимо хост в солнечных бликах"
+  },
+  "Divi krēsli sēdvietā starp hostām un bērziem": {
+    "en": "Two chairs in a seating area among hostas and birches",
+    "ru": "Два кресла в уголке отдыха среди хост и берёз"
+  },
+  "Papardes un baltmalu hosta starp sūnainiem akmeņiem": {
+    "en": "Ferns and a white-edged hosta among mossy stones",
+    "ru": "Папоротники и хоста с белой каймой среди мшистых камней"
+  },
+  "Zilganzaļa hostas lapa ar dzeltenu malu": {
+    "en": "A blue-green hosta leaf with a yellow edge",
+    "ru": "Сизо-зелёный лист хосты с жёлтой каймой"
   },
   "Nebiju domājusi, ka uz tik mazas terases var izaugt tik daudz zaļuma. Viss tika izdarīts rūpīgi un tīri, un laistīšana strādā pati.": {
     "en": "I never thought so much greenery could grow on such a small terrace. Everything was done carefully and tidily, and the watering takes care of itself.",

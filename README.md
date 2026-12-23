@@ -121,6 +121,7 @@ Space `d0htnyx1pfqm`, environment `master`, one locale (`en-US`; the copy itself
 - Slugs are validated as lowercase ASCII with hyphens (`gimenes-darzs-adazos`).
 - Gallery alt text comes from the asset's Contentful description, or falls back to "{project title} — foto N no M". A description is also shown as a caption in the photo viewer.
 - All current content is realistic placeholder copy (fictional projects, clients and contact details over stock photos), tagged `placeholder` in Contentful (private tag; filter by it in the entry list). Replace and untag before launch.
+- The placeholder photos come from Unsplash (its licence allows commercial use without credit); the photo's Unsplash id is in the asset title. 83 photos, none used twice, no recognisable faces or logos. They are 2560 px wide. Frames crop to the middle of a photo, and phones show covers in portrait, so keep the subject near the middle.
 - Content-model changes through the MCP connector: `update_content_type` replaces the whole field list, so always send every existing field too. `patch_entry` can't add a field that has no value yet; use `update_entry` for that.
 
 ### Revalidation flow
@@ -375,7 +376,7 @@ Required for on-demand ISR:
 - Contact form: a thank-you takes the form's place once a message is sent; problems are explained above the button and the text is kept.
 - Navigation: clicking the current page's nav item, logo or footer link scrolls back to the top, and so does a floating button that appears further down the page. On phones and tablets a swipe right brings the menu in and a swipe left closes it.
 - Content features: project categories with a shareable filter (a swipeable row on phones), project facts (category, date, services), client quotes (home + project), "similar projects" by category, service pages list other services then their projects, contact details and the About photo from Contentful.
-- Content: 15 realistic placeholder projects across Latvia, 5 services in process order, 4 client quotes and placeholder contact details, all tagged `placeholder` in Contentful.
+- Content: 15 realistic placeholder projects across Latvia, 5 services in process order, 4 client quotes and placeholder contact details, all tagged `placeholder` in Contentful. Photos were replaced on 23 December 2026: every project now shows one believable garden that matches its text, in one calm northern look.
 - Monitoring: Vercel Analytics + Speed Insights wired in (need enabling in the dashboard); GitHub Actions check on push.
 - Brand: leaf wordmark logo (leaf leaning left), matching favicon and Apple touch icon (also used as the logo in structured data).
 - Not indexed by search engines until the real domain is added in Vercel (see SEO).
