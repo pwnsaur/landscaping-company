@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import styled from 'styled-components';
 
 import Photo from '@/components/page/Photo';
@@ -6,22 +7,25 @@ import {
   distance,
   drawnLine,
   drawnLineShown,
+  fitWords,
   media,
   MediaFrame,
   onward,
   onwardShown,
   Text,
   throughWindow,
+  vars,
 } from '@/design-system';
 import { Link } from '@/i18n/navigation';
+import { widestWord } from '@/lib/wordWidth';
 
 export type OtherService = { slug: string; title: string; imageSrc?: string };
 
 /** The other services at the end of a service page: a small photo and a name each. Rows on phones, side by side on larger screens. */
 const OtherServices = ({ services }: { services: OtherService[] }) => (
-  <List>
+  <List style={{ '--widest-word': widestWord(services.map(({ title }) => title)) } as CSSProperties}>
     {services.map(({ slug, title, imageSrc }) => (
-      <li key={slug}>
+      <Item key={slug}>
         <Way href={`/services/${slug}`}>
           <Frame ratio='4 / 3'>
             {imageSrc && <Picture src={imageSrc} alt='' preset='small' />}
@@ -31,12 +35,16 @@ const OtherServices = ({ services }: { services: OtherService[] }) => (
           </Name>
           <Handle />
         </Way>
-      </li>
+      </Item>
     ))}
   </List>
 );
 
 export default OtherServices;
+
+/** The photo in a row on phones. It gives way when a long word needs the room. */
+const PHOTO = 'min(26vw, 7rem)';
+const HANDLE = '2.5rem';
 
 const List = styled.ul`
   display: grid;
@@ -50,6 +58,10 @@ const List = styled.ul`
   ${media.up('lg')`
     grid-template-columns: repeat(4, minmax(0, 1fr));
   `}
+`;
+
+const Item = styled.li`
+  container-type: inline-size;
 `;
 
 const Frame = styled(MediaFrame)`
@@ -67,17 +79,12 @@ const Label = styled.span`
   ${drawnLine}
 `;
 
-/** A long Russian word may be wider than its column, except in the two wide ones on tablets. */
+/** What is left beside the photo and the handle, and further up beside the handle alone. */
 const Name = styled(Text)`
-  hyphens: auto;
-  overflow-wrap: anywhere;
+  ${fitWords('subheading', `100cqi - ${PHOTO} - ${HANDLE} - 2 * ${distance.close}`)}
 
   ${media.up('sm')`
-    hyphens: manual;
-  `}
-
-  ${media.up('lg')`
-    hyphens: auto;
+    ${fitWords('subheading', `100cqi - ${HANDLE} - ${distance.close}`)}
   `}
 `;
 
@@ -91,7 +98,10 @@ const Handle = styled.span`
 
 const Way = styled(Link)`
   display: grid;
-  grid-template-columns: min(26vw, 7rem) minmax(0, 1fr) auto;
+  grid-template-columns:
+    minmax(3.5rem, ${PHOTO})
+    minmax(min(var(--widest-word) * ${vars.text.body.size}, 53%), 1fr)
+    auto;
   align-items: center;
   gap: ${distance.close};
 

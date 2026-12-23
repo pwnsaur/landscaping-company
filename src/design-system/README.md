@@ -195,7 +195,7 @@ All primitives take plain props (no `$` prefix); they never reach the DOM. Your 
 | `arrive` | Entrance of a page's first words. Leave it out on a page put back by the Back button: use `Arrival`/`Words` from `components/page`, which do. |
 | `onward` / `onwardShown` | The handle, for the `::after` of whatever opens a page. In a place of its own beside the title (a grid or flex cell). |
 | `onwardAfterText` with `onwardRoom` | The handle right after the last word of a title. It can't fall to a line of its own: the block (`onwardRoom`) keeps the room for it. |
-| `fitWords(role, column)` | Type of a role that gets smaller where the column is too narrow for its widest word, so words stay whole. Needs a size container and `--widest-word` (`widestWord` in `src/lib/wordWidth.ts`). Prefer it to `hyphens: auto` for titles. |
+| `fitWords(role, room)` | Type of a role that gets smaller where the room left for the words is too narrow for the widest one, so words stay whole. `room` is in `cqi`; take off what stands beside the words (`ONWARD_ROOM` for the handle). Needs a size container and `--widest-word` (`widestWord` in `src/lib/wordWidth.ts`). Prefer it to `hyphens: auto` for titles. |
 | `drawnLine` / `drawnLineShown` | A clay underline that draws itself (navigation). |
 | `leaf` | The Brasika leaf in a pseudo-element, growing from its stem. With `unfoldInView` it unfolds while scrolling in, with `unfoldNow` right away. |
 | `icon(name)` | Icon as a CSS mask in a pseudo-element (`&::after { ${icon('arrowRight')} }`). |
@@ -208,6 +208,7 @@ Focus needs no mixin: `GlobalStyles` draws one `:focus-visible` ring for everyth
 
 Enforced by ESLint outside this folder (`no-restricted-syntax` in `eslint.config.mjs`):
 
+- Don't cut titles (`lineClamp`) and don't split their words: real titles are longer than today's. `npm run layout -- --long` shows how a place copes with them.
 - No raw colours (`#…`, `rgb()`, `hsl()`), font sizes, font families, spacing (`margin`/`padding`/`gap` with units), z-indexes, or duration+easing pairs.
 - Dimensions of a specific element (icon box, drawer width) may be raw; anything that expresses the system (colour, type, rhythm) may not.
 

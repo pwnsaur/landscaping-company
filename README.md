@@ -53,6 +53,7 @@ It stays understated and elegant. Something belongs if it is what a garden would
 - `npm run translations` - compares Contentful with the stored English/Russian translations (`--missing`, `--merge <file>`, `--prune`; see Languages)
 - `npm run lint` - ESLint
 - `npm run lint:fix` - ESLint with autofix
+- `npm run layout` - opens every page in Chrome in all three languages at every width from 320 to 2560 px, zoomed in and in low windows, and looks for layout problems: arrows and short words alone on a line, split or cut words, overlaps, sideways scrolling, soft photos. Run `npm run latest:prod` first; pictures of what it finds are in `.layout/`. `-- --long` tries much longer titles, `-- --page services --lang ru` only some pages (`scripts/layout.mjs`)
 - `npm run check` - generate Next types (`next typegen`, needed on a clean checkout/CI) + type-check + lint + tests (run before committing)
 - `npm run test` - Jest test run
 - `npm run watch` - Jest watch mode
@@ -424,6 +425,7 @@ Required for on-demand ISR:
 - Navigation: clicking the current page's nav item, logo or footer link scrolls back to the top, and so does a floating button that comes when the visitor turns back or reaches the end of the page. On phones and tablets a swipe right brings the menu in and a swipe left closes it.
 - Content features: project categories with a shareable filter (a swipeable row on phones), project facts (category, date, services), client quotes (on their project's page), every project leads on to the next, service pages show their projects and lead on to the other services and to all of them, contact details from Contentful.
 - Content: 15 realistic placeholder projects across Latvia, 5 services in process order, 4 client quotes and placeholder contact details, all tagged `placeholder` in Contentful. Photos were replaced on 23 December 2026: every project now shows one believable garden that matches its text, in one calm northern look.
+- Every width, not only the usual ones (24 December 2026): `npm run layout` checks 26 pages in three languages at about 60 widths and with longer titles. Fixed what it found: long Russian and Latvian words are no longer split on the home and service pages, project titles are never cut with "…", project photos are sharp on phones, the four steps never stand three and one, the project filter leaves no single button on a row of its own, dates and facts stay together, texts avoid a last line of one short word. Left as they are: a very wide cover photo is slightly soft on small phones, and a title of 70 letters takes five lines or more.
 - Working on the site (24 December 2026): `master` is the live site, `dev` is staging, thread branches don't deploy. Unmerged work is looked at on the Mac: `localhost:4040` while it is being made, `npm run latest:prod` for a production build on `localhost:4001`.
 - Monitoring: Vercel Analytics + Speed Insights wired in (need enabling in the dashboard); GitHub Actions check on push.
 - Brand: leaf wordmark logo (leaf leaning left), matching favicon and Apple touch icon (also used as the logo in structured data).

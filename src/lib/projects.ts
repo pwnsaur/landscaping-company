@@ -79,5 +79,8 @@ export const formatProjectDate = (
   if (Number.isNaN(parsed.getTime())) return null;
   return style === 'year'
     ? String(parsed.getFullYear())
-    : parsed.toLocaleDateString(LOCALE_TAGS[locale].intl, { year: 'numeric', month: 'long' });
+    : // One thing: a line never ends between the month and the year.
+      parsed
+        .toLocaleDateString(LOCALE_TAGS[locale].intl, { year: 'numeric', month: 'long' })
+        .replaceAll(' ', '\u00a0');
 };

@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import styled, { css, keyframes } from 'styled-components';
 
 import Photo from '@/components/page/Photo';
@@ -6,6 +7,7 @@ import {
   distance,
   drawnLine,
   drawnLineShown,
+  fitWords,
   media,
   MediaFrame,
   onward,
@@ -16,6 +18,7 @@ import {
   throughWindow,
 } from '@/design-system';
 import { Link } from '@/i18n/navigation';
+import { widestWord } from '@/lib/wordWidth';
 
 export type ServicePathItem = {
   id: string;
@@ -68,7 +71,7 @@ const Stones = ({ places }: { places: StonePlace[] }) =>
  * it winds down the middle with services on both sides.
  */
 const ServicePath = ({ services }: { services: ServicePathItem[] }) => (
-  <Path>
+  <Path style={{ '--widest-word': widestWord(services.map(({ title }) => title)) } as CSSProperties}>
     <Winding aria-hidden='true' style={{ gridRowEnd: `span ${services.length + 1}` }}>
       <Stones places={windingPath(services.length)} />
     </Winding>
@@ -133,6 +136,7 @@ const Winding = styled.li`
 
 const Place = styled.li<{ $side: Side; $row: number }>`
   position: relative;
+  container-type: inline-size;
   --lane: ${({ $side }) => ($side === 'left' ? 2 : 1)};
   --place: ${({ $side }) => ($side === 'left' ? 1 : 2)};
   --columns: ${({ $side }) =>
@@ -261,8 +265,7 @@ const Name = styled(Text)`
 
   ${media.down('lg')`
     ${text.subheading}
-    hyphens: auto;
-    overflow-wrap: anywhere;
+    ${fitWords('subheading', `73cqi - ${space[3]}`)}
   `}
 
   ${media.up('lg')`
