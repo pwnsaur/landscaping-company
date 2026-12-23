@@ -83,10 +83,12 @@ const Drawer = ({ isOpen, isDragging = false, drawerRef, currentPath, onClose }:
               <Icon name='close' />
             </CloseButton>
           </PanelHeader>
-          <NavItems currentPath={currentPath} isMobile arrives={slidesIn} onItemClick={onClose} />
           <DrawerContacts>
             <ContactDetails fields={['phone', 'email']} />
           </DrawerContacts>
+          <Pages>
+            <NavItems currentPath={currentPath} isMobile arrives={slidesIn} onItemClick={onClose} />
+          </Pages>
           <Hills viewBox='0 0 400 120' preserveAspectRatio='none' aria-hidden='true' focusable='false'>
             <path className='far' d='M0 46C70 18 130 22 200 42S330 66 400 34V120H0Z' />
             <path className='near' d='M0 84C60 92 120 62 200 66S340 98 400 74V120H0Z' />
@@ -168,13 +170,30 @@ const Root = styled.div<{ $isDragging: boolean; $slidesIn: boolean }>`
     `}
 `;
 
-/** Phone and email sit at the bottom of the drawer, in thumb reach. */
+/** On a phone held sideways the pages come first and the rest is a scroll away. */
+const LOW_SCREEN = '@media (max-height: 30rem)';
+
+/** Up here, because the lower part belongs to the pages. */
 const DrawerContacts = styled.div`
+  &:empty {
+    display: none;
+  }
+
+  ${LOW_SCREEN} {
+    order: 1;
+    padding-top: ${space[8]};
+  }
+`;
+
+/** At the bottom of the drawer, where the thumb is, growing out of the hills. */
+const Pages = styled.div`
   margin-top: auto;
   padding-top: ${space[8]};
 
-  &:empty {
-    display: none;
+  ${LOW_SCREEN} {
+    --stem-foot: ${space[2]};
+    margin-top: 0;
+    padding-top: 0;
   }
 `;
 
@@ -183,13 +202,15 @@ const CloseButton = styled(IconButton)`
   margin-right: calc(-1 * ${space[3]});
 `;
 
-/** The land the site stands in goes on in the menu. */
+/** The land the site stands in goes on in the menu. It covers the foot of the stem. */
 const Hills = styled.svg`
+  position: relative;
+  order: 1;
   flex: 0 1 6rem;
   min-height: 2rem;
   width: calc(100% + 2 * ${space[6]});
   max-width: none;
-  margin: ${space[4]} calc(-1 * ${space[6]}) 0;
+  margin: 0 calc(-1 * ${space[6]});
 
   .far {
     fill: ${color.scene.hillMid};

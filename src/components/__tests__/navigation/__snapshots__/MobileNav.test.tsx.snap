@@ -62,7 +62,7 @@ exports[`MobileNav component matches the snapshot 1`] = `
   transition: rotate var(--motion-duration-slower) var(--motion-easing-out);
 }
 
-.c12 {
+.c14 {
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -70,97 +70,21 @@ exports[`MobileNav component matches the snapshot 1`] = `
   position: relative;
 }
 
-.c12::before {
-  content: '';
-  position: absolute;
-  top: var(--space-6);
-  bottom: var(--space-2);
-  left: 1.25rem;
-  width: 1px;
-  background: linear-gradient(var(--color-border-strong) 70%,transparent);
-  transform-origin: top;
-  animation: k2 var(--motion-duration-arrival) var(--motion-easing-out) backwards;
-}
-
-.c13 {
-  display: flex;
-  animation: k3 var(--motion-duration-arrival) var(--motion-easing-out) backwards;
-}
-
-.c14 {
-  display: flex;
-  align-items: center;
-  white-space: nowrap;
-  color: var(--color-text-link);
-  font-family: var(--text-heading-family);
-  font-size: var(--text-heading-size);
-  line-height: var(--text-heading-line-height);
-  font-weight: var(--text-heading-weight);
-  letter-spacing: var(--text-heading-tracking);
-  position: relative;
-  width: 100%;
-  padding: var(--space-3) 0 var(--space-3) var(--space-12);
-  transition: color var(--motion-duration-base) var(--motion-easing-standard);
-}
-
 .c14::before {
   content: '';
-  width: 1rem;
-  height: 1rem;
-  background: var(--color-accent-default);
-  mask: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M20.5%2020.5C21%2011%2014.5%203.5%203.5%203.5C3%2013.5%2010.5%2021%2020.5%2020.5Z%22%2F%3E%3C%2Fsvg%3E') center/contain no-repeat;
-  transform-origin: 85% 85%;
   position: absolute;
-  top: calc(50% - 1.2rem);
-  left: 0;
-  width: 1.5rem;
-  height: 1.5rem;
-  scale: 1;
-  opacity: 1;
-  transition: scale var(--motion-duration-slow) var(--motion-easing-out),opacity var(--motion-duration-slow) var(--motion-easing-out);
-}
-
-.c14:active::before {
-  scale: 1;
-  opacity: 1;
+  top: var(--space-4);
+  bottom: var(--stem-foot,calc(-1 * var(--space-14)));
+  left: 1.25rem;
+  width: 1px;
+  background: linear-gradient(transparent,var(--color-border-strong) 25%);
+  transform-origin: bottom;
+  animation: k2 var(--motion-duration-arrival) var(--motion-easing-out) backwards;
 }
 
 .c15 {
   display: flex;
-  align-items: center;
-  white-space: nowrap;
-  color: var(--color-text-strong);
-  font-family: var(--text-heading-family);
-  font-size: var(--text-heading-size);
-  line-height: var(--text-heading-line-height);
-  font-weight: var(--text-heading-weight);
-  letter-spacing: var(--text-heading-tracking);
-  position: relative;
-  width: 100%;
-  padding: var(--space-3) 0 var(--space-3) var(--space-12);
-  transition: color var(--motion-duration-base) var(--motion-easing-standard);
-}
-
-.c15::before {
-  content: '';
-  width: 1rem;
-  height: 1rem;
-  background: var(--color-accent-default);
-  mask: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M20.5%2020.5C21%2011%2014.5%203.5%203.5%203.5C3%2013.5%2010.5%2021%2020.5%2020.5Z%22%2F%3E%3C%2Fsvg%3E') center/contain no-repeat;
-  transform-origin: 85% 85%;
-  position: absolute;
-  top: calc(50% - 1.2rem);
-  left: 0;
-  width: 1.5rem;
-  height: 1.5rem;
-  scale: 0.4;
-  opacity: 0.5;
-  transition: scale var(--motion-duration-slow) var(--motion-easing-out),opacity var(--motion-duration-slow) var(--motion-easing-out);
-}
-
-.c15:active::before {
-  scale: 1;
-  opacity: 1;
+  animation: k3 var(--motion-duration-arrival) var(--motion-easing-out) backwards;
 }
 
 .c16 {
@@ -191,12 +115,88 @@ exports[`MobileNav component matches the snapshot 1`] = `
   left: 0;
   width: 1.5rem;
   height: 1.5rem;
+  scale: 1;
+  opacity: 1;
+  transition: scale var(--motion-duration-slow) var(--motion-easing-out),opacity var(--motion-duration-slow) var(--motion-easing-out);
+}
+
+.c16:active::before {
+  scale: 1;
+  opacity: 1;
+}
+
+.c17 {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  color: var(--color-text-strong);
+  font-family: var(--text-heading-family);
+  font-size: var(--text-heading-size);
+  line-height: var(--text-heading-line-height);
+  font-weight: var(--text-heading-weight);
+  letter-spacing: var(--text-heading-tracking);
+  position: relative;
+  width: 100%;
+  padding: var(--space-3) 0 var(--space-3) var(--space-12);
+  transition: color var(--motion-duration-base) var(--motion-easing-standard);
+}
+
+.c17::before {
+  content: '';
+  width: 1rem;
+  height: 1rem;
+  background: var(--color-accent-default);
+  mask: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M20.5%2020.5C21%2011%2014.5%203.5%203.5%203.5C3%2013.5%2010.5%2021%2020.5%2020.5Z%22%2F%3E%3C%2Fsvg%3E') center/contain no-repeat;
+  transform-origin: 85% 85%;
+  position: absolute;
+  top: calc(50% - 1.2rem);
+  left: 0;
+  width: 1.5rem;
+  height: 1.5rem;
   scale: 0.4;
   opacity: 0.5;
   transition: scale var(--motion-duration-slow) var(--motion-easing-out),opacity var(--motion-duration-slow) var(--motion-easing-out);
 }
 
-.c16:active::before {
+.c17:active::before {
+  scale: 1;
+  opacity: 1;
+}
+
+.c18 {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  color: var(--color-text-link);
+  font-family: var(--text-heading-family);
+  font-size: var(--text-heading-size);
+  line-height: var(--text-heading-line-height);
+  font-weight: var(--text-heading-weight);
+  letter-spacing: var(--text-heading-tracking);
+  position: relative;
+  width: 100%;
+  padding: var(--space-3) 0 var(--space-3) var(--space-12);
+  transition: color var(--motion-duration-base) var(--motion-easing-standard);
+}
+
+.c18::before {
+  content: '';
+  width: 1rem;
+  height: 1rem;
+  background: var(--color-accent-default);
+  mask: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M20.5%2020.5C21%2011%2014.5%203.5%203.5%203.5C3%2013.5%2010.5%2021%2020.5%2020.5Z%22%2F%3E%3C%2Fsvg%3E') center/contain no-repeat;
+  transform-origin: 85% 85%;
+  position: absolute;
+  top: calc(50% - 1.2rem);
+  left: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  scale: 0.4;
+  opacity: 0.5;
+  transition: scale var(--motion-duration-slow) var(--motion-easing-out),opacity var(--motion-duration-slow) var(--motion-easing-out);
+}
+
+.c18:active::before {
   scale: 1;
   opacity: 1;
 }
@@ -252,33 +252,35 @@ exports[`MobileNav component matches the snapshot 1`] = `
   animation: k1 var(--motion-duration-slow) var(--motion-easing-out);
 }
 
-.c17 {
-  margin-top: auto;
-  padding-top: var(--space-8);
+.c12:empty {
+  display: none;
 }
 
-.c17:empty {
-  display: none;
+.c13 {
+  margin-top: auto;
+  padding-top: var(--space-8);
 }
 
 .c10 {
   margin-right: calc(-1 * var(--space-3));
 }
 
-.c18 {
+.c19 {
+  position: relative;
+  order: 1;
   flex: 0 1 6rem;
   min-height: 2rem;
   width: calc(100% + 2 * var(--space-6));
   max-width: none;
-  margin: var(--space-4) calc(-1 * var(--space-6)) 0;
+  margin: 0 calc(-1 * var(--space-6));
 }
 
-.c18 .far {
+.c19 .far {
   fill: var(--color-scene-hill-mid);
   opacity: 0.55;
 }
 
-.c18 .near {
+.c19 .near {
   fill: var(--color-scene-hill-near);
   opacity: 0.8;
 }
@@ -304,20 +306,35 @@ exports[`MobileNav component matches the snapshot 1`] = `
 }
 
 @media (hover:hover) {
-  .c14:hover:not(:disabled) {
-    color: var(--color-text-link);
-  }
-}
-
-@media (hover:hover) {
-  .c15:hover:not(:disabled) {
-    color: var(--color-text-link);
-  }
-}
-
-@media (hover:hover) {
   .c16:hover:not(:disabled) {
     color: var(--color-text-link);
+  }
+}
+
+@media (hover:hover) {
+  .c17:hover:not(:disabled) {
+    color: var(--color-text-link);
+  }
+}
+
+@media (hover:hover) {
+  .c18:hover:not(:disabled) {
+    color: var(--color-text-link);
+  }
+}
+
+@media (max-height: 30rem) {
+  .c12 {
+    order: 1;
+    padding-top: var(--space-8);
+  }
+}
+
+@media (max-height: 30rem) {
+  .c13 {
+    --stem-foot: var(--space-2);
+    margin-top: 0;
+    padding-top: 0;
   }
 }
 
@@ -412,72 +429,76 @@ exports[`MobileNav component matches the snapshot 1`] = `
           </svg>
         </button>
       </div>
-      <ul
-        class="c12"
-      >
-        <li
-          class="c13"
-          style="animation-delay: 0ms;"
-        >
-          <a
-            aria-current="page"
-            class="c14"
-            href="/"
-          >
-            Sākums
-          </a>
-        </li>
-        <li
-          class="c13"
-          style="animation-delay: 55ms;"
-        >
-          <a
-            class="c15"
-            href="/services"
-          >
-            Pakalpojumi
-          </a>
-        </li>
-        <li
-          class="c13"
-          style="animation-delay: 110ms;"
-        >
-          <a
-            class="c15"
-            href="/projects"
-          >
-            Projekti
-          </a>
-        </li>
-        <li
-          class="c13"
-          style="animation-delay: 165ms;"
-        >
-          <a
-            class="c15"
-            href="/about"
-          >
-            Par mums
-          </a>
-        </li>
-        <li
-          class="c13"
-          style="animation-delay: 220ms;"
-        >
-          <a
-            class="c16"
-            href="/contacts"
-          >
-            Kontakti
-          </a>
-        </li>
-      </ul>
       <div
-        class="c17"
+        class="c12"
       />
+      <div
+        class="c13"
+      >
+        <ul
+          class="c14"
+        >
+          <li
+            class="c15"
+            style="animation-delay: 220ms;"
+          >
+            <a
+              aria-current="page"
+              class="c16"
+              href="/"
+            >
+              Sākums
+            </a>
+          </li>
+          <li
+            class="c15"
+            style="animation-delay: 165ms;"
+          >
+            <a
+              class="c17"
+              href="/services"
+            >
+              Pakalpojumi
+            </a>
+          </li>
+          <li
+            class="c15"
+            style="animation-delay: 110ms;"
+          >
+            <a
+              class="c17"
+              href="/projects"
+            >
+              Projekti
+            </a>
+          </li>
+          <li
+            class="c15"
+            style="animation-delay: 55ms;"
+          >
+            <a
+              class="c17"
+              href="/about"
+            >
+              Par mums
+            </a>
+          </li>
+          <li
+            class="c15"
+            style="animation-delay: 0ms;"
+          >
+            <a
+              class="c18"
+              href="/contacts"
+            >
+              Kontakti
+            </a>
+          </li>
+        </ul>
+      </div>
       <svg
         aria-hidden="true"
-        class="c18"
+        class="c19"
         focusable="false"
         preserveAspectRatio="none"
         viewBox="0 0 400 120"

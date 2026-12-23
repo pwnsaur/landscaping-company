@@ -133,7 +133,7 @@ Our own reading, from close to the feeling to far from it. Update it when a page
 | About | Wonder, trust: a garden in the making, and one tree, standing in the page without a frame, that lives through the year beside the season's jobs | Little about the people themselves | Let it settle |
 | Services | Trust; the stem leads on, on phones along the edge with the chapters leaning away from it | Depth | Let it settle |
 | One service | Relief, trust: a drawing of the job, as quiet as the words beside it, then only what a visitor needs, and at the end the other services as small photos | Little | Let it settle |
-| Phone menu | Relief: the pages hang on a stem, open where you are, over evening hills | Little | Let it settle |
+| Phone menu | Relief: the pages grow on a stem out of evening hills, open where you are, where the thumb already is | Little | Let it settle |
 | One project | Longing: the photos have room, the client's words stand quietly in the story, and one next project leads on | A touch of its own | Let it settle |
 
 ## Tried and rejected
