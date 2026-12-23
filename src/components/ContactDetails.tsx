@@ -4,12 +4,12 @@ import { useTranslations } from 'next-intl';
 
 import FactList, { type Fact } from '@/components/page/FactList';
 import { useSiteSettings } from '@/components/SiteSettingsProvider';
-import { Inline, Text, TextLink } from '@/design-system';
-import { mapHref, phoneHref, socialLinks, type SiteSettings } from '@/lib/siteSettings';
+import { Text, TextLink } from '@/design-system';
+import { mapHref, phoneHref, type SiteSettings } from '@/lib/siteSettings';
 
 type ContactDetailsProps = {
   /** Which details to show, in order. Defaults to all of them. */
-  fields?: Array<'phone' | 'email' | 'address' | 'serviceArea' | 'hours' | 'social'>;
+  fields?: Array<'phone' | 'email' | 'address' | 'serviceArea' | 'hours'>;
   /** Override the settings from context (tests, previews). */
   settings?: SiteSettings;
 };
@@ -20,7 +20,6 @@ const ALL_FIELDS: NonNullable<ContactDetailsProps['fields']> = [
   'address',
   'serviceArea',
   'hours',
-  'social',
 ];
 
 /**
@@ -31,7 +30,6 @@ const ContactDetails = ({ fields = ALL_FIELDS, settings }: ContactDetailsProps) 
   const t = useTranslations('contactDetails');
   const fromContext = useSiteSettings();
   const details = settings ?? fromContext;
-  const social = socialLinks(details);
 
   const rows: Fact[] = [];
 
@@ -67,19 +65,6 @@ const ContactDetails = ({ fields = ALL_FIELDS, settings }: ContactDetailsProps) 
       rows.push({ label: t('serviceArea'), value: <Text>{details.serviceArea}</Text> });
     } else if (field === 'hours' && details.hours) {
       rows.push({ label: t('hours'), value: <Text>{details.hours}</Text> });
-    } else if (field === 'social' && social.length > 0) {
-      rows.push({
-        label: t('social'),
-        value: (
-          <Inline gap={5}>
-            {social.map((link) => (
-              <TextLink key={link.label} href={link.href} arrow='none' target='_blank' rel='noreferrer'>
-                {link.label}
-              </TextLink>
-            ))}
-          </Inline>
-        ),
-      });
     }
   }
 

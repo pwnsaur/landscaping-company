@@ -101,7 +101,7 @@ const Footer = styled.footer`
 `;
 ```
 
-`theme.inverse` re-declares the colour variables for the element, so text, links, buttons, dividers and the focus ring inside render for a dark surface. Used by `Band` (home, About, client quote on a project) and the footer. Inside it `color.bg.canvas` is dark; for the light page colour use `tokens.color.bg.canvas`. To adjust the dark look, edit `themes.inverse` in `tokens.ts`.
+`theme.inverse` re-declares the colour variables for the element, so text, links, buttons, dividers and the focus ring inside render for a dark surface. Used by `Band` (home, About) and the footer. Inside it `color.bg.canvas` is dark; for the light page colour use `tokens.color.bg.canvas`. To adjust the dark look, edit `themes.inverse` in `tokens.ts`.
 
 ## Typography roles
 

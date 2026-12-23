@@ -64,6 +64,7 @@ export interface TypeSiteSettingsFields {
   address?: EntryFieldTypes.Symbol;
   serviceArea?: EntryFieldTypes.Symbol;
   hours?: EntryFieldTypes.Symbol;
+  /** Not shown: the company has no social media (December 2026). */
   facebook?: EntryFieldTypes.Symbol;
   instagram?: EntryFieldTypes.Symbol;
   /** Photo on the About page. */

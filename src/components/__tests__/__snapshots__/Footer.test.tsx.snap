@@ -2,17 +2,16 @@
 
 exports[`Footer Component matches the snapshot 1`] = `
 <DocumentFragment>
-  .c10 {
-  font-family: var(--text-body-family);
-  font-size: var(--text-body-size);
-  line-height: var(--text-body-line-height);
-  font-weight: var(--text-body-weight);
-  letter-spacing: var(--text-body-tracking);
+  .c9 {
+  font-family: var(--text-subheading-family);
+  font-size: var(--text-subheading-size);
+  line-height: var(--text-subheading-line-height);
+  font-weight: var(--text-subheading-weight);
+  letter-spacing: var(--text-subheading-tracking);
   color: var(--color-text-muted);
-  max-width: var(--text-body-measure);
 }
 
-.c17 {
+.c13 {
   font-family: var(--text-small-family);
   font-size: var(--text-small-size);
   line-height: var(--text-small-line-height);
@@ -28,35 +27,14 @@ exports[`Footer Component matches the snapshot 1`] = `
   padding-inline: var(--layout-gutter);
 }
 
-.c4 {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--space-10);
-}
-
-.c6 {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--space-3);
-}
-
-.c15 {
+.c5 {
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: var(--space-5);
 }
 
-.c16 {
-  width: 100%;
-  height: 0;
-  border: none;
-  border-top: 1px solid var(--color-border-subtle);
-}
-
-.c7 {
+.c6 {
   display: inline-block;
   font-family: var(--font-display);
   font-weight: var(--font-weight-regular);
@@ -67,11 +45,11 @@ exports[`Footer Component matches the snapshot 1`] = `
   white-space: nowrap;
 }
 
-.c8 {
+.c7 {
   position: relative;
 }
 
-.c9 {
+.c8 {
   position: absolute;
   left: 50%;
   bottom: 0.8em;
@@ -127,17 +105,23 @@ exports[`Footer Component matches the snapshot 1`] = `
   height: clamp(5.5rem,11vw,9rem);
 }
 
-.c13 {
+.c4 {
+  display: grid;
+  gap: var(--space-10) var(--space-12);
+}
+
+.c10 {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+}
+
+.c11 {
   display: flex;
   gap: var(--space-8);
 }
 
-.c5 {
-  display: grid;
-  gap: var(--space-10);
-}
-
-.c14 {
+.c12 {
   font-family: var(--text-label-family);
   font-size: var(--text-label-size);
   line-height: var(--text-label-line-height);
@@ -151,53 +135,29 @@ exports[`Footer Component matches the snapshot 1`] = `
 }
 
 @media (hover: hover) {
-  a:hover .c9 {
+  a:hover .c8 {
     rotate: 16deg;
   }
 }
 
-@media (width < 640px) {
-  .c12 dl {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-6) var(--space-4);
-  }
-
-  .c12 dl>* {
-    align-content: start;
+@media (width >= 768px) {
+  .c4 {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: var(--space-16);
+    align-items: start;
   }
 }
 
 @media (width < 640px) {
-  .c13 {
+  .c11 {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-5) var(--space-4);
   }
 }
 
-@media (width >= 640px) {
-  .c5 {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .c5 .c11 {
-    grid-row: span 2;
-  }
-}
-
-@media (width >= 1024px) {
-  .c5 {
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    column-gap: var(--space-16);
-  }
-
-  .c5 .c11 {
-    grid-row: auto;
-  }
-}
-
 @media (hover:hover) {
-  .c14:hover:not(:disabled) {
+  .c12:hover:not(:disabled) {
     text-decoration-color: var(--color-border-strong);
   }
 }
@@ -218,97 +178,85 @@ exports[`Footer Component matches the snapshot 1`] = `
         <div
           class="c5"
         >
-          <div
+          <span
+            aria-label="Brasika"
             class="c6"
+            role="img"
           >
             <span
-              aria-label="Brasika"
-              class="c7"
-              role="img"
+              aria-hidden="true"
             >
+              Bras
               <span
-                aria-hidden="true"
+                class="c7"
               >
-                Bras
-                <span
+                ı
+                <svg
                   class="c8"
+                  viewBox="0 0 24 24"
                 >
-                  ı
-                  <svg
-                    class="c9"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      d="M20.5 20.5C21 11 14.5 3.5 3.5 3.5C3 13.5 10.5 21 20.5 20.5Z"
-                    />
-                  </svg>
-                </span>
-                ka
+                  <path
+                    d="M20.5 20.5C21 11 14.5 3.5 3.5 3.5C3 13.5 10.5 21 20.5 20.5Z"
+                  />
+                </svg>
               </span>
+              ka
             </span>
-            <p
-              class="c10"
-            >
-              Dārzi, kas ar katru gadu kļūst skaistāki.
-            </p>
-          </div>
-          <div
-            class="c11 c12"
-          />
-          <nav
-            aria-label="Izvēlne lapas apakšā"
-            class=""
-          >
-            <ul
-              class="c13"
-            >
-              <li>
-                <a
-                  class="c14"
-                  href="/services"
-                >
-                  Pakalpojumi
-                </a>
-              </li>
-              <li>
-                <a
-                  class="c14"
-                  href="/projects"
-                >
-                  Projekti
-                </a>
-              </li>
-              <li>
-                <a
-                  class="c14"
-                  href="/about"
-                >
-                  Par mums
-                </a>
-              </li>
-              <li>
-                <a
-                  class="c14"
-                  href="/contacts"
-                >
-                  Kontakti
-                </a>
-              </li>
-            </ul>
-          </nav>
-        </div>
-        <div
-          class="c15"
-        >
-          <hr
-            class="c16"
-          />
+          </span>
           <p
-            class="c17"
+            class="c9"
           >
-            © 2026 Brasika
+            Dārzi, kas ar katru gadu kļūst skaistāki.
           </p>
         </div>
+        <ul
+          class="c10"
+        />
+        <nav
+          aria-label="Izvēlne lapas apakšā"
+        >
+          <ul
+            class="c11"
+          >
+            <li>
+              <a
+                class="c12"
+                href="/services"
+              >
+                Pakalpojumi
+              </a>
+            </li>
+            <li>
+              <a
+                class="c12"
+                href="/projects"
+              >
+                Projekti
+              </a>
+            </li>
+            <li>
+              <a
+                class="c12"
+                href="/about"
+              >
+                Par mums
+              </a>
+            </li>
+            <li>
+              <a
+                class="c12"
+                href="/contacts"
+              >
+                Kontakti
+              </a>
+            </li>
+          </ul>
+        </nav>
+        <p
+          class="c13"
+        >
+          © 2026 Brasika
+        </p>
       </div>
     </div>
   </footer>
