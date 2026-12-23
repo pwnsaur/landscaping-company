@@ -2,7 +2,11 @@
 
 exports[`Navigation component matches the snapshot 1`] = `
 <DocumentFragment>
-  .c6 {
+  .c17 {
+  display: none;
+}
+
+.c6 {
   width: 1em;
   height: 1em;
   flex-shrink: 0;
@@ -20,9 +24,13 @@ exports[`Navigation component matches the snapshot 1`] = `
   font-size: 1.25rem;
   color: var(--color-text-strong);
   cursor: pointer;
-  transition: background-color var(--motion-duration-base) var(--motion-easing-standard),border-color var(--motion-duration-base) var(--motion-easing-standard),box-shadow var(--motion-duration-base) var(--motion-easing-standard),transform var(--motion-duration-base) var(--motion-easing-standard),opacity var(--motion-duration-base) var(--motion-easing-standard);
+  transition: background-color var(--motion-duration-base) var(--motion-easing-standard),border-color var(--motion-duration-base) var(--motion-easing-standard),box-shadow var(--motion-duration-base) var(--motion-easing-standard),transform var(--motion-duration-base) var(--motion-easing-standard),scale var(--motion-duration-base) var(--motion-easing-standard),opacity var(--motion-duration-base) var(--motion-easing-standard);
   border: 1px solid transparent;
   border-radius: var(--radius-pill);
+}
+
+.c5:active:not(:disabled) {
+  scale: 0.94;
 }
 
 .c5:disabled {
@@ -71,6 +79,10 @@ exports[`Navigation component matches the snapshot 1`] = `
   flex-direction: row;
   align-items: center;
   gap: var(--space-1);
+  --line-x: var(--space-3);
+  --line-y: var(--space-2);
+  position: relative;
+  anchor-scope: --line-stop;
 }
 
 .c13 {
@@ -141,14 +153,14 @@ exports[`Navigation component matches the snapshot 1`] = `
   flex: 1;
 }
 
-.c18 {
+.c19 {
   display: flex;
   align-items: center;
   gap: var(--space-1);
   margin-right: calc(-1 * var(--space-2));
 }
 
-.c19 {
+.c20 {
   font-family: var(--text-label-family);
   font-size: var(--text-label-size);
   line-height: var(--text-label-line-height);
@@ -168,12 +180,13 @@ exports[`Navigation component matches the snapshot 1`] = `
   transition: color var(--motion-duration-base) var(--motion-easing-standard),text-decoration-color var(--motion-duration-base) var(--motion-easing-standard);
 }
 
-.c19[aria-current='true'] {
+.c20[aria-current='true'] {
   color: var(--color-text-strong);
   text-decoration-color: var(--color-accent-default);
 }
 
 .c0 {
+  view-transition-name: header;
   position: sticky;
   top: 0;
   z-index: var(--z-nav);
@@ -211,7 +224,7 @@ exports[`Navigation component matches the snapshot 1`] = `
   margin-left: calc(var(--space-3) * -1);
 }
 
-.c17 {
+.c18 {
   display: flex;
   padding-left: var(--space-3);
   border-left: 1px solid var(--color-border-subtle);
@@ -221,6 +234,22 @@ exports[`Navigation component matches the snapshot 1`] = `
   display: flex;
   align-items: center;
   border-radius: var(--radius-sm);
+}
+
+@supports (anchor-scope:--line-stop) {
+  .c17 {
+    display: block;
+    position: absolute;
+    position-anchor: --line-stop;
+    left: calc(anchor(left) + var(--line-x,0px));
+    right: calc(anchor(right) + var(--line-x,0px));
+    bottom: calc(anchor(bottom) + var(--line-y,0px));
+    height: 1px;
+    background: var(--color-accent-default);
+    opacity: 1;
+    pointer-events: none;
+    transition: left var(--motion-duration-slower) var(--motion-easing-emphasized),right var(--motion-duration-slower) var(--motion-easing-emphasized),bottom var(--motion-duration-slower) var(--motion-easing-emphasized),opacity var(--motion-duration-slower) var(--motion-easing-emphasized);
+  }
 }
 
 @media (hover:hover) {
@@ -235,10 +264,10 @@ exports[`Navigation component matches the snapshot 1`] = `
   }
 }
 
-@media (hover:hover) {
-  .c14:hover:not(:disabled) {
-    background-position: 0 100%;
-    background-size: 100% 1px;
+@supports (anchor-scope:--line-stop) {
+  .c14 {
+    anchor-name: --line-stop;
+    background-size: 0 1px;
   }
 }
 
@@ -281,7 +310,7 @@ exports[`Navigation component matches the snapshot 1`] = `
 }
 
 @media (hover:hover) {
-  .c19:hover:not(:disabled) {
+  .c20:hover:not(:disabled) {
     color: var(--color-text-link);
   }
 }
@@ -293,7 +322,7 @@ exports[`Navigation component matches the snapshot 1`] = `
 }
 
 @media (width < 1024px) {
-  .c17 {
+  .c18 {
     padding-left: 0;
     border-left: none;
   }
@@ -422,20 +451,24 @@ exports[`Navigation component matches the snapshot 1`] = `
               Kontakti
             </a>
           </li>
+          <li
+            aria-hidden="true"
+            class="c17"
+          />
         </ul>
       </nav>
       <div
-        class="c17"
+        class="c18"
       >
         <div
           aria-label="Valoda"
-          class="c18"
+          class="c19"
           role="group"
         >
           <a
             aria-current="true"
             aria-label="Latviešu"
-            class="c19"
+            class="c20"
             href="/"
             hreflang="lv"
             lang="lv"
@@ -445,7 +478,7 @@ exports[`Navigation component matches the snapshot 1`] = `
           </a>
           <a
             aria-label="English"
-            class="c19"
+            class="c20"
             href="/en"
             hreflang="en"
             lang="en"
@@ -455,7 +488,7 @@ exports[`Navigation component matches the snapshot 1`] = `
           </a>
           <a
             aria-label="Русский"
-            class="c19"
+            class="c20"
             href="/ru"
             hreflang="ru"
             lang="ru"

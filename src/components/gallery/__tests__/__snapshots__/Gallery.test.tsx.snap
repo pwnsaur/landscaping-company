@@ -8,6 +8,12 @@ exports[`Gallery matches the snapshot 1`] = `
   width: 100%;
   border-radius: var(--radius-md);
   background: var(--color-bg-sunken);
+  transition: scale var(--motion-duration-slow) var(--motion-easing-out);
+}
+
+a:active .c2,
+button.c2:active {
+  scale: 0.985;
 }
 
 .c2 img {

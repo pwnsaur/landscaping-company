@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl';
 import { MouseEvent } from 'react';
 import styled, { css } from 'styled-components';
 
-import { arrive, color, drawnLine, drawnLineShown, hover, radius, space, text, transition } from '@/design-system';
+import { arrive, color, drawnLine, drawnLineShown, hover, lineRow, lineStop, radius, space, text, transition, TravellingLine } from '@/design-system';
 import { Link } from '@/i18n/navigation';
 
 type NavItemsProps = {
@@ -55,6 +55,13 @@ const NavItems = ({ currentPath, isMobile, arrives = false, onItemClick }: NavIt
           </Item>
         );
       })}
+      {!isMobile && (
+        <TravellingLine
+          as='li'
+          // The main action is filled instead: there the line goes in under it and disappears.
+          $isShown={links.some(({ href }) => href !== MAIN_ACTION && isActivePath(currentPath, href))}
+        />
+      )}
     </List>
   );
 };
@@ -66,6 +73,14 @@ const List = styled.ul<{ $mobile?: boolean }>`
   flex-direction: ${({ $mobile }) => ($mobile ? 'column' : 'row')};
   align-items: ${({ $mobile }) => ($mobile ? 'stretch' : 'center')};
   gap: ${({ $mobile }) => ($mobile ? space[0] : space[1])};
+
+  ${({ $mobile }) =>
+    !$mobile &&
+    css`
+      --line-x: ${space[3]};
+      --line-y: ${space[2]};
+      ${lineRow}
+    `}
 `;
 
 const Item = styled.li<{ $arrives: boolean }>`
@@ -80,11 +95,7 @@ const desktopLink = css<{ $active: boolean }>`
   padding: ${space[2]} ${space[3]};
   border-radius: ${radius.sm};
   ${drawnLine}
-  ${({ $active }) => $active && drawnLineShown}
-
-  ${hover`
-    ${drawnLineShown}
-  `}
+  ${({ $active }) => ($active ? lineStop : hover`${drawnLineShown}`)}
 `;
 
 /** The header's quiet button. On its own page it is filled in a little instead of underlined. */
@@ -97,7 +108,7 @@ const actionLink = css<{ $active: boolean }>`
   border: 1px solid ${color.border.strong};
   border-radius: ${radius.pill};
   ${transition(['color', 'background-color', 'border-color'])}
-  ${({ $active }) => $active && css`background: ${color.action.selected};`}
+  ${({ $active }) => $active && css`background: ${color.action.selected}; anchor-name: --line-stop;`}
 
   ${hover`
     border-color: ${color.text.link};

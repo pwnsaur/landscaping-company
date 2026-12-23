@@ -142,6 +142,26 @@ export const drawnLineShown = css`
   background-size: 100% 1px;
 `;
 
+/** The current word of a row with a `TravellingLine`: the line rests under it. */
+export const lineStop = css`
+  ${drawnLineShown}
+
+  @supports (anchor-scope: --line-stop) {
+    anchor-name: --line-stop;
+    background-size: 0 1px;
+  }
+`;
+
+/** A photo that opens something gives a little under the finger. For a frame that is, or is in, a link or button. */
+export const yielding = css`
+  ${transition('scale', 'slow', 'out')}
+
+  a:active &,
+  button&:active {
+    scale: 0.985;
+  }
+`;
+
 /**
  * Draws an icon from the set as a CSS mask in the current text colour. For
  * pseudo-elements; in JSX use `<Icon name>`.

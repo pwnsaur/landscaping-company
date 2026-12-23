@@ -1,3 +1,6 @@
+import { breezeAt } from '@/utils/breeze';
+
+import { type Planted, plantedIn, rememberPlanted } from './planted';
 import { createPlant, drawPlants, growthAt, type Plant, type PlantKind, type Pose } from './plants';
 import { between, createRandom, type Random } from './random';
 import { SCENES, type LayerSpec, type SceneName, type SceneSpec } from './scenes';
@@ -16,8 +19,8 @@ const MAX_PIXEL_RATIO = 2;
 const MAX_SPRING_STEP_S = 0.05;
 const MAX_STEP_MS = 250;
 const FULLY_GROWN_MS = 60_000;
-/** Flowers a visitor can plant; after that the oldest makes room. */
-const MAX_PLANTED = 40;
+/** How far the strongest gust bends a plant, as a share of its height. */
+const GUST_BEND = 0.22;
 /** A press that moves further or lasts longer than this is something else. */
 const PRESS_MOVE = 10;
 const PRESS_MS = 600;
@@ -87,8 +90,8 @@ const windAt = (x: number, phase: number, seconds: number) => {
 };
 
 /**
- * Grows a meadow on the canvas and keeps it moving in the wind while it is on screen. Press it
- * and a flower grows up to that point.
+ * Grows a meadow on the canvas and keeps it moving in the wind while it is on screen; the visitor's
+ * scrolling adds gusts (`utils/breeze`). Press it and a flower grows up to that point.
  * `isGrown` skips the growing. With reduced motion it draws the grown meadow once. Returns a cleanup function.
  */
 export const growMeadow = (
@@ -113,9 +116,27 @@ export const growMeadow = (
   let elapsed = isStill || isGrown ? FULLY_GROWN_MS : 0;
   let last = 0;
 
+  /** One of the visitor's own flowers, at its place on this canvas. */
+  const growPlanted = ({ kind, x, height: tall, seed }: Planted, start: number) => {
+    const { colors } = scene.planted!;
+    const plant = createPlant({
+      kind,
+      x: x * width,
+      base: height + 4,
+      height: tall * height,
+      random: createRandom(seed),
+      sprites: (plantedSprites ??= createSprites({ ...colors, stem: colors.stems[0]! })),
+      tones: 1,
+      start,
+    });
+    // Upright enough to end at the finger.
+    plant.lean *= 0.5;
+    plant.curl = -plant.lean;
+    return plant;
+  };
+
   const plantAll = () => {
     const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
-    if (canvas.clientHeight !== height || canvas.clientWidth < width) planted = [];
     width = canvas.clientWidth;
     height = canvas.clientHeight;
     canvas.width = Math.round(width * ratio);
@@ -124,6 +145,9 @@ export const growMeadow = (
 
     const random = createRandom(scene.seed);
     layers = scene.layers.map((spec) => plantLayer(spec, scene, width, height, random));
+    planted = plantedIn(sceneName).map((flower) =>
+      growPlanted(flower, elapsed ? -FULLY_GROWN_MS : 400 + flower.x * 900)
+    );
     seeds = Array.from({ length: scene.seeds }, () => ({
       x: random() * width,
       y: height * between(random, 0.35, 0.85),
@@ -163,7 +187,14 @@ export const growMeadow = (
     ctx.globalAlpha = 1;
   };
 
-  const draw = () => {
+  const bendOf = (plant: Plant, seconds: number, now: number) => {
+    const wind = isStill
+      ? 0
+      : windAt(plant.x, plant.phase, seconds) + breezeAt(now, plant.x, width) * GUST_BEND;
+    return plant.curl + wind * plant.flex + plant.push;
+  };
+
+  const draw = (now = 0) => {
     const seconds = elapsed / 1000;
     const size = width < NARROW_BELOW ? NARROW_SCALE : 1;
     ctx.clearRect(0, 0, width, height);
@@ -172,10 +203,7 @@ export const growMeadow = (
       const poses: Pose[] = [];
       for (const plant of plants) {
         const growth = growthAt(plant, elapsed);
-        if (growth > 0) {
-          const wind = isStill ? 0 : windAt(plant.x, plant.phase, seconds);
-          poses.push({ plant, growth, bend: plant.curl + wind * plant.flex + plant.push });
-        }
+        if (growth > 0) poses.push({ plant, growth, bend: bendOf(plant, seconds, now) });
       }
       drawPlants(ctx, poses, { colors: spec.colors, stroke: spec.stroke, scale: spec.scale * size });
 
@@ -187,7 +215,7 @@ export const growMeadow = (
       const poses = planted.map((plant) => ({
         plant,
         growth: growthAt(plant, elapsed),
-        bend: plant.curl + (isStill ? 0 : windAt(plant.x, plant.phase, seconds)) * plant.flex + plant.push,
+        bend: bendOf(plant, seconds, now),
       }));
       drawPlants(ctx, poses, { ...scene.planted, scale: scene.planted.scale * size });
     }
@@ -196,25 +224,14 @@ export const growMeadow = (
   /** Plants a flower that grows up to the point that was pressed. */
   const plantAt = (x: number, y: number) => {
     if (!scene.planted) return;
-    const base = height + 4;
-    const sprites = (plantedSprites ??= createSprites({
-      ...scene.planted.colors,
-      stem: scene.planted.colors.stems[0]!,
-    }));
-    const plant = createPlant({
+    const flower: Planted = {
       kind: pickKind(Math.random, scene.planted.mix),
-      x,
-      base,
-      height: Math.max(base - y, height * 0.22),
-      random: Math.random,
-      sprites,
-      tones: 1,
-      start: isStill ? 0 : elapsed,
-    });
-    // Upright enough to end at the finger.
-    plant.lean *= 0.5;
-    plant.curl = -plant.lean;
-    planted = [...planted.slice(1 - MAX_PLANTED), plant];
+      x: x / width,
+      height: Math.max(1 - y / height, 0.22),
+      seed: Math.floor(Math.random() * 1e9),
+    };
+    rememberPlanted(sceneName, flower);
+    planted = [...planted, growPlanted(flower, isStill ? 0 : elapsed)].slice(-plantedIn(sceneName).length);
     if (isStill) draw();
   };
 
@@ -238,7 +255,7 @@ export const growMeadow = (
     last = now;
     elapsed += step;
     settlePush(Math.min(step / 1000, MAX_SPRING_STEP_S));
-    draw();
+    draw(now);
     frame = window.requestAnimationFrame(tick);
   };
 

@@ -4,6 +4,7 @@ import styled, { keyframes } from 'styled-components';
 
 import { color, layout } from '@/design-system';
 
+import Air from './Air';
 import { LANDSCAPE_HEIGHT, LANDSCAPE_WIDTH, type Treeline } from './treeline';
 import TreelinePath from './TreelinePath';
 
@@ -54,6 +55,7 @@ const Dusk = () => (
         <TreelinePath key={index} line={line} fill={`url(#dusk-${index})`} />
       ))}
     </Hills>
+    <Air />
   </Scene>
 );
 

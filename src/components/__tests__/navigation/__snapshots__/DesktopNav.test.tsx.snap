@@ -2,11 +2,19 @@
 
 exports[`DesktopNav component matches the snapshot 1`] = `
 <DocumentFragment>
-  .c1 {
+  .c6 {
+  display: none;
+}
+
+.c1 {
   display: flex;
   flex-direction: row;
   align-items: center;
   gap: var(--space-1);
+  --line-x: var(--space-3);
+  --line-y: var(--space-2);
+  position: relative;
+  anchor-scope: --line-stop;
 }
 
 .c2 {
@@ -77,10 +85,26 @@ exports[`DesktopNav component matches the snapshot 1`] = `
   flex: 1;
 }
 
-@media (hover:hover) {
-  .c3:hover:not(:disabled) {
-    background-position: 0 100%;
-    background-size: 100% 1px;
+@supports (anchor-scope:--line-stop) {
+  .c6 {
+    display: block;
+    position: absolute;
+    position-anchor: --line-stop;
+    left: calc(anchor(left) + var(--line-x,0px));
+    right: calc(anchor(right) + var(--line-x,0px));
+    bottom: calc(anchor(bottom) + var(--line-y,0px));
+    height: 1px;
+    background: var(--color-accent-default);
+    opacity: 1;
+    pointer-events: none;
+    transition: left var(--motion-duration-slower) var(--motion-easing-emphasized),right var(--motion-duration-slower) var(--motion-easing-emphasized),bottom var(--motion-duration-slower) var(--motion-easing-emphasized),opacity var(--motion-duration-slower) var(--motion-easing-emphasized);
+  }
+}
+
+@supports (anchor-scope:--line-stop) {
+  .c3 {
+    anchor-name: --line-stop;
+    background-size: 0 1px;
   }
 }
 
@@ -179,6 +203,10 @@ exports[`DesktopNav component matches the snapshot 1`] = `
           Kontakti
         </a>
       </li>
+      <li
+        aria-hidden="true"
+        class="c6"
+      />
     </ul>
   </nav>
 </DocumentFragment>

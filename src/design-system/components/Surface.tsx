@@ -1,5 +1,6 @@
 import styled, { css } from 'styled-components';
 
+import { yielding } from '../mixins';
 import type { SpaceStep } from '../tokens';
 import { color, radius, space } from '../vars';
 
@@ -33,6 +34,7 @@ export const MediaFrame = styled.div.withConfig(styleProps('ratio', 'radius'))<M
   width: 100%;
   border-radius: ${({ radius: corner = 'lg' }) => radius[corner]};
   background: ${color.bg.sunken};
+  ${yielding}
   ${({ ratio }) =>
     ratio &&
     css`

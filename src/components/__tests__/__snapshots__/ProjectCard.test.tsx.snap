@@ -26,6 +26,12 @@ exports[`ProjectCard renders correctly 1`] = `
   width: 100%;
   border-radius: var(--radius-lg);
   background: var(--color-bg-sunken);
+  transition: scale var(--motion-duration-slow) var(--motion-easing-out);
+}
+
+a:active .c3,
+button.c3:active {
+  scale: 0.985;
 }
 
 .c3 img {

@@ -3,6 +3,7 @@ import React from 'react';
 import styled from 'styled-components';
 
 import BackToTop from '@/components/BackToTop';
+import Breeze from '@/components/Breeze';
 import Footer from '@/components/Footer';
 import Branch from '@/components/landscape/Branch';
 import type { Season } from '@/components/landscape/growBranch';
@@ -22,6 +23,7 @@ const Layout = ({ season, children }: Props) => {
   return (
     <Shell>
       <Branch season={season} />
+      <Breeze />
       <SamePageLinkScroll />
       <SkipLink href='#main'>{t('skipToContent')}</SkipLink>
       <Navigation />

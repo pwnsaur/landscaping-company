@@ -5,6 +5,7 @@ import styled, { css, keyframes } from 'styled-components';
 
 import { color, layout, motion, z } from '@/design-system';
 import { usePathname } from '@/i18n/navigation';
+import { onBlow } from '@/utils/breeze';
 import { isReturningVisit } from '@/utils/pageReturn';
 
 import BranchFall, { type Fall, letGo } from './BranchFall';
@@ -18,14 +19,16 @@ const drawingFor = (season: Season) => {
   return drawing;
 };
 
+/** Scrolling this hard moves a branch as well, not only the grass. */
+const BRISK = 0.25;
 /** A pointer that keeps moving about doesn't shake it all the time. */
 const REST_MS = 6000;
 
 /**
  * A branch over the top of every inner page (the home page has its own morning), dressed for the
  * season outside. It belongs to the layout: it unfolds once and then stays from page to page.
- * A new page stirs it a little, and so does a pointer brushing past; then it lets go of a little
- * snow, a petal or a leaf.
+ * A new page stirs it a little, and so do a brisk scroll and a pointer brushing past; then it lets
+ * go of a little snow, a petal or a leaf.
  */
 const Branch = ({ season }: { season: Season }) => {
   const pathname = usePathname();
@@ -64,8 +67,16 @@ const Branch = ({ season }: { season: Season }) => {
       stir(0.6);
     };
 
+    const calm = onBlow((strength) => {
+      if (Math.abs(strength) < BRISK || performance.now() - lastStir.current < REST_MS) return;
+      stir(Math.sign(strength) * 0.7);
+    });
+
     window.addEventListener('pointermove', brush, { passive: true });
-    return () => window.removeEventListener('pointermove', brush);
+    return () => {
+      calm();
+      window.removeEventListener('pointermove', brush);
+    };
   }, [isShown]);
 
   if (!isShown) return null;

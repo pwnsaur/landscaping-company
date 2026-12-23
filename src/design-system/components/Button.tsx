@@ -117,7 +117,12 @@ export const TextLink = styled(Link).withConfig(styleProps('arrow'))<TextLinkPro
   text-underline-offset: 0.3em;
   text-decoration-color: ${color.border.strong};
   border-radius: ${radius.sm};
-  ${transition(['text-decoration-color', 'gap', 'color'])}
+  ${transition(['text-decoration-color', 'color'])}
+
+  &::before,
+  &::after {
+    ${transition('translate', 'slow', 'out')}
+  }
 
   ${({ arrow = 'forward' }) =>
     arrow === 'forward' &&
@@ -137,8 +142,13 @@ export const TextLink = styled(Link).withConfig(styleProps('arrow'))<TextLinkPro
       }
     `}
 
-  ${hover`
-    gap: ${space[3]};
+  /* The arrow takes a step; nothing beside the link moves. */
+  ${({ arrow = 'forward' }) => hover`
     text-decoration-color: ${color.accent.default};
+
+    &::before,
+    &::after {
+      translate: ${arrow === 'back' ? '-0.25em' : '0.25em'} 0;
+    }
   `}
 `;
