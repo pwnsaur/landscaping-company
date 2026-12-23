@@ -43,11 +43,6 @@ export const IMAGE_PRESETS = {
     sizes: '(max-width: 640px) and (min-resolution: 2.5dppx) 80vw, 100vw',
     quality: 70,
   },
-  // Portrait crop beside a service's title: a landscape photo is about twice as wide as shown.
-  portrait: {
-    sizes: `${sharpPhone(94)}(max-width: 1024px) 94vw, 60rem`,
-    quality: 70,
-  },
   // Home page: beside the path on phones, one of two columns on larger screens.
   path: {
     sizes: `${sharpPhone(68)}(max-width: 1024px) 68vw, 33.75rem`,

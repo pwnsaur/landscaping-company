@@ -1,14 +1,15 @@
 import type { Point } from '@/components/planting/brush';
 import { tokens } from '@/design-system';
 
-import { clamp, easeOut, type Frame, type Scene, smooth, step } from './scene';
+import { type Frame, type Scene, smooth, step } from './scene';
 
 const colors = tokens.color.craft;
 const TAU = Math.PI * 2;
 
-const ring = (x: number, y: number, radius: number, wobble = 0): Point[] =>
-  Array.from({ length: 41 }, (_, index) => {
-    const angle = (index / 40) * TAU - 1;
+/** By hand: never quite round. */
+const ring = (x: number, y: number, radius: number, wobble = 0.03): Point[] =>
+  Array.from({ length: 49 }, (_, index) => {
+    const angle = (index / 48) * TAU * 1.02 - 1;
     const own = radius * (1 + wobble * Math.sin(angle * 3 + x * 9));
     return [x + Math.cos(angle) * own, y + Math.sin(angle) * own];
   });
@@ -20,36 +21,58 @@ const curve = (from: Point, by: Point, to: Point): Point[] =>
     return [at(0), at(1)];
   });
 
-/** What is on the plan, in the order it is drawn. The sheet reaches from -0.72,-0.52 to 0.72,0.52. */
-const TREES: readonly (readonly [number, number, number])[] = [
-  [-0.46, -0.24, 0.12],
-  [-0.25, -0.31, 0.085],
-  [0.5, 0.22, 0.12],
-  [0.3, 0.32, 0.08],
-  [-0.5, 0.28, 0.09],
+/** Lines cross a little at the corners, as they do on a drawing board. */
+const box = (left: number, top: number, right: number, bottom: number, over = 0.025): Point[][] => [
+  [[left - over, top], [right + over, top]],
+  [[right, top - over], [right, bottom + over]],
+  [[right + over, bottom], [left - over, bottom]],
+  [[left, bottom + over], [left, top - over]],
 ];
-const POND = ring(-0.2, 0.17, 0.13, 0.12);
-const WALK_NEAR = curve([0.08, -0.12], [0.02, 0.12], [0.1, 0.42]);
-const WALK_FAR = curve([0.17, -0.12], [0.13, 0.12], [0.21, 0.42]);
+
+const TREES: readonly (readonly [x: number, y: number, radius: number])[] = [
+  [-0.6, -0.44, 0.17],
+  [-0.33, -0.52, 0.11],
+  [0.62, 0.4, 0.17],
+  [0.36, 0.52, 0.1],
+  [-0.66, 0.5, 0.12],
+  [-0.68, 0.02, 0.09],
+];
+const HOUSE = [0.14, -0.6, 0.76, -0.22] as const;
+const TERRACE = [0.14, -0.22, 0.58, 0] as const;
+const POND = ring(-0.24, 0.28, 0.18, 0.06);
+/** Stepping stones from the terrace to the pond. */
+const STONES: readonly Point[] = [[0.26, 0.07], [0.19, 0.13], [0.11, 0.18], [0.03, 0.22]];
 const BED = [
-  ...curve([-0.62, -0.05], [-0.36, -0.16], [-0.11, -0.05]),
-  ...curve([-0.11, -0.05], [-0.09, 0.02], [-0.2, 0]),
-  ...curve([-0.2, 0], [-0.38, -0.04], [-0.62, 0.04]),
+  ...curve([-0.5, 0.71], [-0.25, 0.54], [-0.02, 0.66]),
+  ...curve([-0.02, 0.66], [0.1, 0.71], [0.16, 0.71]),
 ];
-const FLOWERS: readonly Point[] = [[-0.55, -0.02], [-0.47, -0.055], [-0.4, -0.04], [-0.33, -0.075], [-0.26, -0.045], [-0.18, -0.04]];
-const HOUSE: Point[] = [[0.02, -0.4], [0.52, -0.4], [0.52, -0.12], [0.02, -0.12], [0.02, -0.4]];
+
+/** Branches from the trunk outwards, as trees are drawn on plans. */
+const spokes = ([x, y, radius]: (typeof TREES)[number]): Point[][] =>
+  Array.from({ length: 7 }, (_, index) => {
+    const angle = (index / 7) * TAU + x * 5;
+    const long = radius * (index % 2 ? 0.62 : 0.84);
+    return [[x, y], [x + Math.cos(angle) * long, y + Math.sin(angle) * long]];
+  });
+
+const [houseLeft, houseTop, houseRight, houseBottom] = HOUSE;
+const [terraceLeft, terraceTop, terraceRight, terraceBottom] = TERRACE;
+const RIDGE = (houseTop + houseBottom) / 2;
 
 const STROKES: Point[][] = [
-  [[-0.62, -0.42], [0.62, -0.42], [0.62, 0.42], [-0.62, 0.42], [-0.62, -0.42]],
-  HOUSE,
-  [[0.02, -0.4], [0.14, -0.26], [0.4, -0.26], [0.52, -0.4]],
-  [[0.52, -0.12], [0.4, -0.26]],
-  [[0.02, -0.12], [0.14, -0.26]],
-  WALK_NEAR,
-  WALK_FAR,
+  ...box(-0.86, -0.72, 0.86, 0.72),
+  ...box(houseLeft, houseTop, houseRight, houseBottom, 0.015),
+  [[houseLeft, houseTop], [houseLeft + 0.17, RIDGE], [houseRight - 0.17, RIDGE], [houseRight, houseTop]],
+  [[houseLeft, houseBottom], [houseLeft + 0.17, RIDGE]],
+  [[houseRight, houseBottom], [houseRight - 0.17, RIDGE]],
+  ...box(terraceLeft, terraceTop, terraceRight, terraceBottom, 0),
+  ...[1, 2, 3, 4].map((line): Point[] => [[terraceLeft + line * 0.088, terraceTop], [terraceLeft + line * 0.088, terraceBottom]]),
+  [[terraceLeft, terraceTop + 0.11], [terraceRight, terraceTop + 0.11]],
+  ...STONES.map(([x, y]) => ring(x, y, 0.032, 0.09)),
   POND,
+  ring(-0.24, 0.28, 0.135, 0.07),
   BED,
-  ...TREES.map(([x, y, radius]) => ring(x, y, radius, 0.05)),
+  ...TREES.flatMap((tree) => [ring(...tree), ...spokes(tree)]),
 ];
 
 const lengthOf = (points: readonly Point[]) =>
@@ -58,12 +81,14 @@ const lengthOf = (points: readonly Point[]) =>
     return before ? sum + Math.hypot(x - before[0], y - before[1]) : 0;
   }, 0);
 
-/** A pencil at one pace, and a short way through the air to the next line. */
-const LIFT = 0.16;
 const LENGTHS = STROKES.map(lengthOf);
-const TOTAL = LENGTHS.reduce((sum, length) => sum + length + LIFT, 0);
 
-/** The first `length` of a line, and where it stops. */
+/** Every line is drawn at the same pace; the next one starts before the last has ended. */
+const OVERLAP = 0.3;
+const STARTS = LENGTHS.map((_, index) => LENGTHS.slice(0, index).reduce((sum, length) => sum + length * OVERLAP, 0));
+const END = Math.max(...STARTS.map((start, index) => start + LENGTHS[index]!));
+
+/** The first `length` of a line. */
 const cut = (points: readonly Point[], length: number): Point[] => {
   const drawn: Point[] = [points[0]!];
   let left = length;
@@ -72,8 +97,7 @@ const cut = (points: readonly Point[], length: number): Point[] => {
     const long = Math.hypot(to[0] - from[0], to[1] - from[1]);
     if (long >= left) {
       const share = long ? left / long : 0;
-      drawn.push([from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share]);
-      return drawn;
+      return [...drawn, [from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share]];
     }
     drawn.push(to);
     left -= long;
@@ -81,101 +105,39 @@ const cut = (points: readonly Point[], length: number): Point[] => {
   return drawn;
 };
 
-const DRAWN = 0.78;
-const REST: Point = [0.42, 0.68];
+const DRAWN = 0.7;
 
-const pencil = ({ ctx, shape }: Frame, [x, y]: Point, turn: number, lift: number) => {
-  ctx.save();
-  ctx.translate(x, y - lift);
-  ctx.rotate(turn);
-  shape([[0, 0], [0.07, -0.024], [0.07, 0.024]], colors.pencilWood);
-  shape([[0, 0], [0.024, -0.0085], [0.024, 0.0085]], colors.ink);
-  shape([[0.07, -0.024], [0.62, -0.024], [0.62, 0.024], [0.07, 0.024]], colors.pencil);
-  shape([[0.07, -0.024], [0.62, -0.024], [0.62, -0.008], [0.07, -0.008]], colors.pencilLight);
-  shape([[0.62, -0.024], [0.66, -0.024], [0.66, 0.024], [0.62, 0.024]], colors.stoneLight);
-  ctx.restore();
-};
-
-const over = (frame: Frame) => {
-  const { ctx, done, line, shape, oval } = frame;
-  ctx.save();
-  ctx.globalAlpha *= easeOut(done * 9);
-  ctx.rotate(-0.07);
-
-  // The sheet and its shadow
-  const visible = ctx.globalAlpha;
-  ctx.globalAlpha = visible * 0.16;
-  shape([[-0.7, -0.48], [0.75, -0.48], [0.76, 0.57], [-0.69, 0.57]], colors.soil);
-  ctx.globalAlpha = visible;
-  shape([[-0.72, -0.52], [0.72, -0.52], [0.72, 0.52], [-0.72, 0.52]], colors.paper);
-
-  // Colour comes in once the lines are there.
-  const wash = (index: number, points: readonly Point[], color: string, strength = 0.75) => {
-    const share = smooth(step(done, DRAWN - 0.2 + index * 0.045, 0.2));
+const work = ({ ctx, done, line, shape }: Frame) => {
+  // Colour comes in softly once the lines are there.
+  const wash = (order: number, points: readonly Point[], color: string, strength: number) => {
+    const share = smooth(step(done, DRAWN - 0.16 + order * 0.05, 0.26));
     if (!share) return;
-    ctx.globalAlpha = visible * share * strength;
+    ctx.globalAlpha = share * strength;
     shape(points, color);
-    ctx.globalAlpha = visible;
   };
-  wash(0, STROKES[0]!, colors.grassFar, 0.42);
-  wash(1, [...WALK_NEAR, ...[...WALK_FAR].reverse()], colors.stoneLight, 1);
-  wash(2, HOUSE, colors.terracotta, 0.5);
-  wash(3, POND, colors.water, 0.8);
-  wash(4, BED, colors.blossom);
+  const fill = (left: number, top: number, right: number, bottom: number): Point[] => [[left, top], [right, top], [right, bottom], [left, bottom]];
+  wash(0, fill(-0.86, -0.72, 0.86, 0.72), colors.hillFar, 0.42);
+  wash(1, fill(...HOUSE), colors.terracotta, 0.34);
+  wash(1.5, fill(...TERRACE), colors.stoneLight, 0.75);
+  for (const [x, y] of STONES) wash(2, ring(x, y, 0.032, 0.09), colors.stoneLight, 0.85);
+  wash(2, POND, colors.water, 0.42);
+  wash(2.5, BED, colors.blossom, 0.6);
   TREES.forEach(([x, y, radius], index) => {
-    wash(4 + index * 0.6, ring(x, y, radius, 0.05), index % 2 ? colors.grassLight : colors.grass);
+    // The colour doesn't keep to the line.
+    wash(2.5 + index * 0.2, ring(x - 0.012, y + 0.014, radius * 0.97, 0.05), index % 2 ? colors.grassFar : colors.grassLight, 0.5);
   });
 
-  // The lines, one after the other
-  let left = clamp(done / DRAWN) * TOTAL;
-  let tip: Point = STROKES[0]![0]!;
-  let lift = 0;
+  const reached = (done / DRAWN) * END;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  for (const [index, stroke] of STROKES.entries()) {
-    if (left <= 0) break;
-    const length = LENGTHS[index]!;
-    const drawn = cut(stroke, left);
-    line(drawn, colors.ink, index === 0 ? 0.011 : 0.0075);
-    tip = drawn.at(-1)!;
-    left -= length;
-    const next = STROKES[index + 1]?.[0];
-    if (left > 0 && left < LIFT && next) {
-      const share = smooth(left / LIFT);
-      const from = stroke.at(-1)!;
-      tip = [from[0] + (next[0] - from[0]) * share, from[1] + (next[1] - from[1]) * share];
-      lift = Math.sin(share * Math.PI) * 0.05;
-    }
-    left -= LIFT;
-  }
-  FLOWERS.forEach(([x, y], index) => {
-    const size = 0.016 * easeOut(step(done, DRAWN + 0.06 + index * 0.02, 0.08));
-    if (size) oval(x, y, size, size, index % 2 ? colors.petal : colors.terracotta);
+  STROKES.forEach((stroke, index) => {
+    const long = reached - STARTS[index]!;
+    if (long <= 0) return;
+    ctx.globalAlpha = index < 4 ? 0.62 : 0.72;
+    line(cut(stroke, long), colors.ink, index < 4 ? 0.0055 : 0.0042);
   });
-  TREES.forEach(([x, y], index) => {
-    if (done > DRAWN - 0.16 + index * 0.03) oval(x, y, 0.011, 0.011, colors.ink);
-  });
-
-  // Then the pencil is put down beside the sheet.
-  const put = smooth(step(done, DRAWN + 0.02, 0.16));
-  pencil(
-    frame,
-    [tip[0] + (REST[0] - tip[0]) * put, tip[1] + (REST[1] - tip[1]) * put],
-    -0.95 + (0.95 - Math.PI - 0.06) * put,
-    lift + Math.sin(put * Math.PI) * 0.12
-  );
-  ctx.restore();
+  ctx.globalAlpha = 1;
 };
 
-/** A plan takes shape on paper: lines first, then colour. */
-export const design: Scene = {
-  ms: 9000,
-  isIndoors: true,
-  inside: ({ ctx, line }) => {
-    ctx.fillStyle = colors.table;
-    ctx.fillRect(-1, -1, 2, 2);
-    // Boards
-    for (const y of [-0.62, -0.18, 0.27, 0.72]) line([[-1, y + 0.03], [1, y - 0.03]], colors.tableLine, 0.008);
-  },
-  over,
-};
+/** A plan on the paper of the page: lines first, then colour. */
+export const design: Scene = { ms: 6500, work };

@@ -2,18 +2,19 @@ import { between, createRandom } from '@/components/meadow/random';
 import type { Point } from '@/components/planting/brush';
 import { tokens } from '@/design-system';
 
-import { easeOut, type Frame, type Scene, step } from './scene';
+import { drawFoliage, drawLand, drawShadow, growFoliage, HORIZON } from './land';
+import { type Frame, type Scene, smooth, step } from './scene';
 
 const colors = tokens.color.craft;
 
 const ROWS = 15;
-const EDGE = 0.13;
+const EDGE = HORIZON - 0.005;
 
 /** The path seen from where you stand: `along` 0 is at your feet, 1 at the edge of the lawn. */
 const pathAt = (along: number) => {
-  const y = EDGE + 0.9 * (1 - along) ** 1.9;
-  const near = (y - EDGE) / 0.9;
-  return { x: 0.2 * Math.sin(along * 4.4 - 0.5) * (0.35 + near * 0.65) + 0.05, y, half: 0.028 + near * 0.36 };
+  const y = EDGE + 0.72 * (1 - along) ** 1.9;
+  const near = (y - EDGE) / 0.72;
+  return { x: 0.2 * Math.sin(along * 4.4 - 0.5) * (0.35 + near * 0.65) + 0.05, y, half: 0.028 + near * 0.33 };
 };
 
 /** Across the path at one place: -1 is its left edge, 1 its right. */
@@ -37,7 +38,7 @@ const STONES: Stone[] = (() => {
         corners: [across(near, left), across(near, right), across(far, right), across(far, left)],
         tone: tone < 0.34 ? colors.stone : tone < 0.7 ? colors.stoneLight : colors.stonePale,
         side: colors.stoneShade,
-        thick: 0.002 + 0.011 * (pathAt(near).half / 0.39),
+        thick: 0.002 + 0.011 * (pathAt(near).half / 0.36),
       });
     }
   }
@@ -46,8 +47,8 @@ const STONES: Stone[] = (() => {
 
 const TUFTS = (() => {
   const random = createRandom(19);
-  return Array.from({ length: 34 }, (_, index) => {
-    const along = (index / 34) * 0.92 + between(random, 0, 0.03);
+  return Array.from({ length: 30 }, (_, index) => {
+    const along = 0.2 + (index / 30) * 0.74 + between(random, 0, 0.03);
     const side = index % 2 ? 1 : -1;
     const { half } = pathAt(along);
     const [x, y] = across(along, side * between(random, 1.06, 1.3));
@@ -55,24 +56,7 @@ const TUFTS = (() => {
   });
 })();
 
-const PILE = 6;
-
-const CROWN = (() => {
-  const random = createRandom(44);
-  return Array.from({ length: 210 }, (_, index) => {
-    const angle = random() * Math.PI * 2;
-    const far = Math.sqrt(random());
-    const [x, y] = [Math.cos(angle) * far * 0.22, Math.sin(angle) * far * 0.25];
-    const light = x * 3 - y * 2.6 + between(random, -0.4, 0.4) - (index < 70 ? 0.7 : 0);
-    return {
-      x,
-      y,
-      size: between(random, 0.022, 0.036),
-      angle: between(random, -1.2, 1.2),
-      tone: light > 0.5 ? colors.grassFar : light > 0.05 ? colors.grassLight : light > -0.4 ? colors.grass : colors.grassDeep,
-    };
-  });
-})();
+const CROWN = growFoliage(44, 420, 0.019);
 
 const drawTuft = ({ ctx, oval, line, wind }: Frame, { x, y, size, seed, phase, hasFlower }: (typeof TUFTS)[number]) => {
   const random = createRandom(seed + 60);
@@ -94,60 +78,37 @@ const drawTuft = ({ ctx, oval, line, wind }: Frame, { x, y, size, seed, phase, h
   oval(tipX, tipY, size * 0.05, size * 0.045, colors.gold);
 };
 
-/** Stones are laid one by one, from your feet to the edge of the lawn; the pile beside the path gets lower. */
-const inside = (frame: Frame) => {
-  const { ctx, done, shape, oval, wind } = frame;
-  const lawn = ctx.createLinearGradient(0, EDGE, 0, 1);
-  lawn.addColorStop(0, colors.grassFar);
-  lawn.addColorStop(1, colors.grass);
-  ctx.fillStyle = lawn;
-  ctx.beginPath();
-  ctx.moveTo(-1, EDGE + 0.05);
-  ctx.quadraticCurveTo(0, EDGE - 0.05, 1, EDGE + 0.06);
-  ctx.lineTo(1, 1);
-  ctx.lineTo(-1, 1);
-  ctx.fill();
-
-  // A tree on the way
-  ctx.globalAlpha = 0.2;
-  oval(-0.4, 0.262, 0.24, 0.022, colors.soil);
-  ctx.globalAlpha = 1;
-  shape([[-0.472, 0.26], [-0.46, -0.1], [-0.44, -0.1], [-0.428, 0.26]], colors.bark);
-  const lean = wind(-0.45, 2) * 0.006;
-  for (const { x, y, size, angle, tone } of CROWN) oval(-0.45 + x + lean, -0.2 + y, size, size * 0.6, tone, angle);
-
+const ground = (frame: Frame) => {
+  drawLand(frame);
   // The bed the stones lie in
   const steps = Array.from({ length: 31 }, (_, index) => index / 30);
-  shape([...steps.map((along) => across(along, -1.06)), ...[...steps].reverse().map((along) => across(along, 1.06))], colors.sand);
+  frame.shape(
+    [...steps.map((along) => across(along, -1.05)), ...[...steps].reverse().map((along) => across(along, 1.05))],
+    colors.sand
+  );
 
+  // The nearest stones fade with the ground they lie in.
+  const { ctx, done, shape } = frame;
   STONES.forEach(({ corners, tone, side, thick }, index) => {
-    const laid = easeOut(step(done, (index / STONES.length) * 0.9, 0.07));
+    const laid = smooth(step(done, (index / STONES.length) * 0.8, 0.2));
     if (!laid) return;
-    const drop = (1 - laid) * thick * 13;
-    ctx.globalAlpha = Math.min(1, laid * 1.6);
-    if (laid < 1) {
-      ctx.globalAlpha *= 0.25;
-      shape(corners, colors.soil);
-      ctx.globalAlpha *= 4;
-    }
+    const drop = (1 - laid) * thick * 3;
+    ctx.globalAlpha = laid;
     shape(corners.map(([x, y]) => [x, y - drop + thick] as const), side);
     shape(corners.map(([x, y]) => [x, y - drop] as const), tone);
     ctx.globalAlpha = 1;
   });
-
-  // What is still waiting to be laid
-  const waiting = Math.ceil(PILE * (1 - done / 0.86));
-  ctx.globalAlpha = 0.25;
-  oval(0.63, 0.625, 0.24, 0.035, colors.soil);
-  ctx.globalAlpha = 1;
-  for (let index = 0; index < Math.max(1, waiting); index += 1) {
-    const y = 0.61 - index * 0.05;
-    const slip = [0, 0.018, -0.012, 0.01, -0.02, 0.008][index]!;
-    shape([[0.44 + slip, y], [0.8 + slip, y], [0.8 + slip, y - 0.036], [0.44 + slip, y - 0.036]], colors.stoneShade);
-    shape([[0.44 + slip, y - 0.036], [0.8 + slip, y - 0.036], [0.77 + slip, y - 0.062], [0.49 + slip, y - 0.062]], index % 2 ? colors.stone : colors.stoneLight);
-  }
-
-  for (const tuft of [...TUFTS].reverse()) drawTuft(frame, tuft);
 };
 
-export const paving: Scene = { ms: 9000, inside };
+/** Stones settle one after the other, from your feet to the edge of the lawn. */
+const work = (frame: Frame) => {
+  const { ctx, done, shape, wind } = frame;
+  ctx.globalAlpha = smooth(step(done, 0, 0.25));
+  drawShadow(frame, -0.44, 0.27, 0.24);
+  shape([[-0.462, 0.27], [-0.452, -0.12], [-0.434, -0.12], [-0.42, 0.27]], colors.bark);
+  drawFoliage(frame, CROWN, -0.443 + wind(-0.45, 2) * 0.006, -0.24, 0.23, 0.27);
+  for (const tuft of [...TUFTS].reverse()) drawTuft(frame, tuft);
+  ctx.globalAlpha = 1;
+};
+
+export const paving: Scene = { ms: 6500, ground, fade: { from: 0.2, to: 0.82 }, work };

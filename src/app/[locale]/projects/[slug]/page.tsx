@@ -197,6 +197,9 @@ const ProjectPage = async ({ params }: Props) => {
             <Stack gap={8}>
               <Text variant='title'>{t('next')}</Text>
               <ProjectCard project={next} size='xl' />
+              <div>
+                <TextLink href='/projects'>{common('allProjects')}</TextLink>
+              </div>
             </Stack>
           </Container>
         )}
