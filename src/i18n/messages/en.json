@@ -187,7 +187,7 @@
     "emailPlaceholder": "name@example.com",
     "phone": "Phone",
     "allNeeded": "Please fill in all the fields.",
-    "phonePlaceholder": "+371 or another country code",
+    "phonePlaceholder": "+371 20 000 000",
     "message": "Message",
     "messagePlaceholder": "What kind of place is it, how big, and what would you like to see there?",
     "submit": "Send",
