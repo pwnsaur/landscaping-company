@@ -292,6 +292,7 @@ What makes it so:
 - Scroll effects (scene depth, the stem in `ServiceChapters`, the opening `ProjectCover`, the setting sun in `Horizon`) are CSS scroll-driven animations: no scripts, and browsers without support show the finished state
 - Page transitions: `PhotoMorph` (React `<ViewTransition>`) gives a photo the same name in a card and on the page it opens, so the photo grows into place while the rest cross-fades. `kind` says whether it is the cover or a card: only a photo that is on screen at both ends travels, and the other cards simply fade. Timing is in `GlobalStyles`; browsers without view transitions, the browser's own back/forward and reduced motion just switch
 - Mosaic (`src/lib/mosaic.ts`, `components/page/Mosaic.tsx`): rows of two and three photos taking turns on a 12-column grid, for any number of photos. Used for projects and galleries; two columns on tablets, one on phones (two in galleries)
+- Below the end of the page: while the footer is in view, `html` and `body` turn dark (`data-ground`, set in `Footer`), so pulling the page past its end on a phone shows more footer instead of a light strip. Safari takes this colour from `body`
 - The header is see-through at the top of a page and gets its bar once you scroll
 - Server components with styled-components emit `<style>` tags next to their elements, so `:first-child` and similar selectors don't work there; pass a prop instead
 - Fixed overlays (photo viewer, mobile menu) render through the `Portal` primitive, so transformed ancestors (e.g. `Reveal`) can't re-anchor them

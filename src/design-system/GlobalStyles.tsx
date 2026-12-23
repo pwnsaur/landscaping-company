@@ -32,19 +32,13 @@ const styles = css`
     scrollbar-color: ${color.border.strong} transparent;
   }
 
-  /* Pulled past its end, a page shows more of its dark footer, not a strip of paper below it. */
-  @supports (animation-timeline: scroll()) {
-    html {
-      animation: ground 1s steps(1, jump-start) both;
-      animation-timeline: scroll(root);
-      animation-range: 90% 100%;
-    }
-  }
-
-  @keyframes ground {
-    to {
-      background-color: ${tokens.color.scene.ground};
-    }
+  /*
+   * While the footer is in view (components/Footer): pulled past its end, a page shows more of it,
+   * not a strip of paper. Chrome takes that colour from html, Safari (also behind its toolbar) from body.
+   */
+  :root[data-ground],
+  :root[data-ground] body {
+    background: ${tokens.color.scene.ground};
   }
 
   body {
