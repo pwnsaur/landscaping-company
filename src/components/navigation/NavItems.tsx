@@ -8,7 +8,7 @@ import { Link } from '@/i18n/navigation';
 type NavItemsProps = {
   currentPath: string;
   isMobile?: boolean;
-  /** The links settle one after another (the phone menu sliding in). */
+  /** The links settle one after another, from the ground up (the phone menu sliding in). */
   arrives?: boolean;
   onItemClick?: (event: MouseEvent<HTMLElement>) => void;
 };
@@ -41,7 +41,7 @@ const NavItems = ({ currentPath, isMobile, arrives = false, onItemClick }: NavIt
         const isActive = isActivePath(currentPath, link.href);
 
         return (
-          <Item key={link.href} $arrives={arrives} style={arrives ? { animationDelay: `${index * 55}ms` } : undefined}>
+          <Item key={link.href} $arrives={arrives} style={arrives ? { animationDelay: `${(links.length - 1 - index) * 55}ms` } : undefined}>
             <StyledLink
               href={link.href}
               $active={isActive}
@@ -68,27 +68,28 @@ const NavItems = ({ currentPath, isMobile, arrives = false, onItemClick }: NavIt
 
 export default NavItems;
 
-const growDown = keyframes`
+const growUp = keyframes`
   from { transform: scaleY(0); }
 `;
 
-/** The phone menu hangs on a stem, like the steps on the home page. It grows down as the menu opens. */
+/** The phone menu is a plant: its stem grows up out of the hills below it as the menu opens. */
 const stem = css<{ $grows: boolean }>`
   position: relative;
 
   &::before {
     content: '';
     position: absolute;
-    top: ${space[6]};
-    bottom: ${space[2]};
+    top: ${space[4]};
+    /* Down into the hills, unless something else stands below (MobileNav). */
+    bottom: var(--stem-foot, calc(-1 * ${space[14]}));
     left: 1.25rem;
     width: 1px;
-    background: linear-gradient(${color.border.strong} 70%, transparent);
-    transform-origin: top;
+    background: linear-gradient(transparent, ${color.border.strong} 25%);
+    transform-origin: bottom;
     ${({ $grows }) =>
       $grows &&
       css`
-        animation: ${growDown} ${motion.duration.arrival} ${motion.easing.out} backwards;
+        animation: ${growUp} ${motion.duration.arrival} ${motion.easing.out} backwards;
       `}
   }
 `;
