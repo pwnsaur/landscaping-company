@@ -63,6 +63,19 @@ describe('pageReturn', () => {
       expect(isRestoringPage()).toBe(true);
     });
 
+    test('a link followed before the page arrives opens its page at the top', () => {
+      open('/');
+      scrollTo(4500);
+      const home: unknown = window.history.state;
+      open('/about');
+      window.history.replaceState(home, '', '/');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+      open('/projects');
+      jest.runAllTimers();
+
+      expect(window.scrollTo).not.toHaveBeenCalled();
+    });
+
     test('nothing is corrected when the browser got it right, or on a page opened anew', () => {
       open('/');
       scrollTo(4500);

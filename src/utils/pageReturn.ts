@@ -16,8 +16,8 @@ let isRestoring = false;
 const STORAGE_KEY = 'places';
 let places: Record<string, number> = {};
 let visit: string | undefined;
-/** Back was pressed and the page isn't there yet. Holds the place to go to, if it is known. */
-let awaited: { top?: number } | undefined;
+/** Back was pressed and the page isn't there yet: which visit it was, and the place to go to if it is known. */
+let awaited: { visit?: string; top?: number } | undefined;
 
 const visitOf = (state: unknown) => (state as { visit?: string } | null)?.visit;
 
@@ -77,7 +77,8 @@ const beginRestoring = () => {
     return;
   }
   isReturning = true;
-  awaited = { top: places[visitOf(window.history.state) ?? ''] };
+  const returnedTo = visitOf(window.history.state);
+  awaited = { visit: returnedTo, top: places[returnedTo ?? ''] };
   holdStill();
 };
 
@@ -106,6 +107,8 @@ export const notePage = () => {
   page = window.location.pathname;
   noteVisit();
 
+  // Another link was followed before the page arrived: this is a new page, not the one left.
+  if (awaited?.visit !== visit) awaited = undefined;
   const arrived = awaited;
   if (!arrived) return;
   goBackTo(arrived.top);
