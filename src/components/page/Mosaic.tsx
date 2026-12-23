@@ -6,44 +6,33 @@ import { MOSAIC_GAP, MOSAIC_RATIO, mosaicSpans } from '@/lib/mosaic';
 
 type Place = { index: number; total: number };
 
-/** CSS variables that place one picture. `pair` is its width in the two-column layout. */
-const placeVariables = ({ index, total }: Place, set: 'all' | 'own') => {
-  const span = mosaicSpans(total)[index] ?? 4;
-  return {
-    [`--${set}-span`]: span,
-    [`--${set}-ratio`]: MOSAIC_RATIO[span],
-    [`--${set}-pair`]: total % 2 === 1 && index === 0 ? 2 : 1,
-  };
-};
-
-type MosaicItemProps = Place & {
-  /** Its place when only its own category is shown (see `ProjectFilter`). */
-  own?: Place;
-  children: ReactNode;
-  'data-category'?: string;
-};
+type MosaicItemProps = Place & { children: ReactNode };
 
 /**
- * One picture in a `Mosaic`. Pictures inside take their shape from `--mosaic-ratio`.
+ * One picture in a `Mosaic`. Pictures inside take their shape from `--mosaic-ratio`; `--pair` is
+ * its width in the two-column layout.
  */
-export const MosaicItem = ({ index, total, own, children, ...rest }: MosaicItemProps) => (
-  <Item
-    style={
-      {
-        ...placeVariables({ index, total }, 'all'),
-        ...(own && placeVariables(own, 'own')),
-      } as CSSProperties
-    }
-    {...rest}
-  >
-    {children}
-  </Item>
-);
+export const MosaicItem = ({ index, total, children }: MosaicItemProps) => {
+  const span = mosaicSpans(total)[index] ?? 4;
+
+  return (
+    <Item
+      style={
+        {
+          '--span': span,
+          '--ratio': MOSAIC_RATIO[span],
+          '--pair': total % 2 === 1 && index === 0 ? 2 : 1,
+        } as CSSProperties
+      }
+    >
+      {children}
+    </Item>
+  );
+};
 
 /**
  * Editorial photo grid: rows of two and three pictures with changing widths (`mosaicSpans`).
- * Two columns on tablets; one on phones, or still two with `dense`. A parent with
- * `data-filtered` switches the items to their `own` places.
+ * Two columns on tablets; one on phones, or still two with `dense`.
  */
 export const Mosaic = styled.div<{ $dense?: boolean }>`
   display: grid;
@@ -66,16 +55,8 @@ export const Mosaic = styled.div<{ $dense?: boolean }>`
 `;
 
 const Item = styled(Reveal)`
-  --span: var(--all-span);
-  --pair: var(--all-pair);
-  --mosaic-ratio: var(--all-ratio);
+  --mosaic-ratio: var(--ratio);
   grid-column: span var(--span);
-
-  [data-filtered] & {
-    --span: var(--own-span, var(--all-span));
-    --pair: var(--own-pair, var(--all-pair));
-    --mosaic-ratio: var(--own-ratio, var(--all-ratio));
-  }
 
   ${media.down('lg')`
     && {

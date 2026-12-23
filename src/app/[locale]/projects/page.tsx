@@ -5,7 +5,7 @@ import ClosingCta from '@/components/page/ClosingCta';
 import EmptyState from '@/components/page/EmptyState';
 import PageIntro from '@/components/page/PageIntro';
 import ProjectFilter from '@/components/projects/ProjectFilter';
-import ProjectMosaic from '@/components/projects/ProjectMosaic';
+import ProjectWalk from '@/components/projects/ProjectWalk';
 import { Container, Page, Stack } from '@/design-system';
 import { localizeCategory } from '@/i18n/categories';
 import { getProjects } from '@/lib/contentfulData';
@@ -42,16 +42,16 @@ const ProjectsPage = async () => {
 
   return (
     <Page>
-      <Container>
-        <Stack gap={14}>
+      <Stack gap={12}>
+        <Container>
           <PageIntro eyebrow={t('eyebrow')} title={t('title')} lead={t('lead')} />
-          {projects.length > 0 && (
-            <ProjectFilter categories={categories} total={projects.length} shownLabels={shownLabels}>
-              <ProjectMosaic projects={projects} isListing />
-            </ProjectFilter>
-          )}
-        </Stack>
-      </Container>
+        </Container>
+        {projects.length > 0 && (
+          <ProjectFilter categories={categories} total={projects.length} shownLabels={shownLabels}>
+            <ProjectWalk projects={projects} />
+          </ProjectFilter>
+        )}
+      </Stack>
 
       {projects.length === 0 && <EmptyState>{t('empty')}</EmptyState>}
 
