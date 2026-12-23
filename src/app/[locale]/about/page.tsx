@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import styled from 'styled-components';
 
+import Daybreak from '@/components/landscape/Daybreak';
 import Band from '@/components/page/Band';
 import ClosingCta from '@/components/page/ClosingCta';
 import PageIntro from '@/components/page/PageIntro';
@@ -57,6 +58,7 @@ const AboutPage = async () => {
             </Split>
           </Container>
         </Band>
+        <Daybreak />
       </Scene>
 
       <Container>
@@ -75,7 +77,7 @@ const AboutPage = async () => {
 
 export default AboutPage;
 
-/** The scene and the dark section are one picture: the plants in front root in the section below. */
+/** One picture: the plants in front root in the dark section, and a new morning comes up below it. */
 const Scene = styled.section`
   width: 100%;
 `;

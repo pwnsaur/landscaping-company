@@ -54,7 +54,7 @@ const Process = () => {
   }, []);
 
   return (
-    <Band crestBottom={false}>
+    <Band>
       <Container>
         <Reveal>
           <Split ratio={[1.15, 0.85]} align='end'>

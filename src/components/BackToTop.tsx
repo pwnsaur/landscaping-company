@@ -7,16 +7,40 @@ import { color, Icon, IconButton, layout, media, Portal, space, transition, z } 
 import { isRestoringPage } from '@/utils/pageReturn';
 import { scrollToTop } from '@/utils/scrollToTop';
 
-/** Appears once the visitor is this many screens down. */
+/** Never appears before the visitor is this many screens down. */
 const SHOW_AFTER_SCREENS = 1.5;
+/** How far, in pixels, somebody has to go the other way before we call it turning back. */
+const TURN = 24;
 
-/** Floating button to the top of the page. Its ring fills up as the page is read. */
+/**
+ * Floating button to the top of the page. It comes when it may be wanted, when the visitor turns
+ * back or reaches the end, and stays out of the way of the one who is walking on. Its ring fills up
+ * as the page is read.
+ */
 const BackToTop = () => {
   const t = useTranslations('common');
   const [isShown, setIsShown] = useState(false);
 
   useEffect(() => {
-    const measure = () => setIsShown(window.scrollY > window.innerHeight * SHOW_AFTER_SCREENS);
+    let isTurningBack = false;
+    // The furthest point in the direction the visitor is going.
+    let furthest = window.scrollY;
+
+    const measure = () => {
+      const { scrollY, innerHeight } = window;
+      if (isRestoringPage()) {
+        isTurningBack = false;
+        furthest = scrollY;
+      } else if (isTurningBack ? scrollY > furthest + TURN : scrollY < furthest - TURN) {
+        isTurningBack = !isTurningBack;
+        furthest = scrollY;
+      } else {
+        furthest = isTurningBack ? Math.min(furthest, scrollY) : Math.max(furthest, scrollY);
+      }
+
+      const isAtEnd = scrollY + innerHeight > document.documentElement.scrollHeight - TURN;
+      setIsShown(scrollY > innerHeight * SHOW_AFTER_SCREENS && (isTurningBack || isAtEnd));
+    };
     const update = () => {
       if (isRestoringPage()) flushSync(measure);
       else measure();
