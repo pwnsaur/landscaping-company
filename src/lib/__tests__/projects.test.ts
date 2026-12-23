@@ -4,7 +4,7 @@ import {
   formatProjectDate,
   getCategoryOptions,
   getProjectsForService,
-  getRelatedProjects,
+  getNextProject,
   getTestimonialsForProject,
 } from '@/lib/projects';
 import type { TypeTestimonial } from '@/types/contentfulTypes';
@@ -37,17 +37,14 @@ describe('getCategoryOptions', () => {
   });
 });
 
-describe('getRelatedProjects', () => {
-  test('puts same-category projects first and excludes the current one', () => {
-    const related = getRelatedProjects(projects[0], projects, 2);
-    expect(related.sameCategory).toBe(true);
-    expect(related.projects.map((project) => project.sys.id)).toEqual(['c', 'b']);
+describe('getNextProject', () => {
+  it('goes through all projects and starts again after the last', () => {
+    expect(getNextProject(projects[0], projects)).toBe(projects[1]);
+    expect(getNextProject(projects[projects.length - 1], projects)).toBe(projects[0]);
   });
 
-  test('falls back to other projects when there is no category', () => {
-    const related = getRelatedProjects(projects[3], projects);
-    expect(related.sameCategory).toBe(false);
-    expect(related.projects.map((project) => project.sys.id)).toEqual(['a', 'b', 'c']);
+  it('has nothing to offer when there is only one', () => {
+    expect(getNextProject(projects[0], [projects[0]])).toBeUndefined();
   });
 });
 

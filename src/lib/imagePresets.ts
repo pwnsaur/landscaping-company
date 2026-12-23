@@ -24,13 +24,13 @@ export const IMAGE_PRESETS = {
     sizes: `${sharpPhone(94)}(max-width: 768px) 94vw, (max-width: 1280px) 57vw, 43rem`,
     quality: 70,
   },
-  // Gallery photos: as above, but two per row up to 1024px.
+  // Gallery photos: as above, but two per row from phones up to 1024px.
   galleryTile: {
-    sizes: `${sharpPhone(48)}(max-width: 1024px) 48vw, 33.75rem`,
+    sizes: `${sharpPhone(94)}(max-width: 640px) 94vw, (max-width: 1024px) 48vw, 33.75rem`,
     quality: 65,
   },
   galleryTileLarge: {
-    sizes: `${sharpPhone(48)}(max-width: 1024px) 48vw, (max-width: 1280px) 57vw, 43rem`,
+    sizes: `${sharpPhone(94)}(max-width: 640px) 94vw, (max-width: 1024px) 48vw, (max-width: 1280px) 57vw, 43rem`,
     quality: 70,
   },
   // The width of the page's content (first project on the home page). Phones crop it to a square.

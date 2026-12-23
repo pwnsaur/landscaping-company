@@ -77,12 +77,8 @@
     "cardMeta": "Projekts",
     "notFound": "Projekts nav atrasts",
     "fallbackDescription": "{title} — Brasika realizēts ainavu projekts.",
-    "category": "Kategorija",
-    "services": "Pakalpojumi",
     "gallery": "Galerija",
     "testimonial": "Klienta vārdiem",
-    "similar": "Līdzīgi projekti",
-    "other": "Citi projekti",
     "photoAlt": "{title} — foto {index} no {total}",
     "photoAltUntitled": "Projekta foto {index} no {total}",
     "openPhoto": "Atvērt attēlu {index} no {total}",
@@ -91,7 +87,8 @@
     "closePhoto": "Aizvērt attēlu",
     "previousPhoto": "Iepriekšējais attēls",
     "nextPhoto": "Nākamais attēls",
-    "completed": "Pabeigts"
+    "servicesHere": "Šajā projektā",
+    "next": "Nākamais projekts"
   },
   "categories": {
     "privatie-darzi": "Privātie dārzi",
