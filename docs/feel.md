@@ -94,7 +94,7 @@ Our own reading, from close to the feeling to far from it. Update it when a page
 | End of every page | Dusk, the gentle yes | The same everywhere, so it wears off | Small differences by page or season |
 | Contacts | Relief, the gentle yes | "What happens next" is still a list | Fine as it is |
 | About | The tree through the year | The values are a plain list | Let the tree carry them |
-| Services | Trust, the stem that leads on | Depth; on phones the stem is missing and it is a stack | A path on phones too |
+| Services | Trust; the stem leads on, on phones along the edge with the chapters leaning away from it | Depth | Let it settle |
 
 ## Tried and rejected
 
