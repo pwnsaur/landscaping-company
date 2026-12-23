@@ -18,16 +18,14 @@ import { TypeProject } from '@/types/contentfulTypes';
 
 import Process from './Process';
 import ServicePath, { type ServicePathItem } from './ServicePath';
-import Voices, { type Voice } from './Voices';
 
 type HomeSectionsProps = {
   services?: ServicePathItem[];
   featuredProjects: TypeProject[];
-  testimonials?: Voice[];
 };
 
 /** Everything on the home page below the hero. */
-const HomeSections = ({ services = [], featuredProjects, testimonials = [] }: HomeSectionsProps) => {
+const HomeSections = ({ services = [], featuredProjects }: HomeSectionsProps) => {
   const t = useTranslations('home');
   const nav = useTranslations('nav');
   const common = useTranslations('common');
@@ -74,8 +72,6 @@ const HomeSections = ({ services = [], featuredProjects, testimonials = [] }: Ho
             </Stack>
           </Container>
         )}
-
-        {testimonials.length > 0 && <Voices voices={testimonials} />}
 
         <ClosingCta
           title={t('ctaTitle')}

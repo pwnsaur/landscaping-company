@@ -113,7 +113,7 @@ Our own reading, from close to the feeling to far from it. Update it when a page
 | | Has | Lacks | Direction |
 |---|---|---|---|
 | Home, opening and plot | All five | Little | Protect it. Change it only to take away or to deepen |
-| Home, below the plot | Wonder, trust: mist, a path to walk, one voice at a time | A secret to find; the photos' moods differ | The owner: "this is what alive feels like". Let it settle |
+| Home, below the plot | Wonder, trust: mist, a path to walk, then straight into dusk | A secret to find; the photos' moods differ | The owner: "this is what alive feels like". Let it settle |
 | Projects | Longing: room between the photos, now one, now two | Some photos are cool and grey beside the lush ones | Warmer photos where the mood drops |
 | End of every page | Dusk, the gentle yes | The same everywhere, so it wears off | Small differences by page or season |
 | Contacts | Relief, the gentle yes | "What happens next" is still a list | Fine as it is |
@@ -133,6 +133,7 @@ So nobody tries them again. All of them were clear, and all of them broke the fe
 - mist and growing grass on three of the fifteen projects: they looked like something special and were links like the rest. Confusing, "almost deceptive"
 - principles ("Practicality", "Quality", "Patience") under the seasons of a tree: a cliché, and out of place. What we do says it better than what we stand for
 - large round windows with a lively scene in each, in the middle of the service pages: cute, but tacky. They took all the attention and told little. A drawing may be as loud as what it tells
+- clients' quotes on the landing page: a sudden block of other people's words between the gardens and the dusk. Crowded, confusing and a bit cheap. They belong beside the garden they are about, on its project page
 - a round window around the tree on the About page: a circle cut out of the page stops the flow. The tree was right, its frame wasn't. Now land and light fade into the page
 - snow falling over the green meadow at the end of the page: two seasons at once
 - blurred leaf shadows over the page: taken for dirt on the screen
