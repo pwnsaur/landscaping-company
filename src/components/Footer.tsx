@@ -1,8 +1,8 @@
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef } from 'react';
 import styled from 'styled-components';
 
 import Logo from '@/components/brand/Logo';
+import Ground from '@/components/Ground';
 import Meadow from '@/components/meadow/Meadow';
 import DirectLink from '@/components/page/DirectLink';
 import { useSiteSettings } from '@/components/SiteSettingsProvider';
@@ -33,29 +33,13 @@ const Footer = () => {
   const t = useTranslations('footer');
   const nav = useTranslations('nav');
   const { phone, email, serviceArea } = useSiteSettings();
-  const footerRef = useRef<HTMLElement>(null);
-
-  // What lies below the end of the page is dark while the footer is in view (GlobalStyles). Not a
-  // CSS scroll animation: iPhones before iOS 26 don't have those.
-  useEffect(() => {
-    const footer = footerRef.current;
-    if (!footer || typeof IntersectionObserver === 'undefined') return;
-    const root = document.documentElement;
-    const observer = new IntersectionObserver(([entry]) => {
-      root.toggleAttribute('data-ground', Boolean(entry?.isIntersecting));
-    });
-    observer.observe(footer);
-    return () => {
-      observer.disconnect();
-      root.removeAttribute('data-ground');
-    };
-  }, []);
 
   return (
-    <FooterShell ref={footerRef}>
+    <FooterShell>
+      <Ground />
       <Edge scene='footer' />
       <Container>
-        <Ground>
+        <Columns>
           <Stack gap={5}>
             <Logo size='lg' />
             <Text variant='subheading' as='p' tone='muted'>
@@ -94,7 +78,7 @@ const Footer = () => {
           <Text variant='small' tone='muted'>
             {t('copyright', { year: currentYear })}
           </Text>
-        </Ground>
+        </Columns>
       </Container>
     </FooterShell>
   );
@@ -123,7 +107,7 @@ const Edge = styled(Meadow)`
  * the room between says what belongs together. The lower right corner stays free for the button that
  * leads back up.
  */
-const Ground = styled.div`
+const Columns = styled.div`
   display: grid;
   gap: ${space[10]} ${space[12]};
 
