@@ -1,58 +1,91 @@
 'use client';
 
 import Image, { type ImageProps } from 'next/image';
-import { useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 
 import { IMAGE_PRESETS, type ImagePreset } from '@/lib/imagePresets';
 import { isReturningVisit } from '@/utils/pageReturn';
+import { noteShown, shownFile } from '@/utils/shownPhotos';
 
-type PhotoProps = Omit<ImageProps, 'fill' | 'sizes' | 'quality' | 'ref' | 'loading' | 'decoding'> & {
+import { usePhotoPreview } from './PhotoPreviewsProvider';
+
+type PhotoProps = Omit<
+  ImageProps,
+  'src' | 'fill' | 'sizes' | 'quality' | 'ref' | 'loading' | 'decoding' | 'style' | 'fetchPriority'
+> & {
+  src: string;
   /** The slot it is shown in: decides how large a file is asked for. */
   preset: ImagePreset;
+  /** In view when the page opens, without being its main photo (that one is `preload`). */
+  eager?: boolean;
 };
 
-const FADE_MS = 500;
+const FOCUS = { duration: 450, easing: 'ease-out' };
+/** A photo that arrives sooner than this is simply there. */
+const AT_ONCE_MS = 150;
+
+const behind = (url: string): CSSProperties => ({
+  backgroundImage: `url("${url}")`,
+  backgroundSize: 'cover',
+  backgroundPosition: 'center',
+});
 
 /**
- * A photo that fills its frame (`MediaFrame`). Two things keep it from popping in: on a page put
- * back by the Back button it is there in the first frame, and one that is still on its way when
- * the visitor scrolls to it fades in.
+ * A photo that fills its frame (`MediaFrame`). It never pops in from nothing:
+ * - on a page put back by the Back button it is there in the first frame;
+ * - one that was already on screen in another size shows that file until its own arrives;
+ * - any other shows a tiny blurred preview from the page's HTML, and comes into focus when it
+ *   arrives.
  */
-const Photo = ({ preset, preload, alt, ...props }: PhotoProps) => {
+const Photo = ({ src, preset, preload, eager = false, alt, ...props }: PhotoProps) => {
   const [isReturning] = useState(isReturningVisit);
+  const [standIn] = useState(() => shownFile(src));
+  const preview = usePhotoPreview(src);
   const imageRef = useRef<HTMLImageElement>(null);
   const { sizes, quality } = IMAGE_PRESETS[preset];
+  const placeholder = standIn ?? preview;
 
   useEffect(() => {
     const image = imageRef.current;
-    // Only photos further down: hiding one that may already be half drawn would be a flicker of its own.
-    if (!image?.animate || image.complete || image.getBoundingClientRect().top < window.innerHeight) return;
+    if (!image) return;
+    const note = () => noteShown(src, image);
+    if (image.complete) note();
+    // Stays on: a wider window loads a larger file.
+    image.addEventListener('load', note);
 
-    const hidden = image.animate({ opacity: [0, 0] }, { duration: Infinity });
-    const show = () => {
-      hidden.cancel();
-      image.animate([{ opacity: 0, offset: 0 }], { duration: FADE_MS, easing: 'ease-out' });
-    };
-    image.addEventListener('load', show, { once: true });
-    image.addEventListener('error', show, { once: true });
+    return () => image.removeEventListener('load', note);
+  }, [src]);
 
-    return () => {
-      hidden.cancel();
-      image.removeEventListener('load', show);
-      image.removeEventListener('error', show);
+  useEffect(() => {
+    const image = imageRef.current;
+    if (standIn || !image?.animate || image.complete) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const since = performance.now();
+    const focus = () => {
+      const { top, bottom } = image.getBoundingClientRect();
+      const isInView = bottom > 0 && top < window.innerHeight;
+      if (!isInView || performance.now() - since < AT_ONCE_MS) return;
+      image.animate({ filter: ['blur(12px)', 'blur(0)'] }, FOCUS);
     };
-  }, []);
+    image.addEventListener('load', focus, { once: true });
+
+    return () => image.removeEventListener('load', focus);
+  }, [standIn]);
 
   return (
     <Image
       {...props}
+      src={src}
       alt={alt}
       ref={imageRef}
       fill
       sizes={sizes}
       quality={quality}
       preload={preload}
-      {...(isReturning && { decoding: 'sync', ...(!preload && { loading: 'eager' }) })}
+      {...(preload && { fetchPriority: 'high' })}
+      {...(!preload && (eager || isReturning) && { loading: 'eager' })}
+      {...(isReturning && { decoding: 'sync' })}
+      style={placeholder ? behind(placeholder) : undefined}
     />
   );
 };

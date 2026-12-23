@@ -8,7 +8,7 @@ jest.mock('next/navigation', () => ({
 describe('Layout component', () => {
   test('matches the snapshot', () => {
     const { asFragment } = render(
-      <Layout>
+      <Layout season='summer'>
         <div>Would you test me? Id test me.</div>
       </Layout>
     );

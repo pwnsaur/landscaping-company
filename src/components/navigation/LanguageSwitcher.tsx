@@ -1,12 +1,14 @@
 'use client';
 
+// eslint-disable-next-line no-restricted-imports -- The one link that leaves the visitor's language.
+import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
-import { useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import styled from 'styled-components';
 
-import { color, hover, radius, space, text, transition } from '@/design-system';
-import { Link, usePathname } from '@/i18n/navigation';
-import { LOCALE_TAGS, routing } from '@/i18n/routing';
+import { color, hover, loadAllLetters, radius, space, text, transition } from '@/design-system';
+import { usePathname } from '@/i18n/navigation';
+import { LOCALE_TAGS, localizedPath, rememberLocale, routing } from '@/i18n/routing';
 import { holdStill, keepPage } from '@/utils/pageReturn';
 
 /** Where the visitor was when they changed the language. The whole page is replaced, this component included. */
@@ -14,7 +16,7 @@ let keptScroll: number | undefined;
 
 /**
  * "LV · EN · RU" in the header. Each link points to the same page in another language
- * and stores the choice (NEXT_LOCALE cookie), so `/` opens in that language next time.
+ * and stores the choice, so an address without a language opens in that one next time.
  * The page keeps its scroll position and project filter (`?kategorija=`).
  */
 const LanguageSwitcher = () => {
@@ -23,9 +25,18 @@ const LanguageSwitcher = () => {
   const t = useTranslations('nav');
 
   // The query is only known in the browser (pages are static), so it joins the links when
-  // the pointer or focus reaches them, before any click.
-  const [query, setQuery] = useState('');
-  const readQuery = () => setQuery(window.location.search);
+  // the pointer or focus reaches them, before any click. The pages behind them and their
+  // letters are fetched then too.
+  const [query, setQuery] = useState<string>();
+  const prepare = () => {
+    setQuery(window.location.search);
+    loadAllLetters();
+  };
+
+  // Someone who followed a link with a language in it keeps that language as well.
+  useEffect(() => {
+    if (window.location.pathname.split('/')[1] === locale) rememberLocale(locale);
+  }, [locale]);
 
   // `scroll={false}` keeps the position, except that Next jumps to the top when the address has
   // a query. That happens in a layout effect further up, so after this one. A microtask runs once
@@ -42,21 +53,24 @@ const LanguageSwitcher = () => {
     <Switcher
       role='group'
       aria-label={t('language')}
-      onPointerEnter={readQuery}
-      onFocus={readQuery}
+      onPointerEnter={prepare}
+      onFocus={prepare}
     >
       {routing.locales.map((option) => (
         <LocaleLink
           key={option}
-          href={`${pathname}${query}`}
-          locale={option}
+          href={`${localizedPath(option, pathname)}${query ?? ''}`}
+          prefetch={query === undefined || option === locale ? false : null}
           scroll={false}
           hrefLang={option}
           lang={option}
           title={LOCALE_TAGS[option].label}
           aria-label={LOCALE_TAGS[option].label}
           aria-current={option === locale ? 'true' : undefined}
+          // Before the click, which a link opened in a new tab never gets.
+          onPointerDown={() => rememberLocale(option)}
           onClick={() => {
+            rememberLocale(option);
             if (option === locale) return;
             keptScroll = window.scrollY;
             keepPage();

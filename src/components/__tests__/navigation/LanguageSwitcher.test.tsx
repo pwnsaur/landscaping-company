@@ -27,6 +27,14 @@ describe('LanguageSwitcher', () => {
     );
   });
 
+  test('remembers the language, also for a link opened in a new tab', () => {
+    render(<LanguageSwitcher />);
+    fireEvent.pointerDown(screen.getByRole('link', { name: 'Русский' }));
+    expect(document.cookie).toContain('NEXT_LOCALE=ru');
+    fireEvent.pointerDown(screen.getByRole('link', { name: 'Latviešu' }));
+    expect(document.cookie).toContain('NEXT_LOCALE=lv');
+  });
+
   test('puts the visitor back where they were once the page is there in the other language', async () => {
     const scrollTo = jest.spyOn(window, 'scrollTo').mockImplementation(() => {});
     Object.defineProperty(window, 'scrollY', { value: 640, configurable: true });

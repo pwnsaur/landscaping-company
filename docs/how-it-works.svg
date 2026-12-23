@@ -116,7 +116,7 @@
     <text class="h3" x="371" y="662">Pick the language</text>
     <text x="371" y="686">From the address, or the language</text>
     <text x="371" y="705">they chose on an earlier visit.</text>
-    <text class="code" x="371" y="730">src/proxy.ts</text></g>
+    <text class="code" x="371" y="730">src/i18n/localeRules.mjs</text></g>
   <g class="box"><rect class="step" x="670" y="634" width="290" height="112" rx="10"/>
     <text class="h3" x="686" y="662">The page wakes up</text>
     <text x="686" y="686">It shows at once; then the menu,</text>

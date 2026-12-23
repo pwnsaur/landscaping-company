@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import styled, { css } from 'styled-components';
 
 import Photo from '@/components/page/Photo';
@@ -17,6 +18,7 @@ import {
 } from '@/design-system';
 import { Link } from '@/i18n/navigation';
 import { warmImage } from '@/utils/imageWarmup';
+import { notePressed } from '@/utils/shownPhotos';
 
 type CollectionCardImage = {
   src: string;
@@ -36,7 +38,16 @@ type CollectionCardProps = {
   image?: CollectionCardImage;
   /** Name shared with the cover of the page behind the card, so the photo grows into it. */
   morphName: string;
+  /**
+   * On a listing every photo keeps its name, so the cover of a project shrinks back into its card.
+   * Elsewhere only the pressed card's photo travels: the next page may show the others too, further
+   * down, and they would fly across the one that is growing.
+   */
+  isListing?: boolean;
+  /** The page's main photo: loads before anything else. */
   priority?: boolean;
+  /** Also in view when the page opens. */
+  eager?: boolean;
   /** `md` a third of the page wide, `lg` about half, `xl` the full width with a panoramic photo. */
   size?: CardSize;
   meta: string;
@@ -56,28 +67,40 @@ const CollectionCard = ({
   href,
   image,
   morphName,
+  isListing = false,
   priority = false,
+  eager = false,
   size = 'md',
   meta,
   title,
   excerpt,
 }: CollectionCardProps) => {
+  const [isPressed, setIsPressed] = useState(false);
+
   return (
     <Card>
       <StyledLink
         href={href}
+        onClick={({ currentTarget }) => {
+          setIsPressed(true);
+          if (image) notePressed(image.src, currentTarget.querySelector('img'));
+        }}
         onPointerEnter={() => warmCover(image?.src)}
         onFocus={() => warmCover(image?.src)}
         onTouchStart={() => warmCover(image?.src)}
       >
         {image ? (
-          <PhotoMorph name={morphName}>
+          <PhotoMorph
+            name={isListing || isPressed ? morphName : undefined}
+            kind={isListing ? 'card' : undefined}
+          >
             <Media $isPanorama={size === 'xl'}>
               <StyledImage
                 src={image.src}
                 alt={image.alt}
                 preset={PRESETS[size]}
                 preload={priority}
+                eager={eager}
               />
             </Media>
           </PhotoMorph>

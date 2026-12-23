@@ -1,20 +1,24 @@
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import type { Metadata } from 'next';
-import { Nunito, Source_Serif_4 } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
+import { preload } from 'react-dom';
 
 import AppShell from '@/components/AppShell';
-import ImageWarmup from '@/components/ImageWarmup';
+import { seasonOf } from '@/components/landscape/growBranch';
+import PhotoPreviewsProvider from '@/components/page/PhotoPreviewsProvider';
 import Providers from '@/components/Providers';
 import JsonLd from '@/components/seo/JsonLd';
 import { SiteSettingsProvider } from '@/components/SiteSettingsProvider';
+import SiteWarmup from '@/components/SiteWarmup';
+import { fontFilesFor } from '@/design-system';
 import { LOCALE_TAGS, routing } from '@/i18n/routing';
 import { getProjects, getServices, getSiteSettings } from '@/lib/contentfulData';
 import type { ImagePreset } from '@/lib/imagePresets';
 import { mosaicSpans } from '@/lib/mosaic';
+import { getPhotoPreviews } from '@/lib/photoPreviews';
 import { getSchemaCopy } from '@/lib/schemaCopy';
 import { defaultOgImage, getSiteUrl, isLaunched, SITE_NAME } from '@/lib/site';
 import { businessSchema } from '@/lib/structuredData';
@@ -22,31 +26,20 @@ import type { TypeProject, TypeService } from '@/types/contentfulTypes';
 import { getAssetImageData } from '@/utils/contentfulAsset';
 import type { WarmImage } from '@/utils/imageWarmup';
 
-const nunito = Nunito({
-  subsets: ['latin', 'latin-ext'],
-  display: 'swap',
-  variable: '--font-nunito',
-});
-
-/**
- * Headings. Whatever replaces it must draw Latvian and Cyrillic correctly: many serifs on
- * Google Fonts don't (Newsreader and EB Garamond misplace the macrons of Ā, Ē, Ī, Ū).
- * The "Typography" section of /design-system shows the letters to check. One static weight
- * is about 40 KB; the variable file with optical sizes is 220 KB. Cyrillic files load only
- * on pages that use them.
- */
-const sourceSerif = Source_Serif_4({
-  subsets: ['latin', 'latin-ext'],
-  weight: '400',
-  display: 'swap',
-  variable: '--font-source-serif',
-});
-
 /** What the first screens of the listing pages show: two rows of projects, two services. */
 const WARM_PROJECTS = 5;
 const WARM_SERVICES = 2;
 
-const getWarmImages = async (): Promise<WarmImage[]> => {
+type Ahead = {
+  /** Pages to fetch ahead. */
+  paths: string[];
+  /** Photos those pages show first. */
+  images: WarmImage[];
+  /** The main photo of every project, service and page. */
+  photos: string[];
+};
+
+const getAhead = async (): Promise<Ahead> => {
   const [projects, services, settings] = await Promise.all([
     getProjects(),
     getServices(),
@@ -58,13 +51,26 @@ const getWarmImages = async (): Promise<WarmImage[]> => {
     return image ? [{ src: image.src, preset }] : [];
   };
 
-  return [
-    ...projects
-      .slice(0, WARM_PROJECTS)
-      .flatMap((project, index) => warm(project, spans[index] === 4 ? 'card' : 'cardLarge')),
-    ...services.slice(0, WARM_SERVICES).flatMap((service) => warm(service, 'cardLarge')),
-    ...(settings.aboutImage ? [{ src: settings.aboutImage.src, preset: 'cover' } as const] : []),
-  ];
+  const first = { projects: projects.slice(0, WARM_PROJECTS), services: services.slice(0, WARM_SERVICES) };
+
+  return {
+    paths: [
+      ...['/projects', '/services', '/about', '/contacts'],
+      ...first.projects.map(({ fields }) => `/projects/${fields.slug}`),
+      ...first.services.map(({ fields }) => `/services/${fields.slug}`),
+    ],
+    images: [
+      ...first.projects.flatMap((project, index) =>
+        warm(project, spans[index] === 4 ? 'card' : 'cardLarge')
+      ),
+      ...first.services.flatMap((service) => warm(service, 'cardLarge')),
+      ...(settings.aboutImage ? [{ src: settings.aboutImage.src, preset: 'cover' } as const] : []),
+    ],
+    photos: [
+      ...[...projects, ...services].map(({ fields }) => getAssetImageData(fields.coverImage)?.src),
+      settings.aboutImage?.src,
+    ].filter((src) => src !== undefined),
+  };
 };
 
 type Props = {
@@ -114,22 +120,30 @@ const RootLayout = async ({ children, params }: Props) => {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
 
-  const [warmImages, siteSettings, schemaCopy] = await Promise.all([
-    getWarmImages(),
+  for (const file of fontFilesFor(locale)) {
+    preload(file, { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' });
+  }
+
+  const [ahead, siteSettings, schemaCopy] = await Promise.all([
+    getAhead(),
     getSiteSettings(locale),
     getSchemaCopy(locale),
   ]);
 
+  const previews = await getPhotoPreviews(ahead.photos);
+
   return (
-    <html lang={locale} className={`${nunito.variable} ${sourceSerif.variable}`}>
+    <html lang={locale}>
       <body>
         <JsonLd data={businessSchema(locale, schemaCopy, siteSettings)} />
         <NextIntlClientProvider>
           <Providers>
             <SiteSettingsProvider value={siteSettings}>
-              <AppShell>{children}</AppShell>
+              <PhotoPreviewsProvider previews={previews}>
+                <AppShell season={seasonOf(new Date().getMonth())}>{children}</AppShell>
+              </PhotoPreviewsProvider>
             </SiteSettingsProvider>
-            <ImageWarmup images={warmImages} />
+            <SiteWarmup paths={ahead.paths} images={ahead.images} />
             {/* Cookieless page views and real-user Core Web Vitals (enable both in the Vercel dashboard). */}
             <Analytics />
             <SpeedInsights />

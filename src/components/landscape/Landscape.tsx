@@ -3,20 +3,21 @@ import styled, { css, keyframes } from 'styled-components';
 import Meadow from '@/components/meadow/Meadow';
 import { color, media, motion } from '@/design-system';
 
-import { LANDSCAPE_HEIGHT, LANDSCAPE_WIDTH, treelinePath } from './treeline';
+import { LANDSCAPE_HEIGHT, LANDSCAPE_WIDTH, type Treeline } from './treeline';
+import TreelinePath from './TreelinePath';
 
-const HILLS = [
+const HILLS: { fill: string; line: Treeline }[] = [
   {
     fill: color.scene.hillFar,
-    path: treelinePath({ seed: 4, land: 318, roll: 26, trees: [7, 20], clearings: 0.5 }),
+    line: { seed: 4, land: 318, roll: 26, trees: [7, 20], clearings: 0.5 },
   },
   {
     fill: color.scene.hillMid,
-    path: treelinePath({ seed: 9, land: 392, roll: 24, trees: [16, 46], clearings: 0.42 }),
+    line: { seed: 9, land: 392, roll: 24, trees: [16, 46], clearings: 0.42 },
   },
   {
     fill: color.scene.hillNear,
-    path: treelinePath({ seed: 15, land: 478, roll: 22, trees: [20, 58], clearings: 0.5 }),
+    line: { seed: 15, land: 478, roll: 22, trees: [20, 58], clearings: 0.5 },
   },
 ];
 
@@ -47,8 +48,8 @@ const Landscape = ({ isSettled = false }: LandscapeProps) => (
           </linearGradient>
         ))}
       </defs>
-      {HILLS.map(({ path }, index) => (
-        <Hill key={index} $depth={index} $isSettled={isSettled} d={path} fill={`url(#hill-${index})`} />
+      {HILLS.map(({ line }, index) => (
+        <Hill key={index} $depth={index} $isSettled={isSettled} line={line} fill={`url(#hill-${index})`} />
       ))}
     </Hills>
     <Mist />
@@ -159,7 +160,7 @@ const Hills = styled.svg`
   `}
 `;
 
-const Hill = styled.path<{ $depth: number; $isSettled: boolean }>`
+const Hill = styled(TreelinePath)<{ $depth: number; $isSettled: boolean }>`
   animation: ${({ $isSettled }) =>
     $isSettled ? 'none' : css`${settle} 1800ms ${motion.easing.out} backwards`};
   animation-delay: ${({ $depth }) => $depth * 120}ms;

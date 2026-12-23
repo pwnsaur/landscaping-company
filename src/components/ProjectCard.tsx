@@ -8,13 +8,25 @@ import { getAssetImageData } from '@/utils/contentfulAsset';
 
 type ProjectCardProps = {
   project: TypeProject;
+  /** The page's main photo: loads before anything else. */
   priority?: boolean;
+  /** Also in view when the page opens. */
+  eager?: boolean;
+  /** The card stands on the page that lists all projects (see `CollectionCard`). */
+  isListing?: boolean;
   size?: CardSize;
   /** Show the project's summary. Without it the photo and title speak (project mosaics). */
   withExcerpt?: boolean;
 };
 
-const ProjectCard = ({ project, priority = false, size, withExcerpt = false }: ProjectCardProps) => {
+const ProjectCard = ({
+  project,
+  priority = false,
+  eager = false,
+  isListing = false,
+  size,
+  withExcerpt = false,
+}: ProjectCardProps) => {
   const t = useTranslations('projects');
   const tCategory = useTranslations('categories');
   const locale = useLocale();
@@ -33,6 +45,8 @@ const ProjectCard = ({ project, priority = false, size, withExcerpt = false }: P
       image={coverImageData ? { src: coverImageData.src, alt: title } : undefined}
       morphName={`project-${slug}`}
       priority={priority}
+      eager={eager}
+      isListing={isListing}
       size={size}
       meta={meta}
       title={title}

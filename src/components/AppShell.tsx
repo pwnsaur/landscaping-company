@@ -2,17 +2,19 @@
 
 import React from 'react';
 
+import type { Season } from '@/components/landscape/growBranch';
 import Layout from '@/components/Layout';
 import ErrorBoundary from '@/utils/ErrorBoundary';
 
 type Props = {
+  season: Season;
   children: React.ReactNode;
 };
 
-const AppShell = ({ children }: Props) => {
+const AppShell = ({ season, children }: Props) => {
   return (
     <ErrorBoundary>
-      <Layout>{children}</Layout>
+      <Layout season={season}>{children}</Layout>
     </ErrorBoundary>
   );
 };

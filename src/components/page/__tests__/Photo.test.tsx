@@ -1,6 +1,6 @@
 import Photo from '@/components/page/Photo';
 import { isReturningVisit } from '@/utils/pageReturn';
-import { render, screen } from '@/utils/test-utils';
+import { fireEvent, render, screen } from '@/utils/test-utils';
 
 jest.mock('../../../utils/pageReturn');
 
@@ -19,5 +19,21 @@ describe('Photo', () => {
     const image = screen.getByAltText('Dārzs');
     expect(image).toHaveAttribute('loading', 'eager');
     expect(image).toHaveAttribute('decoding', 'sync');
+  });
+
+  test('shows the file that was already on screen until its own arrives', () => {
+    jest.mocked(isReturningVisit).mockReturnValue(false);
+    const { unmount } = render(photo);
+    const card = screen.getByAltText<HTMLImageElement>('Dārzs');
+    expect(card.style.backgroundImage).toBe('');
+    Object.defineProperties(card, {
+      currentSrc: { value: 'http://localhost/card.avif' },
+      naturalWidth: { value: 640 },
+    });
+    fireEvent.load(card);
+    unmount();
+
+    render(photo);
+    expect(screen.getByAltText('Dārzs').style.backgroundImage).toContain('http://localhost/card.avif');
   });
 });

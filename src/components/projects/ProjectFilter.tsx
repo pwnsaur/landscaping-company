@@ -44,6 +44,11 @@ const earlyFilter = (slugs: string[]) =>
 type ProjectFilterProps = {
   categories: CategoryOption[];
   total: number;
+  /**
+   * "15 projects shown" for each of the counts, in words. Written on the server: number and plural
+   * rules are the most expensive thing a browser can be asked for while a page starts.
+   */
+  shownLabels: Record<number, string>;
   /** Server-rendered cards; each grid item carries `data-category={slug}`. */
   children: ReactNode;
 };
@@ -53,7 +58,7 @@ type ProjectFilterProps = {
  * non-matching ones with CSS, and mirrors the choice in `?kategorija=` so a filtered view
  * can be shared. Where the browser can, the remaining photos glide to their new places.
  */
-const ProjectFilter = ({ categories, total, children }: ProjectFilterProps) => {
+const ProjectFilter = ({ categories, total, shownLabels, children }: ProjectFilterProps) => {
   const t = useTranslations('projects');
   const { isHydrating, category: requested } = useAddressCategory();
   const fromAddress = categories.some(({ slug }) => slug === requested) ? requested : null;
@@ -123,7 +128,7 @@ const ProjectFilter = ({ categories, total, children }: ProjectFilterProps) => {
           </FilterOption>
         ))}
       </Options>
-      <Status role='status'>{t('shown', { count: shown })}</Status>
+      <Status role='status'>{shownLabels[shown]}</Status>
       <Scope
         ref={scopeRef}
         $slugs={categories.map(({ slug }) => slug)}

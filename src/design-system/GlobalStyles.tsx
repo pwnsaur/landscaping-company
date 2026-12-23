@@ -1,9 +1,12 @@
 import { css } from 'styled-components';
 
+import { fontFaces } from './fonts';
 import { clipToContainer, text } from './mixins';
 import { color, cssVariables, layout, motion, radius } from './vars';
 
 const styles = css`
+  ${fontFaces}
+
   :root {
     ${cssVariables}
     color-scheme: light;
@@ -144,6 +147,45 @@ const styles = css`
     }
   }
 
+  /*
+   * And back into its card on the listing. The card's photo lies underneath, whole, so the trimmed
+   * edges of the cover never show.
+   */
+  ::view-transition-image-pair(.card) {
+    animation: open-card ${motion.duration.morph} ${motion.easing.emphasized} both;
+  }
+
+  ::view-transition-new(.card) {
+    animation: none;
+  }
+
+  /* An animation of its own: the browser's also adds the light of both photos together. */
+  ::view-transition-old(.card) {
+    z-index: 1;
+    animation: fade-away ${motion.duration.morph} ${motion.easing.emphasized} both;
+  }
+
+  @keyframes fade-away {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes open-card {
+    from {
+      clip-path: ${clipToContainer};
+    }
+
+    to {
+      clip-path: inset(0 0 round ${radius.lg});
+    }
+  }
+
+  /* The same listing in another language: card to card, nothing to open. */
+  :root[data-restoring]::view-transition-image-pair(.card) {
+    animation: none;
+  }
+
   /* A page put back by the Back button simply stands there (utils/pageReturn). */
   :root[data-restoring] *,
   :root[data-restoring] *::before,
@@ -161,6 +203,7 @@ const styles = css`
     *::before,
     *::after,
     ::view-transition-group(*),
+    ::view-transition-image-pair(*),
     ::view-transition-old(*),
     ::view-transition-new(*) {
       animation-duration: 0.01ms !important;

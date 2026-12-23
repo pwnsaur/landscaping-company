@@ -3,7 +3,7 @@ import { between, createRandom } from '@/components/meadow/random';
 export const LANDSCAPE_WIDTH = 1600;
 export const LANDSCAPE_HEIGHT = 600;
 
-type Treeline = {
+export type Treeline = {
   seed: number;
   /** Height of the land, measured from the top of the drawing. */
   land: number;

@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import styled from 'styled-components';
 
 import Logo from '@/components/brand/Logo';
+import { BranchPicture } from '@/components/landscape/Branch';
 import Meadow from '@/components/meadow/Meadow';
 import {
   Button,
@@ -207,6 +208,22 @@ const DesignSystemPage = () => {
                 <Actions />
               </InversePanel>
             </Split>
+          </Section>
+
+          <Section
+            title='Branch'
+            note='Over the top of every inner page, in what it wears at this time of year (landscape/growBranch).'
+          >
+            <Grid min='24rem' gap={8}>
+              {(['spring', 'summer', 'autumn', 'winter'] as const).map((season) => (
+                <Stack key={season} gap={2}>
+                  <BranchPicture season={season} />
+                  <Text variant='small' tone='subtle'>
+                    {season}
+                  </Text>
+                </Stack>
+              ))}
+            </Grid>
           </Section>
 
           <Section title='Colour'>

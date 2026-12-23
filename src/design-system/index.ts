@@ -20,6 +20,7 @@ export {
   fontWeight,
 } from './vars';
 export { media } from './media';
+export { fontFilesFor, loadAllLetters } from './fonts';
 export {
   text,
   theme,

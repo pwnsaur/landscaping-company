@@ -44,7 +44,7 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 | `src/components/meadow/` | Canvas meadow (home hero, footer). Scenes in `scenes.ts`; colours from `tokens.color.scene`. |
 | `src/components/garden/` | Canvas garden on the home page (plot → plan → garden → evening while you scroll). Contents in metres: `plot.ts`; when things happen and where the camera is: `timeline.ts`; colours from `tokens.color.garden`. |
 | `src/components/landscape/` | Drawn landscapes: `Landscape` (morning, home hero), `Horizon` (evening, closes every page), forest edges (`treeline.ts`). |
-| `src/components/landscape/LeafShade.tsx` | Leaf shade moving over the top of every page but the home page. Its two masks in `public/shade/` come from `npm run shade`. |
+| `src/components/landscape/Branch.tsx` | Branch over the top of every page but the home page, dressed for the month. Its shape: `growBranch.ts`; colours from `tokens.color.branch`. |
 | `src/components/seasons/` | Canvas tree in four seasons on the About page: one seeded tree (`tree.ts`), drawn per season (`engine.ts`), colours from `tokens.color.seasons`. |
 | `src/components/home/` | Home page sections: hero, process, services list. |
 | `src/components/services/`, `projects/`, `contacts/` | What those pages are made of: `ServiceChapters`, `ProjectMosaic`, `ProjectFilter`, `ProjectCover`, `ContactsContent`. |
@@ -53,8 +53,11 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 | `src/lib/contentfulData.ts` | CMS queries (wrapped in React `cache`). Content model: README "Content model". |
 | `src/lib/projects.ts`, `src/lib/siteSettings.ts` | Pure helpers for categories, related content and contact details. |
 | `src/lib/site.ts` | Site URL, `pageMetadata()` for every page's metadata, Contentful link-preview image helper. |
-| `src/lib/imagePresets.ts` | `sizes`/`quality` per image slot. Components and image warm-up must use the same preset. |
-| `src/utils/` | Validation, reCAPTCHA loader, image warm-up, pages put back by the Back button (`pageReturn.ts`), hooks (`useDrawing` starts every canvas). |
+| `src/lib/imagePresets.ts` | `sizes`/`quality` per image slot. Components and warm-up must use the same preset; widths end just below a `deviceSizes` entry of `next.config.mjs`. |
+| `src/i18n/localeRules.mjs` | Which address shows which language, as redirects and rewrites in `next.config.mjs`. There is no `proxy.ts`/middleware, on purpose: it would delay every page. |
+| `src/design-system/fonts.ts` | The two typefaces, their files (`public/fonts/`) and which letters each file has. |
+| `src/components/SiteWarmup.tsx` | Fetches the other pages and their first photos once the browser is idle. |
+| `src/utils/` | Validation, reCAPTCHA loader, image warm-up, photos already seen (`shownPhotos.ts`), pages put back by the Back button (`pageReturn.ts`), hooks (`useDrawing` starts every canvas). |
 
 ## Styling rules (enforced by ESLint)
 
@@ -94,7 +97,10 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 - `ClosingCta`/`Horizon` must be the last child of `Page`: it cancels the page's bottom padding to meet the footer.
 - Back and Forward must show a page exactly as it was left, from the first frame: no `scroll-behavior: smooth` (use `scrollToTop`), every entrance skips itself when `isReturningVisit()`, content photos go through `Photo`. Changing the language counts as the same page (`keepPage`).
 - `GlobalStyles` is not a `createGlobalStyle`: changing the language replaces the root layout, and colours would be undefined for a moment. Keep it flat CSS.
-- `PhotoMorph` names (`project-<slug>`, `service-<slug>`) may appear once per page.
+- `PhotoMorph` names (`project-<slug>`, `service-<slug>`) may appear once per page. Projects also say `kind`: `cover` on the project's own page, `card` in lists.
 - Design-system primitives take plain props (`gap`, `variant`, `size`) and filter them from the DOM (`components/styleProps.ts`). Your own styled components use `$transient` props.
-- next/font exposes `--font-nunito` / `--font-source-serif`; tokens reference them. Don't name tokens `--font-*` after those. Before changing a font, look at Ā Ē Ī Ū Ģ Ķ and Cyrillic at a large size (`/design-system`, Typography): several Google serifs draw Latvian macrons wrong.
+- Fonts are our own files, not `next/font`. The small ones hold only the letters the site is written in; a new character in the messages may need adding to them (`fonts.test.ts` tells; how to cut them is in `fonts.ts`). Browsers keep them for a year: changed files go in a new folder (`public/fonts/v2`). Before changing a typeface, look at Ā Ē Ī Ū Ģ Ķ and Cyrillic at a large size (`/design-system`, Typography): several Google serifs draw Latvian macrons wrong.
+- No `Intl` formatting or plural messages in client components that every visitor loads: the first use costs a slow phone about 45 ms. Write the text on the server and pass it down (`shownLabels` in `ProjectFilter`).
+- A page change animates only if the page keeps its layout width, so nothing may overflow sideways, also at 320px and in Russian.
+- Inside an SVG `<symbol>` colours go in `style`: rules that depend on what is around the symbol don't reach the copies `<use>` makes.
 - TypeScript 7 is installed side by side with the TS 6 API (`typescript` → `@typescript/typescript6`) because typescript-eslint needs it.

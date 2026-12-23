@@ -99,7 +99,7 @@ exports[`Gallery matches the snapshot 1`] = `
         <img
           alt="Dārzs Ādažos — foto 1 no 2"
           class="c4 c5"
-          sizes="(max-width: 1024px) 48vw, (max-width: 1280px) 57vw, 43rem"
+          sizes="(max-width: 640px) and (min-resolution: 2.5dppx) 32vw, (max-width: 1024px) 48vw, (max-width: 1280px) 57vw, 43rem"
           src="https://images.ctfassets.net/sandie-clarke-q13Zq1Jufks-unsplash.jpg"
         />
       </button>
@@ -117,7 +117,7 @@ exports[`Gallery matches the snapshot 1`] = `
         <img
           alt="Dārzs Ādažos — foto 2 no 2"
           class="c4 c5"
-          sizes="(max-width: 1024px) 48vw, (max-width: 1280px) 57vw, 43rem"
+          sizes="(max-width: 640px) and (min-resolution: 2.5dppx) 32vw, (max-width: 1024px) 48vw, (max-width: 1280px) 57vw, 43rem"
           src="https://images.ctfassets.net/sandie-clarke-q13Zq1Jufks-unsplash.jpg"
         />
       </button>

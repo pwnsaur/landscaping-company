@@ -82,6 +82,9 @@ export const palette = {
     frost: '#dde3e2',
     frostShade: '#c3cfce',
     bark: '#5b4a3a',
+    wood: '#8a7763',
+    rowan: '#c4573a',
+    rowanDeep: '#96402a',
   },
   red: {
     600: '#b3412e',
@@ -138,7 +141,8 @@ const textStyles = {
   },
   headline: {
     family: 'display',
-    size: fluid(2.4, 4.75),
+    // Smaller on the narrowest phones, where a long Russian word would stick out.
+    size: `min(${fluid(2.4, 4.75)}, 11vw)`,
     lineHeight: '1.04',
     weight: 'regular',
     tracking: '-0.02em',
@@ -410,13 +414,27 @@ export const tokens = {
         ground: palette.white,
       },
     },
-    /** Morning sun through a tree, at the top of the inner pages (`LeafShade`). */
-    light: {
-      /** Warm wash where the sun comes in. */
-      sun: alpha(palette.meadow.dawn, 0.5),
-      /** Shadows of the twigs close to the page and of the bough above them. */
-      shadeNear: alpha(palette.pine[500], 0.13),
-      shadeFar: alpha(palette.pine[500], 0.1),
+    /** The branch over the top of the inner pages, dressed for the season (`landscape/Branch`). */
+    branch: {
+      /** Warm morning light around it. */
+      light: alpha(palette.meadow.dawn, 0.42),
+      wood: palette.meadow.wood,
+      /** The side of a leaf or berry that faces the sun. */
+      lit: alpha(palette.white, 0.24),
+      springLeaf: palette.meadow.grassFar,
+      springLeafAlt: palette.meadow.hillNear,
+      summerLeaf: palette.meadow.grassMid,
+      summerLeafAlt: palette.meadow.grassMidLight,
+      autumnLeaf: palette.meadow.terracotta,
+      autumnLeafAlt: palette.meadow.ochre,
+      blossom: palette.meadow.blossomLight,
+      blossomPink: palette.meadow.blossom,
+      heart: palette.meadow.gold,
+      berry: palette.meadow.rowan,
+      berryShade: palette.meadow.rowanDeep,
+      bud: palette.clay[600],
+      snow: palette.white,
+      snowShade: palette.meadow.frostShade,
     },
     gradient: {
       /** Dark brand band (footer). Vertical, so its top edge is one colour for the meadow above. */
@@ -426,10 +444,10 @@ export const tokens = {
     },
   },
 
-  /** `--font-nunito` / `--font-source-serif` are set on <html> by next/font in app/[locale]/layout.tsx. */
+  /** The files behind these names, and their stand-ins until they arrive: `fonts.ts`. */
   font: {
-    sans: 'var(--font-nunito), system-ui, sans-serif',
-    display: 'var(--font-source-serif), Georgia, serif',
+    sans: "'Brasika Sans', 'Brasika Sans Stand-in', system-ui, sans-serif",
+    display: "'Brasika Serif', 'Brasika Serif Stand-in', 'Brasika Serif Stand-in Android', Georgia, serif",
   },
 
   /** The heading serif ships in `regular` only; `bold` is for the sans. */
@@ -528,7 +546,7 @@ export const tokens = {
   },
 
   z: {
-    /** Behind the page's content, in front of its background (`LeafShade`). */
+    /** Behind the page's content, in front of its background (`landscape/Branch`). */
     behind: '-1',
     /** Above siblings inside a local stacking context (e.g. text over a hero image). */
     raised: '1',

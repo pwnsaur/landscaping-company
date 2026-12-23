@@ -77,7 +77,7 @@ const ServiceChapters = ({ services }: { services: ServiceChapter[] }) => {
             </Bud>
 
             <Copy $side={isPhotoLeft ? 'right' : 'left'} gap={5}>
-              <Text variant='title'>
+              <TitleLine variant='title'>
                 <Title
                   href={`/services/${slug}`}
                   onPointerEnter={() => {
@@ -86,7 +86,7 @@ const ServiceChapters = ({ services }: { services: ServiceChapter[] }) => {
                 >
                   {title}
                 </Title>
-              </Text>
+              </TitleLine>
               {excerpt && <Text variant='lead'>{excerpt}</Text>}
               {projects.length > 0 && (
                 <Work gap={2} align='start'>
@@ -188,6 +188,13 @@ const Picture = styled(Photo)`
 const Copy = styled(Stack)<{ $side: 'left' | 'right' }>`
   grid-row: 1;
   grid-column: ${({ $side }) => ($side === 'left' ? '1 / 5' : '9 / 13')};
+`;
+
+/** On small screens a long title leaves room for its arrow, which would widen the page otherwise. */
+const TitleLine = styled(Text)`
+  ${media.down('lg')`
+    padding-right: ${space[8]};
+  `}
 `;
 
 /** The whole chapter opens the service; the project links sit above this layer. */

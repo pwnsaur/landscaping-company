@@ -6,12 +6,12 @@ import type { TypeProject } from '@/types/contentfulTypes';
 
 type ProjectMosaicProps = {
   projects: TypeProject[];
-  /** The mosaic opens the page: its first row loads at once. */
-  priority?: boolean;
+  /** All projects, at the top of their page: the first row loads at once, and covers shrink back into their cards. */
+  isListing?: boolean;
 };
 
 /** Projects as an editorial photo grid. Inside `ProjectFilter` it re-arranges per category. */
-const ProjectMosaic = ({ projects, priority = false }: ProjectMosaicProps) => {
+const ProjectMosaic = ({ projects, isListing = false }: ProjectMosaicProps) => {
   const spans = mosaicSpans(projects.length);
 
   return (
@@ -31,7 +31,9 @@ const ProjectMosaic = ({ projects, priority = false }: ProjectMosaicProps) => {
             <ProjectCard
               project={project}
               size={spans[index] === 4 ? 'md' : 'lg'}
-              priority={priority && index < 2}
+              priority={isListing && index === 0}
+              eager={isListing && index === 1}
+              isListing={isListing}
             />
           </MosaicItem>
         );

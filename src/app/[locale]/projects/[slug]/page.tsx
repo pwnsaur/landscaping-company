@@ -9,6 +9,7 @@ import Band from '@/components/page/Band';
 import ClosingCta from '@/components/page/ClosingCta';
 import FactList, { type Fact } from '@/components/page/FactList';
 import PageIntro from '@/components/page/PageIntro';
+import PhotoPreviewsProvider from '@/components/page/PhotoPreviewsProvider';
 import Prose from '@/components/page/Prose';
 import ProjectCover from '@/components/projects/ProjectCover';
 import ProjectMosaic from '@/components/projects/ProjectMosaic';
@@ -31,6 +32,7 @@ import {
 import { localizeCategory } from '@/i18n/categories';
 import { localizedPath } from '@/i18n/routing';
 import { getProjectBySlug, getProjects, getTestimonials } from '@/lib/contentfulData';
+import { getPhotoPreviews } from '@/lib/photoPreviews';
 import {
   categorySlug,
   formatProjectDate,
@@ -108,6 +110,9 @@ const ProjectPage = async ({ params }: Props) => {
   const services = getProjectServices(project);
   const [testimonial] = getTestimonialsForProject(project.sys.id, testimonials);
   const related = getRelatedProjects(project, projects);
+  const previews = await getPhotoPreviews(
+    projectImages.flatMap((image) => getAssetImageData(image)?.src ?? [])
+  );
   const projectDate = formatProjectDate(date, 'month', locale);
   const path = `/projects/${slug}`;
 
@@ -193,7 +198,9 @@ const ProjectPage = async ({ params }: Props) => {
         {projectImages.length > 0 && (
           <Container as='section'>
             <HiddenHeading>{t('gallery')}</HiddenHeading>
-            <Gallery images={projectImages} label={title} />
+            <PhotoPreviewsProvider previews={previews}>
+              <Gallery images={projectImages} label={title} />
+            </PhotoPreviewsProvider>
           </Container>
         )}
 

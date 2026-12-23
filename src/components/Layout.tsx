@@ -4,21 +4,24 @@ import styled from 'styled-components';
 
 import BackToTop from '@/components/BackToTop';
 import Footer from '@/components/Footer';
-import LeafShade from '@/components/landscape/LeafShade';
+import Branch from '@/components/landscape/Branch';
+import type { Season } from '@/components/landscape/growBranch';
 import Navigation from '@/components/navigation/Navigation';
 import SamePageLinkScroll from '@/components/SamePageLinkScroll';
 import { color, radius, space, text, z } from '@/design-system';
 
 type Props = {
+  /** Outside right now: what the branch at the top of the page wears. */
+  season: Season;
   children: React.ReactNode;
 };
 
-const Layout = ({ children }: Props) => {
+const Layout = ({ season, children }: Props) => {
   const t = useTranslations('common');
 
   return (
     <Shell>
-      <LeafShade />
+      <Branch season={season} />
       <SamePageLinkScroll />
       <SkipLink href='#main'>{t('skipToContent')}</SkipLink>
       <Navigation />
@@ -33,7 +36,7 @@ export default Layout;
 
 const Shell = styled.div`
   position: relative;
-  /* Keeps LeafShade between this background and the page. */
+  /* Keeps Branch between this background and the page. */
   isolation: isolate;
   display: flex;
   flex-direction: column;

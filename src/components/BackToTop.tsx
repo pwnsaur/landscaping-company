@@ -16,13 +16,14 @@ const BackToTop = () => {
   const [isShown, setIsShown] = useState(false);
 
   useEffect(() => {
+    const measure = () => setIsShown(window.scrollY > window.innerHeight * SHOW_AFTER_SCREENS);
     const update = () => {
-      const show = () => setIsShown(window.scrollY > window.innerHeight * SHOW_AFTER_SCREENS);
-      if (isRestoringPage()) flushSync(show);
-      else show();
+      if (isRestoringPage()) flushSync(measure);
+      else measure();
     };
 
-    update();
+    // Not `update`: React can't flush while it is still mounting this.
+    measure();
     window.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update);
 

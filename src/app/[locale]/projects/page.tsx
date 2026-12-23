@@ -35,17 +35,19 @@ const ProjectsPage = async () => {
     getTranslations('common'),
   ]);
 
+  const categories = getCategoryOptions(projects, (category) => localizeCategory(tCategory, category));
+  const shownLabels = Object.fromEntries(
+    [projects.length, ...categories.map(({ count }) => count)].map((count) => [count, t('shown', { count })])
+  );
+
   return (
     <Page>
       <Container>
         <Stack gap={14}>
           <PageIntro eyebrow={t('eyebrow')} title={t('title')} lead={t('lead')} />
           {projects.length > 0 && (
-            <ProjectFilter
-              categories={getCategoryOptions(projects, (category) => localizeCategory(tCategory, category))}
-              total={projects.length}
-            >
-              <ProjectMosaic projects={projects} priority />
+            <ProjectFilter categories={categories} total={projects.length} shownLabels={shownLabels}>
+              <ProjectMosaic projects={projects} isListing />
             </ProjectFilter>
           )}
         </Stack>

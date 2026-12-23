@@ -30,7 +30,8 @@ const ServiceIndex = ({ services }: { services: ServiceIndexItem[] }) => {
 
   return (
     <Layout>
-      <Photos ratio='4 / 5' aria-hidden='true'>
+      <Side aria-hidden='true'>
+        <MediaFrame ratio='4 / 5'>
         {services.map(({ id, imageSrc }) =>
           imageSrc ? (
             <Picture
@@ -42,7 +43,8 @@ const ServiceIndex = ({ services }: { services: ServiceIndexItem[] }) => {
             />
           ) : null
         )}
-      </Photos>
+        </MediaFrame>
+      </Side>
       <List>
         {services.map(({ id, title, excerpt, href, imageSrc }) => {
           const showPhoto = imageSrc ? () => setActiveId(id) : undefined;
@@ -76,7 +78,7 @@ const Layout = styled.div`
   `}
 `;
 
-const Photos = styled(MediaFrame)`
+const Side = styled.div`
   position: sticky;
   top: calc(${layout.navHeight} + ${space[6]});
 

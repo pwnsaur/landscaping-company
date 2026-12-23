@@ -9,10 +9,12 @@ const categories = [
   { label: 'Apstādījumi', slug: 'apstadijumi', count: 2 },
 ];
 
+const shownLabels = { 1: 'Rādīts 1 projekts', 2: 'Rādīti 2 projekti', 3: 'Rādīti 3 projekti' };
+
 const renderFilter = () =>
   render(
     <SearchParamsContext value={new URLSearchParams(window.location.search)}>
-      <ProjectFilter categories={categories} total={3}>
+      <ProjectFilter categories={categories} total={3} shownLabels={shownLabels}>
         <div data-category='privatie-darzi'>A</div>
         <div data-category='apstadijumi'>B</div>
         <div data-category='apstadijumi'>C</div>
@@ -47,7 +49,7 @@ describe('ProjectFilter', () => {
 
   test('shows no chips with fewer than two categories', () => {
     render(
-      <ProjectFilter categories={categories.slice(0, 1)} total={1}>
+      <ProjectFilter categories={categories.slice(0, 1)} total={1} shownLabels={shownLabels}>
         <div>A</div>
       </ProjectFilter>
     );

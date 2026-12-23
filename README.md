@@ -40,7 +40,7 @@ It is optimized for:
 - `npm run dev` - local dev server on port `4000`
 - `npm run build` - production build
 - `npm run start` - build + start production server on port `4001`
-- `npm run shade` - redraw the leaf shade masks in `public/shade/`
+- `npm run warm` - asks the live site for every photo in every size, so none has to be made while a visitor waits. Run it after a deploy that adds photos or changes their sizes, from the country the visitors are in (`-- http://localhost:4001` for a local build)
 - `npm run analyze` - interactive bundle analyzer (Turbopack)
 - `npm run translations` - compares Contentful with the stored English/Russian translations (`--missing`, `--merge <file>`, `--prune`; see Languages)
 - `npm run lint` - ESLint
@@ -57,7 +57,7 @@ It is optimized for:
 App Router pages live in `src/app/[locale]/`. Latvian has no prefix (`/projects`), English and Russian do (`/en/projects`, `/ru/projects`):
 
 - `/` - home (drawn meadow hero, how the work goes as a garden that is planned and built while you scroll, services, featured projects, client quotes, closing call to action)
-- every page except home opens under moving leaf shade, with a title that arrives word by word
+- every page except home opens under a branch dressed for the season, with a title that arrives word by word
 - `/services` - services as chapters beside a stem that grows as you scroll, each with two finished projects
 - `/services/[slug]` - portrait photo, description beside the other services, completed work
 - `/projects` - photo mosaic with a category filter
@@ -143,8 +143,8 @@ Pieces:
 - `src/i18n/routing.ts` - locales, URL prefix rule (`as-needed`), `LOCALE_TAGS` (BCP 47 / Open Graph codes) and `localizedPath()`
 - `src/i18n/navigation.ts` - locale-aware `Link`, `useRouter`, `usePathname`, `redirect`. ESLint forbids `next/link` and the `next/navigation` hooks elsewhere; `ButtonLink`/`TextLink` already use this `Link`
 - `src/i18n/request.ts` - loads the message catalogue for the request's locale (`next/root-params`)
-- `src/proxy.ts` - next-intl middleware. It ignores the browser's `Accept-Language`, so a first visit to `/` is always Latvian; the `NEXT_LOCALE` cookie (set when someone picks a language in the switcher or opens an `/en` or `/ru` page) is what redirects `/` to `/en` or `/ru` later
-- `src/components/navigation/LanguageSwitcher.tsx` - "LV EN RU" in the header (top right on every screen size); keeps the scroll position and the project filter
+- `src/i18n/localeRules.mjs` - redirects and rewrites (used by `next.config.mjs`) that lead `/…` to the Latvian pages and `/en/…`, `/ru/…` to theirs. Plain configuration instead of middleware: the CDN applies it, so no code runs before a page is sent. The browser's `Accept-Language` is ignored, so a first visit to `/` is always Latvian; the `NEXT_LOCALE` cookie (set when someone picks a language in the switcher or opens an `/en` or `/ru` page) is what redirects addresses without a prefix to `/en` or `/ru` later. Moving around inside the site always follows the language in the link
+- `src/components/navigation/LanguageSwitcher.tsx` - "LV EN RU" in the header (top right on every screen size); keeps the scroll position and the project filter, remembers the choice, and fetches the other language's page and letters as soon as the pointer reaches it
 - `src/lib/typeset.ts` - typographic fixes applied to all messages and Contentful text on the way out: a dash never starts a line, Russian one-letter words stay with the next word
 - `src/i18n/content-translations.json` - English and Russian for every Contentful text, keyed by the exact Latvian text (one field, or one rich-text paragraph, heading or list item). Always wins over DeepL; edit an entry to fix a translation. Because keys are the Latvian text, editing a text in Contentful never shows a stale translation: the new text is simply missing until added
 - `src/lib/translation/units.ts` - which fields are translated and how they split into units; shared with the script, so it has no runtime imports (Node runs it directly)
@@ -201,14 +201,31 @@ All visual decisions live in `src/design-system/` — see [src/design-system/REA
 
 ## Performance
 
-- every page is prerendered static (ISR 15 min), so HTML is served from cache
-- fonts load via `next/font/google` (self-hosted, preloaded, size-matched fallbacks: no layout shift on swap)
+Measured on a production build (headless Chrome; "phone" is slow 4G with the processor slowed 4×). Before → after the December 2026 round:
+
+| | Phone | Desktop |
+|---|---|---|
+| Largest picture or text on screen, `/projects` | 3.4 → 2.0 s | 0.32 → 0.35 s |
+| The same, a project page | 3.5 → 2.5 s | 0.69 → 0.58 s |
+| The same, `/services` | 1.3 → 0.8 s | 0.19 → 0.18 s |
+| The same, `/about` | 1.2 → 1.0 s | |
+| Layout shift, any page | 0.016 → 0 | 0.008 → 0 |
+| Fonts, a Latvian page | 112 → 37 KB | the same |
+| From press to the next page (already fetched) | 0.12–0.18 s | 0.04–0.07 s |
+
+What makes it so:
+
+- every page is prerendered static (ISR 15 min), so HTML is served from cache, and nothing runs in front of it (no middleware, see Languages)
+- fonts: two self-hosted typefaces, each cut down to the letters the site is written in (`src/design-system/fonts.ts`, files in `public/fonts/`), preloaded per language. The full files are fetched only for a rare character. Size-matched stand-ins, so nothing moves when they arrive
 - `experimental.inlineCss` inlines CSS into the HTML (no render-blocking stylesheet request)
-- LCP images use `preload` (Next 16 replacement for `priority`); hero is AVIF at quality 50
-- collection cards use default `Link` prefetching, so detail pages open instantly from listings
-- image warm-up: after any page loads and the browser is idle, `components/ImageWarmup.tsx` (mounted in the root layout) downloads the images other pages show first (first 5 projects, first 2 services, About photo), one at a time at low priority; skipped on data-saver / 2G-3G connections
+- photo previews: every cover travels inside the page as an 80-byte blurred picture (`src/lib/photoPreviews.ts`), so a frame is never empty; the photo comes into focus when it arrives. A photo that was already on screen in another size stands in for itself instead (`src/utils/shownPhotos.ts`)
+- only the first photo of a page is preloaded at high priority; phones with three pixels per point get files for two, which look the same at less than half the size
+- photos come in five widths (`deviceSizes`) that all pages share, so they are found ready in the CDN. `npm run warm` makes them all at once
+- `components/SiteWarmup.tsx`: once a page has loaded and the browser is idle, it fetches the other pages and the photos they show first (first 5 projects, first 2 services, About photo), one at a time at low priority; photos are skipped on data-saver / 2G-3G connections
 - hovering, focusing or touching a card downloads and decodes its detail-page cover, so it is on screen within a frame of the click
 - every image slot uses a shared preset from `src/lib/imagePresets.ts` (`sizes` + `quality`); warm-up and components must use the same preset so the warmed request is byte-identical and served from cache
+- messages are compiled during the build (next-intl `precompile`), so the browser gets no message parser
+- little to do at start-up: forest edges are taken from the server's HTML instead of being drawn again (`useIsFromServer`), counts such as "3 projekti" are written on the server (loading the browser's plural rules took 45 ms on a slow phone)
 - reCAPTCHA (~850 KB of Google scripts) loads on demand when the visitor first interacts with the contact form (`src/utils/recaptcha.ts`); the floating badge is hidden and the required Google notice is shown in the form intro
 - `.claude/launch.json` has a `brasika-prod` preview config for measuring the production build
 
@@ -244,19 +261,19 @@ All visual decisions live in `src/design-system/` — see [src/design-system/REA
 - Defensive content rendering: null-safe fetch + `notFound()` for missing slugs
 - Shared card/template abstractions for listings/details to reduce duplication
 - Meadow (`src/components/meadow/`): the drawn plants in the home hero and above the footer on every page. `Meadow` is a canvas; its drawing code (about 5 KB) loads when the canvas first comes on screen and runs only while it is visible. `scenes.ts` describes each scene (plant mix, heights along the width, colours, soil), `plants.ts` draws the plants (stems are quadratic Béziers, so wind, growth and the pointer brushing past are arithmetic), `sprites.ts` paints flower heads once and stamps them. Layout is seeded, so the meadow is the same on every visit. With reduced motion it is drawn once, fully grown
-- Landscapes (`src/components/landscape/`): `Landscape` is the morning in the home hero, `Horizon` the evening that closes every page (and fills the 404 page). Sky, sun, hills and forest edges are CSS and SVG in the page's HTML (`treeline.ts` draws the forests), so they show before any script runs. The headline scales with the screen height, and `layout.heroMeadow` keeps the plants clear of the text in every language
+- Landscapes (`src/components/landscape/`): `Landscape` is the morning in the home hero, `Horizon` the evening that closes every page (and fills the 404 page). Sky, sun, hills and forest edges are CSS and SVG in the page's HTML (`treeline.ts` draws the forests, `TreelinePath` keeps the browser from drawing them again), so they show before any script runs. The headline scales with the screen height, and `layout.heroMeadow` keeps the plants clear of the text in every language
 - Back and Forward (`src/utils/pageReturn.ts`): a page that is put back looks the way it was left from its first frame. The browser's own scroll restoration does the positioning (so no `scroll-behavior: smooth`; the site scrolls smoothly only through `scrollToTop`), `isReturningVisit()` tells entrances and drawings to show their end state, transitions are off for a moment (`:root[data-restoring]`), and the project filter is applied before the first paint. Changing the language works the same way: the page stays in place and only the words change
 - Global styles are one `<style href precedence>` that React keeps in the head: changing the language replaces the whole root layout, and `createGlobalStyle` would leave the page without colours for a moment
-- Leaf shade (`landscape/LeafShade.tsx`): two blurred leaf masks (`public/shade/`, 28 KB together, drawn by `npm run shade`) sway over the top of every inner page. Only `transform` moves, so it costs the processor nothing
+- Branch (`landscape/Branch.tsx`, `growBranch.ts`): a drawn branch over the top of every inner page, dressed for the current month: blossom in spring, leaves in summer, gold in autumn, snow on rowan berries in winter. Grown from a seed, part of the page's HTML. It belongs to the layout: it unfolds once per visit, stays from page to page and stirs a little when the page changes. All four are on `/design-system`
 - Words (`page/Words.tsx`, `page/Arrival.tsx`): titles arrive word by word; statements light up word by word while they are scrolled through. Plain text to screen readers and search engines
-- Photos (`page/Photo.tsx`): the one wrapper around `next/image` for content photos. Late ones fade in; on a page put back they are there in the first frame
+- Photos (`page/Photo.tsx`): the one wrapper around `next/image` for content photos. Until its file arrives a photo shows the file it was last seen in, or else its blurred preview; on a page put back it is there in the first frame
 - Seasons (`src/components/seasons/`): one seeded tree on the About page, drawn four times (blossom, leaves, autumn, snow), with the sun at its height for the season and petals, seeds, leaves or snow falling
 - Canvases (meadow, garden, seasons) share `utils/hooks/useDrawing.ts`: the drawing code loads when the canvas is near and runs only while it is visible
 - Planting: pressing the meadow above the footer, in the hero or on the 404 page grows a flower to that point (at most 40)
 - Garden (`src/components/garden/`): the "how the work goes" section on the home page stays in place while the visitor scrolls 3 screens, and a canvas shows an empty plot, the plan drawing itself seen from above, the works and an evening in the finished garden. `plot.ts` lists what is in the garden, in metres; `timeline.ts` says when each thing happens and where the camera is, all from one number (`progress`); `camera.ts` projects metres to pixels; `foliage.ts` paints leaves once and stamps them; `engine.ts` draws a frame and follows the scroll with a little weight. `Process` opens the step that is happening and grows the stem beside it (`--story`). The code (about 9 KB) loads one screen ahead and runs only while visible. With reduced motion or on very low screens nothing is held in place: it shows the finished garden above the four steps (without scripts, just the steps)
 - Photos in cards and service chapters drift slightly inside their frames while they cross the screen (`throughWindow` in the design system); the header is frosted glass (`frosted`), and buttons give a little when pressed
 - Scroll effects (scene depth, the stem in `ServiceChapters`, the opening `ProjectCover`, the setting sun in `Horizon`) are CSS scroll-driven animations: no scripts, and browsers without support show the finished state
-- Page transitions: `PhotoMorph` (React `<ViewTransition>`) gives a photo the same name in a card and on the page it opens, so the photo grows into place while the rest cross-fades. Timing is in `GlobalStyles`; browsers without view transitions, the browser's own back/forward and reduced motion just switch
+- Page transitions: `PhotoMorph` (React `<ViewTransition>`) gives a photo the same name in a card and on the page it opens, so the photo grows into place while the rest cross-fades. `kind` says whether it is the cover or a card: only a photo that is on screen at both ends travels, and the other cards simply fade. Timing is in `GlobalStyles`; browsers without view transitions, the browser's own back/forward and reduced motion just switch
 - Mosaic (`src/lib/mosaic.ts`, `components/page/Mosaic.tsx`): rows of two and three photos taking turns on a 12-column grid, for any number of photos. Used for projects and galleries; two columns on tablets, one on phones (two in galleries)
 - The header is see-through at the top of a page and gets its bar once you scroll
 - Server components with styled-components emit `<style>` tags next to their elements, so `:first-child` and similar selectors don't work there; pass a prop instead
@@ -289,7 +306,7 @@ Setup:
 
 Current suite:
 
-- 151 tests: component snapshots (layout, navigation, cards, form, gallery), mosaic layout (no row is ever left unfinished), photo viewer (navigation, closing, Back button, focus return, zoom and open/close geometry), contact form behaviour (thank-you in place, errors by the button), typographic fixes, validation, the mail API route (paragraphs, spam checks, error codes), the revalidation route, contacts page, swiping the menu, the back-to-top button, media-query hook, message catalogues in sync across languages, stored content translations complete, translation order (stored → DeepL → Latvian), rich-text formatting kept, meadow growth and scene colours, forest outline, services list, the garden's timeline, camera and plot, the four steps of the process section, pages put back by the Back button, changing the language in place, photos, words, leaf shade, leaves on form lines, global styles as plain CSS
+- 180 tests: component snapshots (layout, navigation, cards, form, gallery), mosaic layout (no row is ever left unfinished), photo viewer (navigation, closing, Back button, focus return, zoom and open/close geometry), contact form behaviour (thank-you in place, errors by the button), typographic fixes, validation, the mail API route (paragraphs, spam checks, error codes), the revalidation route, contacts page, swiping the menu, the back-to-top button, media-query hook, message catalogues in sync across languages, stored content translations complete, translation order (stored → DeepL → Latvian), rich-text formatting kept, meadow growth and scene colours, forest outline, services list, the garden's timeline, camera and plot, the four steps of the process section, pages put back by the Back button, changing the language in place, photos, words, the branch in its four seasons, leaves on form lines, global styles as plain CSS, language rules (which address leads where, with and without a chosen language), letters covered by the small font files, photo previews
 - `npm run check` runs type-check + lint + tests; CI runs the same on every push
 
 ## Environment variables
@@ -339,13 +356,13 @@ Required for on-demand ISR:
 - Every route is statically prerendered in all three languages with ISR; webhook revalidation is available.
 - "Editorial calm" visual direction implemented on a token-based design system (`src/design-system/`): semantic tokens, themes, fluid type, one prop convention, SVG icons, ESLint guardrails and a dev-only `/design-system` reference page.
 - Typography: Source Serif 4 (headings, one static weight) and Nunito (text). Both draw Latvian and Cyrillic correctly; Newsreader was replaced because it misplaces Latvian macrons and has no Cyrillic.
-- Performance: self-hosted preloaded fonts, inlined CSS, preloaded cover images, route prefetching, idle-time image warm-up, on-demand reCAPTCHA.
+- Performance: prerendered pages with no code in front of them, fonts cut to the site's letters, blurred previews inside the page, other pages and their photos fetched while the browser is idle, on-demand reCAPTCHA. No layout shift on any page; numbers under Performance.
 - SEO: per-page metadata and link previews, sitemap, robots, JSON-LD for the business and detail pages.
 - Languages: Latvian (default, no URL prefix), English (`/en`) and Russian (`/ru`) with a switcher top right. Interface text lives in message catalogues; all current Contentful content has stored English and Russian translations; DeepL (optional) covers new text until it is added.
 - Accessibility: skip link, focus-trapped dialogs, keyboard-operable gallery, labels in the page's language.
 - Home page: a drawn morning meadow grows in and sways in the wind, then runs down into the dark "how we work" section, where an empty plot turns into a plan and the plan into a garden as you scroll, until the lights come on in the evening; services as a reading list with a photo that follows the pointer; one panoramic project with two below. Every page ends at dusk: low sun, hills and the meadow above the footer.
-- Other pages share that language, each with one idea: a stem growing between the services, a project mosaic, a project cover that opens on scroll, a portrait photo on service pages, the meadow in front of the About photo, evening sky on contacts, a tree in four seasons on the About page and a meadow to plant on the 404 page. All of them open under moving leaf shade; list markers, form lines and the contact steps grow small leaves. Photos grow from their card into the page they open. 60 fps in headless Chrome, also with the processor slowed 4×.
-- Going back, forward or to another language never flickers, replays entrances or moves the page.
+- Other pages share that language, each with one idea: a stem growing between the services, a project mosaic, a project cover that opens on scroll, a portrait photo on service pages, the meadow in front of the About photo, evening sky on contacts, a tree in four seasons on the About page and a meadow to plant on the 404 page. All of them open under a branch dressed for the season; list markers, form lines and the contact steps grow small leaves. Photos grow from their card into the page they open. 60 fps in headless Chrome, also with the processor slowed 4×.
+- Opening a project, going back, forward or to another language never flickers, replays entrances or moves the page.
 - Photo viewer: opens out of the thumbnail and closes back into it, instant (thumbnail first, full size preloaded on hover), swipe / pull-to-close / pinch and double-tap zoom / trackpad gestures, phone Back button closes it.
 - Contact form: a thank-you takes the form's place once a message is sent; problems are explained above the button and the text is kept.
 - Navigation: clicking the current page's nav item, logo or footer link scrolls back to the top, and so does a floating button that appears further down the page. On phones and tablets a swipe right brings the menu in and a swipe left closes it.
