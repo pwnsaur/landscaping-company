@@ -48,6 +48,11 @@ export const IMAGE_PRESETS = {
     sizes: `${sharpPhone(68)}(max-width: 1024px) 68vw, 33.75rem`,
     quality: 65,
   },
+  // Other services at the end of a service page: beside the name on phones, four in a row on desktop.
+  small: {
+    sizes: '(max-width: 640px) 7rem, (max-width: 1024px) 48vw, 18rem',
+    quality: 65,
+  },
   // Photo viewer: the whole screen. Thumbnails warm it on hover/press, so it opens sharp.
   lightbox: {
     sizes: '100vw',

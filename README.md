@@ -66,7 +66,7 @@ App Router pages live in `src/app/[locale]/`. Latvian has no prefix (`/projects`
 - `/` - home (drawn meadow hero, how the work goes as a garden that is planned and built while you scroll, services, featured projects, closing call to action)
 - every page except home opens under a branch dressed for the season, with a title that arrives word by word
 - `/services` - services as chapters beside a stem that grows as you scroll, each with two finished projects
-- `/services/[slug]` - a quiet drawing of the job beside the title, description, two finished projects, the other services in one line
+- `/services/[slug]` - a quiet drawing of the job beside the title, description, two finished projects, the other services with a small photo each, and a link to all of them
 - `/projects` - a walk past all projects, with a category filter
 - `/projects/[slug]` - cover that opens to the full screen width, the story, gallery, client quote, the next project
 - `/about` - a drawn garden in the making, how we work, the jobs of each season beside a tree that lives through the year
@@ -386,6 +386,7 @@ Required for on-demand ISR:
 - Photo viewer: opens out of the thumbnail and closes back into it, instant (thumbnail first, full size preloaded on hover), swipe / pull-to-close / pinch and double-tap zoom / trackpad gestures, phone Back button closes it.
 - Contact page: phone and e-mail stand large beside the form, a plant grows with every field filled in well and flowers when the message is sent. A half-written message survives a look at other pages, and a message started on a project or service page says which one.
 - Home page below the garden: night thins into morning mist (`Daybreak`), services stand along a stepping-stone path whose stones settle as you walk (on phones the arrow of each service is one of the stones), three projects have room around them, and clients speak one at a time, chosen by name.
+- End of a service page (23 December 2026): the other services as small photos with their names, and a link to all services.
 - Footer (23 December 2026): the name and its line, phone and e-mail in the large serif of the contacts page, then the pages and the year. No labels, no lines, no social media links.
 - Projects page (23 December 2026): a day passes behind the walk, from morning cream through green shade and afternoon sun straight into the closing sunset. It is one background for all projects. Beauty is now the first principle in `docs/feel.md`.
 - Small places brought into the garden (23 December 2026): the phone menu hangs on a stem with a leaf open at the current page, over evening hills; a missing form field is told in earth tones and a kind sentence instead of red; a client's words stand in the text of their project instead of in a dark band.
@@ -398,7 +399,7 @@ Required for on-demand ISR:
 - The look follows a design language written in feelings: warm, inviting, at ease, in harmony (`docs/feel.md`). Things show how they work: everything that opens a page has the same round handle, filters are pills, what you write on is a deeper cream.
 - Contact form: a thank-you takes the form's place once a message is sent; problems are explained above the button and the text is kept.
 - Navigation: clicking the current page's nav item, logo or footer link scrolls back to the top, and so does a floating button that appears further down the page. On phones and tablets a swipe right brings the menu in and a swipe left closes it.
-- Content features: project categories with a shareable filter (a swipeable row on phones), project facts (category, date, services), client quotes (on their project's page), every project leads on to the next, service pages show their projects and the other services, contact details from Contentful.
+- Content features: project categories with a shareable filter (a swipeable row on phones), project facts (category, date, services), client quotes (on their project's page), every project leads on to the next, service pages show their projects and lead on to the other services and to all of them, contact details from Contentful.
 - Content: 15 realistic placeholder projects across Latvia, 5 services in process order, 4 client quotes and placeholder contact details, all tagged `placeholder` in Contentful. Photos were replaced on 23 December 2026: every project now shows one believable garden that matches its text, in one calm northern look.
 - Monitoring: Vercel Analytics + Speed Insights wired in (need enabling in the dashboard); GitHub Actions check on push.
 - Brand: leaf wordmark logo (leaf leaning left), matching favicon and Apple touch icon (also used as the logo in structured data).

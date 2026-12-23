@@ -6,13 +6,13 @@ import styled from 'styled-components';
 
 import CraftDrawing from '@/components/craft/CraftDrawing';
 import { craftFor } from '@/components/craft/crafts';
-import AlsoLinks from '@/components/page/AlsoLinks';
 import Arrival from '@/components/page/Arrival';
 import ClosingCta from '@/components/page/ClosingCta';
 import Prose from '@/components/page/Prose';
 import Words from '@/components/page/Words';
 import ProjectMosaic from '@/components/projects/ProjectMosaic';
 import JsonLd from '@/components/seo/JsonLd';
+import OtherServices from '@/components/services/OtherServices';
 import {
   Container,
   Inline,
@@ -97,9 +97,15 @@ const ServicePage = async ({ params }: Props) => {
 
   const { coverImage, description, title, excerpt } = service.fields;
   const coverImageData = getAssetImageData(coverImage);
-  const otherServices = services
-    .filter((item) => item.fields.slug !== slug)
-    .map(({ sys, fields }) => ({ id: sys.id, label: fields.title, href: `/services/${fields.slug}` }));
+  // In the order of the services page, beginning with the one after this.
+  const position = services.findIndex((item) => item.fields.slug === slug);
+  const otherServices = [...services.slice(position + 1), ...services.slice(0, Math.max(position, 0))].map(
+    ({ fields }) => ({
+      slug: fields.slug,
+      title: fields.title,
+      imageSrc: getAssetImageData(fields.coverImage)?.src,
+    })
+  );
   const serviceProjects = getProjectsForService(service.sys.id, projects);
   const path = `/services/${slug}`;
 
@@ -166,9 +172,17 @@ const ServicePage = async ({ params }: Props) => {
           </Container>
         )}
 
-        <Container>
-          <AlsoLinks label={t('other')} links={otherServices} />
-        </Container>
+        {otherServices.length > 0 && (
+          <Container as='section'>
+            <Stack gap={8}>
+              <Text variant='title'>{t('other')}</Text>
+              <OtherServices services={otherServices} />
+              <div>
+                <TextLink href='/services'>{common('allServices')}</TextLink>
+              </div>
+            </Stack>
+          </Container>
+        )}
 
         <ClosingCta
           title={t('ctaTitle')}
