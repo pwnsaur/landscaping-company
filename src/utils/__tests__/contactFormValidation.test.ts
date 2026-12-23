@@ -1,5 +1,6 @@
 import {
   CONTACT_FORM_LIMITS,
+  getContactFieldError,
   hasContactFormErrors,
   normalizeContactFormFields,
   validateContactFormFields,
@@ -63,6 +64,19 @@ describe('contactFormValidation', () => {
 
     expect(hasContactFormErrors(errors)).toBe(false);
     expect(errors).toEqual({});
+  });
+
+  test.each([
+    '+371 20 000 000',
+    '20000000',
+    '+7 (999) 123-45-67',
+    '8 (999) 123–45–67',
+    '+(7) 999 123 45 67',
+    '(+44) 20 7946 0958',
+    '(030) 123/456',
+    '+1-202-555-0143',
+  ])('accepts a phone number from any country: %s', (phone) => {
+    expect(getContactFieldError('phone', { name: '', email: '', phone, message: '' })).toBeUndefined();
   });
 
   test('caps message by configured limit', () => {
