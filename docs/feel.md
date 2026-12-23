@@ -10,7 +10,7 @@ Two things are in that sentence. *Waiting*: somebody cared for this place before
 
 ## Where we already have it: the opening of the home page
 
-The owner's favourite, and the measure for the rest. This is why it works:
+The first half of the home page, from the meadow to the lit windows, is the owner's favourite and the measure for the rest. This is why it works:
 
 1. **It is a place before it is a page.** Sky, sun, hills in haze, and grass so near that you are standing in it. You arrive somewhere; you aren't shown something.
 2. **It wakes up, it doesn't start.** The words are there at once. The mist lifts and the meadow grows while you read. It would have happened without you, and you happened to come at the right moment.
@@ -93,7 +93,7 @@ Our own reading, from close to the feeling to far from it. Update it when a page
 | About | The tree through the year | The values are a plain list | Let the tree carry them |
 | Services | Trust, the stem that leads on | Depth; on phones the stem is missing and it is a stack | A path on phones too |
 | Projects | Longing, in the best photos | Wonder: fifteen equal cards are a catalogue | A walk with a rhythm: some large, some alone, room between |
-| Home, below the plot | Clarity | A place: it turns into sections with lines and three equal quotes | Come up from the earth into light; one voice at a time |
+| Home, below the plot | Clarity | A place: it turns into sections with lines and three equal quotes | Next in line: the owner wants this half to feel nicer too. Come up from the earth into light; one voice at a time |
 
 ## Tried and rejected
 
