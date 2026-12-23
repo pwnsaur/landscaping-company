@@ -1,6 +1,6 @@
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
@@ -13,7 +13,7 @@ import Providers from '@/components/Providers';
 import JsonLd from '@/components/seo/JsonLd';
 import { SiteSettingsProvider } from '@/components/SiteSettingsProvider';
 import SiteWarmup from '@/components/SiteWarmup';
-import { fontFilesFor } from '@/design-system';
+import { fontFilesFor, tokens } from '@/design-system';
 import { LOCALE_TAGS, routing } from '@/i18n/routing';
 import { getProjects, getServices, getSiteSettings } from '@/lib/contentfulData';
 import type { ImagePreset } from '@/lib/imagePresets';
@@ -84,6 +84,9 @@ export const revalidate = 900;
 
 /** Every page is built ahead of time in every language. */
 export const generateStaticParams = () => routing.locales.map((locale) => ({ locale }));
+
+/** Phones colour their own bars like the page. */
+export const viewport: Viewport = { themeColor: tokens.color.bg.canvas };
 
 export const generateMetadata = async ({ params }: Props): Promise<Metadata> => {
   const { locale } = await params;

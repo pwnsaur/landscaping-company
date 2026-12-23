@@ -43,7 +43,6 @@ const Drawer = ({ isOpen, isDragging = false, drawerRef, currentPath, onClose }:
   const ownRef = useRef<HTMLDivElement>(null);
   const rootRef = drawerRef ?? ownRef;
   const panelRef = useRef<HTMLElement>(null);
-  const closeButtonRef = useRef<HTMLButtonElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
   /** Pulled in with a finger it is already on its way; from the button it slides in by itself. */
   const [slidesIn] = useState(!isDragging);
@@ -55,17 +54,17 @@ const Drawer = ({ isOpen, isDragging = false, drawerRef, currentPath, onClose }:
     if (!isDragging) rootRef.current?.style.setProperty('--shown', isOpen ? '1' : '0');
   }, [rootRef, isOpen, isDragging]);
 
-  // Move the focus into the drawer when it opens and back when it closes. After a swipe the
-  // drawer itself takes it: on the button it would show a keyboard focus ring.
+  // Move the focus into the drawer when it opens and back when it closes. The drawer itself takes
+  // it: a button would show a keyboard focus ring to someone who only touched the screen.
   useEffect(() => {
     if (isOpen) {
       openerRef.current = document.activeElement as HTMLElement | null;
-      (slidesIn ? closeButtonRef : panelRef).current?.focus({ preventScroll: true });
+      panelRef.current?.focus({ preventScroll: true });
     } else if (openerRef.current) {
       openerRef.current.focus({ preventScroll: true });
       openerRef.current = null;
     }
-  }, [isOpen, slidesIn]);
+  }, [isOpen]);
 
   return (
     <Portal>
@@ -80,7 +79,7 @@ const Drawer = ({ isOpen, isDragging = false, drawerRef, currentPath, onClose }:
         >
           <PanelHeader>
             <Logo />
-            <CloseButton ref={closeButtonRef} variant='ghost' onClick={onClose} aria-label={t('closeMenu')}>
+            <CloseButton variant='ghost' onClick={onClose} aria-label={t('closeMenu')}>
               <Icon name='close' />
             </CloseButton>
           </PanelHeader>
@@ -134,6 +133,7 @@ const Panel = styled.nav`
 /** `--shown`: 0 is tucked away, 1 is open. */
 const Root = styled.div<{ $isDragging: boolean; $slidesIn: boolean }>`
   --shown: 0;
+  view-transition-name: menu;
   position: fixed;
   inset: 0;
   z-index: ${z.overlay};

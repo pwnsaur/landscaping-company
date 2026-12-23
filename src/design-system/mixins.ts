@@ -143,6 +143,50 @@ export const drawnLineShown = css`
 `;
 
 /**
+ * For a row where one word is current (menu, filters): a single line that travels from word to word
+ * instead of a `drawnLineShown` on each. `travellingLine` goes on the row, `lineStop(x, y)` on the
+ * current word with that word's padding. Browsers without anchor positioning draw the word's own line.
+ */
+export const travellingLine = css`
+  @supports (anchor-scope: --line-stop) {
+    position: relative;
+    anchor-scope: --line-stop;
+
+    &::after {
+      content: '';
+      position: absolute;
+      position-anchor: --line-stop;
+      left: calc(anchor(left) + var(--line-x, 0px));
+      right: calc(anchor(right) + var(--line-x, 0px));
+      bottom: calc(anchor(bottom) + var(--line-y, 0px));
+      height: 1px;
+      background: ${color.accent.default};
+      pointer-events: none;
+      ${transition(['left', 'right', 'bottom', 'opacity'], 'slower', 'emphasized')}
+    }
+  }
+`;
+
+export const lineStop = css`
+  ${drawnLineShown}
+
+  @supports (anchor-scope: --line-stop) {
+    anchor-name: --line-stop;
+    background-size: 0 1px;
+  }
+`;
+
+/** A photo that opens something gives a little under the finger. For a frame that is, or is in, a link or button. */
+export const yielding = css`
+  ${transition('scale', 'slow', 'out')}
+
+  a:active &,
+  button&:active {
+    scale: 0.985;
+  }
+`;
+
+/**
  * Draws an icon from the set as a CSS mask in the current text colour. For
  * pseudo-elements; in JSX use `<Icon name>`.
  *

@@ -20,9 +20,13 @@ exports[`Navigation component matches the snapshot 1`] = `
   font-size: 1.25rem;
   color: var(--color-text-strong);
   cursor: pointer;
-  transition: background-color var(--motion-duration-base) var(--motion-easing-standard),border-color var(--motion-duration-base) var(--motion-easing-standard),box-shadow var(--motion-duration-base) var(--motion-easing-standard),transform var(--motion-duration-base) var(--motion-easing-standard),opacity var(--motion-duration-base) var(--motion-easing-standard);
+  transition: background-color var(--motion-duration-base) var(--motion-easing-standard),border-color var(--motion-duration-base) var(--motion-easing-standard),box-shadow var(--motion-duration-base) var(--motion-easing-standard),transform var(--motion-duration-base) var(--motion-easing-standard),scale var(--motion-duration-base) var(--motion-easing-standard),opacity var(--motion-duration-base) var(--motion-easing-standard);
   border: 1px solid transparent;
   border-radius: var(--radius-pill);
+}
+
+.c5:active:not(:disabled) {
+  scale: 0.94;
 }
 
 .c5:disabled {
@@ -71,6 +75,12 @@ exports[`Navigation component matches the snapshot 1`] = `
   flex-direction: row;
   align-items: center;
   gap: var(--space-1);
+  --line-x: var(--space-3);
+  --line-y: var(--space-2);
+}
+
+.c12::after {
+  opacity: 1;
 }
 
 .c13 {
@@ -174,6 +184,7 @@ exports[`Navigation component matches the snapshot 1`] = `
 }
 
 .c0 {
+  view-transition-name: header;
   position: sticky;
   top: 0;
   z-index: var(--z-nav);
@@ -235,10 +246,30 @@ exports[`Navigation component matches the snapshot 1`] = `
   }
 }
 
-@media (hover:hover) {
-  .c14:hover:not(:disabled) {
-    background-position: 0 100%;
-    background-size: 100% 1px;
+@supports (anchor-scope:--line-stop) {
+  .c12 {
+    position: relative;
+    anchor-scope: --line-stop;
+  }
+
+  .c12::after {
+    content: '';
+    position: absolute;
+    position-anchor: --line-stop;
+    left: calc(anchor(left) + var(--line-x,0px));
+    right: calc(anchor(right) + var(--line-x,0px));
+    bottom: calc(anchor(bottom) + var(--line-y,0px));
+    height: 1px;
+    background: var(--color-accent-default);
+    pointer-events: none;
+    transition: left var(--motion-duration-slower) var(--motion-easing-emphasized),right var(--motion-duration-slower) var(--motion-easing-emphasized),bottom var(--motion-duration-slower) var(--motion-easing-emphasized),opacity var(--motion-duration-slower) var(--motion-easing-emphasized);
+  }
+}
+
+@supports (anchor-scope:--line-stop) {
+  .c14 {
+    anchor-name: --line-stop;
+    background-size: 0 1px;
   }
 }
 

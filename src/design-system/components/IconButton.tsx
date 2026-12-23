@@ -72,7 +72,7 @@ export const IconButton = styled.button.withConfig(styleProps('variant', 'size')
   font-size: ${({ size = 'md' }) => dimensions[size].glyph};
   color: ${color.text.strong};
   cursor: pointer;
-  ${transition(['background-color', 'border-color', 'box-shadow', 'transform', 'opacity'])}
+  ${transition(['background-color', 'border-color', 'box-shadow', 'transform', 'scale', 'opacity'])}
   ${({ variant = 'outline' }) => variants[variant]}
 
   ${({ size }) =>
@@ -82,6 +82,11 @@ export const IconButton = styled.button.withConfig(styleProps('variant', 'size')
       height: ${dimensions.md.box};
       font-size: ${dimensions.md.glyph};
     `}
+
+  &:active:not(:disabled) {
+    /* Gives a little under the finger. */
+    scale: 0.94;
+  }
 
   &:disabled {
     opacity: 0.35;

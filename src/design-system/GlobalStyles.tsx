@@ -2,6 +2,7 @@ import { css } from 'styled-components';
 
 import { fontFaces } from './fonts';
 import { clipToContainer, text } from './mixins';
+import { tokens } from './tokens';
 import { color, cssVariables, layout, motion, radius } from './vars';
 
 const styles = css`
@@ -27,6 +28,23 @@ const styles = css`
     scroll-padding-top: ${layout.navHeight};
     background: ${color.bg.canvas};
     -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    scrollbar-color: ${color.border.strong} transparent;
+  }
+
+  /* Pulled past its end, a page shows more of its dark footer, not a strip of paper below it. */
+  @supports (animation-timeline: scroll()) {
+    html {
+      animation: ground 1s steps(1, jump-start) both;
+      animation-timeline: scroll(root);
+      animation-range: 90% 100%;
+    }
+  }
+
+  @keyframes ground {
+    to {
+      background-color: ${tokens.color.scene.ground};
+    }
   }
 
   body {
@@ -120,6 +138,22 @@ const styles = css`
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation-duration: ${motion.duration.slow};
+  }
+
+  /*
+   * The header and the phone menu stay while the page behind them changes: no picture of the old one,
+   * and the new one is live, so the line under the menu travels and the menu slides away meanwhile.
+   */
+  ::view-transition-group(header),
+  ::view-transition-group(menu),
+  ::view-transition-new(header),
+  ::view-transition-new(menu) {
+    animation: none;
+  }
+
+  ::view-transition-old(header),
+  ::view-transition-old(menu) {
+    display: none;
   }
 
   /* Both pictures fill the moving frame, so a different crop never stretches the photo. */

@@ -183,6 +183,7 @@ const Navigation = () => {
 export default Navigation;
 
 const Bar = styled.div<{ $isNavBarVisible: boolean; $isAtTop: boolean }>`
+  view-transition-name: header;
   position: sticky;
   top: 0;
   z-index: ${z.nav};

@@ -26,6 +26,7 @@ const controlStyles = css`
   border-radius: 0;
   background: transparent;
   color: ${color.text.strong};
+  caret-color: ${color.focus.ring};
   ${transition(['border-color', 'box-shadow'], 'fast')}
 
   &::placeholder {

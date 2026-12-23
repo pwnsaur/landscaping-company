@@ -1,13 +1,13 @@
 import styled from 'styled-components';
 
-import { drawnLine, drawnLineShown, hover, text } from '../mixins';
+import { drawnLine, hover, lineStop, text } from '../mixins';
 import { color, radius, space } from '../vars';
 
 /**
  * One choice in a row of filters: `<FilterOption aria-pressed={active} onClick={…}>Apstādījumi</FilterOption>`.
  * Set like the navigation: plain words, with a clay line drawn under the chosen one. The selected look
  * comes from `aria-pressed`, so state and accessibility can't drift apart.
- * Group several in an `<Inline role='group' aria-label='…'>`.
+ * Group several in an `<Inline role='group' aria-label='…'>` with `travellingLine` and `--line-y: ${space[2]}`.
  */
 export const FilterOption = styled.button.attrs({ type: 'button' })`
   ${text.label}
@@ -25,7 +25,7 @@ export const FilterOption = styled.button.attrs({ type: 'button' })`
   /* Doubled class so the selected state also wins over the hover rule. */
   &&[aria-pressed='true'] {
     color: ${color.text.strong};
-    ${drawnLineShown}
+    ${lineStop}
   }
 `;
 
