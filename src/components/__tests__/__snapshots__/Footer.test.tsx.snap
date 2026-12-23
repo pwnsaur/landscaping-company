@@ -165,6 +165,9 @@ exports[`Footer Component matches the snapshot 1`] = `
 <footer
     class="c0"
   >
+    <span
+      hidden=""
+    />
     <canvas
       aria-hidden="true"
       class="c1 c2"

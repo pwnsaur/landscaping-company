@@ -121,6 +121,8 @@ const Stage = styled.div`
     top: 0;
     height: 100svh;
     overflow: clip;
+    /* The same as around it. iPhones colour their address bar like what is held at the edge of the screen. */
+    background: ${color.bg.canvas};
   `}
 `;
 

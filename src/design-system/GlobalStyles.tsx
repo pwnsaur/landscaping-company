@@ -33,8 +33,9 @@ const styles = css`
   }
 
   /*
-   * While the footer is in view (components/Footer): pulled past its end, a page shows more of it,
-   * not a strip of paper. Chrome takes that colour from html, Safari (also behind its toolbar) from body.
+   * While a dark section is at the lower edge of the screen (components/Ground): behind the address
+   * bar and past its end, a page shows more of it, not a strip of paper. Chrome takes that colour
+   * from html, Safari from body.
    */
   :root[data-ground],
   :root[data-ground] body {
