@@ -87,6 +87,10 @@ const Drawer = ({ isOpen, isDragging = false, drawerRef, currentPath, onClose }:
           <DrawerContacts>
             <ContactDetails fields={['phone', 'email']} />
           </DrawerContacts>
+          <Hills viewBox='0 0 400 120' preserveAspectRatio='none' aria-hidden='true' focusable='false'>
+            <path className='far' d='M0 46C70 18 130 22 200 42S330 66 400 34V120H0Z' />
+            <path className='near' d='M0 84C60 92 120 62 200 66S340 98 400 74V120H0Z' />
+          </Hills>
         </Panel>
       </Root>
     </Portal>
@@ -119,9 +123,9 @@ const Panel = styled.nav`
   display: flex;
   flex-direction: column;
   width: min(24rem, 86vw);
-  padding: ${space[4]} ${space[6]} ${space[8]};
-  background: ${color.bg.surface};
-  border-right: 1px solid ${color.border.subtle};
+  overflow: hidden auto;
+  padding: ${space[4]} ${space[6]} 0;
+  background: linear-gradient(${color.bg.canvas} 45%, ${color.scene.dawn});
   box-shadow: ${shadow.drawer};
   transform: translateX(calc((var(--shown) - 1) * 100%));
 
@@ -177,6 +181,25 @@ const DrawerContacts = styled.div`
 /** Pulled out by its own padding, so the cross lines up with the rules below. */
 const CloseButton = styled(IconButton)`
   margin-right: calc(-1 * ${space[3]});
+`;
+
+/** The land the site stands in goes on in the menu. */
+const Hills = styled.svg`
+  flex: 0 1 6rem;
+  min-height: 2rem;
+  width: calc(100% + 2 * ${space[6]});
+  max-width: none;
+  margin: ${space[4]} calc(-1 * ${space[6]}) 0;
+
+  .far {
+    fill: ${color.scene.hillMid};
+    opacity: 0.55;
+  }
+
+  .near {
+    fill: ${color.scene.hillNear};
+    opacity: 0.8;
+  }
 `;
 
 const PanelHeader = styled.div`

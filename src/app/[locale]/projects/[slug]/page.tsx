@@ -6,7 +6,6 @@ import styled from 'styled-components';
 
 import Gallery from '@/components/gallery/Gallery';
 import AlsoLinks from '@/components/page/AlsoLinks';
-import Band from '@/components/page/Band';
 import ClosingCta from '@/components/page/ClosingCta';
 import PageIntro from '@/components/page/PageIntro';
 import PhotoPreviewsProvider from '@/components/page/PhotoPreviewsProvider';
@@ -178,18 +177,16 @@ const ProjectPage = async ({ params }: Props) => {
         )}
 
         {testimonial && (
-          <Band crestTop>
-            <Container>
-              <HiddenHeading>{t('testimonial')}</HiddenHeading>
-              <Reveal>
-                <TestimonialQuote
-                  quote={testimonial.fields.quote}
-                  author={testimonial.fields.author}
-                  context={testimonial.fields.context}
-                />
-              </Reveal>
-            </Container>
-          </Band>
+          <Container as='section'>
+            <HiddenHeading>{t('testimonial')}</HiddenHeading>
+            <Reveal>
+              <TestimonialQuote
+                quote={t('quoted', { quote: testimonial.fields.quote })}
+                author={testimonial.fields.author}
+                context={testimonial.fields.context}
+              />
+            </Reveal>
+          </Container>
         )}
 
         {next && (

@@ -1,47 +1,54 @@
 import styled from 'styled-components';
 
 import Words from '@/components/page/Words';
-import { color, Split, Stack, Text, text, vars } from '@/design-system';
+import { media, space, Split, Stack, Text } from '@/design-system';
 
 type TestimonialQuoteProps = {
+  /** With the quotation marks of its language. */
   quote: string;
   author: string;
   context?: string;
 };
 
-/** A client's words in a section of their own, set as an editorial pull quote with attribution. */
+/**
+ * A client's words beside the garden they are about, on the page like the rest of its story and in
+ * the same size: who says it in the margin, what they say in the column of the text.
+ */
 const TestimonialQuote = ({ quote, author, context }: TestimonialQuoteProps) => (
-  <Split as='figure' ratio={[0.8, 2.2]}>
-    <Mark aria-hidden='true'>“</Mark>
-    <Stack gap={8}>
-      <Quote as='blockquote' variant='title'>
-        <Words effect='light'>{quote}</Words>
-      </Quote>
-      <Stack as='figcaption' gap={1}>
-        <Text variant='label' tone='strong'>
-          {author}
+  <Figure as='figure' ratio={[0.8, 2.2]}>
+    <Quote as='blockquote' variant='heading'>
+      <Words effect='light'>{quote}</Words>
+    </Quote>
+    <Author as='figcaption' gap={1}>
+      <Text variant='label' tone='strong'>
+        {author}
+      </Text>
+      {context && (
+        <Text variant='small' tone='muted'>
+          {context}
         </Text>
-        {context && (
-          <Text variant='small' tone='muted'>
-            {context}
-          </Text>
-        )}
-      </Stack>
-    </Stack>
-  </Split>
+      )}
+    </Author>
+  </Figure>
 );
 
 export default TestimonialQuote;
 
-const Mark = styled.span`
-  ${text.display}
-  height: 0.4em;
-  font-size: calc(${vars.text.display.size} * 1.6);
-  line-height: 1;
-  color: ${color.accent.default};
+/** On small screens the name follows the words, as it is read out. */
+const Figure = styled(Split)`
+  ${media.down('lg')`
+    gap: ${space[5]};
+  `}
+`;
+
+const Author = styled(Stack)`
+  ${media.up('lg')`
+    order: -1;
+    padding-top: ${space[1]};
+  `}
 `;
 
 const Quote = styled(Text)`
-  max-width: 32ch;
+  max-width: 38ch;
   text-wrap: pretty;
 `;
