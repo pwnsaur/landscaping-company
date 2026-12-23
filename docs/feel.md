@@ -8,6 +8,17 @@ The reference for everything we make next. Look, motion, words and layout follow
 
 Two things are in that sentence. *Waiting*: somebody cared for this place before you came, and it shows without being said. *For you*: nothing is asked of you. You may walk, stop, touch, leave. Because nobody pulls, you want to stay.
 
+## The kernel: beauty
+
+Everything on this page grows from one word. **Beauty.** It is what people want from a garden before they can say why, and it is what we sell. Warm, alive, quiet and elegant are the ways it shows here.
+
+- **It is a reason of its own.** "Because it is beautiful" is enough to make something, and to spend a day on it. Useful and clear is where we start, not where we stop.
+- **It is in the whole, not on top.** Beauty is proportion, light, room and the right word, all agreeing with each other. A pretty thing that disturbs its neighbours makes the page less beautiful.
+- **It is in what nobody looks at.** The menu, an error, an empty list, the last line of the footer. A gardener rakes the path behind the shed too.
+- **It is true.** It never hides something, promises more than there is, or makes a thing harder to read or use.
+
+When two ways both work, take the more beautiful one. When something works and isn't beautiful, it isn't finished.
+
 ## The first taste of the garden
 
 People don't buy plants and paving. They buy how it will feel to come home to them. A visitor can't sit in their future garden yet, but they can sit here for a minute. So the site doesn't describe the feeling, it gives a small taste of it: quiet, warm, safe, alive, a bit dreamy. Whoever feels at ease here already knows what we make.
@@ -96,7 +107,8 @@ Most mistakes are a good quality taken a step too far, or its cheaper cousin.
 
 Look at the whole page, on a phone, and not only at the part you changed. Start with the vine ("The first taste of the garden"), then ask:
 
-1. **Which of the five feelings is this for?** If the answer is "it looks good", take it out.
+0. **Is it beautiful?** The whole page, not the new part. If you have to argue for it, not yet.
+1. **Which of the five feelings is this for?** If it only shows off, take it out: that is decoration, not beauty.
 2. **Is it a place or a layout?** Where are you standing, and where does the light come from?
 3. **Does it invite or push?** Think of the third visit. What annoys then, pushes now.
 4. **Blur your eyes.** Is there one quiet centre? Does anything that isn't a photo jump out?
@@ -114,7 +126,7 @@ Our own reading, from close to the feeling to far from it. Update it when a page
 |---|---|---|---|
 | Home, opening and plot | All five | Little | Protect it. Change it only to take away or to deepen |
 | Home, below the plot | Wonder, trust: mist, a path to walk, then straight into dusk | A secret to find; the photos' moods differ | The owner: "this is what alive feels like". Let it settle |
-| Projects | Longing: room between the photos, now one, now two | Some photos are cool and grey beside the lush ones | Warmer photos where the mood drops |
+| Projects | Longing: room between the photos, now one, now two, while a day passes behind all of them, from morning cream through green shade to gold | Some photos are cool and grey beside the lush ones | Warmer photos where the mood drops |
 | End of every page | Dusk, the gentle yes | The same everywhere, so it wears off | Small differences by page or season |
 | Contacts | Relief, trust, the gentle yes: a missing field is told kindly | "What happens next" is still a list | Fine as it is |
 | About | Wonder, trust: a garden in the making, and one tree, standing in the page without a frame, that lives through the year beside the season's jobs | Little about the people themselves | Let it settle |
