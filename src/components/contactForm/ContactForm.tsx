@@ -10,7 +10,7 @@ import Input from '@/components/contactForm/Input';
 import Plant from '@/components/contactForm/Plant';
 import Textarea from '@/components/contactForm/Textarea';
 import Topic from '@/components/contactForm/Topic';
-import { color, media, radius, space, text, visuallyHidden } from '@/design-system';
+import { color, media, space, text, visuallyHidden } from '@/design-system';
 import { CONTACT_TOPIC_PARAM } from '@/lib/contactTopic';
 import type {
   ContactFormErrorCode,
@@ -361,10 +361,7 @@ const HoneypotField = styled.div`
 
 /** Always in the page, so screen readers notice when the text arrives. */
 const Problem = styled.p`
-  ${text.small}
-  padding: ${space[3]} ${space[4]};
-  border-radius: ${radius.md};
-  background: ${color.feedback.errorSurface};
+  ${text.label}
   color: ${color.feedback.errorText};
 
   &:empty {

@@ -16,7 +16,7 @@ export const FieldLabel = styled.label`
   color: ${color.text.strong};
 `;
 
-/** A soft cream patch with a line to write on. The line thickens and turns green in focus, red with an error. */
+/** A soft cream patch with a line to write on. The line thickens and turns green in focus, clay when something is missing. */
 const controlStyles = css`
   ${text.prose}
   width: 100%;

@@ -86,10 +86,6 @@ export const palette = {
     rowan: '#c4573a',
     rowanDeep: '#96402a',
   },
-  red: {
-    600: '#b3412e',
-    700: '#8e2a1d',
-  },
   white: '#ffffff',
 } as const;
 
@@ -294,10 +290,11 @@ export const tokens = {
       ring: palette.pine[500],
     },
     feedback: {
-      error: palette.red[600],
-      errorText: palette.red[700],
-      errorSurface: alpha(palette.red[600], 0.07),
-      errorBorder: alpha(palette.red[600], 0.32),
+      /** Something is missing or went wrong: earth, not alarm. The words say what it is. */
+      error: palette.clay[500],
+      errorText: palette.clay[600],
+      errorSurface: alpha(palette.clay[500], 0.07),
+      errorBorder: alpha(palette.clay[500], 0.32),
     },
     overlay: {
       /** Behind drawers and dialogs. */

@@ -5,25 +5,18 @@ import { color, layout, space, theme, tokens } from '@/design-system';
 
 type BandProps = {
   children: ReactNode;
-  /** Hill line where the page above gives way to the band. Leave out when a picture sits on it. */
-  crestTop?: boolean;
   /** Hill line below. Leave out when something else leads on to the page. */
   crestBottom?: boolean;
   className?: string;
 };
 
-/** Dark full-width section with soft hill lines for edges. */
-const Band = ({ children, crestTop = false, crestBottom = true, className }: BandProps) => (
-  <Section $crestTop={crestTop} $crestBottom={crestBottom} className={className}>
-    {crestTop && (
-      <Crest $edge='top' viewBox='0 0 1440 90' preserveAspectRatio='none' aria-hidden='true' focusable='false'>
-        <path d='M0 -1V36C200 80 470 88 770 58S1230 4 1440 50V-1Z' />
-      </Crest>
-    )}
+/** Dark full-width section with a soft hill line where it gives way to the page. */
+const Band = ({ children, crestBottom = true, className }: BandProps) => (
+  <Section $crestBottom={crestBottom} className={className}>
     {children}
     {crestBottom && (
-      <Crest $edge='bottom' viewBox='0 0 1440 90' preserveAspectRatio='none' aria-hidden='true' focusable='false'>
-      <path d='M0 91V52C240 8 520 2 820 30S1280 82 1440 34V91Z' />
+      <Crest viewBox='0 0 1440 90' preserveAspectRatio='none' aria-hidden='true' focusable='false'>
+        <path d='M0 91V52C240 8 520 2 820 30S1280 82 1440 34V91Z' />
       </Crest>
     )}
   </Section>
@@ -31,7 +24,7 @@ const Band = ({ children, crestTop = false, crestBottom = true, className }: Ban
 
 export default Band;
 
-const Section = styled.section<{ $crestTop: boolean; $crestBottom: boolean }>`
+const Section = styled.section<{ $crestBottom: boolean }>`
   ${theme.inverse}
   position: relative;
   width: 100%;
@@ -43,18 +36,12 @@ const Section = styled.section<{ $crestTop: boolean; $crestBottom: boolean }>`
     css`
       padding-bottom: 0;
     `}
-
-  ${({ $crestTop }) =>
-    $crestTop &&
-    css`
-      padding-top: calc(${layout.section} + ${space[12]});
-    `}
 `;
 
 /** Filled with the light page colour (the token's own value: the variable is dark in here). */
-const Crest = styled.svg<{ $edge: 'top' | 'bottom' }>`
+const Crest = styled.svg`
   position: absolute;
-  ${({ $edge }) => $edge}: -1px;
+  bottom: -1px;
   left: 0;
   width: 100%;
   height: clamp(2.5rem, 6vw, 5.5rem);

@@ -1,8 +1,8 @@
 import { useTranslations } from 'next-intl';
 import { MouseEvent } from 'react';
-import styled, { css } from 'styled-components';
+import styled, { css, keyframes } from 'styled-components';
 
-import { arrive, color, drawnLine, drawnLineShown, hover, lineRow, lineStop, radius, space, text, transition, TravellingLine } from '@/design-system';
+import { arrive, color, drawnLine, drawnLineShown, hover, leaf, lineRow, lineStop, motion, radius, space, text, transition, TravellingLine } from '@/design-system';
 import { Link } from '@/i18n/navigation';
 
 type NavItemsProps = {
@@ -36,7 +36,7 @@ const NavItems = ({ currentPath, isMobile, arrives = false, onItemClick }: NavIt
   const t = useTranslations('nav');
 
   return (
-    <List $mobile={isMobile}>
+    <List $mobile={isMobile} $grows={arrives}>
       {links.map((link, index) => {
         const isActive = isActivePath(currentPath, link.href);
 
@@ -68,19 +68,45 @@ const NavItems = ({ currentPath, isMobile, arrives = false, onItemClick }: NavIt
 
 export default NavItems;
 
-const List = styled.ul<{ $mobile?: boolean }>`
+const growDown = keyframes`
+  from { transform: scaleY(0); }
+`;
+
+/** The phone menu hangs on a stem, like the steps on the home page. It grows down as the menu opens. */
+const stem = css<{ $grows: boolean }>`
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: ${space[6]};
+    bottom: ${space[2]};
+    left: 1.25rem;
+    width: 1px;
+    background: linear-gradient(${color.border.strong} 70%, transparent);
+    transform-origin: top;
+    ${({ $grows }) =>
+      $grows &&
+      css`
+        animation: ${growDown} ${motion.duration.arrival} ${motion.easing.out} backwards;
+      `}
+  }
+`;
+
+const List = styled.ul<{ $mobile?: boolean; $grows: boolean }>`
   display: flex;
   flex-direction: ${({ $mobile }) => ($mobile ? 'column' : 'row')};
   align-items: ${({ $mobile }) => ($mobile ? 'stretch' : 'center')};
   gap: ${({ $mobile }) => ($mobile ? space[0] : space[1])};
 
   ${({ $mobile }) =>
-    !$mobile &&
-    css`
-      --line-x: ${space[3]};
-      --line-y: ${space[2]};
-      ${lineRow}
-    `}
+    $mobile
+      ? stem
+      : css`
+          --line-x: ${space[3]};
+          --line-y: ${space[2]};
+          ${lineRow}
+        `}
 `;
 
 const Item = styled.li<{ $arrives: boolean }>`
@@ -116,20 +142,29 @@ const actionLink = css<{ $active: boolean }>`
   `}
 `;
 
+/** A bud on the stem for every page, open on the page you are on and under your finger. */
 const mobileLink = css<{ $active: boolean }>`
   ${text.heading}
+  position: relative;
   width: 100%;
-  padding: ${space[3]} 0;
-  border-bottom: 1px solid ${color.border.subtle};
+  padding: ${space[3]} 0 ${space[3]} ${space[12]};
   ${transition('color')}
 
-  &::after {
-    content: '';
-    width: 0.45rem;
-    height: 0.45rem;
-    margin-left: auto;
-    border-radius: ${radius.pill};
-    background: ${({ $active }) => ($active ? color.accent.default : 'transparent')};
+  &::before {
+    ${leaf}
+    position: absolute;
+    top: calc(50% - 1.2rem);
+    left: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    scale: ${({ $active }) => ($active ? 1 : 0.4)};
+    opacity: ${({ $active }) => ($active ? 1 : 0.5)};
+    ${transition(['scale', 'opacity'], 'slow', 'out')}
+  }
+
+  &:active::before {
+    scale: 1;
+    opacity: 1;
   }
 `;
 

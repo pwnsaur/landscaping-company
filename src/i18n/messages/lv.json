@@ -78,6 +78,7 @@
     "fallbackDescription": "{title} — Brasika realizēts ainavu projekts.",
     "gallery": "Galerija",
     "testimonial": "Klienta vārdiem",
+    "quoted": "„{quote}”",
     "photoAlt": "{title} — foto {index} no {total}",
     "photoAltUntitled": "Projekta foto {index} no {total}",
     "openPhoto": "Atvērt attēlu {index} no {total}",
@@ -182,26 +183,26 @@
     "honeypot": "Mājaslapa",
     "errors": {
       "name": {
-        "required": "Lūdzu, ievadiet vārdu.",
+        "required": "Vēl pietrūkst vārda.",
         "tooShort": "Vārdam jābūt vismaz {min} rakstzīmēm.",
         "tooLong": "Vārds ir pārāk garš."
       },
       "email": {
-        "required": "Lūdzu, ievadiet e-pastu.",
-        "invalid": "Ievadiet derīgu e-pasta adresi."
+        "required": "Vēl pietrūkst e-pasta.",
+        "invalid": "Šķiet, e-pasta adresē ir kļūda."
       },
       "phone": {
-        "required": "Lūdzu, ievadiet tālruni.",
-        "invalid": "Ievadiet derīgu tālruņa numuru."
+        "required": "Vēl pietrūkst tālruņa.",
+        "invalid": "Šķiet, tālruņa numurā ir kļūda."
       },
       "message": {
-        "required": "Lūdzu, ievadiet ziņojumu.",
+        "required": "Vēl pietrūkst ziņojuma.",
         "tooShort": "Ziņojumam jābūt vismaz {min} rakstzīmēm.",
         "tooLong": "Ziņojums ir pārāk garš."
       }
     },
     "status": {
-      "fixFields": "Lūdzu, izlabojiet atzīmētos laukus un mēģiniet vēlreiz.",
+      "fixFields": "Lūdzu, ielūkojieties atzīmētajos laukos.",
       "securityCheckFailed": "Neizdevās pabeigt drošības pārbaudi. Mēģiniet vēlreiz vai sazinieties ar mums pa tālruni vai e-pastu.",
       "invalid_request": "Pieprasījumu neizdevās apstrādāt. Mēģiniet vēlreiz.",
       "invalid_fields": "Lūdzu, pārbaudiet ievadīto informāciju.",
