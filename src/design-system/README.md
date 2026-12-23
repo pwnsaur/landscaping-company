@@ -208,9 +208,10 @@ Focus needs no mixin: `GlobalStyles` draws one `:focus-visible` ring for everyth
 
 Enforced by ESLint outside this folder (`no-restricted-syntax` in `eslint.config.mjs`):
 
-- Don't cut titles (`lineClamp`) and don't split their words: real titles are longer than today's. `npm run layout -- --long` shows how a place copes with them.
 - No raw colours (`#…`, `rgb()`, `hsl()`), font sizes, font families, spacing (`margin`/`padding`/`gap` with units), z-indexes, or duration+easing pairs.
 - Dimensions of a specific element (icon box, drawer width) may be raw; anything that expresses the system (colour, type, rhythm) may not.
+
+Not enforced, but just as firm: don't cut titles (`lineClamp`) and don't split their words, real titles are longer than today's. `npm run layout -- --long` shows how a place copes with them.
 
 ## Changing the system
 
