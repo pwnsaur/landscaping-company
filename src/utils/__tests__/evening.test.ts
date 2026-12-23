@@ -24,8 +24,21 @@ test('asking twice, or opening a page again, does not move the evening on', () =
 });
 
 test('a page that is put back keeps its hour', () => {
-  evening.hourOn('/');
-  evening.hourOn('/services');
+  const open = (path: string) => {
+    const hour = evening.hourOn(path);
+    window.history.pushState(null, '', path);
+    pageReturn.notePage();
+    evening.noteHour(hour);
+    return window.history.state as unknown;
+  };
+  const first = open('/');
+  open('/services');
+  const second = open('/');
+
+  // Home is in the history twice, and each time as it was left.
   pageReturn.keepPage();
+  window.history.replaceState(second, '');
+  expect(evening.hourOn('/')).toBe(1);
+  window.history.replaceState(first, '');
   expect(evening.hourOn('/')).toBe(0);
 });

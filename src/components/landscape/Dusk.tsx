@@ -1,11 +1,11 @@
 'use client';
 
-import { type CSSProperties, useState } from 'react';
+import { type CSSProperties, useEffect, useState } from 'react';
 import styled, { keyframes } from 'styled-components';
 
 import { color, layout } from '@/design-system';
 import { usePathname } from '@/i18n/navigation';
-import { hourOn } from '@/utils/evening';
+import { hourOn, noteHour } from '@/utils/evening';
 
 import Air from './Air';
 import { landAt, LANDSCAPE_HEIGHT, LANDSCAPE_WIDTH, type Treeline } from './treeline';
@@ -74,6 +74,7 @@ const blend = (from: string, to: string, share: number) =>
 const Dusk = () => {
   const path = usePathname();
   const [hour] = useState(() => hourOn(path));
+  useEffect(() => noteHour(hour), [hour]);
   const { late, sun } = HOURS[hour]!;
   const haze = blend(color.scene.dawn, color.scene.lateSky, late);
 

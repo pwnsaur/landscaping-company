@@ -107,6 +107,10 @@ The site should feel **alive, like a garden**, and understated and elegant at th
 - `.claude/launch.json` has `brasika-dev` (port 4000) and `brasika-prod` (production build) preview configs.
 - Every page is statically prerendered in all three languages with ISR (15 min). `npx next build` shows which routes are static.
 
+## Pull requests
+
+Codex reviews every pull request within a few minutes. Before merging, read its inline comments and check each one against the code (some are wrong; test instead of guessing). Fix what is useful in the same pull request, and answer every comment: what was done and in which commit, or why not, with the evidence. Short and friendly.
+
 ## Gotchas
 
 - Every page exports `generateMetadata` returning `await pageMetadata({ locale, ... })`. Next replaces `openGraph` per page, so partial objects drop tags.
