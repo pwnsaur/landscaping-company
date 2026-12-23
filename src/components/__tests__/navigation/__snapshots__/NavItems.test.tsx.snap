@@ -2,17 +2,19 @@
 
 exports[`NavItems component matches the snapshot 1`] = `
 <DocumentFragment>
-  .c0 {
+  .c5 {
+  display: none;
+}
+
+.c0 {
   display: flex;
   flex-direction: row;
   align-items: center;
   gap: var(--space-1);
   --line-x: var(--space-3);
   --line-y: var(--space-2);
-}
-
-.c0::after {
-  opacity: 1;
+  position: relative;
+  anchor-scope: --line-stop;
 }
 
 .c1 {
@@ -77,13 +79,8 @@ exports[`NavItems component matches the snapshot 1`] = `
 }
 
 @supports (anchor-scope:--line-stop) {
-  .c0 {
-    position: relative;
-    anchor-scope: --line-stop;
-  }
-
-  .c0::after {
-    content: '';
+  .c5 {
+    display: block;
     position: absolute;
     position-anchor: --line-stop;
     left: calc(anchor(left) + var(--line-x,0px));
@@ -91,6 +88,7 @@ exports[`NavItems component matches the snapshot 1`] = `
     bottom: calc(anchor(bottom) + var(--line-y,0px));
     height: 1px;
     background: var(--color-accent-default);
+    opacity: 1;
     pointer-events: none;
     transition: left var(--motion-duration-slower) var(--motion-easing-emphasized),right var(--motion-duration-slower) var(--motion-easing-emphasized),bottom var(--motion-duration-slower) var(--motion-easing-emphasized),opacity var(--motion-duration-slower) var(--motion-easing-emphasized);
   }
@@ -189,6 +187,10 @@ exports[`NavItems component matches the snapshot 1`] = `
         Kontakti
       </a>
     </li>
+    <li
+      aria-hidden="true"
+      class="c5"
+    />
   </ul>
 </DocumentFragment>
 `;

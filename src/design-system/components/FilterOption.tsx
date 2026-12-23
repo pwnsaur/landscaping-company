@@ -7,7 +7,7 @@ import { color, radius, space } from '../vars';
  * One choice in a row of filters: `<FilterOption aria-pressed={active} onClick={…}>Apstādījumi</FilterOption>`.
  * Set like the navigation: plain words, with a clay line drawn under the chosen one. The selected look
  * comes from `aria-pressed`, so state and accessibility can't drift apart.
- * Group several in an `<Inline role='group' aria-label='…'>` with `travellingLine` and `--line-y: ${space[2]}`.
+ * Group several in an `<Inline role='group' aria-label='…'>` that has `lineRow`, `--line-y: ${space[2]}` and a `<TravellingLine />`.
  */
 export const FilterOption = styled.button.attrs({ type: 'button' })`
   ${text.label}

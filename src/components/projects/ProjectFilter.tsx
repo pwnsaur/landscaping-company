@@ -10,10 +10,11 @@ import {
   FilterOption,
   Inline,
   layout,
+  lineRow,
   media,
   space,
   Stack,
-  travellingLine,
+  TravellingLine,
   visuallyHidden,
 } from '@/design-system';
 import type { CategoryOption } from '@/lib/projects';
@@ -109,6 +110,7 @@ const ProjectFilter = ({ categories, total, shownLabels, children }: ProjectFilt
             {category.label} <FilterCount>{category.count}</FilterCount>
           </FilterOption>
         ))}
+        <TravellingLine />
       </Options>
       <Status role='status'>{shownLabels[shown]}</Status>
       <Scope
@@ -132,7 +134,7 @@ export default ProjectFilter;
 const Options = styled(Inline)`
   gap: ${space[1]} ${space[7]};
   --line-y: ${space[2]};
-  ${travellingLine}
+  ${lineRow}
 
   ${media.down('md')`
     flex-wrap: nowrap;

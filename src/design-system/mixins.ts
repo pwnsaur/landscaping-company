@@ -142,31 +142,7 @@ export const drawnLineShown = css`
   background-size: 100% 1px;
 `;
 
-/**
- * For a row where one word is current (menu, filters): a single line that travels from word to word
- * instead of a `drawnLineShown` on each. `travellingLine` goes on the row, `lineStop(x, y)` on the
- * current word with that word's padding. Browsers without anchor positioning draw the word's own line.
- */
-export const travellingLine = css`
-  @supports (anchor-scope: --line-stop) {
-    position: relative;
-    anchor-scope: --line-stop;
-
-    &::after {
-      content: '';
-      position: absolute;
-      position-anchor: --line-stop;
-      left: calc(anchor(left) + var(--line-x, 0px));
-      right: calc(anchor(right) + var(--line-x, 0px));
-      bottom: calc(anchor(bottom) + var(--line-y, 0px));
-      height: 1px;
-      background: ${color.accent.default};
-      pointer-events: none;
-      ${transition(['left', 'right', 'bottom', 'opacity'], 'slower', 'emphasized')}
-    }
-  }
-`;
-
+/** The current word of a row with a `TravellingLine`: the line rests under it. */
 export const lineStop = css`
   ${drawnLineShown}
 

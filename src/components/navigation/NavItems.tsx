@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl';
 import { MouseEvent } from 'react';
 import styled, { css } from 'styled-components';
 
-import { arrive, color, drawnLine, drawnLineShown, hover, lineStop, radius, space, text, transition, travellingLine } from '@/design-system';
+import { arrive, color, drawnLine, drawnLineShown, hover, lineRow, lineStop, radius, space, text, transition, TravellingLine } from '@/design-system';
 import { Link } from '@/i18n/navigation';
 
 type NavItemsProps = {
@@ -36,11 +36,7 @@ const NavItems = ({ currentPath, isMobile, arrives = false, onItemClick }: NavIt
   const t = useTranslations('nav');
 
   return (
-    <List
-      $mobile={isMobile}
-      // The main action is filled instead: there the line goes in under it and disappears.
-      $hasLine={links.some(({ href }) => href !== MAIN_ACTION && isActivePath(currentPath, href))}
-    >
+    <List $mobile={isMobile}>
       {links.map((link, index) => {
         const isActive = isActivePath(currentPath, link.href);
 
@@ -59,28 +55,31 @@ const NavItems = ({ currentPath, isMobile, arrives = false, onItemClick }: NavIt
           </Item>
         );
       })}
+      {!isMobile && (
+        <TravellingLine
+          as='li'
+          // The main action is filled instead: there the line goes in under it and disappears.
+          $isShown={links.some(({ href }) => href !== MAIN_ACTION && isActivePath(currentPath, href))}
+        />
+      )}
     </List>
   );
 };
 
 export default NavItems;
 
-const List = styled.ul<{ $mobile?: boolean; $hasLine: boolean }>`
+const List = styled.ul<{ $mobile?: boolean }>`
   display: flex;
   flex-direction: ${({ $mobile }) => ($mobile ? 'column' : 'row')};
   align-items: ${({ $mobile }) => ($mobile ? 'stretch' : 'center')};
   gap: ${({ $mobile }) => ($mobile ? space[0] : space[1])};
 
-  ${({ $mobile, $hasLine }) =>
+  ${({ $mobile }) =>
     !$mobile &&
     css`
       --line-x: ${space[3]};
       --line-y: ${space[2]};
-      ${travellingLine}
-
-      &::after {
-        opacity: ${$hasLine ? 1 : 0};
-      }
+      ${lineRow}
     `}
 `;
 
