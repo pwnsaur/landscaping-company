@@ -45,7 +45,7 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 | `src/components/brand/` | `Logo` wordmark and the leaf path. Favicon source: `src/app/icon.svg` (`npm run icons` rebuilds the PNG/ICO). |
 | `src/components/meadow/` | Canvas meadow (home hero, footer). Scenes in `scenes.ts`; colours from `tokens.color.scene`. |
 | `src/components/garden/` | Canvas garden on the home page (plot → plan → garden → evening while you scroll). Contents in metres: `plot.ts`; when things happen and where the camera is: `timeline.ts`; colours from `tokens.color.garden`. |
-| `src/components/landscape/` | Drawn landscapes: `Landscape` (morning, home hero), `Daybreak` (from a `Band`, the dark section on the home and About pages, to the light page), `Horizon` (evening, closes every page), forest edges (`treeline.ts`). |
+| `src/components/landscape/` | Drawn landscapes: `Landscape` (morning, home hero), `Daybreak` (from a `Band`, the dark section on the home and About pages, to the light page), `Horizon` (evening, closes every page; `Dusk` draws it later on every new page, `src/utils/evening.ts`), forest edges (`treeline.ts`). |
 | `src/components/landscape/Branch.tsx` | Branch over the top of every page but the home page, dressed for the month. Its shape: `growBranch.ts`; colours from `tokens.color.branch`. |
 | `src/components/landscape/Air.tsx` | Petals, lights or leaves in the evening sky that closes every page, by season; nothing in winter (`airEngine.ts`). |
 | `src/components/contactForm/` | The form, the plant that grows beside it (`Plant.tsx`) and what the message is about (`Topic.tsx`, `src/lib/contactTopic.ts`). |
