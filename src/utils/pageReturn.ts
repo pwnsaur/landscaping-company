@@ -128,5 +128,11 @@ export const keepPage = () => {
 /** The page being mounted was put back. Ask in its first render or mount effect, not later. */
 export const isReturningVisit = () => isReturning;
 
+/**
+ * The id of the history entry the address bar shows. While a page that was put back renders it is
+ * already its own; a page opened anew has one once it has appeared (`notePage`).
+ */
+export const shownVisit = () => visitOf(window.history.state);
+
 /** The browser is restoring the scroll position right now: scroll events aren't the visitor's. */
 export const isRestoringPage = () => isRestoring;

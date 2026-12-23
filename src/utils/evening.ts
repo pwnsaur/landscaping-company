@@ -1,4 +1,4 @@
-import { isReturningVisit } from './pageReturn';
+import { isReturningVisit, shownVisit } from './pageReturn';
 
 /**
  * How late it is at the end of a page. Every page closes in the evening (`Horizon`), and the evening
@@ -7,6 +7,8 @@ import { isReturningVisit } from './pageReturn';
  */
 export const LAST_HOUR = 4;
 
+const seen = new Set<string>();
+/** By visit, not by page: the same page can be in the history twice, at two different hours. */
 const hours = new Map<string, number>();
 let latest = -1;
 
@@ -18,9 +20,15 @@ export const hourOn = (path: string) => {
   // On the server every page is somebody's first.
   if (typeof window === 'undefined') return 0;
 
-  const known = hours.get(path);
-  if (known !== undefined && isReturningVisit()) return known;
-  if (known === undefined) latest = Math.min(LAST_HOUR, latest + 1);
-  hours.set(path, latest);
+  const known = isReturningVisit() ? hours.get(shownVisit() ?? '') : undefined;
+  if (known !== undefined) return known;
+  if (!seen.has(path)) latest = Math.min(LAST_HOUR, latest + 1);
+  seen.add(path);
   return latest;
+};
+
+/** Call in an effect of the page: remembers its hour for when it is put back. */
+export const noteHour = (hour: number) => {
+  const visit = shownVisit();
+  if (visit) hours.set(visit, hour);
 };
