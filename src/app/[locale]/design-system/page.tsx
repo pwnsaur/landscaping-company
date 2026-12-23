@@ -212,7 +212,7 @@ const DesignSystemPage = () => {
 
           <Section
             title='Branch'
-            note='Over the top of every inner page, in what it wears at this time of year (landscape/growBranch).'
+            note='Resting: no page shows it at the moment. What it wears at each time of year (landscape/growBranch).'
           >
             <Grid min='24rem' gap='next'>
               {(['spring', 'summer', 'autumn', 'winter'] as const).map((season) => (

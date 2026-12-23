@@ -2,8 +2,9 @@ import { tokens } from '@/design-system';
 import type { Point } from '@/drawing/brush';
 import { between, createRandom } from '@/drawing/random';
 
-import { curve, FINE, groundLine, haze, mix, pen, roundish, TAU, upTo, wash } from './ink';
-import { type Frame, grow, type Scene, smooth, step } from './scene';
+import { house } from './house';
+import { curve, dryTuft, FINE, groundLine, haze, mix, pen, placeOn, roundish, TAU, upTo, wash } from './ink';
+import { clamp, type Frame, grow, type Scene, smooth, step } from './scene';
 
 const colors = tokens.color.craft;
 
@@ -115,8 +116,73 @@ const LEAVES = (() => {
   }).filter(({ isThere }) => isThere);
 })();
 
+/** What stands there before anyone has thought about it: a thin young tree at a stake. */
+const SAPLING = curve([[0.02, GROUND], [0.03, 0.46], [0.012, 0.3], [0.035, 0.14]], 6);
+const drawSapling = (ctx: CanvasRenderingContext2D, there: number) => {
+  if (!there) return;
+  const random = createRandom(3);
+  ctx.globalAlpha = 0.6 * there;
+  pen(ctx, [[0.062, GROUND], [0.06, 0.34]], colors.stoneShade, () => 0.012);
+  pen(ctx, SAPLING, colors.bark, (t) => mix(0.013, 0.005, t));
+  for (let index = 0; index < 22; index += 1) {
+    const { x, y } = placeOn(SAPLING, between(random, 0.5, 1));
+    const [side, up] = [between(random, -0.085, 0.085), between(random, -0.05, 0.03)];
+    ctx.globalAlpha = 0.35 * there;
+    pen(ctx, [[x, y], [x + side, y + up]], colors.ink, () => FINE * 0.5);
+    ctx.globalAlpha = 0.65 * there;
+    ctx.fillStyle = index % 3 ? colors.grassFar : colors.stone;
+    ctx.beginPath();
+    ctx.ellipse(x + side, y + up, 0.016, 0.009, between(random, -1, 1), 0, TAU);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+};
+
+/** What will grow along the ground: first a few lines on the plan, then in colour. */
+const BORDER = (() => {
+  const random = createRandom(51);
+  return Array.from({ length: 17 }, (_, index) => {
+    const x = -0.2 + index * 0.066 + between(random, -0.02, 0.02);
+    return { x, high: between(random, 0.07, 0.17) * (1 - clamp((x - 0.6) / 0.6)), seed: 70 + index, flower: [colors.blossom, colors.lupin, colors.petal][index % 3]! };
+  }).filter(({ x }) => Math.abs(x - 0.02) > 0.07);
+})();
+const drawBorder = (ctx: CanvasRenderingContext2D, done: number) => {
+  for (const { x, high, seed, flower } of BORDER) {
+    const drawn = grow(done, 0.26 + (x + 0.2) * 0.1, 0.14);
+    if (!drawn) continue;
+    const real = realAt(x + 0.15) * grow(done, arrivesAt(x) + 0.06, 0.16);
+    const random = createRandom(seed);
+    for (let index = 0; index < 9; index += 1) {
+      const lean = between(random, -1, 1);
+      const tall = high * between(random, 0.6, 1) * drawn;
+      const tip: Point = [x + lean * tall * 0.6, GROUND - tall];
+      const blade = curve([[x + lean * 0.012, GROUND], [x + lean * tall * 0.2, GROUND - tall * 0.6], tip], 5);
+      ctx.globalAlpha = 0.45 * (1 - real);
+      pen(ctx, blade, colors.ink, () => FINE * 0.55);
+      ctx.globalAlpha = 0.75 * real;
+      pen(ctx, blade, index % 2 ? colors.grass : colors.grassLight, (t) => 0.009 * (1 - t * 0.7));
+      if (index % 3) continue;
+      ctx.globalAlpha = 0.9 * real;
+      ctx.fillStyle = flower;
+      ctx.beginPath();
+      ctx.arc(tip[0], tip[1], 0.013, 0, TAU);
+      ctx.fill();
+    }
+  }
+  ctx.globalAlpha = 1;
+};
+
 const draw = ({ ctx, done }: Frame) => {
-  groundLine(ctx, GROUND, grow(done, 0, 0.2));
+  // The place as it is: a house, a tired lawn and one thin tree.
+  const was = 1 - grow(done, 0.36, 0.3);
+  haze(ctx, 0.1, GROUND + 0.02, 0.85, 0.07, colors.stone, 0.4 * was);
+  house(ctx, -0.55, GROUND, 0.5);
+  groundLine(ctx, GROUND, 1);
+  if (was) {
+    const random = createRandom(8);
+    for (const x of [-0.17, 0.2, 0.33, 0.52, 0.72]) dryTuft(ctx, random, x, GROUND, 0.055, was, 5);
+  }
+  drawSapling(ctx, 1 - grow(done, 0.3, 0.2));
 
   // What a planner notes beside a tree: its middle, its height, the round it will need one day.
   const notes = grow(done, 0.04, 0.2);
@@ -136,11 +202,11 @@ const draw = ({ ctx, done }: Frame) => {
     ctx.setLineDash([]);
     ctx.beginPath();
     const top = mix(GROUND, CROWN.y - CROWN.high, notes);
-    ctx.moveTo(-0.84, GROUND);
-    ctx.lineTo(-0.84, top);
+    ctx.moveTo(-0.9, GROUND);
+    ctx.lineTo(-0.9, top);
     for (const y of [GROUND, top]) {
-      ctx.moveTo(-0.862, y + 0.022);
-      ctx.lineTo(-0.818, y - 0.022);
+      ctx.moveTo(-0.922, y + 0.022);
+      ctx.lineTo(-0.878, y - 0.022);
     }
     ctx.stroke();
   }
@@ -197,7 +263,8 @@ const draw = ({ ctx, done }: Frame) => {
     pen(ctx, upTo(points, drawn), ink, (t) => FINE * (0.75 + 0.35 * Math.sin(t * 40)));
   });
   ctx.globalAlpha = 1;
+  drawBorder(ctx, done);
 };
 
-/** A tree drawn in pencil. From one side it slowly becomes real; the other stays a thought. */
-export const design: Scene = { ms: 9000, isStill: true, draw };
+/** A house on an empty plot. The garden is drawn in pencil around it, and from one side it becomes real. */
+export const design: Scene = { ms: 9500, isStill: true, draw };

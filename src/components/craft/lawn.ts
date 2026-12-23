@@ -2,7 +2,7 @@ import { tokens } from '@/design-system';
 import type { Point } from '@/drawing/brush';
 import { between, createRandom } from '@/drawing/random';
 
-import { FINE, groundLine, haze, mix, pen, placeOn, TAU } from './ink';
+import { dryTuft, FINE, groundLine, haze, mix, pen, placeOn, TAU } from './ink';
 import { clamp, type Frame, grow, type Scene, smooth, step } from './scene';
 
 const colors = tokens.color.craft;
@@ -29,6 +29,21 @@ const BLADES: Blade[] = (() => {
       strength: 0.5 * middle + 0.12,
     };
   });
+  // The lawn itself: thick and even
+  const middle = Array.from({ length: 44 }, (_, index) => {
+    const x = -0.66 + (index / 43) * 1.32 + between(random, -0.012, 0.012);
+    return {
+      x,
+      high: between(random, 0.34, 0.5) * mix(0.55, 1, 1 - (x / 0.8) ** 2),
+      lean: between(random, -0.3, 0.3),
+      bow: between(random, -0.24, 0.24),
+      wide: between(random, 0.011, 0.016),
+      tone: [colors.grassLight, colors.grass, colors.grassFar][index % 3]!,
+      phase: x * 4 + random(),
+      from: 0.08 + Math.abs(x) * 0.16 + random() * 0.1,
+      strength: 0.56 * (1 - (x / 0.8) ** 4),
+    };
+  });
   const near = [
     [-0.5, 0.52, -0.4, -0.28, 0.019],
     [-0.33, 0.86, -0.1, -0.34, 0.024],
@@ -41,7 +56,7 @@ const BLADES: Blade[] = (() => {
     [0.47, 0.46, 0.36, 0.3, 0.016],
   ].map(([x, high, lean, bow, wide], index) => ({
     x: x!,
-    high: high!,
+    high: high! * 0.86,
     lean: lean!,
     bow: bow!,
     wide: wide!,
@@ -50,7 +65,7 @@ const BLADES: Blade[] = (() => {
     from: 0.16 + index * 0.028,
     strength: 0.72,
   }));
-  return [...far, ...near];
+  return [...far, ...middle, ...near];
 })();
 
 /** Dew: on which of the near blades, how far up, how large. */
@@ -92,10 +107,50 @@ const drop = (ctx: CanvasRenderingContext2D, x: number, y: number, size: number,
   ctx.restore();
 };
 
-const draw = ({ ctx, done, after, wind }: Frame) => {
+/** Tired tufts with bare ground between them: x, how high. */
+const PATCHES = [[-0.72, 0.13], [-0.6, 0.2], [-0.52, 0.16], [-0.24, 0.1], [-0.13, 0.19], [-0.05, 0.13], [0.24, 0.17], [0.31, 0.22], [0.4, 0.14], [0.66, 0.15], [0.74, 0.1]] as const;
+const STONES = [[-0.38, 0.028], [0.08, 0.02], [0.14, 0.034], [0.54, 0.024]] as const;
+
+/** The seed: where each grain comes down, and when. */
+const SEEDS = (() => {
+  const random = createRandom(33);
+  return Array.from({ length: 46 }, () => ({ x: between(random, -0.75, 0.75), from: between(random, 0, 0.17), turn: random() * TAU, drift: between(random, -0.05, 0.09) }));
+})();
+
+const drawBefore = (ctx: CanvasRenderingContext2D, all: number) => {
+  const was = 1 - grow(all, 0.22, 0.3);
+  if (was) {
+    haze(ctx, 0, GROUND + 0.01, 0.92, 0.1, colors.stoneShade, 0.5 * was);
+    for (const [x, size] of STONES) {
+      ctx.globalAlpha = 0.6 * was;
+      ctx.fillStyle = colors.stone;
+      ctx.beginPath();
+      ctx.ellipse(x, GROUND, size, size * 0.6, 0, Math.PI, TAU);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    const random = createRandom(62);
+    for (const [x, size] of PATCHES) dryTuft(ctx, random, x, GROUND + 0.004, size, was, 9);
+  }
+  // A handful of seed
+  for (const { x, from, turn, drift } of SEEDS) {
+    const fall = step(all, from, 0.13);
+    if (!fall || all > 0.5) continue;
+    ctx.globalAlpha = 0.8 * Math.min(1, fall * 4) * (1 - step(all, 0.34, 0.14));
+    ctx.fillStyle = colors.stoneShade;
+    ctx.beginPath();
+    ctx.ellipse(x + drift * (fall - 1), mix(-0.35, GROUND - 0.004, fall ** 1.6), 0.011, 0.0042, turn * (1 - fall) + 0.3, 0, TAU);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+};
+
+const draw = ({ ctx, done: all, after, wind }: Frame) => {
+  const done = clamp((all - 0.24) / 0.76);
   haze(ctx, 0.36, -0.18, 0.62, 0.5, colors.gold, 0.18 * grow(done, 0.3, 0.6));
   haze(ctx, 0, GROUND, 0.95, 0.17, colors.grassFar, 0.6 * grow(done, 0, 0.5));
-  groundLine(ctx, GROUND, grow(done, 0, 0.25), 0.45);
+  groundLine(ctx, GROUND, 1, 0.45);
+  drawBefore(ctx, all);
 
   // The drop on its way: it gathers, runs along the blade, hangs and falls. Then the blade is lighter.
   const round = after % EVERY_S;
@@ -169,5 +224,5 @@ const draw = ({ ctx, done, after, wind }: Frame) => {
   }
 };
 
-/** The grass as one sees it lying down, early in the morning. */
-export const lawn: Scene = { ms: 7500, draw };
+/** Patchy, tired ground. It is sown, and becomes the grass one lies down in early in the morning. */
+export const lawn: Scene = { ms: 9500, draw };

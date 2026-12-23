@@ -79,7 +79,7 @@ Tokens are CSS variables, so there is no ThemeProvider: they work in server and 
 | `color.day` | The light behind the walk on the projects page (`shade`, `sun`), ending in `scene.dawn` | |
 | `color.focus`, `color.feedback`, `color.overlay`, `color.gradient` | Focus ring, errors, scrims, `deep` brand band | |
 | `color.garden` | The garden that grows out of a plan on the home page | Plain hex values, like `scene` |
-| `color.branch` | The branch over the top of inner pages, one set per season | |
+| `color.branch` | The branch, one set per season (hidden for now) | |
 | `color.seasons` | The tree in four seasons on the About page | Plain hex values, like `scene` |
 | `color.scene` | The drawn landscapes only (sky, hills, grass, flowers; `dusk*` for the evening) | Plain hex values: the canvas reads them from `tokens`, not from CSS variables |
 | `distance` | The room between things (see below) | `same`, `close`, `next`, `apart`, and `layout.section` as the last step |

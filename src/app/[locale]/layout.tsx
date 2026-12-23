@@ -7,7 +7,6 @@ import { getTranslations } from 'next-intl/server';
 import { preload } from 'react-dom';
 
 import AppShell from '@/components/AppShell';
-import { seasonOf } from '@/components/landscape/growBranch';
 import PhotoPreviewsProvider from '@/components/page/PhotoPreviewsProvider';
 import Providers from '@/components/Providers';
 import JsonLd from '@/components/seo/JsonLd';
@@ -135,7 +134,7 @@ const RootLayout = async ({ children, params }: Props) => {
           <Providers>
             <SiteSettingsProvider value={siteSettings}>
               <PhotoPreviewsProvider previews={previews}>
-                <AppShell season={seasonOf(new Date().getMonth())}>{children}</AppShell>
+                <AppShell>{children}</AppShell>
               </PhotoPreviewsProvider>
             </SiteSettingsProvider>
             <SiteWarmup paths={ahead.paths} images={ahead.images} />

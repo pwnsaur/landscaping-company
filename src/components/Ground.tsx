@@ -10,9 +10,9 @@ const colourPage = () => {
 };
 
 /**
- * For a dark section: while it is at the lower edge of the screen, the page itself is dark too
- * (`data-ground` in GlobalStyles). iPhones show that colour behind their address bar, and phones
- * show it past the end of the page. Not a CSS scroll animation: iPhones before iOS 26 don't have
+ * For the footer: while it is at the lower edge of the screen, the page itself is dark too
+ * (`data-ground` in GlobalStyles), because phones show that colour past the end of the page. Not
+ * for dark sections in between: iPhones would paint their address bar with it. Not a CSS scroll animation: iPhones before iOS 26 don't have
  * those. Stands directly inside the section and shows nothing.
  */
 const Ground = () => {

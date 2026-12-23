@@ -5,24 +5,19 @@ import styled from 'styled-components';
 import BackToTop from '@/components/BackToTop';
 import Breeze from '@/components/Breeze';
 import Footer from '@/components/Footer';
-import Branch from '@/components/landscape/Branch';
-import type { Season } from '@/components/landscape/growBranch';
 import Navigation from '@/components/navigation/Navigation';
 import SamePageLinkScroll from '@/components/SamePageLinkScroll';
 import { color, radius, space, text, z } from '@/design-system';
 
 type Props = {
-  /** Outside right now: what the branch at the top of the page wears. */
-  season: Season;
   children: React.ReactNode;
 };
 
-const Layout = ({ season, children }: Props) => {
+const Layout = ({ children }: Props) => {
   const t = useTranslations('common');
 
   return (
     <Shell>
-      <Branch season={season} />
       <Breeze />
       <SamePageLinkScroll />
       <SkipLink href='#main'>{t('skipToContent')}</SkipLink>
@@ -38,7 +33,7 @@ export default Layout;
 
 const Shell = styled.div`
   position: relative;
-  /* Keeps Branch between this background and the page. */
+  /* Keeps what is drawn behind the page (z.behind) between this background and the page. */
   isolation: isolate;
   display: flex;
   flex-direction: column;

@@ -190,6 +190,22 @@ export const leaf = (
   ctx.restore();
 };
 
+/** A tuft of tired grass, as it stands where nobody looks after the place. `there` 1 is all of it, 0 is nothing. */
+export const dryTuft = (ctx: Ctx, random: Random, x: number, y: number, size: number, there: number, count = 7) => {
+  for (let index = 0; index < count; index += 1) {
+    const lean = between(random, -1, 1);
+    const tall = size * between(random, 0.45, 1) * there;
+    const kink = between(random, 0.5, 0.8);
+    const tone = random() < 0.4 ? colors.stoneShade : random() < 0.6 ? colors.stone : colors.grassFar;
+    const foot = x + lean * size * 0.16;
+    ctx.globalAlpha = 0.75 * there;
+    // Some of it is broken and hangs
+    const tip: Point = [foot + lean * tall * 0.85, y - tall * (random() < 0.35 ? kink * 0.7 : 1)];
+    pen(ctx, curve([[foot, y], [foot + lean * tall * 0.25, y - tall * kink], tip], 5), tone, (t) => Math.max(0.004, size * 0.055) * (1 - t * 0.8));
+  }
+  ctx.globalAlpha = 1;
+};
+
 /**
  * The line the drawings stand on. It comes in from the side of the words and goes out on the other
  * side, at the same height on every page: one line runs through all of our work.
