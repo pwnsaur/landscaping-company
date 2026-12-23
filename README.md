@@ -209,14 +209,16 @@ Measured on a production build (headless Chrome; "phone" is slow 4G with the pro
 | The same, a project page | 3.5 → 2.5 s | 0.69 → 0.58 s |
 | The same, `/services` | 1.3 → 0.8 s | 0.19 → 0.18 s |
 | The same, `/about` | 1.2 → 1.0 s | |
-| Layout shift, any page | 0.016 → 0 | 0.008 → 0 |
+| Layout shift, worst page | 0.02 (see fonts below) | 0.008 → under 0.001 |
 | Fonts, a Latvian page | 112 → 37 KB | the same |
 | From press to the next page (already fetched) | 0.12–0.18 s | 0.04–0.07 s |
+
+On the live site, against the previous version (23 December 2026, two runs each): the same pictures on a phone appear 0.4–1.7 s sooner (`/projects` 4.6 → 2.9 s, a project page 3.4 → 2.6 s, `/services` 2.3 → 1.5 s). The first text comes about 0.05–0.1 s sooner on a desktop and about 0.05 s later on a phone, where previews and fonts now share the start of the connection.
 
 What makes it so:
 
 - every page is prerendered static (ISR 15 min), so HTML is served from cache, and nothing runs in front of it (no middleware, see Languages)
-- fonts: two self-hosted typefaces, each cut down to the letters the site is written in (`src/design-system/fonts.ts`, files in `public/fonts/`), preloaded per language. The full files are fetched only for a rare character. Size-matched stand-ins, so nothing moves when they arrive
+- fonts: two self-hosted typefaces, each cut down to the letters the site is written in (`src/design-system/fonts.ts`, files in `public/fonts/`), preloaded per language. The full files are fetched only for a rare character. Until they arrive, stand-ins from the device in the same size. On a first visit over a slow connection a line can still break elsewhere when the fonts come: across all page openings, three languages and five phone widths, 1 % of titles and 4 % of leads change height by a line. Other sizes of the stand-ins (`scale` in `fonts.ts`) do worse
 - `experimental.inlineCss` inlines CSS into the HTML (no render-blocking stylesheet request)
 - photo previews: every cover travels inside the page as an 80-byte blurred picture (`src/lib/photoPreviews.ts`), so a frame is never empty; the photo comes into focus when it arrives. A photo that was already on screen in another size stands in for itself instead (`src/utils/shownPhotos.ts`)
 - only the first photo of a page is preloaded at high priority; phones with three pixels per point get files for two, which look the same at less than half the size
@@ -356,7 +358,7 @@ Required for on-demand ISR:
 - Every route is statically prerendered in all three languages with ISR; webhook revalidation is available.
 - "Editorial calm" visual direction implemented on a token-based design system (`src/design-system/`): semantic tokens, themes, fluid type, one prop convention, SVG icons, ESLint guardrails and a dev-only `/design-system` reference page.
 - Typography: Source Serif 4 (headings, one static weight) and Nunito (text). Both draw Latvian and Cyrillic correctly; Newsreader was replaced because it misplaces Latvian macrons and has no Cyrillic.
-- Performance: prerendered pages with no code in front of them, fonts cut to the site's letters, blurred previews inside the page, other pages and their photos fetched while the browser is idle, on-demand reCAPTCHA. No layout shift on any page; numbers under Performance.
+- Performance: prerendered pages with no code in front of them, fonts cut to the site's letters, blurred previews inside the page, other pages and their photos fetched while the browser is idle, on-demand reCAPTCHA. Numbers under Performance.
 - SEO: per-page metadata and link previews, sitemap, robots, JSON-LD for the business and detail pages.
 - Languages: Latvian (default, no URL prefix), English (`/en`) and Russian (`/ru`) with a switcher top right. Interface text lives in message catalogues; all current Contentful content has stored English and Russian translations; DeepL (optional) covers new text until it is added.
 - Accessibility: skip link, focus-trapped dialogs, keyboard-operable gallery, labels in the page's language.

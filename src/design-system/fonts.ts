@@ -47,7 +47,7 @@ const typeface = (family: string, file: string, weight: string, fullWeight = wei
 
 type Metrics = { ascent: number; descent: number; scale: number };
 
-/** A font of the device stretched to the size of ours, so nothing moves when ours arrives. */
+/** A font of the device stretched to the size of ours, so next to nothing moves when ours arrives. */
 const standIn = (family: string, weight: string, fonts: string[], { ascent, descent, scale }: Metrics) =>
   `@font-face{font-family:'${family}';font-weight:${weight};src:${fonts.map((name) => `local('${name}')`).join(',')};` +
   `ascent-override:${((ascent / scale) * 100).toFixed(2)}%;descent-override:${((descent / scale) * 100).toFixed(2)}%;` +
