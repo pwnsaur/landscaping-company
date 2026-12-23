@@ -424,20 +424,17 @@ export const tokens = {
       birdBelly: palette.meadow.cream,
       birdBreast: palette.meadow.terracotta,
     },
-    /** Our jobs being done on the service pages (`components/craft`). Read by a canvas: plain hex. */
+    /** What is beautiful in each of our jobs, in ink and watercolour on the service pages (`components/craft`). Read by a canvas: plain hex. */
     craft: {
-      hillFar: palette.meadow.hillFar,
+      /** The page itself, under a petal or a stone that must not be seen through. */
+      paper: palette.sand[100],
       hill: palette.meadow.hillMid,
       grassFar: palette.meadow.grassFar,
       grassLight: palette.meadow.grassMidLight,
       grass: palette.meadow.grassMid,
       grassDeep: palette.meadow.leafDeep,
       soil: palette.meadow.soil,
-      soilLight: palette.meadow.bark,
-      subsoil: palette.meadow.wood,
       bark: palette.meadow.bark,
-      /** Dry grass, basketwork, roots. */
-      sand: palette.meadow.creamShade,
       stonePale: palette.sand[300],
       stoneLight: palette.sand[400],
       stone: palette.sand[500],

@@ -1,6 +1,4 @@
-import { tokens } from '@/design-system';
 import { breezeAt } from '@/drawing/breeze';
-import { createBrush } from '@/drawing/brush';
 import { openStage, prefersStill } from '@/drawing/stage';
 
 import { bed } from './bed';
@@ -11,15 +9,14 @@ import { paving } from './paving';
 import { pruning } from './pruning';
 import { clamp, type Frame, type Scene } from './scene';
 
-const colors = tokens.color.craft;
-
 const SCENES: Record<Craft, Scene> = { design, paving, bed, lawn, pruning };
 
 /** The title comes first. */
 const START_MS = 500;
 
 /**
- * Draws one of our jobs being done, slowly and once. After that only the site's wind moves in it. `isDone` shows the finished work at once, and so does reduced motion.
+ * Draws what is beautiful in one of our jobs, slowly and once. After that only the site's wind moves
+ * in it. `isDone` shows it finished at once, and so does reduced motion.
  * Returns a cleanup function.
  */
 export const drawCraft = (
@@ -32,7 +29,6 @@ export const drawCraft = (
 
   const isStill = prefersStill();
   const scene = SCENES[craft];
-  const brush = createBrush(ctx);
 
   let width = 0;
   let height = 0;
@@ -45,37 +41,20 @@ export const drawCraft = (
     return 0.4 * Math.sin(seconds * 0.7 + phase) + 0.15 * Math.sin(seconds * 1.4 + phase * 2) + 2.6 * breezeAt(performance.now(), left, width);
   };
 
-  /** The land on a sheet of its own, so it can fade out into the page without taking anything with it. */
-  const drawGround = (now: Frame) => {
-    if (!scene.ground || !scene.fade) return;
-    scene.ground(now);
-    // Like a wash of watercolour: gone towards both sides and downwards.
-    const { from, to } = scene.fade;
-    const fades = [
-      { gradient: ctx.createLinearGradient(-1, 0, 1, 0), stops: [0, 1, 1, 0], at: [0.02, 0.32, 0.68, 0.98] },
-      { gradient: ctx.createLinearGradient(0, from, 0, to), stops: [1, 0.55, 0.18, 0], at: [0, 0.4, 0.75, 1] },
-    ];
-    ctx.save();
-    ctx.globalCompositeOperation = 'destination-in';
-    for (const { gradient, stops, at } of fades) {
-      stops.forEach((strength, index) => {
-        const alpha = Math.round(strength * 255).toString(16).padStart(2, '0');
-        gradient.addColorStop(at[index]!, `${colors.soil}${alpha}`);
-      });
-      ctx.fillStyle = gradient;
-      ctx.fillRect(-1, -2, 2, 4);
-    }
-    ctx.restore();
-  };
-
   const draw = () => {
-    const now: Frame = { ...brush, ctx, done: clamp((elapsed - START_MS) / scene.ms), wind };
+    const now: Frame = {
+      ctx,
+      done: clamp((elapsed - START_MS) / scene.ms),
+      after: isStill ? 0 : Math.max(0, elapsed - START_MS - scene.ms) / 1000,
+      wind,
+    };
     ctx.clearRect(0, 0, width, height);
     ctx.save();
     ctx.translate(width / 2, (REACH[craft].up * width) / 2);
     ctx.scale(width / 2, width / 2);
-    drawGround(now);
-    scene.work(now);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    scene.draw(now);
     ctx.restore();
   };
 
@@ -85,8 +64,7 @@ export const drawCraft = (
     },
     step: (ms) => {
       elapsed += ms;
-      // On a plan there is no wind: once it is drawn there is nothing left to move.
-      return Boolean(scene.ground) || elapsed <= START_MS + scene.ms;
+      return !scene.isStill || elapsed <= START_MS + scene.ms;
     },
     draw,
     isStill,

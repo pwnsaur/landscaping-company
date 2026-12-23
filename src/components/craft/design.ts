@@ -1,143 +1,203 @@
 import { tokens } from '@/design-system';
 import type { Point } from '@/drawing/brush';
+import { between, createRandom } from '@/drawing/random';
 
-import { type Frame, type Scene, smooth, step } from './scene';
+import { curve, FINE, groundLine, haze, mix, pen, roundish, TAU, upTo, wash } from './ink';
+import { type Frame, grow, type Scene, smooth, step } from './scene';
 
 const colors = tokens.color.craft;
-const TAU = Math.PI * 2;
 
-/** By hand: never quite round. */
-const ring = (x: number, y: number, radius: number, wobble = 0.03): Point[] =>
-  Array.from({ length: 49 }, (_, index) => {
-    const angle = (index / 48) * TAU * 1.02 - 1;
-    const own = radius * (1 + wobble * Math.sin(angle * 3 + x * 9));
-    return [x + Math.cos(angle) * own, y + Math.sin(angle) * own];
-  });
+const GROUND = 0.62;
+/** How many times the trunk divides. */
+const DEPTH = 6;
+const CROWN = { x: 0.02, y: -0.24, wide: 0.7, high: 0.52 };
 
-const curve = (from: Point, by: Point, to: Point): Point[] =>
-  Array.from({ length: 25 }, (_, index) => {
-    const share = index / 24;
-    const at = (axis: 0 | 1) => (1 - share) ** 2 * from[axis] + 2 * share * (1 - share) * by[axis] + share ** 2 * to[axis];
-    return [at(0), at(1)];
-  });
+type Limb = { points: Point[]; thick: number; end: number; from: number };
 
-/** Lines cross a little at the corners, as they do on a drawing board. */
-const box = (left: number, top: number, right: number, bottom: number, over = 0.025): Point[][] => [
-  [[left - over, top], [right + over, top]],
-  [[right, top - over], [right, bottom + over]],
-  [[right + over, bottom], [left - over, bottom]],
-  [[left, bottom + over], [left, top - over]],
-];
+/** How far a place is from the middle of the crown: 1 is at its edge. */
+const farOut = (x: number, y: number) => Math.hypot((x - CROWN.x) / CROWN.wide, (y - CROWN.y) / CROWN.high);
 
-const TREES: readonly (readonly [x: number, y: number, radius: number])[] = [
-  [-0.6, -0.44, 0.17],
-  [-0.33, -0.52, 0.11],
-  [0.62, 0.4, 0.17],
-  [0.36, 0.52, 0.1],
-  [-0.66, 0.5, 0.12],
-  [-0.68, 0.02, 0.09],
-];
-const HOUSE = [0.14, -0.6, 0.76, -0.22] as const;
-const TERRACE = [0.14, -0.22, 0.58, 0] as const;
-const POND = ring(-0.24, 0.28, 0.18, 0.06);
-/** Stepping stones from the terrace to the pond. */
-const STONES: readonly Point[] = [[0.26, 0.07], [0.19, 0.13], [0.11, 0.18], [0.03, 0.22]];
-const BED = [
-  ...curve([-0.5, 0.71], [-0.25, 0.54], [-0.02, 0.66]),
-  ...curve([-0.02, 0.66], [0.1, 0.71], [0.16, 0.71]),
-];
-
-/** Branches from the trunk outwards, as trees are drawn on plans. */
-const spokes = ([x, y, radius]: (typeof TREES)[number]): Point[][] =>
-  Array.from({ length: 7 }, (_, index) => {
-    const angle = (index / 7) * TAU + x * 5;
-    const long = radius * (index % 2 ? 0.62 : 0.84);
-    return [[x, y], [x + Math.cos(angle) * long, y + Math.sin(angle) * long]];
-  });
-
-const [houseLeft, houseTop, houseRight, houseBottom] = HOUSE;
-const [terraceLeft, terraceTop, terraceRight, terraceBottom] = TERRACE;
-const RIDGE = (houseTop + houseBottom) / 2;
-
-const STROKES: Point[][] = [
-  ...box(-0.86, -0.72, 0.86, 0.72),
-  ...box(houseLeft, houseTop, houseRight, houseBottom, 0.015),
-  [[houseLeft, houseTop], [houseLeft + 0.17, RIDGE], [houseRight - 0.17, RIDGE], [houseRight, houseTop]],
-  [[houseLeft, houseBottom], [houseLeft + 0.17, RIDGE]],
-  [[houseRight, houseBottom], [houseRight - 0.17, RIDGE]],
-  ...box(terraceLeft, terraceTop, terraceRight, terraceBottom, 0),
-  ...[1, 2, 3, 4].map((line): Point[] => [[terraceLeft + line * 0.088, terraceTop], [terraceLeft + line * 0.088, terraceBottom]]),
-  [[terraceLeft, terraceTop + 0.11], [terraceRight, terraceTop + 0.11]],
-  ...STONES.map(([x, y]) => ring(x, y, 0.032, 0.09)),
-  POND,
-  ring(-0.24, 0.28, 0.135, 0.07),
-  BED,
-  ...TREES.flatMap((tree) => [ring(...tree), ...spokes(tree)]),
-];
-
-const lengthOf = (points: readonly Point[]) =>
-  points.reduce((sum, [x, y], index) => {
-    const before = points[index - 1];
-    return before ? sum + Math.hypot(x - before[0], y - before[1]) : 0;
-  }, 0);
-
-const LENGTHS = STROKES.map(lengthOf);
-
-/** Every line is drawn at the same pace; the next one starts before the last has ended. */
-const OVERLAP = 0.3;
-const STARTS = LENGTHS.map((_, index) => LENGTHS.slice(0, index).reduce((sum, length) => sum + length * OVERLAP, 0));
-const END = Math.max(...STARTS.map((start, index) => start + LENGTHS[index]!));
-
-/** The first `length` of a line. */
-const cut = (points: readonly Point[], length: number): Point[] => {
-  const drawn: Point[] = [points[0]!];
-  let left = length;
-  for (let index = 1; index < points.length; index += 1) {
-    const [from, to] = [points[index - 1]!, points[index]!];
-    const long = Math.hypot(to[0] - from[0], to[1] - from[1]);
-    if (long >= left) {
-      const share = long ? left / long : 0;
-      return [...drawn, [from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share]];
+/** The tree on paper: a trunk that divides until the twigs come near the outline. */
+const { limbs, tips } = (() => {
+  const random = createRandom(29);
+  const grown: Limb[] = [];
+  const ends: Point[] = [];
+  const branch = (x: number, y: number, angle: number, wish: number, thick: number, depth: number) => {
+    // Near the edge of the crown the twigs get shorter, so none ends in nothing
+    const room = depth < DEPTH - 2 ? Math.max(0.3, Math.min(1, (1.08 - farOut(x, y)) * 3)) : 1;
+    const long = wish * room;
+    const bend = between(random, -0.3, 0.3);
+    const at = (share: number): Point => [
+      x + Math.cos(angle + bend * share) * long * share,
+      y + Math.sin(angle + bend * share) * long * share,
+    ];
+    const [tipX, tipY] = at(1);
+    if (depth < DEPTH && farOut(tipX, tipY) > 0.99) return;
+    const end = thick * (depth ? 0.7 : 0.4);
+    grown.push({ points: curve([[x, y], at(0.5), at(1)], 6), thick, end, from: (DEPTH - depth) * 0.034 });
+    if (depth < 4) ends.push([tipX, tipY]);
+    if (!depth) return;
+    const count = depth === DEPTH ? 4 : random() < 0.3 ? 3 : 2;
+    for (let index = 0; index < count; index += 1) {
+      const place = index - (count - 1) / 2;
+      const spread = place * (depth === DEPTH ? 0.62 : between(random, 0.6, 0.95));
+      branch(tipX, tipY, angle + bend * 0.6 + spread, wish * (depth === DEPTH ? 0.8 : between(random, 0.7, 0.86)), end * 0.84, depth - 1);
     }
-    drawn.push(to);
-    left -= long;
-  }
-  return drawn;
-};
-
-const DRAWN = 0.7;
-
-const work = ({ ctx, done, line, shape }: Frame) => {
-  // Colour comes in softly once the lines are there.
-  const wash = (order: number, points: readonly Point[], color: string, strength: number) => {
-    const share = smooth(step(done, DRAWN - 0.16 + order * 0.05, 0.26));
-    if (!share) return;
-    ctx.globalAlpha = share * strength;
-    shape(points, color);
   };
-  const fill = (left: number, top: number, right: number, bottom: number): Point[] => [[left, top], [right, top], [right, bottom], [left, bottom]];
-  wash(0, fill(-0.86, -0.72, 0.86, 0.72), colors.hillFar, 0.42);
-  wash(1, fill(...HOUSE), colors.terracotta, 0.34);
-  wash(1.5, fill(...TERRACE), colors.stoneLight, 0.75);
-  for (const [x, y] of STONES) wash(2, ring(x, y, 0.032, 0.09), colors.stoneLight, 0.85);
-  wash(2, POND, colors.water, 0.42);
-  wash(2.5, BED, colors.blossom, 0.6);
-  TREES.forEach(([x, y, radius], index) => {
-    // The colour doesn't keep to the line.
-    wash(2.5 + index * 0.2, ring(x - 0.012, y + 0.014, radius * 0.97, 0.05), index % 2 ? colors.grassFar : colors.grassLight, 0.5);
-  });
+  branch(0.02, GROUND, -Math.PI / 2, 0.36, 0.056, DEPTH);
+  return { limbs: grown, tips: ends };
+})();
 
-  const reached = (done / DRAWN) * END;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  STROKES.forEach((stroke, index) => {
-    const long = reached - STARTS[index]!;
-    if (long <= 0) return;
-    ctx.globalAlpha = index < 4 ? 0.62 : 0.72;
-    line(cut(stroke, long), colors.ink, index < 4 ? 0.0055 : 0.0042);
+/** The outline of the crown, in small loops, as one draws a tree while talking about it. */
+const outline = (seed: number, size: number) => {
+  const random = createRandom(seed);
+  const shift = random() * TAU;
+  // Starts and ends beside the trunk
+  const [from, whole] = [Math.PI / 2 + 0.3, TAU - 0.55];
+  const loops = Array.from({ length: 27 }, () => between(random, 0.5, 1.6));
+  const long = loops.reduce((sum, loop) => sum + loop, 0);
+  let begun = 0;
+  return loops.flatMap((loop) => {
+    const [start, share] = [from + (begun / long) * whole, (loop / long) * whole];
+    begun += loop;
+    return Array.from({ length: 16 }, (_, index): Point => {
+      const t = index / 16;
+      const angle = start + share * t;
+      const far = size * (0.985 + 0.04 * loop * Math.sin(Math.PI * t) ** 0.75 + 0.03 * Math.sin(angle * 2 + shift) + 0.02 * Math.sin(angle * 5 + shift));
+      return [CROWN.x + Math.cos(angle) * CROWN.wide * far, CROWN.y + Math.sin(angle) * CROWN.high * far];
+    });
+  });
+};
+const OUTLINES = [outline(4, 1), outline(9, 0.985)];
+
+/** Where colour has come to: the right side is already a tree, the left is still a thought. */
+const realAt = (x: number) => smooth((x + 0.4) / 0.62);
+/** When it gets there. */
+const arrivesAt = (x: number) => 0.42 + (1 - (x + 0.7) / 1.4) * 0.34;
+
+const lightAt = (x: number, y: number) => (x - CROWN.x) * 0.75 - (y - CROWN.y) * 1.15;
+
+/** The first washes: large, wet and pale, one over the other. */
+const BLOTS = (() => {
+  const random = createRandom(18);
+  return tips
+    .filter(([x, y], index) => index % 5 === 0 && farOut(x, y) < 0.88)
+    .map(([x, y]) => {
+      const size = between(random, 0.075, 0.15);
+      return {
+        points: roundish(random, 0.2).map(([px, py]): Point => [x + px * size, y + py * size * 0.8]),
+        tone: lightAt(x, y) > 0.05 ? colors.grassFar : colors.grassLight,
+        strength: 0.2 * realAt(x),
+        from: arrivesAt(x) - 0.08,
+      };
+    })
+    .filter(({ strength }) => strength > 0.01);
+})();
+
+const LEAVES = (() => {
+  const random = createRandom(12);
+  return Array.from({ length: 2600 }, () => {
+    const [tipX, tipY] = tips[Math.floor(random() * tips.length)]!;
+    const [angle, far] = [random() * TAU, Math.sqrt(random()) * 0.1];
+    const x = tipX + Math.cos(angle) * far;
+    const y = tipY + Math.sin(angle) * far;
+    const light = lightAt(x, y) + between(random, -0.42, 0.42);
+    return {
+      x,
+      y,
+      size: between(random, 0.009, 0.02),
+      turn: between(random, -1.2, 1.2),
+      tone: light > 0.42 ? colors.grassFar : light > 0.02 ? colors.grassLight : light > -0.4 ? colors.grass : colors.grassDeep,
+      strength: between(random, 0.35, 0.75),
+      isThere: random() < realAt(x) && farOut(x, y) < 1.02,
+      from: arrivesAt(x) + random() * 0.1,
+    };
+  }).filter(({ isThere }) => isThere);
+})();
+
+const draw = ({ ctx, done }: Frame) => {
+  groundLine(ctx, GROUND, grow(done, 0, 0.2));
+
+  // What a planner notes beside a tree: its middle, its height, the round it will need one day.
+  const notes = grow(done, 0.04, 0.2);
+  ctx.strokeStyle = colors.ink;
+  ctx.lineWidth = FINE * 0.7;
+  if (notes) {
+    ctx.globalAlpha = 0.3;
+    ctx.setLineDash([0.03, 0.014, 0.004, 0.014]);
+    ctx.beginPath();
+    ctx.moveTo(0.02, GROUND + 0.1);
+    ctx.lineTo(0.02, GROUND + 0.1 - 1.56 * notes);
+    ctx.stroke();
+    ctx.setLineDash([0.012, 0.014]);
+    ctx.beginPath();
+    ctx.ellipse(CROWN.x, GROUND + 0.006, CROWN.wide, 0.1, 0, Math.PI, Math.PI + TAU * notes);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    const top = mix(GROUND, CROWN.y - CROWN.high, notes);
+    ctx.moveTo(-0.84, GROUND);
+    ctx.lineTo(-0.84, top);
+    for (const y of [GROUND, top]) {
+      ctx.moveTo(-0.862, y + 0.022);
+      ctx.lineTo(-0.818, y - 0.022);
+    }
+    ctx.stroke();
+  }
+
+  // The colour comes in from the right, first as a breath, then leaf by leaf.
+  const breath = grow(done, 0.36, 0.4);
+  if (breath) {
+    haze(ctx, 0.3, GROUND + 0.02, 0.6, 0.09, colors.grass, 0.3 * breath);
+  }
+
+  for (const { points, tone, strength, from } of BLOTS) {
+    const there = smooth(step(done, from, 0.16));
+    if (there) wash(ctx, points, tone, strength * there, 0.5);
+  }
+
+  for (const { points, thick, end, from } of limbs) {
+    const drawn = grow(done, 0.08 + from, 0.12);
+    if (!drawn) continue;
+    const real = realAt(points[0]![0]) * grow(done, 0.4, 0.3);
+    const shown = upTo(points, drawn);
+    ctx.globalAlpha = 0.5 + 0.25 * real;
+    if (thick > 0.012) {
+      // The pencil leaves the inside of a limb empty, colour fills it.
+      const sides = [-1, 1].map((side) =>
+        shown.map(([x, y], index): Point => [x + (side * mix(thick, end, index / Math.max(1, points.length - 1))) / 2, y])
+      );
+      for (const side of sides) pen(ctx, side, colors.ink, () => FINE * 0.8);
+      ctx.globalAlpha = 0.6 * real;
+      if (real) pen(ctx, shown, colors.bark, (t) => mix(thick, end, t));
+    } else {
+      pen(ctx, shown, colors.ink, (t) => Math.max(FINE * 0.5, mix(thick, end, t) * 0.5));
+    }
+  }
+
+  for (const { x, y, size, turn, tone, strength, from } of LEAVES) {
+    const there = step(done, from, 0.1);
+    if (!there) continue;
+    ctx.globalAlpha = strength * there;
+    ctx.fillStyle = tone;
+    ctx.beginPath();
+    ctx.ellipse(x, y, size * (0.6 + 0.4 * there), size * 0.56, turn, 0, TAU);
+    ctx.fill();
+  }
+
+  OUTLINES.forEach((points, index) => {
+    const drawn = grow(done, 0.2 + index * 0.05, 0.3);
+    if (!drawn) return;
+    ctx.globalAlpha = index ? 0.3 : 0.6;
+    // Where the tree is real it needs no outline any more.
+    const real = grow(done, 0.45, 0.35);
+    const ink = ctx.createLinearGradient(-0.35, 0, 0.45, 0);
+    ink.addColorStop(0, colors.ink);
+    ink.addColorStop(1, `${colors.ink}${Math.round(255 * mix(1, 0.12, real)).toString(16).padStart(2, '0')}`);
+    pen(ctx, upTo(points, drawn), ink, (t) => FINE * (0.75 + 0.35 * Math.sin(t * 40)));
   });
   ctx.globalAlpha = 1;
 };
 
-/** A plan on the paper of the page: lines first, then colour. */
-export const design: Scene = { ms: 6500, work };
+/** A tree drawn in pencil. From one side it slowly becomes real; the other stays a thought. */
+export const design: Scene = { ms: 9000, isStill: true, draw };
