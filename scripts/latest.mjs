@@ -3,13 +3,15 @@
  *
  *   npm run latest              run it here, until Ctrl+C
  *   npm run latest -- --install start it at every login (macOS); --uninstall takes that back
+ *   npm run latest:prod         the same folder as a production build: http://localhost:4001
  *
  * Every Claude thread works in its own folder (git worktree) with its own dev server. This finds the
  * folder with the newest edit or commit, uses its dev server or starts one, and passes everything on
  * to it. It looks again whenever a page is loaded, never in the middle of one: reload to see the latest.
  */
 import { execFile, execFileSync, spawn } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { once } from 'node:events';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
 import net from 'node:net';
 import { homedir, userInfo } from 'node:os';
@@ -18,6 +20,9 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
 const PORT = 4040;
+const PROD_PORT = 4001;
+/** What is served there: a copy beside `.next`, which a new build empties before it starts. */
+const SERVED = '.next-served';
 const START_TIMEOUT_MS = 60_000;
 /** How long a server started here stays up after a newer folder took over. */
 const REST_MS = 10 * 60_000;
@@ -72,10 +77,11 @@ const freePort = () =>
     });
   });
 
+const allFolders = async () =>
+  [...(await git(here, 'worktree', 'list', '--porcelain')).matchAll(/^worktree (.+)$/gm)].map(([, folder]) => folder);
+
 const findLatest = async () => {
-  const list = await git(here, 'worktree', 'list', '--porcelain');
-  const folders = [...list.matchAll(/^worktree (.+)$/gm)]
-    .map(([, folder]) => folder)
+  const folders = (await allFolders())
     // Without packages or keys the site can't run there (yet).
     .filter((folder) => ['node_modules/next', '.env.local'].every((need) => existsSync(path.join(folder, need))));
   if (folders.length === 0) throw new Error('No folder has both node_modules and .env.local.');
@@ -199,6 +205,57 @@ const serve = () => {
   process.once('SIGINT', stop).once('SIGTERM', stop);
 };
 
+/** The servers of this project on a port. Any other program there is left alone. */
+const serversOn = async (port) => {
+  // lsof fails when it finds nothing.
+  const lsof = async (...args) => (await run('lsof', args).catch(() => ({ stdout: '' }))).stdout;
+  const pids = (await lsof('-t', '-nP', `-iTCP:${port}`, '-sTCP:LISTEN')).split('\n').filter(Boolean);
+  const folders = await allFolders();
+  for (const pid of pids) {
+    const cwd = (await lsof('-a', '-p', pid, '-d', 'cwd', '-Fn')).match(/^n(.+)$/m)?.[1];
+    if (!folders.includes(cwd)) throw new Error(`Port ${port} is taken by another program (process ${pid}).`);
+  }
+  return pids.map(Number);
+};
+
+const clearPort = async (port) => {
+  for (const pid of await serversOn(port)) process.kill(pid);
+  for (const end = Date.now() + 10_000; await answers(port); await sleep(100)) {
+    if (Date.now() > end) throw new Error(`The old server on port ${port} did not stop.`);
+  }
+};
+
+/** Builds the folder edited last and serves it the way visitors get it. Later edits need another run. */
+const serveProduction = async () => {
+  await serversOn(PROD_PORT); // Better to hear that the port is taken before the build than after.
+  const { folder } = await findLatest();
+  const branch = (await git(folder, 'branch', '--show-current')).trim();
+  console.log(`Building ${branch || 'no branch'} (${folder})`);
+  const next = (args, env) =>
+    spawn(process.execPath, ['node_modules/next/dist/bin/next', ...args], {
+      cwd: folder,
+      stdio: 'inherit',
+      env: { ...process.env, ...env },
+    });
+
+  // The old server stays up until the new build is known to work.
+  const [code] = await once(next(['build']), 'exit');
+  if (code !== 0) throw new Error('The build failed, see above.');
+  const build = path.join(folder, '.next');
+  const served = path.join(folder, SERVED);
+  await clearPort(PROD_PORT);
+  rmSync(served, { recursive: true, force: true });
+  cpSync(build, served, {
+    recursive: true,
+    verbatimSymlinks: true,
+    filter: (file) => !['cache', 'dev'].includes(path.relative(build, file)),
+  });
+  // A folder from before next.config.mjs knew SERVED_BUILD serves `.next` itself.
+  const server = next(['start', '-p', String(PROD_PORT)], { SERVED_BUILD: SERVED });
+  for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => server.kill());
+  server.once('exit', (exitCode) => process.exit(exitCode ?? 0));
+};
+
 const LABEL = 'lv.brasika.latest';
 const AGENT = path.join(homedir(), 'Library/LaunchAgents', `${LABEL}.plist`);
 const LOG = path.join(homedir(), 'Library/Logs', `${LABEL}.log`);
@@ -249,4 +306,9 @@ const install = async () => {
 
 if (process.argv.includes('--install')) await install();
 else if (process.argv.includes('--uninstall')) uninstall();
-else serve();
+else if (process.argv.includes('--prod')) {
+  await serveProduction().catch((error) => {
+    console.error(error.message);
+    process.exit(1);
+  });
+} else serve();

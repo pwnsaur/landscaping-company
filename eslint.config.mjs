@@ -57,7 +57,7 @@ const localeAwareNavigation = {
 const config = [
   ...fixupConfigRules([...nextCoreWebVitals, ...nextTypeScript]),
   {
-    ignores: ['**/*.d.ts', 'eslint.config.mjs'],
+    ignores: ['**/*.d.ts', 'eslint.config.mjs', '.next-served/**'],
   },
   {
     rules: {

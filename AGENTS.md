@@ -25,6 +25,7 @@ Marketing site for a Latvian landscaping company. Next.js 16 App Router, React 1
 ```bash
 npm run dev        # dev server, http://localhost:4000 (taken by another folder? npx next dev -p 4002)
 npm run latest     # http://localhost:4040, passes on to the folder edited last; the owner looks at work here
+npm run latest:prod # builds the folder edited last and serves it on http://localhost:4001
 npm run check      # tsc + eslint + jest — run before every commit
 npm run start      # production build + server, http://localhost:4001
 npm run weigh      # build, then weigh every kind of page against its limit
@@ -107,7 +108,20 @@ The site should feel **alive, like a garden**, and understated and elegant at th
 - `.claude/launch.json` has `brasika-dev` (port 4000) and `brasika-prod` (production build) preview configs.
 - Every page is statically prerendered in all three languages with ISR (15 min). `npx next build` shows which routes are static.
 
+## Branches and deployments
+
+- `master` is the live site (Vercel production). Merge `dev` into `master` only when the owner says so.
+- `dev` is staging: Vercel builds every merge as a preview.
+- Threads branch from `dev` (`claude/...`) and merge into `dev`. `vercel.json` keeps `claude/**` from deploying: the free plan allows 100 deployments a day. Vercel reads the file from the pushed branch, so merge `dev` into an older branch before pushing it. Don't use Vercel's Ignored Build Step instead: cancelled builds still count.
+- Threads run on the owner's Mac by default, each in its own worktree, and in the cloud only when the owner asks.
+- Set up a new worktree first: start from `origin/dev`, run `npm ci`, and copy `.env.local` from the main folder if it isn't there (`.worktreeinclude` asks Claude Code to do that). Without both, http://localhost:4040 can't show the work.
+- When a change is finished, run `npm run latest:prod` so http://localhost:4001 is fresh, and leave it running.
+- Work from a cloud thread is not on the Mac: push its branch, then check it out in a worktree there to see it on 4040.
+
 ## Pull requests
+
+Finished pull requests can be merged into `dev` without asking, once the GitHub checks pass and the Codex review is read and dealt with.
+
 
 Codex reviews every pull request within a few minutes. Before merging, read its inline comments and check each one against the code (some are wrong; test instead of guessing). Fix what is useful in the same pull request, and answer every comment: what was done and in which commit, or why not, with the evidence. Short and friendly.
 
