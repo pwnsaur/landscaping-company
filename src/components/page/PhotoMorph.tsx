@@ -1,7 +1,7 @@
 import { ViewTransition, type ReactNode } from 'react';
 
 type PhotoMorphProps = {
-  /** The same on both pages, and used once per page: `project-<slug>`, `service-<slug>`. Without it the photo stays where it is. */
+  /** The same on both pages, and used once per page: `project-<slug>`. Without it the photo stays where it is. */
   name?: string;
   /**
    * `cover`: a full-width photo clipped to the container (see `clipToContainer`). `card`: a photo

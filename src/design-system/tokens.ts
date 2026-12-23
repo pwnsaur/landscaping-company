@@ -410,8 +410,6 @@ export const tokens = {
     },
     /** Our jobs being done on the service pages (`components/craft`). Read by a canvas: plain hex. */
     craft: {
-      sky: palette.meadow.dawn,
-      sun: palette.meadow.sun,
       hillFar: palette.meadow.hillFar,
       hill: palette.meadow.hillMid,
       grassFar: palette.meadow.grassFar,
@@ -420,13 +418,9 @@ export const tokens = {
       grassDeep: palette.meadow.leafDeep,
       soil: palette.meadow.soil,
       soilLight: palette.meadow.bark,
-      soilDeep: palette.meadow.soilDeep,
       subsoil: palette.meadow.wood,
       bark: palette.meadow.bark,
-      barkLight: palette.meadow.wood,
-      wood: palette.meadow.roof,
       /** Dry grass, basketwork, roots. */
-      straw: palette.meadow.gold,
       sand: palette.meadow.creamShade,
       stonePale: palette.sand[300],
       stoneLight: palette.sand[400],
@@ -439,13 +433,7 @@ export const tokens = {
       blossom: palette.meadow.blossom,
       terracotta: palette.meadow.terracotta,
       water: palette.meadow.waterLight,
-      table: palette.meadow.dawn,
-      tableLine: palette.meadow.duskSky,
-      paper: palette.meadow.cream,
       ink: palette.pine[700],
-      pencil: palette.meadow.ochre,
-      pencilLight: palette.meadow.gold,
-      pencilWood: palette.meadow.creamShade,
     },
     /**
      * One tree through the year on the About page (`components/seasons`). Read by a canvas like

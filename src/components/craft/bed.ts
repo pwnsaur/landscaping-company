@@ -1,7 +1,8 @@
 import { between, createRandom } from '@/components/meadow/random';
 import { tokens } from '@/design-system';
 
-import { easeOut, type Frame, type Scene, smooth, step } from './scene';
+import { drawLand } from './land';
+import { type Frame, type Scene, smooth, step } from './scene';
 
 const colors = tokens.color.craft;
 const TAU = Math.PI * 2;
@@ -22,8 +23,6 @@ const PLANTS: readonly Plant[] = [
   { kind: 'perennial', x: 0.02, y: 0.58, size: 0.23, flower: colors.lupin },
   { kind: 'perennial', x: 0.36, y: 0.6, size: 0.25, flower: colors.petal },
 ];
-
-const PLANTED = 0.9;
 
 const drawGrass = ({ ctx, oval }: Frame, seed: number, sway: number) => {
   const random = createRandom(seed);
@@ -98,10 +97,8 @@ const drawShrub = ({ oval }: Frame, seed: number, sway: number) => {
 
 const drawPlant = (frame: Frame, plant: Plant, index: number) => {
   const { ctx, done, wind, perennial } = frame;
-  const set = step(done, (index / PLANTS.length) * PLANTED * 0.86, 0.17);
-  if (!set) return;
-  // Comes up a touch too far and settles.
-  const grown = easeOut(set) + Math.sin(set * Math.PI) * 0.05;
+  const grown = smooth(step(done, (index / PLANTS.length) * 0.62, 0.38));
+  if (!grown) return;
   const sway = wind(plant.x, index * 1.7);
   ctx.save();
   ctx.translate(plant.x, plant.y);
@@ -114,53 +111,24 @@ const drawPlant = (frame: Frame, plant: Plant, index: number) => {
   ctx.restore();
 };
 
-/** Finds the bed once it is planted and goes from flower to flower. */
-const drawButterfly = ({ ctx, done, seconds, oval, line }: Frame) => {
-  const near = smooth(step(done, 0.88, 0.12));
-  if (!near) return;
-  const way = seconds * 0.22;
-  const x = 0.1 + Math.sin(way) * 0.42 + Math.sin(way * 2.7) * 0.07 + (1 - near) * 0.9;
-  const y = -0.2 + Math.sin(way * 1.6 + 1) * 0.12 + Math.sin(seconds * 2.3) * 0.02 - (1 - near) * 0.4;
-  const open = 0.3 + 0.7 * Math.abs(Math.sin(seconds * 7));
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(0.35 * Math.cos(way));
-  for (const side of [-1, 1]) {
-    oval(side * 0.026 * open, -0.012, 0.03 * open, 0.033, colors.gold, side * 0.5);
-    oval(side * 0.019 * open, 0.02, 0.021 * open, 0.023, colors.terracotta, side * -0.4);
-  }
-  line([[0, -0.028], [0, 0.03]], colors.soil, 0.009);
-  ctx.restore();
-};
+const SOIL = { x: 0.02, y: 0.5, wide: 0.8, high: 0.115 } as const;
 
-const inside = ({ ctx, oval }: Frame) => {
-  const lawn = ctx.createLinearGradient(0, 0.3, 0, 1);
-  lawn.addColorStop(0, colors.grassFar);
-  lawn.addColorStop(1, colors.grass);
-  ctx.fillStyle = lawn;
-  ctx.beginPath();
-  ctx.moveTo(-1, 0.36);
-  ctx.quadraticCurveTo(0, 0.24, 1, 0.38);
-  ctx.lineTo(1, 1);
-  ctx.lineTo(-1, 1);
-  ctx.fill();
-
-  oval(0.02, 0.51, 0.84, 0.145, colors.soilDeep);
-  oval(0.02, 0.5, 0.83, 0.14, colors.soil);
+const ground = (frame: Frame) => {
+  const { oval } = frame;
+  drawLand(frame);
+  oval(SOIL.x, SOIL.y, SOIL.wide, SOIL.high, colors.soilLight);
   const random = createRandom(4);
-  for (let clod = 0; clod < 80; clod += 1) {
-    const [angle, far] = [random() * TAU, Math.sqrt(random()) * 0.95];
-    const size = between(random, 0.006, 0.013);
-    oval(0.02 + Math.cos(angle) * far * 0.8, 0.5 + Math.sin(angle) * far * 0.13, size * 1.5, size, clod % 3 ? colors.soilLight : colors.soilDeep);
+  for (let clod = 0; clod < 70; clod += 1) {
+    const [angle, far] = [random() * TAU, Math.sqrt(random()) * 0.94];
+    const size = between(random, 0.005, 0.01);
+    oval(SOIL.x + Math.cos(angle) * far * SOIL.wide, SOIL.y + Math.sin(angle) * far * SOIL.high, size * 1.5, size, clod % 3 ? colors.subsoil : colors.soil);
   }
 };
 
-/** A bed is planted from the back to the front, and the first butterfly comes. */
+/** A bed is planted from the back to the front. */
 export const bed: Scene = {
-  ms: 7500,
-  inside,
-  over: (frame) => {
-    PLANTS.forEach((plant, index) => drawPlant(frame, plant, index));
-    drawButterfly(frame);
-  },
+  ms: 6500,
+  ground,
+  fade: { from: 0.38, to: 0.84 },
+  work: (frame) => PLANTS.forEach((plant, index) => drawPlant(frame, plant, index)),
 };

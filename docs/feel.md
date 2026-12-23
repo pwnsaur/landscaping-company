@@ -95,7 +95,7 @@ Our own reading, from close to the feeling to far from it. Update it when a page
 | Contacts | Relief, the gentle yes | "What happens next" is still a list | Fine as it is |
 | About | Wonder, trust: a garden in the making, and one tree that lives through the year beside the season's jobs | Little about the people themselves | Let it settle |
 | Services | Trust; the stem leads on, on phones along the edge with the chapters leaning away from it | Depth | Let it settle |
-| One service | Wonder, trust: the job is done before your eyes, in a drawing of its own for every service | Little | Let it settle |
+| One service | Relief, trust: a drawing of the job, as quiet as the words beside it, then only what a visitor needs | Little | Let it settle |
 | One project | Longing: the photos have room, and one next project leads on | A touch of its own | Let it settle |
 
 ## Tried and rejected
@@ -108,6 +108,8 @@ So nobody tries them again. All of them were clear, and all of them broke the fe
 - a contact page with icons, labels and every detail we had: a notice board
 - mist and growing grass on three of the fifteen projects: they looked like something special and were links like the rest. Confusing, "almost deceptive"
 - principles ("Practicality", "Quality", "Patience") under the seasons of a tree: a cliché, and out of place. What we do says it better than what we stand for
+- large round windows with a lively scene in each, in the middle of the service pages: cute, but tacky. They took all the attention and told little. A drawing may be as loud as what it tells
+- snow falling over the green meadow at the end of the page: two seasons at once
 - blurred leaf shadows over the page: taken for dirt on the screen
 
 ## Where it comes from

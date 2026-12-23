@@ -4,7 +4,6 @@ import { useTranslations } from 'next-intl';
 import styled from 'styled-components';
 
 import Photo from '@/components/page/Photo';
-import PhotoMorph from '@/components/page/PhotoMorph';
 import {
   color,
   drawnLine,
@@ -24,7 +23,6 @@ import {
   z,
 } from '@/design-system';
 import { Link } from '@/i18n/navigation';
-import { warmImage } from '@/utils/imageWarmup';
 
 import Vine from './Vine';
 
@@ -54,7 +52,6 @@ const ServiceChapters = ({ services }: { services: ServiceChapter[] }) => {
         return (
           <Chapter key={slug} $side={side} data-chapter>
             <PhotoSide $side={isPhotoLeft ? 'left' : 'right'} data-photo>
-              <PhotoMorph name={`service-${slug}`}>
                 <Frame ratio='5 / 4' $opens={index > 0}>
                   {imageSrc && (
                     <Picture
@@ -65,16 +62,12 @@ const ServiceChapters = ({ services }: { services: ServiceChapter[] }) => {
                     />
                   )}
                 </Frame>
-              </PhotoMorph>
             </PhotoSide>
 
             <Copy $side={side} gap={5} data-copy>
               <TitleLine variant='title'>
                 <Title
                   href={`/services/${slug}`}
-                  onPointerEnter={() => {
-                    if (imageSrc) void warmImage({ src: imageSrc, preset: 'portrait', decode: true });
-                  }}
                 >
                   {title}
                 </Title>

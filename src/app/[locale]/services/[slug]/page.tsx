@@ -9,18 +9,14 @@ import { craftFor } from '@/components/craft/crafts';
 import AlsoLinks from '@/components/page/AlsoLinks';
 import Arrival from '@/components/page/Arrival';
 import ClosingCta from '@/components/page/ClosingCta';
-import Photo from '@/components/page/Photo';
-import PhotoMorph from '@/components/page/PhotoMorph';
 import Prose from '@/components/page/Prose';
 import Words from '@/components/page/Words';
 import ProjectMosaic from '@/components/projects/ProjectMosaic';
 import JsonLd from '@/components/seo/JsonLd';
 import {
-  ButtonLink,
   Container,
-  layout,
+  Inline,
   media,
-  MediaFrame,
   Page,
   Reveal,
   space,
@@ -70,7 +66,7 @@ export const generateMetadata = async ({ params }: Props): Promise<Metadata> => 
 
 export const revalidate = 900;
 
-const PROJECT_COUNT = 3;
+const PROJECT_COUNT = 2;
 export const dynamicParams = true;
 
 export const generateStaticParams = async () => {
@@ -128,7 +124,7 @@ const ServicePage = async ({ params }: Props) => {
       />
       <Page>
         <Container>
-          <Opening as='header' ratio={[1.1, 0.9]} align='stretch'>
+          <Opening as='header' align='center' gap={12}>
             <Intro>
               <TextLink href='/services' arrow='back'>
                 {common('allServices')}
@@ -144,36 +140,27 @@ const ServicePage = async ({ params }: Props) => {
                     </Lead>
                   </Arrival>
                 )}
-                <Arrival turn={4}>
-                  <ButtonLink href={contactsAbout(slug)}>{common('contactUs')}</ButtonLink>
-                </Arrival>
               </Stack>
             </Intro>
-            {coverImageData && (
-              <PhotoMorph name={`service-${slug}`}>
-                <Portrait ratio='4 / 5'>
-                  <Photo src={coverImageData.src} alt={title} preset='portrait' preload />
-                </Portrait>
-              </PhotoMorph>
-            )}
+            <Drawing>
+              <CraftDrawing craft={craftFor(slug)} />
+            </Drawing>
           </Opening>
         </Container>
 
         <Container>
-          <Body>
-            <Reveal>
-              <Prose document={description as Document} />
-            </Reveal>
-            <Drawing>
-              <CraftDrawing craft={craftFor(slug)} />
-            </Drawing>
-          </Body>
+          <Reveal>
+            <Prose document={description as Document} isSplit />
+          </Reveal>
         </Container>
 
         {serviceProjects.length > 0 && (
           <Container as='section'>
             <Stack gap={10}>
-              <Text variant='title'>{t('completedWork')}</Text>
+              <Inline justify='between' align='baseline' gap={6}>
+                <Text variant='title'>{t('completedWork')}</Text>
+                <TextLink href='/projects'>{common('allProjects')}</TextLink>
+              </Inline>
               <ProjectMosaic projects={serviceProjects.slice(0, PROJECT_COUNT)} />
             </Stack>
           </Container>
@@ -196,20 +183,21 @@ const ServicePage = async ({ params }: Props) => {
 
 export default ServicePage;
 
-/** Back link at the top, the title at the foot of the photo. */
+/** Back link at the top, the words beside the drawing. */
 const Intro = styled.div`
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  justify-content: space-between;
   gap: ${space[8]};
+
+  ${media.up('lg')`
+    gap: ${space[16]};
+  `}
 `;
 
 const Opening = styled(Split)`
-  ${media.up('lg')`
-    ${Intro} {
-      padding-bottom: ${space[10]};
-    }
+  ${media.down('lg')`
+    gap: ${space[4]};
   `}
 `;
 
@@ -217,39 +205,15 @@ const Lead = styled(Text)`
   max-width: 44ch;
 `;
 
-/** Starts below the branch over this side of the page. */
-const Portrait = styled(MediaFrame)`
+/** Under the branch that hangs over this side of the page. */
+const Drawing = styled.div`
   ${media.up('lg')`
     margin-top: ${space[14]};
-    max-height: calc(100svh - ${layout.navHeight} - ${space[24]} - ${space[14]});
-    min-height: 28rem;
   `}
 
   ${media.down('lg')`
-    aspect-ratio: 4 / 3;
-  `}
-`;
-
-/** The words with the work beside them; below them on smaller screens. */
-const Body = styled.div`
-  display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: ${space[16]};
-  align-items: center;
-
-  ${media.down('lg')`
-    grid-template-columns: minmax(0, 1fr);
-    gap: ${space[10]};
-  `}
-`;
-
-const Drawing = styled.div`
-  width: 100%;
-  max-width: 30rem;
-  justify-self: end;
-
-  ${media.down('lg')`
-    max-width: 22rem;
-    justify-self: center;
+    width: 100%;
+    max-width: 34rem;
+    margin-inline: auto;
   `}
 `;

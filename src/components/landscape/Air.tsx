@@ -10,8 +10,8 @@ import { type Season, seasonOf } from './growBranch';
 const engine = lazyEngine(() => import('./airEngine'));
 
 /**
- * What is in the evening air at this time of year: snow, a few petals, lights over the grass or
- * leaves. Drawn behind the words, drifting in the same wind as the meadow. Loads and runs only on
+ * What is in the evening air at this time of year: a few petals, lights over the grass or leaves,
+ * and nothing in winter. Drawn behind the words, drifting in the same wind as the meadow. Loads and runs only on
  * screen; with reduced motion the air is clear.
  */
 const Air = ({ season }: { season?: Season }) => {

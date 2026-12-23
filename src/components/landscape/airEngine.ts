@@ -22,9 +22,11 @@ type Kind = {
   top: number;
 };
 
-/** Few enough that the words in front stay the only thing to look at. */
-const KINDS: Record<Season, Kind> = {
-  winter: { count: 46, colors: [branch.snow], size: [1, 2.7], fall: [15, 34], swing: 12, carried: 130, opacity: 0.95, top: 0 },
+/**
+ * Few enough that the words in front stay the only thing to look at. Nothing in winter: the meadow
+ * below is green, and snow over it looked wrong.
+ */
+const KINDS: Partial<Record<Season, Kind>> = {
   spring: { count: 9, colors: [branch.blossomPink, branch.blossom], size: [3, 4.6], fall: [13, 22], swing: 26, carried: 170, opacity: 0.9, top: 0 },
   summer: { count: 14, colors: [scene.sun], size: [1.1, 1.9], fall: [-7, -2], swing: 20, carried: 60, opacity: 1, top: 0.6 },
   autumn: { count: 7, colors: [branch.autumnLeaf, branch.autumnLeafAlt], size: [7, 11], fall: [18, 30], swing: 30, carried: 190, opacity: 0.85, top: 0 },
@@ -49,9 +51,9 @@ export const fillAir = (
   { isFilled = false }: { isFilled?: boolean } = {}
 ): (() => void) | undefined => {
   const ctx = canvas.getContext('2d');
-  if (!ctx || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
   const kind = KINDS[season];
+  if (!ctx || !kind || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
   const random = createRandom(7);
   const leaf = season === 'autumn' ? new Path2D(LEAF) : undefined;
   let specks: Speck[] = [];
