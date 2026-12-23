@@ -390,6 +390,7 @@ Required for on-demand ISR:
 - Photo viewer: opens out of the thumbnail and closes back into it, instant (thumbnail first, full size preloaded on hover), swipe / pull-to-close / pinch and double-tap zoom / trackpad gestures, phone Back button closes it.
 - Contact page: phone and e-mail stand large beside the form, a plant grows with every field filled in well and flowers when the message is sent. A half-written message survives a look at other pages, and a message started on a project or service page says which one.
 - Home page below the garden: night thins into morning mist (`Daybreak`), services stand along a stepping-stone path whose stones settle as you walk (on phones the arrow of each service is one of the stones), three projects have room around them, and clients speak one at a time, chosen by name.
+- Photos fetched ahead for the projects page are the ones it shows again (23 December 2026; they still followed its old layout).
 - The strip behind the iPhone's address bar stays dark in the dark sections, not only at the footer (23 December 2026).
 - Structure and speed (23 December 2026): one shared stage for all drawings, pages that send only their own texts, main pages made again right after a publish, tests for the structure and a weight limit.
 - Phone menu (23 December 2026): the pages moved down to where the thumb is, on a stem that grows up out of the hills; phone and e-mail stand above them.
