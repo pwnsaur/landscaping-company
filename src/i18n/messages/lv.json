@@ -126,33 +126,34 @@
     "whatText": "Plānojam teritorijas, ierīkojam apstādījumus, klājam segumus un veidojam mazo arhitektūru. Visu dara viena komanda.",
     "howTitle": "Kā mēs strādājam",
     "howText": "Vispirms apskatām vietu, tad sagatavojam darbu secību un risinājumu, kas iekļaujas budžetā. Katru soli saskaņojam ar jums, pirms ķeramies pie nākamā.",
-    "valuesTitle": "Principi, pie kuriem turamies",
-    "practicalName": "Praktiskums",
-    "practicalText": "Dārzs nav tikai skatam. Katru lēmumu pieņemam, domājot par to, kā jūs to lietosiet un kopsiet.",
-    "qualityName": "Kvalitāte",
-    "qualityText": "Izvēlamies materiālus un risinājumus, kas kalpo gadiem, nevis tikai pirmo sezonu.",
-    "clarityName": "Skaidra sadarbība",
-    "clarityText": "Jūs vienmēr zināt, kas tiek darīts, kādā secībā un ko sagaidīt katrā posmā.",
     "ctaTitle": "Iepazīsimies klātienē",
     "ctaText": "Atbrauksim, izstaigāsim teritoriju kopā ar jums un uzklausīsim, ko vēlaties."
   },
   "seasons": {
-    "title": "Gads jūsu dārzā",
+    "title": "Principi, pie kuriem turamies visu gadu",
     "spring": {
       "name": "Pavasaris",
-      "text": "Stādām, sējam un sakārtojam dārzu pēc ziemas."
+      "principle": "Skaidra sadarbība",
+      "meaning": "Jūs vienmēr zināt, kas tiek darīts, kādā secībā un ko sagaidīt katrā posmā.",
+      "work": "Stādām, sējam un sakārtojam dārzu pēc ziemas."
     },
     "summer": {
       "name": "Vasara",
-      "text": "Klājam celiņus un terases, laistām un pļaujam."
+      "principle": "Praktiskums",
+      "meaning": "Dārzs nav tikai skatam. Katru lēmumu pieņemam, domājot par to, kā jūs to lietosiet un kopsiet.",
+      "work": "Klājam celiņus un terases, laistām un pļaujam."
     },
     "autumn": {
       "name": "Rudens",
-      "text": "Stādām kokus un krūmus un sagatavojam dārzu ziemai."
+      "principle": "Kvalitāte",
+      "meaning": "Izvēlamies materiālus un risinājumus, kas kalpo gadiem, nevis tikai pirmo sezonu.",
+      "work": "Stādām kokus un krūmus un sagatavojam dārzu ziemai."
     },
     "winter": {
       "name": "Ziema",
-      "text": "Veidojam koku vainagus un plānojam nākamo sezonu."
+      "principle": "Pacietība",
+      "meaning": "Dārzs aug savā ritmā. Domājam vairākus gadus uz priekšu, lai katrs nākamais būtu skaistāks.",
+      "work": "Veidojam koku vainagus un plānojam nākamo sezonu."
     }
   },
   "contacts": {

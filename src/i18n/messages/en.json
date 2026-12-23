@@ -126,33 +126,34 @@
     "whatText": "We plan sites, plant, lay paving and build garden structures. One team does it all.",
     "howTitle": "How we work",
     "howText": "We start by looking at the site, then set out the order of work and a solution that fits your budget. We agree every step with you before moving on to the next.",
-    "valuesTitle": "What we stand by",
-    "practicalName": "Practicality",
-    "practicalText": "A garden isn’t just for looking at. We make every decision with its use and upkeep in mind.",
-    "qualityName": "Quality",
-    "qualityText": "We choose materials and techniques that work for years, not just for the first season.",
-    "clarityName": "Clear collaboration",
-    "clarityText": "You always know what is being done, in what order and what to expect at each stage.",
     "ctaTitle": "Let’s meet in person",
     "ctaText": "We’ll come over, walk the site with you and hear what you have in mind."
   },
   "seasons": {
-    "title": "A year in your garden",
+    "title": "What we stand by, all year round",
     "spring": {
       "name": "Spring",
-      "text": "We plant, sow and tidy up after the winter."
+      "principle": "Clear collaboration",
+      "meaning": "You always know what is being done, in what order and what to expect at each stage.",
+      "work": "We plant, sow and tidy up after the winter."
     },
     "summer": {
       "name": "Summer",
-      "text": "We lay paths and terraces, water and mow."
+      "principle": "Practicality",
+      "meaning": "A garden isn’t just for looking at. We make every decision with its use and upkeep in mind.",
+      "work": "We lay paths and terraces, water and mow."
     },
     "autumn": {
       "name": "Autumn",
-      "text": "We plant trees and shrubs and get the garden ready for winter."
+      "principle": "Quality",
+      "meaning": "We choose materials and techniques that work for years, not just for the first season.",
+      "work": "We plant trees and shrubs and get the garden ready for winter."
     },
     "winter": {
       "name": "Winter",
-      "text": "We prune the trees and plan the season ahead."
+      "principle": "Patience",
+      "meaning": "A garden grows at its own pace. We think several years ahead, so each one is better than the last.",
+      "work": "We prune the trees and plan the season ahead."
     }
   },
   "contacts": {
