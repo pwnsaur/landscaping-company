@@ -462,7 +462,7 @@ Required for on-demand ISR:
   - Held sideways, skies, hills and the menu's shade ended in a hard edge beside the camera. Scenes now reach the edges of the screen (`viewport-fit=cover`) and `layout.gutter` keeps words clear of the camera.
   - The caption of a photo fades while the photo is zoomed in, small links answer a finger beside them (`easyToHit`), and an empty request to the mail route gets a 400 instead of a 500.
   - Found working, and left alone: menu swipes, the way into a project and back, the photo viewer, filters, the form with the keyboard, turning the phone, leaving Safari and coming back, reduced motion. Scrolling holds 60 frames a second on every kind of page.
-- The tool behind it is kept (25 December 2026): `npm run iphone` and a skill that tells every thread how to use it. The parts on the Mac are tested; the tidied-up app has been built but not yet run on the phone.
+- The tool behind it is kept (25 December 2026): `npm run iphone` and a skill that tells every thread how to use it. Tried on the phone the same day: every part works, and it waits by itself while the phone is locked or doesn't trust the app yet.
 - Working on the site (24 December 2026): `master` is the live site, `dev` is staging, thread branches don't deploy. Unmerged work is looked at on the Mac: `localhost:4040` while it is being made, `npm run latest:prod` for a production build on `localhost:4001`.
 - A standing review (25 December 2026): one thread stays open as the project's reviewer. Its rules are in `docs/review.md`, its findings in `docs/review-log.md`. The first full review is under way.
 - Monitoring: Vercel Analytics + Speed Insights wired in (need enabling in the dashboard); GitHub Actions check on push.

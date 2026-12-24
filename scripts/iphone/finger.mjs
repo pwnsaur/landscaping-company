@@ -26,18 +26,19 @@ export const XCODE = { ...process.env, DEVELOPER_DIR: '/Applications/Xcode.app/C
 export const devicectl = (phone, what, ...args) =>
   run('xcrun', ['devicectl', 'device', ...what.split(' '), '--device', phone, '--quiet', ...args], { env: XCODE });
 
-/** What Xcode says when something has to be done on the phone, and what that is. */
+/** What Xcode says when something has to be done, what that is, and whether trying again is enough once it is. */
 const HELP = [
-  [/not trusted/i, 'On the phone: Settings → General → VPN & Device Management → trust the developer. Then start again.'],
-  [/Guided Access active|device (is|was) locked|unlock/i, 'Unlock the phone and keep it unlocked. Then start again.'],
-  [/Developer Mode/i, 'On the phone: Settings → Privacy & Security → Developer Mode. Then start again.'],
-  [/No Accounts|no signing certificate|No profiles/i, 'Xcode → Settings → Accounts: sign in again. Then start again.'],
+  [/not trusted/i, 'On the phone: Settings → General → VPN & Device Management → trust the developer.', true],
+  [/Guided Access active|device (is|was) locked|unlock/i, 'Unlock the phone and keep it unlocked.', true],
+  [/Developer Mode/i, 'On the phone: Settings → Privacy & Security → Developer Mode.'],
+  [/No Accounts|no signing certificate|No profiles/i, 'On the Mac: Xcode → Settings → Accounts, sign in again.'],
 ];
 
 const explain = (log) => {
-  const help = HELP.find(([sign]) => sign.test(log))?.[1];
+  const [, help, passing = false] = HELP.find(([sign]) => sign.test(log)) ?? [];
   const said = log.split('\n').filter((line) => /error:|encountered an error|failed/i.test(line)).slice(0, 4);
-  return new Error([help ?? 'Xcode could not do it:', ...said.map((line) => `  ${line.trim().slice(0, 300)}`)].join('\n'));
+  const text = [help ?? 'Xcode could not do it:', ...said.map((line) => `  ${line.trim().slice(0, 300)}`)].join('\n');
+  return Object.assign(new Error(text), { help, passing });
 };
 
 export const findPhone = async () => {
@@ -158,14 +159,14 @@ export const startFinger = async (phone) => {
         waiting.delete(id);
       }
     },
-    /** Ends the app and takes it off the phone. */
-    stop: async () => {
+    /** Ends the app and takes it off the phone, unless it is to `keep`. */
+    stop: async ({ keep }) => {
       stopped = true;
       if (xcode.exitCode === null) {
         xcode.kill();
         await Promise.race([once(xcode, 'exit'), new Promise((resolve) => setTimeout(resolve, 5000))]);
       }
-      await devicectl(phone, 'uninstall app', APP_ID);
+      if (!keep) await devicectl(phone, 'uninstall app', APP_ID);
     },
   };
 };
