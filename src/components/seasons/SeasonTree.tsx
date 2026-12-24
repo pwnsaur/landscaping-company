@@ -26,8 +26,12 @@ const readYear = (canvas: HTMLCanvasElement) => {
 const SeasonTree = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  useDrawing(canvasRef, engine, ({ drawYear }, canvas, isReturning) =>
-    drawYear(canvas, () => readYear(canvas), { isGrown: isReturning })
+  useDrawing(
+    canvasRef,
+    engine,
+    ({ drawYear }, canvas, isReturning) => drawYear(canvas, () => readYear(canvas), { isGrown: isReturning }),
+    // It grows once, so it waits until most of it can be seen.
+    { rootMargin: '0px 0px -30% 0px' }
   );
 
   return <Canvas ref={canvasRef} aria-hidden='true' />;

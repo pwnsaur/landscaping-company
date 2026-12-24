@@ -30,6 +30,7 @@ export {
   lineClamp,
   icon,
   frosted,
+  comingUp,
   throughWindow,
   mist,
   mistCleared,

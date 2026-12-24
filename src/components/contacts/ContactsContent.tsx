@@ -8,6 +8,7 @@ import DirectLink from '@/components/page/DirectLink';
 import Words from '@/components/page/Words';
 import {
   color,
+  comingUp,
   Container,
   distance,
   leaf,
@@ -252,6 +253,7 @@ const Step = styled.li`
       height: 1px;
       background: ${color.border.strong};
       transform-origin: left;
+      ${comingUp(drawAcross, 'detail')}
     }
 
     &:last-of-type::before {
@@ -264,16 +266,6 @@ const Step = styled.li`
       position: absolute;
       bottom: 100%;
       left: 0;
-    }
-
-    @supports (animation-timeline: view()) {
-      @media (prefers-reduced-motion: no-preference) {
-        &::before {
-          animation: ${drawAcross} linear both;
-          animation-timeline: view();
-          animation-range: entry 100% cover 32%;
-        }
-      }
     }
   `}
 `;

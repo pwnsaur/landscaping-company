@@ -88,6 +88,8 @@ Most mistakes are a good quality taken a step too far, or its cheaper cousin.
 
 **Time.** Slow enough to breathe with. Things grow, settle, open. Nothing repeats to be noticed, nothing hurries, nothing makes anyone wait.
 
+And it happens where one looks. A leaf that opens at the lower edge of the screen, under the thumb, has opened for nobody.
+
 **Touch.** The place answers, softly and at once: a leaf, a give under the finger, a warmer tone. The visitor acts first.
 
 **Letters.** The serif speaks, the sans explains. A large line needs no weight, a sentence in our own voice needs air, and what can be pressed is a little firmer than what is read.
@@ -120,7 +122,7 @@ Look at the whole page, on a phone, and not only at the part you changed. Start 
 
 Clear is not enough: a sign can be clear. It has to be clear *and* kind.
 
-## Where the pages stand (24 December 2026)
+## Where the pages stand (25 December 2026)
 
 Our own reading, from close to the feeling to far from it. Update it when a page changes.
 
