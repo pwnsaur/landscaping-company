@@ -115,7 +115,16 @@ export const FieldLabel = styled.label`
   ${Field}:has(:is(input, textarea):is(:not(:placeholder-shown), :autofill):not([aria-invalid='true'])) & {
     opacity: 1;
   }
+
+  /* Only for the eye: screen readers hear "required" from the field itself. */
+  ${Field}:has(:required) &::after {
+    content: '\\00a0*';
+    content: '\\00a0*' / '';
+  }
 `;
+
+/** What stands in an empty field: its name, with an asterisk when it has to be filled in. */
+export const fieldPlaceholder = (name: string, isRequired = false) => (isRequired ? `${name}\u00a0*` : name);
 
 export const FieldError = styled.p`
   ${text.small}

@@ -18,6 +18,7 @@ import {
   FieldInput,
   FieldLabel,
   FieldMeta,
+  fieldPlaceholder,
   FieldTextarea,
   FilterCount,
   FilterOption,
@@ -338,7 +339,7 @@ const DesignSystemPage = () => {
               <Surface>
                 <Stack gap='close'>
                   <Field>
-                    <FieldInput id='ds-name' placeholder='Name' />
+                    <FieldInput id='ds-name' placeholder={fieldPlaceholder('Name', true)} required />
                     <FieldMeta>
                       <FieldLabel htmlFor='ds-name'>Name</FieldLabel>
                     </FieldMeta>
