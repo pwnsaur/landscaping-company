@@ -155,6 +155,7 @@ So nobody tries them again. All of them were clear, and all of them broke the fe
 - a client's words on a project page as a dark band with huge letters: louder than the garden they are about. Now they stand in the text, in its own size
 - clients' quotes on the landing page: a sudden block of other people's words between the gardens and the dusk. Crowded, confusing and a bit cheap. They belong beside the garden they are about, on its project page
 - a round window around the tree on the About page: a circle cut out of the page stops the flow. The tree was right, its frame wasn't. Now land and light fade into the page
+- what we do and how we work as two columns on the About page: the same width, the same height, twins that ask to be read at once. Now one is said after the other, across the dark
 - snow falling over the green meadow at the end of the page: two seasons at once
 - a passing day on the projects page so faint that the owner looked for it and missed it. Quiet is not invisible: a visitor should feel it without being told
 - a button to the top of the page that stayed on the screen and covered what was being read: also somebody walking behind you. It comes when a visitor turns back
