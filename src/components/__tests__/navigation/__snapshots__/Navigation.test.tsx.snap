@@ -64,7 +64,7 @@ exports[`Navigation component matches the snapshot 1`] = `
 .c10 {
   position: absolute;
   left: 50%;
-  bottom: 0.8em;
+  bottom: 0.86em;
   width: 0.36em;
   height: 0.36em;
   max-width: none;

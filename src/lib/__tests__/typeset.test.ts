@@ -1,8 +1,8 @@
 import { typeset, typesetMessages } from '@/lib/typeset';
 
 describe('typeset', () => {
-  test('ties a dash to the word before it', () => {
-    expect(typeset('zāliens — blīvs un zaļš')).toBe('zāliens\u00a0— blīvs un zaļš');
+  test.each(['-', '–', '—'])('makes "%s" between words short and ties it to the word before', (dash) => {
+    expect(typeset(`zāliens ${dash} blīvs un zaļš`)).toBe('zāliens\u00a0- blīvs un zaļš');
   });
 
   test('keeps Russian one-letter words with the next word', () => {
@@ -10,14 +10,14 @@ describe('typeset', () => {
   });
 
   test('leaves ranges, longer words and Latin letters alone', () => {
-    const text = 'P.–Pk. 8:00–18:00, a garden, сад на горе';
+    const text = 'P.–Pk. 8:00–17:00, 3D-plāns, a garden, сад на горе';
     expect(typeset(text)).toBe(text);
   });
 });
 
 test('typesetMessages covers nested messages and keeps placeholders', () => {
-  expect(typesetMessages({ a: { b: '{title} — foto {index}' }, c: 'x' })).toEqual({
-    a: { b: '{title}\u00a0— foto {index}' },
+  expect(typesetMessages({ a: { b: '{title} - foto {index}' }, c: 'x' })).toEqual({
+    a: { b: '{title}\u00a0- foto {index}' },
     c: 'x',
   });
 });

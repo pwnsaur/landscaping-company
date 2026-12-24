@@ -14,7 +14,7 @@ describe('Words', () => {
   test('keeps words joined by a non-breaking space together', () => {
     render(
       <p data-testid='text'>
-        <Words effect='arrive'>{'Dārzs\u00a0— māja'}</Words>
+        <Words effect='arrive'>{'Dārzs\u00a0- māja'}</Words>
       </p>
     );
     expect(screen.getByTestId('text').children).toHaveLength(2);

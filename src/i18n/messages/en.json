@@ -1,7 +1,7 @@
 {
   "metadata": {
     "siteDescription": "Brasika designs, builds and looks after gardens and landscapes across Latvia: planting, paving, lawns. A clear plan, and gardens that grow more beautiful every year.",
-    "ogImageAlt": "Brasika — landscapes that look natural and last for years",
+    "ogImageAlt": "Brasika: landscapes that look natural and last for years",
     "serviceType": "Landscaping",
     "country": "Latvia"
   },
@@ -37,7 +37,7 @@
     "hours": "Hours"
   },
   "home": {
-    "metaTitle": "Brasika — landscapes that look natural and last for years",
+    "metaTitle": "Brasika | Landscapes that look natural and last for years",
     "metaDescription": "Brasika is a landscaping company in Latvia. We design, build and look after gardens that feel natural, follow a clear plan and last for years.",
     "heroEyebrow": "Brasika · landscaping",
     "heroTitle": "Somewhere, your garden is already growing",
@@ -77,7 +77,7 @@
     "gallery": "Gallery",
     "testimonial": "In the client’s words",
     "quoted": "“{quote}”",
-    "photoAlt": "{title} — photo {index} of {total}",
+    "photoAlt": "{title}, photo {index} of {total}",
     "photoAltUntitled": "Project photo {index} of {total}",
     "openPhoto": "Open photo {index} of {total}",
     "photoPosition": "Photo {index} of {total}",

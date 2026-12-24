@@ -1,3 +1,4 @@
+import content from '@/i18n/content-translations.json';
 import en from '@/i18n/messages/en.json';
 import lv from '@/i18n/messages/lv.json';
 import ru from '@/i18n/messages/ru.json';
@@ -15,6 +16,12 @@ const placeholders = (message: string) =>
   [...new Set([...message.matchAll(/\{\s*(\w+)\s*[,}]|<(\w+)>/g)].map((match) => match[1] ?? match[2]))].sort();
 
 const source = flatten(lv);
+
+/** Long dashes read as machine-written. Say it in two sentences, or with a comma or a colon; ranges (8:00–17:00) may keep theirs. */
+test('no text has a long dash between words', () => {
+  const texts = [lv, en, ru, content].flatMap((messages) => Object.values(flatten(messages)));
+  expect(texts.filter((text) => /—|\s–|–\s/.test(text))).toEqual([]);
+});
 
 describe.each([
   ['en', flatten(en)],

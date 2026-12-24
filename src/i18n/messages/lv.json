@@ -1,7 +1,7 @@
 {
   "metadata": {
     "siteDescription": "Brasika projektē, ierīko un kopj dārzus un ainavas visā Latvijā: apstādījumi, segumi, zālieni. Skaidrs plāns un dārzi, kas ar katru gadu kļūst skaistāki.",
-    "ogImageAlt": "Brasika — ainavas, kas izskatās dabiski un kalpo ilgi",
+    "ogImageAlt": "Brasika: ainavas, kas izskatās dabiski un kalpo ilgi",
     "serviceType": "Ainavu darbi",
     "country": "Latvija"
   },
@@ -37,7 +37,7 @@
     "hours": "Darba laiks"
   },
   "home": {
-    "metaTitle": "Brasika — ainavas, kas izskatās dabiski un kalpo ilgi",
+    "metaTitle": "Brasika | Ainavas, kas izskatās dabiski un kalpo ilgi",
     "metaDescription": "Ainavu darbu uzņēmums Brasika projektē, ierīko un kopj dārzus visā Latvijā. Dabiski, pēc skaidra plāna un ilgam mūžam.",
     "heroEyebrow": "Brasika · ainavu darbi",
     "heroTitle": "Kaut kur jūsu dārzs jau aug",
@@ -73,11 +73,11 @@
     "shown": "{count, plural, one {Rādīts # projekts} other {Rādīti # projekti}}",
     "cardMeta": "Projekts",
     "notFound": "Projekts nav atrasts",
-    "fallbackDescription": "{title} — Brasika realizēts ainavu projekts.",
+    "fallbackDescription": "{title}: Brasika realizēts ainavu projekts.",
     "gallery": "Galerija",
     "testimonial": "Klienta vārdiem",
     "quoted": "„{quote}”",
-    "photoAlt": "{title} — foto {index} no {total}",
+    "photoAlt": "{title}, foto {index} no {total}",
     "photoAltUntitled": "Projekta foto {index} no {total}",
     "openPhoto": "Atvērt attēlu {index} no {total}",
     "photoPosition": "Foto {index} no {total}",
@@ -106,7 +106,7 @@
     "ctaTitle": "Vēl nezināt, ar ko sākt?",
     "ctaText": "Aprakstiet savu vietu, un ieteiksim pirmo soli. Tas bieži ir mazāks, nekā šķiet.",
     "notFound": "Pakalpojums nav atrasts",
-    "fallbackDescription": "{title} — Brasika ainavu pakalpojums.",
+    "fallbackDescription": "{title}: Brasika ainavu pakalpojums.",
     "other": "Citi pakalpojumi",
     "completedWork": "Paveiktie darbi"
   },

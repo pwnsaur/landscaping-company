@@ -6,7 +6,7 @@ const images: LightboxImage[] = [1, 2, 3].map((n) => ({
   src: `https://images.ctfassets.net/photo-${n}.jpg`,
   width: 1920,
   height: 1280,
-  alt: `Dārzs — foto ${n} no 3`,
+  alt: `Dārzs, foto ${n} no 3`,
 }));
 
 const setup = (startIndex = 1) => {
@@ -46,7 +46,7 @@ describe('Lightbox', () => {
   test('only the current photo is exposed to assistive technology', () => {
     setup(0);
     expect(screen.getAllByRole('img')).toHaveLength(1);
-    expect(screen.getByRole('img', { name: 'Dārzs — foto 1 no 3' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Dārzs, foto 1 no 3' })).toBeInTheDocument();
   });
 
   test('Escape and the close button close it, reporting the photo shown last', async () => {
