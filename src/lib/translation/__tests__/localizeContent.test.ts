@@ -46,7 +46,7 @@ describe('localizeProject', () => {
     const latvian = await localizeProject(project, 'lv');
     expect(latvian).toEqual({
       ...project,
-      fields: { ...project.fields, title: 'Dārzs\u00a0— un terase' },
+      fields: { ...project.fields, title: 'Dārzs\u00a0- un terase' },
     });
     expect(mockedTranslate).not.toHaveBeenCalled();
   });

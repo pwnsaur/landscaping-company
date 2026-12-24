@@ -3,7 +3,7 @@ import { between, createRandom, type Random } from '@/drawing/random';
 import { openStage, prefersStill } from '@/drawing/stage';
 
 import { type Planted, plantedIn, rememberPlanted } from './planted';
-import { createPlant, drawPlants, growthAt, type Plant, type PlantKind, type Pose } from './plants';
+import { createPlant, drawPlants, growthAt, keepBelow, type Plant, type PlantKind, type Pose, reachOf } from './plants';
 import { SCENES, type LayerSpec, type SceneName, type SceneSpec } from './scenes';
 import { createSprites, type Sprites } from './sprites';
 
@@ -90,7 +90,8 @@ const windAt = (x: number, phase: number, seconds: number) => {
 
 /**
  * Grows a meadow on the canvas and keeps it moving in the wind while it is on screen; the visitor's
- * scrolling adds gusts (`drawing/breeze`). Press it and a flower grows up to that point.
+ * scrolling adds gusts (`drawing/breeze`). Press it and a flower grows up to that point, but never
+ * above the tallest flower that was there before.
  * `isGrown` skips the growing. With reduced motion it draws the grown meadow once. Returns a cleanup function.
  */
 export const growMeadow = (
@@ -109,18 +110,36 @@ export const growMeadow = (
   let layers: Layer[] = [];
   let planted: Plant[] = [];
   let plantedSprites: Sprites | undefined;
+  /** How far up the canvas the tallest flower of the meadow itself reaches. */
+  let tallest = 0;
   let seeds: Seed[] = [];
   let elapsed = isStill || isGrown ? FULLY_GROWN_MS : 0;
 
+  const sizeOfHeads = () => (width < NARROW_BELOW ? NARROW_SCALE : 1);
+
+  /** Of the kinds a visitor can plant; the tall grasses between them don't count, unless there is nothing else. */
+  const findTallest = () => {
+    const all = layers.flatMap(({ spec, plants }) =>
+      plants.map((plant) => ({
+        isFlower: plant.kind in (scene.planted?.mix ?? {}),
+        reach: height - plant.base + reachOf(plant, spec.scale * sizeOfHeads()),
+      }))
+    );
+    const flowers = all.filter(({ isFlower }) => isFlower);
+    // A flower head may not be cut off by the edge of the canvas either.
+    return Math.min(height, Math.max(0, ...(flowers.length ? flowers : all).map(({ reach }) => reach)));
+  };
+
   /** One of the visitor's own flowers, at its place on this canvas. */
   const growPlanted = ({ kind, x, height: tall, seed }: Planted, start: number) => {
-    const { colors } = scene.planted!;
+    const { colors, scale } = scene.planted!;
+    const random = createRandom(seed);
     const plant = createPlant({
       kind,
       x: x * width,
       base: height + 4,
       height: tall * height,
-      random: createRandom(seed),
+      random,
       sprites: (plantedSprites ??= createSprites({ ...colors, stem: colors.stems[0]! })),
       tones: 1,
       start,
@@ -128,13 +147,14 @@ export const growMeadow = (
     // Upright enough to end at the finger.
     plant.lean *= 0.5;
     plant.curl = -plant.lean;
+    keepBelow(plant, tallest + plant.base - height, scale * sizeOfHeads(), random);
     return plant;
   };
 
   const plantAll = () => {
-
     const random = createRandom(scene.seed);
     layers = scene.layers.map((spec) => plantLayer(spec, scene, width, height, random));
+    tallest = findTallest();
     planted = plantedIn(sceneName).map((flower) =>
       growPlanted(flower, elapsed ? -FULLY_GROWN_MS : 400 + flower.x * 900)
     );
@@ -186,7 +206,7 @@ export const growMeadow = (
 
   const draw = (now: number) => {
     const seconds = elapsed / 1000;
-    const size = width < NARROW_BELOW ? NARROW_SCALE : 1;
+    const size = sizeOfHeads();
     ctx.clearRect(0, 0, width, height);
 
     layers.forEach(({ spec, plants }, index) => {

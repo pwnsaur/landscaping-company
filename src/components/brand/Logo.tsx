@@ -49,7 +49,7 @@ const DotlessI = styled.span`
 const Leaf = styled.svg`
   position: absolute;
   left: 50%;
-  bottom: 0.8em;
+  bottom: 0.86em; /* a hair of air between the leaf and the letter */
   width: 0.36em;
   height: 0.36em;
   max-width: none;

@@ -1,10 +1,11 @@
 import { createRandom } from '@/drawing/random';
 
-import { createPlant, growthAt } from '../plants';
+import { createPlant, growthAt, keepBelow, reachOf } from '../plants';
 import { SCENES } from '../scenes';
 import type { Sprites } from '../sprites';
 
-const sprites = { daisies: [{}], umbels: [{}], poppy: {} } as unknown as Sprites;
+const head = { width: 80, rise: 30 };
+const sprites = { daisies: [head], umbels: [head], poppy: head } as unknown as Sprites;
 
 const grow = (seed: number) =>
   createPlant({
@@ -32,6 +33,24 @@ describe('meadow plants', () => {
     expect(growthAt(plant, plant.start + plant.duration / 2)).toBeGreaterThan(0.5);
     expect(growthAt(plant, plant.start + plant.duration)).toBe(1);
     expect(growthAt(plant, 1_000_000)).toBe(1);
+  });
+
+  test('a plant that would pass the limit ends at or just below it, head included', () => {
+    const reaches = Array.from({ length: 50 }, (_, seed) => {
+      const plant = grow(seed);
+      keepBelow(plant, 150, 1.1, createRandom(seed));
+      return reachOf(plant, 1.1);
+    });
+
+    expect(Math.max(...reaches)).toBeLessThanOrEqual(150);
+    expect(Math.min(...reaches)).toBeGreaterThanOrEqual(150 * 0.86);
+    expect(new Set(reaches.map(Math.round)).size).toBeGreaterThan(10);
+  });
+
+  test('a plant below the limit keeps its height', () => {
+    const plant = grow(7);
+    keepBelow(plant, 400, 1.1, createRandom(7));
+    expect(plant.height).toBe(200);
   });
 });
 

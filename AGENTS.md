@@ -101,7 +101,7 @@ The site should feel **alive, like a garden**, and understated and elegant at th
 3. Links: `Link`/`useRouter`/`usePathname` from `@/i18n/navigation` (ESLint enforces it); `ButtonLink`/`TextLink` are already locale-aware. Write paths without a locale (`/projects`); for absolute URLs, JSON-LD and breadcrumbs use `localizedPath(locale, path)`.
 4. Contentful data: call `getProjects(locale)` etc. Translations of CMS text live in `src/i18n/content-translations.json` (keyed by the Latvian text); DeepL fills gaps at runtime if configured. After content changes in Contentful, run `npm run translations`; if texts are missing, `--missing` lists them, translate them yourself to the same standard and `--merge` the file. New translatable fields go in `src/lib/translation/units.ts`. Category names come from the `categories` messages.
 5. All three languages address the visitor politely: Latvian «jūs» (lower case), Russian «Вы». Keep it plain and warm, never stiff. Talk to the visitor, not about «the client».
-6. Write plain spaces around dashes: `src/lib/typeset.ts` adds the non-breaking ones to messages and Contentful text.
+6. No long dashes (`—`, or `–` between words) in anything a visitor reads, in any language and in Contentful too: the owner finds they read as written by a bot. Make it two sentences, or use a comma or a colon; if a dash must stay, a plain `-` with plain spaces around it. `src/lib/typeset.ts` shortens any that slip through and keeps a dash from starting a line. Ranges keep theirs: `8:00–17:00`.
 
 ## Verifying changes
 

@@ -40,7 +40,7 @@ const Gallery = ({ images, label }: Props) => {
     return {
       id: asset.sys.id,
       ...data,
-      // Alt text: the asset's description from Contentful, else "{title} — photo 2 of 5".
+      // Alt text: the asset's description from Contentful, else "{title}, photo 2 of 5".
       alt:
         description ||
         (label ? t('photoAlt', { title: label, ...position }) : t('photoAltUntitled', position)),
