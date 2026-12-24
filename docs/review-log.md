@@ -10,6 +10,8 @@ The full reports, with the evidence and the suggested fixes, are private documen
 |---|---|---|---|---|---|---|---|---|
 | R1 | 2026-12-25 | Full | `ac45745`; findings checked again on `fe2dc2b` | 0 | 1 | 7 | 19 | 6 |
 
+Of R1's findings, two P2 and one question were already settled by another thread before the report went out (R1-05, R1-06, R1-31). They stay in the list as closed, so nobody raises them again.
+
 The next follow-up starts from the commit of the last row: for R1 that is `ac45745`, so pull requests 82 to 84 are still to be looked at.
 
 ## Findings
@@ -24,8 +26,8 @@ A thread that fixes a finding changes its state here in the same pull request.
 | R1-02 | P2 | Forms | The form waits forever when reCAPTCHA never becomes ready | open |
 | R1-03 | P2 | Forms | A real visitor whom reCAPTCHA scores low is turned away, with no other way through the form | open |
 | R1-04 | P2 | Speed | Every unknown address is built anew on each request instead of being stored like other pages | open |
-| R1-05 | P2 | How the work is done | `master` and `dev` are not protected on GitHub; the branch rules exist only as instructions (owner, repo settings) | open |
-| R1-06 | P2 | Security | Secret scanning, push protection and Dependabot alerts are off (owner, repo settings) | open |
+| R1-05 | P2 | How the work is done | `master` and `dev` were not protected on GitHub. Set right while the review ran: a ruleset now asks for a pull request with a green check | closed (R1) |
+| R1-06 | P2 | Security | Secret scanning, push protection and Dependabot alerts were off. Set right while the review ran: all three are on | closed (R1) |
 | R1-07 | P2 | Speed | The home page is 0.3 KB under its weight limit, and CI neither builds nor weighs | open |
 | R1-08 | P2 | Search | Titles of the main pages ("Projekti \| Brasika") don't say what Brasika does or where | open |
 | R1-09 | P3 | Bugs | On New Year's night the year in the footer differs between the built page and the browser, and the page is drawn again | open |
@@ -50,7 +52,7 @@ A thread that fixes a finding changes its state here in the same pull request.
 | R1-28 | Q | Privacy | reCAPTCHA: keep it, or use a check without cookies and without Google | open |
 | R1-29 | Q | Languages | Should a language be remembered when somebody only followed a link, without choosing it? | open |
 | R1-30 | Q | Clarity | Say where Brasika works near the top, and whether a first visit is free | open |
-| R1-31 | Q | How the work is done | Should staging previews ask for a login? | open |
+| R1-31 | Q | How the work is done | Should staging previews ask for a login? Answered while the review ran: they do now | closed (R1) |
 | R1-32 | Q | Feel | The mist over pale, overcast photos: one look on the phone | open |
 | R1-33 | Q | Contentful | 27 unused photos wait for the owner's yes to be deleted | open |
 
