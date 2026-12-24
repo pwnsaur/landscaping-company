@@ -4,6 +4,7 @@ import { flushSync } from 'react-dom';
 import styled, { keyframes } from 'styled-components';
 
 import { color, Icon, IconButton, layout, media, Portal, space, transition, z } from '@/design-system';
+import { moveFocus } from '@/utils/moveFocus';
 import { isRestoringPage } from '@/utils/pageReturn';
 import { scrollToTop } from '@/utils/scrollToTop';
 
@@ -59,7 +60,7 @@ const BackToTop = () => {
 
   const goToTop = () => {
     // The button is about to disappear: hand the focus to the start of the page.
-    document.getElementById('main')?.focus({ preventScroll: true });
+    moveFocus(document.getElementById('main'));
     scrollToTop();
   };
 

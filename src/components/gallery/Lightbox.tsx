@@ -30,6 +30,7 @@ import {
 import { IMAGE_PRESETS } from '@/lib/imagePresets';
 import useBodyScrollLock from '@/utils/hooks/useBodyScrollLock';
 import useFocusTrap from '@/utils/hooks/useFocusTrap';
+import { moveFocus } from '@/utils/moveFocus';
 import { shownVisit } from '@/utils/pageReturn';
 
 import {
@@ -320,8 +321,8 @@ const Lightbox = ({ images, startIndex, getThumbnail, onClosed }: Props) => {
 
   // An arrow that disappears at the first/last photo hands focus to the other one.
   useEffect(() => {
-    if (focusedArrow.current === 'next' && index === last) previousRef.current?.focus();
-    if (focusedArrow.current === 'previous' && index === 0) nextRef.current?.focus();
+    if (focusedArrow.current === 'next' && index === last) moveFocus(previousRef.current);
+    if (focusedArrow.current === 'previous' && index === 0) moveFocus(nextRef.current);
     focusedArrow.current = null;
   }, [index, last]);
 
@@ -429,7 +430,7 @@ const Lightbox = ({ images, startIndex, getThumbnail, onClosed }: Props) => {
 
   // Move focus into the dialog as soon as the close button mounts.
   const focusOnMount = useCallback((node: HTMLButtonElement | null) => {
-    node?.focus({ preventScroll: true });
+    moveFocus(node);
   }, []);
 
   const current = images[index];
