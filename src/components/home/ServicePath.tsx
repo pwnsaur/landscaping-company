@@ -4,6 +4,7 @@ import styled, { css, keyframes } from 'styled-components';
 import Photo from '@/components/page/Photo';
 import {
   color,
+  comingUp,
   distance,
   fitWords,
   media,
@@ -195,15 +196,7 @@ const Stone = styled.span<{ $shape: number }>`
     `;
   }}
 
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      ${css`
-        animation: ${settle} linear both;
-      `}
-      animation-timeline: view();
-      animation-range: cover 6% cover 24%;
-    }
-  }
+  ${comingUp(settle, 'detail')}
 `;
 
 const grow = keyframes`
@@ -222,15 +215,7 @@ const Tuft = styled.svg<{ $side: 'left' | 'right' }>`
   stroke-linecap: round;
   transform-origin: bottom;
 
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      ${css`
-        animation: ${grow} linear both;
-      `}
-      animation-timeline: view();
-      animation-range: cover 18% cover 42%;
-    }
-  }
+  ${comingUp(grow, 'follower')}
 `;
 
 const Lane = styled.span`

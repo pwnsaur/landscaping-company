@@ -148,11 +148,17 @@ const Dusk = () => {
 export default Dusk;
 
 /**
+ * When the last things have happened: the scene has come up this far from the lower edge, where they
+ * are seen. The footer below is always higher than that, so every visitor gets there.
+ */
+const ALL_DONE = 'entry-crossing calc(100% + 15rem)';
+
+/**
  * From where the sun hangs when the scene comes into view, down to its place behind the hills. No
  * higher, or it would pass behind the closing words.
  */
 const sunset = keyframes`
-  from { transform: translateY(-3.5rem); }
+  from { transform: translateY(-2.75rem); }
 `;
 
 const Scene = styled.div`
@@ -174,7 +180,7 @@ const Sun = styled.g`
     @media (prefers-reduced-motion: no-preference) {
       animation: ${sunset} linear both;
       animation-timeline: --dusk;
-      animation-range: entry-crossing 45% entry-crossing 100%;
+      animation-range: entry-crossing 70% ${ALL_DONE};
     }
   }
 `;
@@ -183,13 +189,13 @@ const comeOn = keyframes`
   from { opacity: 0; }
 `;
 
-/** Comes on while the visitor is looking. */
+/** Comes on while the visitor is looking: well above the thumb. */
 const Light = styled.g`
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
       animation: ${comeOn} linear both;
       animation-timeline: --dusk;
-      animation-range: entry-crossing 78% entry-crossing 96%;
+      animation-range: entry-crossing calc(100% + 4rem) ${ALL_DONE};
     }
   }
 `;
