@@ -373,11 +373,13 @@ exports[`MobileNav component matches the snapshot 1`] = `
     <div
       class="c1 c2"
     />
-    <nav
+    <div
       aria-label="Izvēlne"
+      aria-modal="true"
       class="c3 c4"
       data-testid="mobile-nav"
       id="mobile-nav"
+      role="dialog"
       tabindex="-1"
     >
       <div
@@ -432,7 +434,7 @@ exports[`MobileNav component matches the snapshot 1`] = `
       <div
         class="c12"
       />
-      <div
+      <nav
         class="c13"
       >
         <ul
@@ -495,7 +497,7 @@ exports[`MobileNav component matches the snapshot 1`] = `
             </a>
           </li>
         </ul>
-      </div>
+      </nav>
       <svg
         aria-hidden="true"
         class="c19"
@@ -512,7 +514,7 @@ exports[`MobileNav component matches the snapshot 1`] = `
           d="M0 84C60 92 120 62 200 66S340 98 400 74V120H0Z"
         />
       </svg>
-    </nav>
+    </div>
   </div>
 </body>
 `;

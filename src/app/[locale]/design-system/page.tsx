@@ -18,6 +18,7 @@ import {
   FieldInput,
   FieldLabel,
   FieldMeta,
+  fieldPlaceholder,
   FieldTextarea,
   FilterCount,
   FilterOption,
@@ -338,20 +339,22 @@ const DesignSystemPage = () => {
               <Surface>
                 <Stack gap='close'>
                   <Field>
-                    <FieldLabel htmlFor='ds-name'>Name</FieldLabel>
-                    <FieldInput id='ds-name' placeholder='Name' />
+                    <FieldInput id='ds-name' placeholder={fieldPlaceholder('Name', true)} required />
+                    <FieldMeta>
+                      <FieldLabel htmlFor='ds-name'>Name</FieldLabel>
+                    </FieldMeta>
                   </Field>
                   <Field>
-                    <FieldLabel htmlFor='ds-error'>With an error</FieldLabel>
                     <FieldInput id='ds-error' aria-invalid='true' defaultValue='not-an-email' />
                     <FieldMeta>
+                      <FieldLabel htmlFor='ds-error'>With an error</FieldLabel>
                       <FieldError>Please enter a valid email address.</FieldError>
                     </FieldMeta>
                   </Field>
                   <Field>
-                    <FieldLabel htmlFor='ds-message'>Message</FieldLabel>
                     <FieldTextarea id='ds-message' placeholder='Message' />
                     <FieldMeta>
+                      <FieldLabel htmlFor='ds-message'>Message</FieldLabel>
                       <FieldHint>0/1500</FieldHint>
                     </FieldMeta>
                   </Field>

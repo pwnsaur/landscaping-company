@@ -119,7 +119,6 @@ const Navigation = () => {
       }
 
       const prevScrollPos = prevScrollPosRef.current;
-      const startUpwardsScrollPos = startUpwardsScrollPosRef.current;
 
       setIsAtTop(currentScrollPos <= TOP_THRESHOLD);
 
@@ -127,11 +126,8 @@ const Navigation = () => {
         setIsNavBarVisible(true);
         startUpwardsScrollPosRef.current = null;
       } else if (currentScrollPos < prevScrollPos) {
-        if (startUpwardsScrollPos === null) {
-          startUpwardsScrollPosRef.current = prevScrollPos;
-        } else if (
-          startUpwardsScrollPos - currentScrollPos >= NAV_VISIBILITY_SCROLL_THRESHOLD
-        ) {
+        startUpwardsScrollPosRef.current ??= prevScrollPos;
+        if (startUpwardsScrollPosRef.current - currentScrollPos >= NAV_VISIBILITY_SCROLL_THRESHOLD) {
           setIsNavBarVisible(true);
           startUpwardsScrollPosRef.current = null;
         }

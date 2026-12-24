@@ -103,6 +103,7 @@ button.c3:active {
 .c11 {
   background: linear-gradient(var(--color-accent-default),var(--color-accent-default)) 100% 100%/0 1px no-repeat content-box;
   transition: color var(--motion-duration-slower) var(--motion-easing-out),background-size var(--motion-duration-slower) var(--motion-easing-out);
+  background-position: 100% calc(100% - 0.175em);
 }
 
 @media (hover: hover) {
@@ -118,10 +119,22 @@ button.c3:active {
   }
 }
 
+@supports (text-decoration-inset: 0 100%) {
+  .c11 {
+    background: none;
+    text-decoration: underline 1px var(--color-accent-default);
+    text-decoration-inset: calc(100% - var(--drawn)) 0;
+    text-underline-offset: 0.14em;
+    transition: color var(--motion-duration-slower) var(--motion-easing-out),--drawn var(--motion-duration-slower) var(--motion-easing-out);
+  }
+}
+
 @media (hover: hover) {
   .c1:hover .c11 {
-    background-position: 0 100%;
+    --drawn: 100%;
+    background-position: 0 calc(100% - 0.175em);
     background-size: 100% 1px;
+    text-decoration-inset: 0 calc(100% - var(--drawn));
   }
 }
 
@@ -147,7 +160,7 @@ button.c3:active {
           class="c3 c4"
         >
           <img
-            alt="Fifteenth Project"
+            alt=""
             class="c5"
             sizes="(max-width: 640px) and (min-resolution: 2.5dppx) 63vw, (max-width: 640px) 94vw, (max-width: 1280px) 48vw, 33.75rem"
             src="https://images.ctfassets.net/sandie-clarke-q13Zq1Jufks-unsplash.jpg"
@@ -163,7 +176,7 @@ button.c3:active {
           <div
             class="c8"
           >
-            <h2
+            <h3
               class="c9 c10"
             >
               <span
@@ -171,7 +184,7 @@ button.c3:active {
               >
                 Fifteenth Project
               </span>
-            </h2>
+            </h3>
             <p
               class="c12"
             >

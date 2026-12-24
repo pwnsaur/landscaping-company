@@ -13,7 +13,8 @@ const GROUND = 0.62;
 const DEPTH = 6;
 const CROWN = { x: 0.02, y: -0.24, wide: 0.7, high: 0.52 };
 
-type Limb = { points: Point[]; thick: number; end: number; from: number };
+/** `from`: how far it is from the ground along the wood, `long`: its own length. */
+type Limb = { points: Point[]; thick: number; end: number; from: number; long: number };
 
 /** How far a place is from the middle of the crown: 1 is at its edge. */
 const farOut = (x: number, y: number) => Math.hypot((x - CROWN.x) / CROWN.wide, (y - CROWN.y) / CROWN.high);
@@ -23,7 +24,7 @@ const { limbs, tips } = (() => {
   const random = createRandom(29);
   const grown: Limb[] = [];
   const ends: Point[] = [];
-  const branch = (x: number, y: number, angle: number, wish: number, thick: number, depth: number) => {
+  const branch = (x: number, y: number, angle: number, wish: number, thick: number, depth: number, from = 0) => {
     // Near the edge of the crown the twigs get shorter, so none ends in nothing
     const room = depth < DEPTH - 2 ? Math.max(0.3, Math.min(1, (1.08 - farOut(x, y)) * 3)) : 1;
     const long = wish * room;
@@ -35,14 +36,14 @@ const { limbs, tips } = (() => {
     const [tipX, tipY] = at(1);
     if (depth < DEPTH && farOut(tipX, tipY) > 0.99) return;
     const end = thick * (depth ? 0.7 : 0.4);
-    grown.push({ points: curve([[x, y], at(0.5), at(1)], 6), thick, end, from: (DEPTH - depth) * 0.034 });
+    grown.push({ points: curve([[x, y], at(0.5), at(1)], 6), thick, end, from, long });
     if (depth < 4) ends.push([tipX, tipY]);
     if (!depth) return;
     const count = depth === DEPTH ? 4 : random() < 0.3 ? 3 : 2;
     for (let index = 0; index < count; index += 1) {
       const place = index - (count - 1) / 2;
       const spread = place * (depth === DEPTH ? 0.62 : between(random, 0.6, 0.95));
-      branch(tipX, tipY, angle + bend * 0.6 + spread, wish * (depth === DEPTH ? 0.8 : between(random, 0.7, 0.86)), end * 0.84, depth - 1);
+      branch(tipX, tipY, angle + bend * 0.6 + spread, wish * (depth === DEPTH ? 0.8 : between(random, 0.7, 0.86)), end * 0.84, depth - 1, from + long);
     }
   };
   branch(0.02, GROUND, -Math.PI / 2, 0.36, 0.056, DEPTH);
@@ -71,10 +72,13 @@ const outline = (seed: number, size: number) => {
 };
 const OUTLINES = [outline(4, 1), outline(9, 0.985)];
 
+/** How much of the time the pencil needs for a stretch of wood as long as half the drawing: the same everywhere, so nothing hurries. */
+const PENCIL = 0.23;
+
 /** Where colour has come to: the right side is already a tree, the left is still a thought. */
 const realAt = (x: number) => smooth((x + 0.4) / 0.62);
 /** When it gets there. */
-const arrivesAt = (x: number) => 0.42 + (1 - (x + 0.7) / 1.4) * 0.34;
+const arrivesAt = (x: number) => 0.32 + (1 - (x + 0.7) / 1.4) * 0.34;
 
 const lightAt = (x: number, y: number) => (x - CROWN.x) * 0.75 - (y - CROWN.y) * 1.15;
 
@@ -111,7 +115,8 @@ const LEAVES = (() => {
       tone: light > 0.42 ? colors.grassFar : light > 0.02 ? colors.grassLight : light > -0.4 ? colors.grass : colors.grassDeep,
       strength: between(random, 0.35, 0.75),
       isThere: random() < realAt(x) && farOut(x, y) < 1.02,
-      from: arrivesAt(x) + random() * 0.1,
+      // Most come with the colour, some take their time
+      from: arrivesAt(x) + random() ** 2 * 0.24,
     };
   }).filter(({ isThere }) => isThere);
 })();
@@ -148,7 +153,7 @@ const BORDER = (() => {
 })();
 const drawBorder = (ctx: CanvasRenderingContext2D, done: number) => {
   for (const { x, high, seed, flower } of BORDER) {
-    const drawn = grow(done, 0.26 + (x + 0.2) * 0.1, 0.14);
+    const drawn = grow(done, 0.14 + (x + 0.2) * 0.1, 0.16);
     if (!drawn) continue;
     const real = realAt(x + 0.15) * grow(done, arrivesAt(x) + 0.06, 0.16);
     const random = createRandom(seed);
@@ -174,7 +179,7 @@ const drawBorder = (ctx: CanvasRenderingContext2D, done: number) => {
 
 const draw = ({ ctx, done }: Frame) => {
   // The place as it is: a house, a tired lawn and one thin tree.
-  const was = 1 - grow(done, 0.36, 0.3);
+  const was = 1 - grow(done, 0.26, 0.3);
   haze(ctx, 0.1, GROUND + 0.02, 0.85, 0.07, colors.stone, 0.4 * was);
   house(ctx, -0.55, GROUND, 0.5);
   groundLine(ctx, GROUND, 1);
@@ -182,10 +187,10 @@ const draw = ({ ctx, done }: Frame) => {
     const random = createRandom(8);
     for (const x of [-0.17, 0.2, 0.33, 0.52, 0.72]) dryTuft(ctx, random, x, GROUND, 0.055, was, 5);
   }
-  drawSapling(ctx, 1 - grow(done, 0.3, 0.2));
+  drawSapling(ctx, 1 - grow(done, 0.16, 0.2));
 
   // What a planner notes beside a tree: its middle, its height, the round it will need one day.
-  const notes = grow(done, 0.04, 0.2);
+  const notes = grow(done, 0, 0.18);
   ctx.strokeStyle = colors.ink;
   ctx.lineWidth = FINE * 0.7;
   if (notes) {
@@ -212,7 +217,7 @@ const draw = ({ ctx, done }: Frame) => {
   }
 
   // The colour comes in from the right, first as a breath, then leaf by leaf.
-  const breath = grow(done, 0.36, 0.4);
+  const breath = grow(done, 0.26, 0.4);
   if (breath) {
     haze(ctx, 0.3, GROUND + 0.02, 0.6, 0.09, colors.grass, 0.3 * breath);
   }
@@ -222,10 +227,10 @@ const draw = ({ ctx, done }: Frame) => {
     if (there) wash(ctx, points, tone, strength * there, 0.5);
   }
 
-  for (const { points, thick, end, from } of limbs) {
-    const drawn = grow(done, 0.08 + from, 0.12);
+  for (const { points, thick, end, from, long } of limbs) {
+    const drawn = step(done, 0.01 + from * PENCIL, long * PENCIL);
     if (!drawn) continue;
-    const real = realAt(points[0]![0]) * grow(done, 0.4, 0.3);
+    const real = realAt(points[0]![0]) * grow(done, 0.3, 0.3);
     const shown = upTo(points, drawn);
     ctx.globalAlpha = 0.5 + 0.25 * real;
     if (thick > 0.012) {
@@ -252,11 +257,11 @@ const draw = ({ ctx, done }: Frame) => {
   }
 
   OUTLINES.forEach((points, index) => {
-    const drawn = grow(done, 0.2 + index * 0.05, 0.3);
+    const drawn = grow(done, 0.07 + index * 0.05, 0.31);
     if (!drawn) return;
     ctx.globalAlpha = index ? 0.3 : 0.6;
     // Where the tree is real it needs no outline any more.
-    const real = grow(done, 0.45, 0.35);
+    const real = grow(done, 0.36, 0.35);
     const ink = ctx.createLinearGradient(-0.35, 0, 0.45, 0);
     ink.addColorStop(0, colors.ink);
     ink.addColorStop(1, `${colors.ink}${Math.round(255 * mix(1, 0.12, real)).toString(16).padStart(2, '0')}`);
@@ -267,4 +272,4 @@ const draw = ({ ctx, done }: Frame) => {
 };
 
 /** A house on an empty plot. The garden is drawn in pencil around it, and from one side it becomes real. */
-export const design: Scene = { ms: 9500, isStill: true, draw };
+export const design: Scene = { ms: 9000, isStill: true, draw };

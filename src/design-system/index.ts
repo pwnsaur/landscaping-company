@@ -35,6 +35,8 @@ export {
   arrive,
   drawnLine,
   drawnLineShown,
+  titleLine,
+  titleLineShown,
   lineStop,
   yielding,
   onward,
@@ -76,6 +78,7 @@ export {
   FieldInput,
   FieldTextarea,
   FieldMeta,
+  fieldPlaceholder,
   FieldError,
   FieldHint,
 } from './components/Field';

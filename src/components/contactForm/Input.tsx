@@ -6,12 +6,13 @@ import {
   FieldLabel,
   FieldLeaf,
   FieldMeta,
+  fieldPlaceholder,
 } from '@/design-system';
 
 type InputProps = {
   id: string;
   type: string;
-  /** Stands in the empty field; screen readers hear it as the field's name all the time. */
+  /** Stands in the empty field, and under its line once something is written there. */
   label: string;
   value: string;
   autoComplete?: string;
@@ -51,14 +52,13 @@ const Input = ({
 
   return (
     <Field>
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <FieldControl>
         <FieldInput
           id={id}
           name={id}
           type={type}
           value={value}
-          placeholder={label}
+          placeholder={fieldPlaceholder(label, required)}
           onChange={onChange}
           onBlur={onBlur}
           autoComplete={autoComplete}
@@ -71,6 +71,7 @@ const Input = ({
         {isDone && <FieldLeaf />}
       </FieldControl>
       <FieldMeta>
+        <FieldLabel htmlFor={id}>{label}</FieldLabel>
         <FieldError id={errorId}>{error}</FieldError>
       </FieldMeta>
     </Field>

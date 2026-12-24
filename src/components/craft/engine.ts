@@ -11,8 +11,8 @@ import { clamp, type Frame, type Scene } from './scene';
 
 const SCENES: Record<Craft, Scene> = { design, paving, bed, lawn, pruning };
 
-/** The place as it was is there from the first moment. This is the time to see it. */
-const START_MS = 1600;
+/** The place as it was is there from the first moment. This is the time to take it in, no more. */
+const START_MS = 700;
 /** The picture itself comes softly, not from one frame to the next. */
 const APPEAR_MS = 450;
 

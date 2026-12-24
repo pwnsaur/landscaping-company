@@ -59,6 +59,12 @@ export const getAssetImageData = (asset: AssetLinkValue): AssetImageData | null 
   };
 };
 
+/** What the photo shows, in the words written beside it in Contentful. Its alternative text. */
+export const getAssetDescription = (asset: AssetLinkValue): string | undefined => {
+  const description = isResolvedAsset(asset) ? asset.fields.description : undefined;
+  return (typeof description === 'string' && description.trim()) || undefined;
+};
+
 const isAssetFile = (value: unknown): value is AssetFile => {
   return (
     !!value &&

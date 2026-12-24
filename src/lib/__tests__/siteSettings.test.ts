@@ -1,4 +1,4 @@
-import { hasContactDetails, phoneHref, toSiteSettings } from '@/lib/siteSettings';
+import { phoneHref, toSiteSettings } from '@/lib/siteSettings';
 import { businessSchema } from '@/lib/structuredData';
 import type { TypeSiteSettings } from '@/types/contentfulTypes';
 
@@ -17,7 +17,7 @@ describe('toSiteSettings', () => {
   });
 
   test('is empty without an entry', () => {
-    expect(hasContactDetails(toSiteSettings(null))).toBe(false);
+    expect(Object.values(toSiteSettings(null)).some(Boolean)).toBe(false);
   });
 });
 

@@ -173,7 +173,7 @@ All primitives take plain props (no `$` prefix); they never reach the DOM. Your 
 | `Surface` | `padding` | Raised panel — only for interactive groups. |
 | `MediaFrame` | `ratio`, `radius` | Rounded image frame with loading tone; put `next/image fill` inside. |
 | `Rule` / `Divider` | — | Short accent line / full hairline. |
-| `Field`, `FieldLabel`, `FieldInput`, `FieldTextarea`, `FieldMeta`, `FieldError`, `FieldHint` | — | Form controls: the field's name stands in it as the placeholder (`FieldLabel` says it to screen readers), a cream patch whose line thickens in focus and turns clay with `aria-invalid` (never red: nothing on the site scolds). |
+| `Field`, `FieldInput`, `FieldTextarea`, `FieldMeta`, `FieldLabel`, `FieldError`, `FieldHint`, `fieldPlaceholder()` | — | Form controls: a cream patch whose line thickens in focus and turns clay with `aria-invalid` (never red: nothing on the site scolds). An empty field says its name itself, as its placeholder. Once something is written there, `FieldLabel` says it under the line, like the label beside a plant; an error, which names the field too, takes its place. A `required` field has an asterisk after its name in both places (`fieldPlaceholder(name, required)` in the field, by itself under the line). Both stand in `FieldMeta`, which always keeps their row free: nothing moves. |
 | `FieldControl`, `FieldLeaf` | — | Wrap the control in `FieldControl` and add `FieldLeaf` once it is filled in well: a small leaf unfolds in its corner (decoration, hidden from screen readers). |
 | `Reveal` | — | Fade-up on scroll (CSS scroll-driven, no JS, respects reduced motion). |
 | `Portal` | — | Renders children at the end of `<body>`. **Every `position: fixed` overlay (dialog, drawer, floating button) must use it**: an ancestor with `transform`/animation (e.g. `Reveal`) would otherwise pin the overlay to that section instead of the screen. |
@@ -196,7 +196,8 @@ All primitives take plain props (no `$` prefix); they never reach the DOM. Your 
 | `onward` / `onwardShown` | The handle, for the `::after` of whatever opens a page. In a place of its own beside the title (a grid or flex cell). |
 | `onwardAfterText` with `onwardRoom` | The handle right after the last word of a title. It can't fall to a line of its own: the block (`onwardRoom`) keeps the room for it. |
 | `fitWords(role, room)` | Type of a role that gets smaller where the room left for the words is too narrow for the widest one, so words stay whole. `room` is in `cqi`; take off what stands beside the words (`ONWARD_ROOM` for the handle). Needs a size container and `--widest-word` (`widestWord` in `src/lib/wordWidth.ts`). Prefer it to `hyphens: auto` for titles. |
-| `drawnLine` / `drawnLineShown` | A clay underline that draws itself (navigation). |
+| `drawnLine` / `drawnLineShown` | A clay line that draws itself under a single word or number (navigation, phone and e-mail). |
+| `titleLine` / `titleLineShown` | The same under a title that opens a page. It may take two lines, so it stays close to its own words, with gaps where letters reach below it. |
 | `leaf` | The Brasika leaf in a pseudo-element, growing from its stem. With `unfoldInView` it unfolds while scrolling in, with `unfoldNow` right away. |
 | `icon(name)` | Icon as a CSS mask in a pseudo-element (`&::after { ${icon('arrowRight')} }`). |
 | `visuallyHidden` | Hide visually, keep for screen readers. |

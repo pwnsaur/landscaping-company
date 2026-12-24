@@ -14,6 +14,13 @@ const styles = css`
     initial-value: transparent;
   }
 
+  /* How much of a title's underline is drawn (titleLine). */
+  @property --drawn {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 0%;
+  }
+
   :root {
     ${cssVariables}
     color-scheme: light;

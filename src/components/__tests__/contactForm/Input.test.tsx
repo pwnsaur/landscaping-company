@@ -24,6 +24,18 @@ describe('Input component', () => {
     expect(error).toHaveAttribute('id', 'email-error');
   });
 
+  test('marks a required field with an asterisk for the eye, and by itself for screen readers', () => {
+    const input = (required: boolean) => (
+      <Input id='name' type='text' label='Vārds' value='' onChange={() => {}} required={required} />
+    );
+    const { rerender } = render(input(true));
+
+    expect(screen.getByRole('textbox', { name: 'Vārds' })).toBeRequired();
+    expect(screen.getByRole('textbox')).toHaveAttribute('placeholder', 'Vārds\u00a0*');
+    rerender(input(false));
+    expect(screen.getByRole('textbox')).toHaveAttribute('placeholder', 'Vārds');
+  });
+
   test('grows a leaf on the line once the field is filled in well', () => {
     const input = (isDone: boolean) => (
       <Input
