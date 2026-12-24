@@ -38,7 +38,7 @@ The site should feel like a garden: a little alive everywhere, never a show. Lea
 1. **Would a garden do it?** Things grow, unfold, sway, settle, follow the light and the season. They don't bounce, flash, spin or slide in from the side.
 2. **Does it answer something?** The best ones respond: to a touch, a well-filled field, the time of year, the scroll. Movement for its own sake is decoration, and one ambient movement on screen is enough. What sways or drifts together shares one wind (`drawing/breeze`), so it counts as one.
 3. **Is it quiet?** Small, slow (`motion.duration`, `easing.sway`), in the colours already on the page. If a hurried visitor could take it for dirt or a glitch, it is wrong.
-4. **Can it be seen?** What grows at the lower edge of the screen grows under a thumb, before anybody looks. Let it happen between a quarter and half of the way up (`comingUp`; `rootMargin` for a canvas). Text and photos are clear by a third, and nothing on the first screen of a page waits for a scroll to be readable.
+4. **Can it be seen?** What grows at the lower edge of the screen grows under a thumb, before anybody looks. Small things may wait until they are clear of it (`comingUp`, `Unfolding`). Large ones may not: a card, a photo or a drawing that comes late leaves a hole in the page, so they begin at the first glimpse and are clear by a fifth of the screen. Nothing on the first screen of a page waits for a scroll to be readable.
 5. **Does it stay out of the way?** Nothing waits for it: content is readable and clickable from the first moment. It plays once, not on every visit to the same page, and not after Back.
 6. **Is it free?** Only `transform` and `opacity`, or a canvas through `useDrawing`; nothing at page start. With reduced motion the finished state is simply there.
 
@@ -59,7 +59,7 @@ Examples to learn from: the branch (`landscape/Branch`) that lets go of a little
 |---|---|
 | `tokens.ts` | **Source of truth.** `palette` (raw scales) → `tokens` (semantic roles) → `themes` (colour overrides for a region). Also `fluid()`. |
 | `vars.ts` | Turns tokens into CSS custom properties and typed references (`color.text.muted` → `var(--color-text-muted)`). |
-| `mixins.ts` | `text.*`, `theme.*`, `hover`, `transition()`, `lineClamp()`, `icon()`, `leaf`, the motion mixins (`arrive`, `unveil`, `unfoldInView`…), `lineStop` (the current word of a row with a `<TravellingLine />`), `yielding` (a photo gives a little when pressed; built into `MediaFrame`), `visuallyHidden`, `easyToHit` (a small link answers a finger beside it; built into `TextLink`), `clipToContainer`. |
+| `mixins.ts` | `text.*`, `theme.*`, `hover`, `transition()`, `lineClamp()`, `icon()`, `leaf`, the motion mixins (`arrive`, `unveil`, `unfoldOnce`…), `lineStop` (the current word of a row with a `<TravellingLine />`), `yielding` (a photo gives a little when pressed; built into `MediaFrame`), `visuallyHidden`, `easyToHit` (a small link answers a finger beside it; built into `TextLink`), `clipToContainer`. |
 | `fonts.ts` | The two typefaces: font files, the letters in each, size-matched stand-ins, and what to preload per language. |
 | `media.ts` | `media.down(bp)` / `media.up(bp)` / `media.canHover` blocks and raw `media.query.*` strings for `matchMedia`. |
 | `icons.ts` | The icon paths (24×24, 1.75 stroke), shared by `<Icon>` and the `icon()` mixin, and `LEAF_PATH`, the Brasika leaf. |
@@ -191,7 +191,7 @@ All primitives take plain props (no `$` prefix); they never reach the DOM. Your 
 | `transition(props, duration?, easing?)` | Transition with motion tokens. `props` is a string or array. |
 | `lineClamp(n)` | Truncate to `n` lines. |
 | `frosted` | Frosted glass behind a translucent bar (`color.bg.glass`). `--over` (0 to 1) on the element says how much of it is there. |
-| `comingUp(keyframes, reach)` | Ties an animation to an element's way up the screen, at one of the heights in `motion.reach` (`content`, `detail`, `follower`, `photo`). Use it for everything that appears while scrolling instead of an `animation-range` of your own. |
+| `comingUp(keyframes, reach)` | Ties an animation to an element's way up the screen, at one of the heights in `motion.reach` (`content`, `photo`, `stone`). Use it for everything that appears while scrolling instead of an `animation-range` of your own. |
 | `throughWindow` | A photo drifts a little inside its `MediaFrame` while it crosses the screen (CSS scroll-driven). Used by cards and service photos. |
 | `mist` / `mistCleared` | The thin mist over photos on the way to something else (`isSoft` on `Photo`). It clears under the pointer, the finger and keyboard focus; use `mistCleared` when something outside the photo's link should clear it too. |
 | `unveil` | A photo opens like a shutter as it scrolls in. |
@@ -201,7 +201,7 @@ All primitives take plain props (no `$` prefix); they never reach the DOM. Your 
 | `fitWords(role, room)` | Type of a role that gets smaller where the room left for the words is too narrow for the widest one, so words stay whole. `room` is in `cqi`; take off what stands beside the words (`ONWARD_ROOM` for the handle). Needs a size container and `--widest-word` (`widestWord` in `src/lib/wordWidth.ts`). Prefer it to `hyphens: auto` for titles. |
 | `drawnLine` / `drawnLineShown` | A clay line that draws itself under a single word or number (navigation, phone and e-mail). |
 | `titleLine` / `titleLineShown` | The same under a title that opens a page. It may take two lines, so it stays close to its own words, with gaps where letters reach below it. |
-| `leaf` | The Brasika leaf in a pseudo-element, growing from its stem. With `unfoldInView` it unfolds while scrolling in, with `unfoldNow` right away. |
+| `leaf` | The Brasika leaf in a pseudo-element, growing from its stem. With `unfoldOnce` it unfolds when the visitor comes to it and stays open (the list stands in `Unfolding`, `components/page`), with `unfoldNow` right away. |
 | `icon(name)` | Icon as a CSS mask in a pseudo-element (`&::after { ${icon('arrowRight')} }`). |
 | `visuallyHidden` | Hide visually, keep for screen readers. |
 | `clipToContainer` | `clip-path` that shows a full-width element at the width of `Container`. |

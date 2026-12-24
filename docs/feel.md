@@ -88,7 +88,7 @@ Most mistakes are a good quality taken a step too far, or its cheaper cousin.
 
 **Time.** Slow enough to breathe with. Things grow, settle, open. Nothing repeats to be noticed, nothing hurries, nothing makes anyone wait.
 
-And it happens where one looks. A leaf that opens at the lower edge of the screen, under the thumb, has opened for nobody.
+And it happens where one looks. A leaf that opens at the lower edge of the screen, under the thumb, has opened for nobody. Only small things may wait for that, though: where a photo, a tree or the meadow comes late, the page has a hole. And what has opened stays open, like a leaf.
 
 **Touch.** The place answers, softly and at once: a leaf, a give under the finger, a warmer tone. The visitor acts first.
 
@@ -165,6 +165,7 @@ So nobody tries them again. All of them were clear, and all of them broke the fe
 - a breath of green around every stepping stone, to settle it in the ground: it glowed like a button. A stone lies there and that is all
 - far woods behind the house on the design drawing: pretty, but the empty plot was no longer empty, and the tree lost its sky
 - one flat pale haze over every photo, to make them calmer: washed out, like a print left in the sun. Air has the colour of what is behind it, so the mist is made of the photo's own light, and it is thin
+- cards, photos, the tree of the year, the meadow and the sunset waiting until they were a third of the way up the screen, so that nobody would miss them: empty places, and a garden that is late. Being there matters more than being seen arriving
 - a dark section that ended in a hard wave: an edge where the garden has none
 - blurred leaf shadows over the page: taken for dirt on the screen. Tried again in place of the branch, with the same result
 - a branch over the top corner of every inner page: from a time when the pages had less of their own. Now each has its own drawing, and the empty space around it is worth more

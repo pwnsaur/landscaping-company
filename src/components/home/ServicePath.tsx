@@ -196,7 +196,7 @@ const Stone = styled.span<{ $shape: number }>`
     `;
   }}
 
-  ${comingUp(settle, 'detail')}
+  ${comingUp(settle, 'stone')}
 `;
 
 const grow = keyframes`
@@ -215,7 +215,7 @@ const Tuft = styled.svg<{ $side: 'left' | 'right' }>`
   stroke-linecap: round;
   transform-origin: bottom;
 
-  ${comingUp(grow, 'follower')}
+  ${comingUp(grow, 'stone')}
 `;
 
 const Lane = styled.span`

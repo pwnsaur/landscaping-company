@@ -1,14 +1,14 @@
 import { useTranslations } from 'next-intl';
-import styled, { keyframes } from 'styled-components';
+import styled from 'styled-components';
 
 import ContactForm from '@/components/contactForm/ContactForm';
 import Horizon from '@/components/landscape/Horizon';
 import Arrival from '@/components/page/Arrival';
 import DirectLink from '@/components/page/DirectLink';
+import Unfolding from '@/components/page/Unfolding';
 import Words from '@/components/page/Words';
 import {
   color,
-  comingUp,
   Container,
   distance,
   leaf,
@@ -21,7 +21,7 @@ import {
   Text,
   text,
   TextLink,
-  unfoldInView,
+  unfoldOnce,
   visuallyHidden,
 } from '@/design-system';
 import { mapHref, phoneHref } from '@/lib/siteSettings';
@@ -139,14 +139,16 @@ const ContactsContent = ({ recaptchaKey, phone, email, hours, address, topics }:
         <Container>
           <Next gap='apart'>
             <Text variant='title'>{t('stepsTitle')}</Text>
-            <Steps>
-              {STEPS.map((step, index) => (
-                <Step key={step}>
-                  <StepNumber aria-hidden='true'>{index + 1}</StepNumber>
-                  <Text variant='body'>{t(step)}</Text>
-                </Step>
-              ))}
-            </Steps>
+            <Unfolding>
+              <Steps>
+                {STEPS.map((step, index) => (
+                  <Step key={step}>
+                    <StepNumber aria-hidden='true'>{index + 1}</StepNumber>
+                    <Text variant='body'>{t(step)}</Text>
+                  </Step>
+                ))}
+              </Steps>
+            </Unfolding>
           </Next>
         </Container>
       </Horizon>
@@ -229,10 +231,6 @@ const Steps = styled.ol`
   `}
 `;
 
-const drawAcross = keyframes`
-  from { scale: 0 1; }
-`;
-
 /** Each step continues the line of the one before, with a leaf where it begins. */
 const Step = styled.li`
   position: relative;
@@ -253,7 +251,7 @@ const Step = styled.li`
       height: 1px;
       background: ${color.border.strong};
       transform-origin: left;
-      ${comingUp(drawAcross, 'detail')}
+      ${unfoldOnce('across')}
     }
 
     &:last-of-type::before {
@@ -262,7 +260,7 @@ const Step = styled.li`
 
     &::after {
       ${leaf}
-      ${unfoldInView}
+      ${unfoldOnce()}
       position: absolute;
       bottom: 100%;
       left: 0;
