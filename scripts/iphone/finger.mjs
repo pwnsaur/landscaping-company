@@ -100,17 +100,21 @@ export const buildFinger = async (phone) => {
   );
 };
 
+/** Xcode at work. It must not go on without this script: nobody could end it. */
+let xcode;
+process.on('exit', () => xcode?.kill());
+
 export const startFinger = async (phone) => {
   const jobFile = path.join(OUT, 'job.json');
   const waiting = new Map();
   let lastId = Date.now() % 1e9;
   let stopped = false;
-  let xcode;
 
   /** Settles when the app is there, or when Xcode gives up. */
   const work = () =>
     new Promise((resolve, reject) => {
       let log = '';
+      let wasThere = false;
       const results = path.join(BUILD, 'result.xcresult');
       rmSync(results, { recursive: true, force: true });
       const args = ['test-without-building', '-xctestrun', testRun(), '-destination', `id=${phone}`];
@@ -122,14 +126,17 @@ export const startFinger = async (phone) => {
           return;
         }
         const { id, ready, ...answer } = JSON.parse(Buffer.from(said, 'base64').toString());
-        if (ready) resolve();
-        else waiting.get(id)?.(answer);
+        if (ready) {
+          wasThere = true;
+          resolve();
+        } else waiting.get(id)?.(answer);
       };
       createInterface({ input: xcode.stdout }).on('line', hear);
       createInterface({ input: xcode.stderr }).on('line', hear);
       xcode.on('exit', () => {
-        reject(explain(log)); // nothing happens if the app had been there
-        if (!stopped && Date.now() - began > 60_000) begin().catch((error) => console.error(error.message));
+        // A start that failed is for the caller to try again. One that ends after a while is only the end of its shift.
+        if (!wasThere) reject(explain(log));
+        else if (!stopped && Date.now() - began > 60_000) begin().catch((error) => console.error(error.message));
       });
     });
 
