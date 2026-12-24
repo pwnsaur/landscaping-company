@@ -12,6 +12,8 @@ export type Sprite = {
   /** Where the stem meets the head, in sprite units. */
   anchorX: number;
   anchorY: number;
+  /** How far the head stands above that point, in sprite units. */
+  rise: number;
 };
 
 type FlowerColors = {
@@ -28,6 +30,7 @@ const paint = (
   width: number,
   height: number,
   anchor: [number, number],
+  rise: number,
   draw: (ctx: CanvasRenderingContext2D) => void
 ): Sprite => {
   const image = document.createElement('canvas');
@@ -40,7 +43,7 @@ const paint = (
     draw(ctx);
   }
 
-  return { image, width, height, anchorX: anchor[0], anchorY: anchor[1] };
+  return { image, width, height, anchorX: anchor[0], anchorY: anchor[1], rise };
 };
 
 const circle = (ctx: CanvasRenderingContext2D, x: number, y: number, radius: number) => {
@@ -50,7 +53,7 @@ const circle = (ctx: CanvasRenderingContext2D, x: number, y: number, radius: num
 
 /** Ox-eye daisy (pīpene). `tilt` 1 faces the viewer, lower values turn it towards the sky. */
 const daisy = (colors: FlowerColors, tilt: number, seed: number) =>
-  paint(80, 80, [40, 42], (ctx) => {
+  paint(80, 80, [40, 42], 2 + 36 * tilt, (ctx) => {
     const random = createRandom(seed);
     const petals = 21;
 
@@ -83,7 +86,7 @@ const daisy = (colors: FlowerColors, tilt: number, seed: number) =>
 
 /** Cow parsley: thin rays carrying a dome of tiny flowers. */
 const umbel = (stem: string, flower: string, seed: number) =>
-  paint(120, 84, [60, 82], (ctx) => {
+  paint(120, 84, [60, 82], 67, (ctx) => {
     const random = createRandom(seed);
     const rays = 17;
     const tips = Array.from({ length: rays }, (_, index) => {
@@ -116,7 +119,7 @@ const umbel = (stem: string, flower: string, seed: number) =>
 
 /** A poppy seen from the side: a soft open cup. */
 const poppy = (colors: FlowerColors) =>
-  paint(64, 52, [32, 46], (ctx) => {
+  paint(64, 52, [32, 46], 40, (ctx) => {
     ctx.fillStyle = colors.poppy;
     ctx.globalAlpha = 0.75;
     ctx.beginPath();

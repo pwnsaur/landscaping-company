@@ -134,6 +134,18 @@ export const createPlant = ({ kind, x, base, height, random, sprites, tones, sta
   return plant;
 };
 
+/** How far above its foot a grown plant reaches, flower head included. The wind only moves it sideways. */
+export const reachOf = ({ height, size, sprite }: Plant, scale: number) =>
+  height + (sprite ? (size * scale * sprite.rise) / sprite.width : 0);
+
+/** Lowers a plant that would pass `limit`; not to one height, or several of them would stand in a row. */
+export const keepBelow = (plant: Plant, limit: number, scale: number, random: Random) => {
+  const reach = reachOf(plant, scale);
+  if (reach <= limit) return;
+  const head = reach - plant.height;
+  plant.height = Math.max(0, limit * between(random, 0.86, 1) - head);
+};
+
 /** How far the plant has grown, 0 to 1. */
 export const growthAt = (plant: Plant, elapsed: number) =>
   easeOut(clamp((elapsed - plant.start) / plant.duration));
