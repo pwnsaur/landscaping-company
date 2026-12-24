@@ -41,6 +41,7 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 |---|---|
 | `docs/how-it-works.svg` | One-picture overview shown in the README. Edit it by hand when a step, service or path in it changes. |
 | `docs/feel.md` | **How the site should feel.** Everything visual and every word follows from it. |
+| `docs/review.md`, `docs/review-log.md` | The standing review: how the whole site is looked over from time to time, and what each review found. A fix for a finding changes its line in the log. |
 | `src/design-system/` | **All visual decisions.** Tokens, primitives, mixins. Read its README before styling anything. |
 | `src/app/[locale]/` | Routes. Pages compose templates + design-system primitives. `api/`, `sitemap.ts`, `robots.ts` and icons stay at `src/app/`. |
 | `src/i18n/` | Locales and routing, locale-aware `Link`/router, message catalogues (`messages/{lv,en,ru}.json`), stored translations of CMS text (`content-translations.json`). |
@@ -126,6 +127,14 @@ Finished pull requests can be merged into `dev` without asking, once the GitHub 
 
 
 Codex reviews every pull request within a few minutes. Before merging, read its inline comments and check each one against the code (some are wrong; test instead of guessing). Fix what is useful in the same pull request, and answer every comment: what was done and in which commit, or why not, with the evidence. Short and friendly.
+
+## Reviews
+
+A separate thread reviews the whole site from time to time (`docs/review.md`). It reports and doesn't fix. Its findings are numbered (`R2-07`) and listed in `docs/review-log.md`.
+
+- Fixing a finding: change its state in the log to `fixed in #<pull request>` in the same pull request. The next review checks it and closes it.
+- Think a finding is wrong? Write `disputed` and why, instead of leaving it open.
+- Don't redo what is under "Declined" in the log.
 
 ## Gotchas
 

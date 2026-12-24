@@ -273,6 +273,13 @@ What makes it so:
 - Vercel Web Analytics and Speed Insights (cookieless) are mounted in the root layout; enable both in the Vercel project dashboard
 - GitHub Actions (`.github/workflows/check.yml`) runs `npm run check` on pushes to `dev`/`master` and on pull requests
 
+## Reviews
+
+A standing review thread looks over the whole site from time to time: code, bugs, security, speed, accessibility, search and sharing, every page and flow at every width, the three languages, the content in Contentful, how clear it is to somebody new, and how it feels. It runs on a different model from the development threads, reports, and doesn't fix.
+
+- [`docs/review.md`](docs/review.md) - the rules: when a review runs, what it checks and how, how findings are ranked and reported
+- [`docs/review-log.md`](docs/review-log.md) - every review with the commit it covered, and every finding with its state. A pull request that fixes a finding changes its line there
+
 ## Key implementation patterns
 
 - App shell composition: `layout.tsx -> Providers -> AppShell -> Layout`
@@ -449,6 +456,7 @@ Required for on-demand ISR:
 - Content: 15 realistic placeholder projects across Latvia, 5 services in process order, 4 client quotes, all tagged `placeholder` in Contentful. Photos were replaced on 23 December 2026: every project now shows one believable garden that matches its text, in one calm northern look.
 - Every width, not only the usual ones (24 December 2026): `npm run layout` checks 26 pages in three languages at about 60 widths and with longer titles. Fixed what it found: long Russian and Latvian words are no longer split on the home and service pages, project titles are never cut with "…", project photos are sharp on phones, the four steps never stand three and one, the project filter leaves no single button on a row of its own, dates and facts stay together, texts avoid a last line of one short word. Left as they are: a very wide cover photo is slightly soft on small phones, and a title of 70 letters takes five lines or more.
 - Working on the site (24 December 2026): `master` is the live site, `dev` is staging, thread branches don't deploy. Unmerged work is looked at on the Mac: `localhost:4040` while it is being made, `npm run latest:prod` for a production build on `localhost:4001`.
+- A standing review (25 December 2026): one thread stays open as the project's reviewer. Its rules are in `docs/review.md`, its findings in `docs/review-log.md`. The first full review is under way.
 - Monitoring: Vercel Analytics + Speed Insights wired in (need enabling in the dashboard); GitHub Actions check on push.
 - Brand: leaf wordmark logo (leaf leaning left), matching favicon and Apple touch icon (also used as the logo in structured data).
 - Not indexed by search engines until the real domain is added in Vercel (see SEO).
