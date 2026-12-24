@@ -30,6 +30,7 @@ npm run check      # tsc + eslint + jest — run before every commit
 npm run start      # production build + server, http://localhost:4001
 npm run layout     # every page, width and language in a real browser: finds layout problems (after npm run latest:prod)
 npm run weigh      # build, then weigh every kind of page against its limit
+npm run iphone     # the site on the owner's real iPhone, with real touches; read .claude/skills/iphone/SKILL.md first
 npx jest -u        # update snapshots after intended visual changes
 ```
 
@@ -68,6 +69,7 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 | `src/design-system/fonts.ts` | The two typefaces, their files (`public/fonts/`) and which letters each file has. |
 | `src/components/SiteWarmup.tsx` | Fetches the other pages and their first photos once the browser is idle. |
 | `src/drawing/` | What every canvas stands on. `useDrawing` loads and starts it, `openStage` (`stage.ts`) sizes it and runs its clock: a drawing gives `onSize`, `step` and `draw` and never calls `requestAnimationFrame` itself. `breeze.ts` is the one wind on the site, made by scrolling and page changes (`Breeze`); new drawings read it with `breezeAt` instead of swaying on their own. `random.ts`: the same seed always grows the same plant. |
+| `scripts/iphone/` | Trying the site on a real iPhone: the app with the finger (`app/`), what tries are written with (`phone.mjs`), tries worth keeping (`tries/`). How: the `iphone` skill in `.claude/skills/`. |
 | `src/utils/` | Validation, reCAPTCHA loader, image warm-up, photos already seen (`shownPhotos.ts`), the photo that stays on the screen while the page changes (`photoTravel.ts`, `photoPlace.ts`), pages put back by the Back button (`pageReturn.ts`), where on a page somebody is (`pagePlace.ts`), hooks. |
 
 ## Structure
@@ -108,6 +110,7 @@ The site should feel **alive, like a garden**, and understated and elegant at th
 
 - Visual: open `http://localhost:4000/design-system` (dev only) for tokens/components, then the affected pages at desktop (1280px) and mobile (375px), in Latvian and at least one of `/en`, `/ru` (Russian runs longest).
 - Layout: after any change to it, run `npm run layout` against a production build (`--page services --lang ru` for a part, `--long` for much longer titles, `--url` for another port), and look at the pictures it leaves in `.layout/`: a script can't judge beauty. It must work at every width, so prefer layouts that adapt to the room they have (`auto-fit`, `cqi`, `fitWords`) to another breakpoint. Known and accepted: the covers of three projects are slightly soft on small phones; with `--long`, titles of five lines and more.
+- On the phone: what Chrome can't show (flicks and Back, Safari's gestures and bars, the keyboard) is tried on the owner's iPhone with the `iphone` skill, when they offer it. After a change to `pageReturn.ts`: `scripts/iphone/tries/back.mjs`.
 - `.claude/launch.json` has `brasika-dev` (port 4000) and `brasika-prod` (production build) preview configs.
 - Every page is statically prerendered in all three languages with ISR (15 min). `npx next build` shows which routes are static.
 
