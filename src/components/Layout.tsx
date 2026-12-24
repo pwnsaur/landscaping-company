@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl';
-import React from 'react';
+import React, { type MouseEvent } from 'react';
 import styled from 'styled-components';
 
 import BackToTop from '@/components/BackToTop';
@@ -14,6 +14,18 @@ type Props = {
   children: React.ReactNode;
 };
 
+/**
+ * Without the browser's own jump: that adds a step to the history that Next.js knows nothing about,
+ * and Back from the next page would show the address of this one with the other one's content.
+ */
+const skipToContent = (event: MouseEvent) => {
+  const main = document.getElementById('main');
+  if (!main) return;
+  event.preventDefault();
+  main.scrollIntoView();
+  main.focus({ preventScroll: true });
+};
+
 const Layout = ({ children }: Props) => {
   const t = useTranslations('common');
 
@@ -22,7 +34,7 @@ const Layout = ({ children }: Props) => {
       <BesideBar />
       <Breeze />
       <SamePageLinkScroll />
-      <SkipLink href='#main'>{t('skipToContent')}</SkipLink>
+      <SkipLink href='#main' onClick={skipToContent}>{t('skipToContent')}</SkipLink>
       <Navigation />
       <Content>{children}</Content>
       <Footer />

@@ -9,15 +9,17 @@ import styled from 'styled-components';
 import { color, hover, loadAllLetters, radius, space, text, transition } from '@/design-system';
 import { usePathname } from '@/i18n/navigation';
 import { LOCALE_TAGS, localizedPath, rememberLocale, routing } from '@/i18n/routing';
+import { currentPlace, type Place, topOf } from '@/utils/pagePlace';
 import { holdStill, keepPage } from '@/utils/pageReturn';
 
 /** Where the visitor was when they changed the language. The whole page is replaced, this component included. */
-let keptScroll: number | undefined;
+let keptPlace: Place | undefined;
 
 /**
  * "LV · EN · RU" in the header. Each link points to the same page in another language
  * and stores the choice, so an address without a language opens in that one next time.
- * The page keeps its scroll position and project filter (`?kategorija=`).
+ * What the visitor was looking at stays where it is, however long the words are in the other
+ * language, and so does the project filter (`?kategorija=`).
  */
 const LanguageSwitcher = () => {
   const locale = useLocale();
@@ -43,14 +45,14 @@ const LanguageSwitcher = () => {
   // a query. That happens in a layout effect further up, so after this one. A microtask runs once
   // they are all done and before the page transition takes its picture of the new page.
   useLayoutEffect(() => {
-    if (keptScroll === undefined) return;
-    const top = keptScroll;
-    keptScroll = undefined;
+    if (!keptPlace) return;
+    const place = keptPlace;
+    keptPlace = undefined;
     holdStill();
     // The link that was pressed is gone with the old page. Its twin takes the focus, so somebody
     // on a keyboard or a screen reader is still where they were.
     switcherRef.current?.querySelector<HTMLElement>('[aria-current]')?.focus({ preventScroll: true });
-    queueMicrotask(() => window.scrollTo(0, top));
+    queueMicrotask(() => window.scrollTo(0, topOf(place)));
   }, []);
 
   return (
@@ -78,7 +80,7 @@ const LanguageSwitcher = () => {
           onClick={() => {
             rememberLocale(option);
             if (option === locale) return;
-            keptScroll = window.scrollY;
+            keptPlace = currentPlace();
             keepPage();
           }}
         >

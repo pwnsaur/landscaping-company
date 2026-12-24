@@ -76,6 +76,73 @@ describe('pageReturn', () => {
       expect(window.scrollTo).not.toHaveBeenCalled();
     });
 
+    describe('Back is pressed while the page is still gliding', () => {
+      const returnHome = () => {
+        open('/');
+        scrollTo(4500);
+        jest.runAllTimers();
+        const home: unknown = window.history.state;
+        open('/about');
+        scrollTo(700);
+        window.history.replaceState(home, '', '/');
+        window.dispatchEvent(new PopStateEvent('popstate'));
+        scrollTo(4500);
+        notePage();
+        jest.mocked(window.scrollTo).mockClear();
+      };
+
+      test('the page put back does not glide on', () => {
+        returnHome();
+        expect(root).toHaveAttribute('data-held');
+
+        scrollTo(4540);
+        expect(window.scrollTo).toHaveBeenLastCalledWith(0, 4500);
+        // A jump was not enough (iPhones): a smooth scroll takes the place of the glide.
+        scrollTo(4580);
+        expect(window.scrollTo).toHaveBeenLastCalledWith({ top: 4500, behavior: 'smooth' });
+
+        scrollTo(4500);
+        jest.runAllTimers();
+        expect(root).not.toHaveAttribute('data-held');
+      });
+
+      test('the visitor can move on at once', () => {
+        returnHome();
+        window.dispatchEvent(new Event('pointerdown'));
+        expect(root).not.toHaveAttribute('data-held');
+
+        scrollTo(4540);
+        expect(window.scrollTo).not.toHaveBeenCalled();
+      });
+
+      test('a page that was resting is not held', () => {
+        open('/');
+        scrollTo(4500);
+        const home: unknown = window.history.state;
+        open('/about');
+        scrollTo(700);
+        jest.advanceTimersByTime(1000);
+        window.history.replaceState(home, '', '/');
+        window.dispatchEvent(new PopStateEvent('popstate'));
+        expect(root).not.toHaveAttribute('data-held');
+      });
+    });
+
+    test('another address of the same page keeps its own place', () => {
+      open('/projects?kategorija=a');
+      scrollTo(1500);
+      const filtered: unknown = window.history.state;
+      // "Projects" in the menu: only the address changes, no page appears.
+      window.history.pushState(null, '', '/projects');
+      scrollTo(5000);
+      open('/about');
+
+      window.history.replaceState(filtered, '', '/projects?kategorija=a');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+      notePage();
+      expect(window.scrollTo).toHaveBeenLastCalledWith(0, 1500);
+    });
+
     test('nothing is corrected when the browser got it right, or on a page opened anew', () => {
       open('/');
       scrollTo(4500);

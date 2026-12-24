@@ -326,6 +326,12 @@ const styles = css`
     overflow-x: clip;
   }
 
+  /* Back was pressed while the page was still gliding: the one put back must not glide on (utils/pageReturn). */
+  :root[data-held] {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+
   /* A page put back by the Back button simply stands there (utils/pageReturn). */
   :root[data-restoring] *,
   :root[data-restoring] *::before,
