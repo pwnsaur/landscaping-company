@@ -25,11 +25,6 @@ import { Link } from '@/i18n/navigation';
 import { warmImage } from '@/utils/imageWarmup';
 import { notePressed } from '@/utils/shownPhotos';
 
-type CollectionCardImage = {
-  src: string;
-  alt: string;
-};
-
 export type CardSize = 'md' | 'lg' | 'xl';
 
 const PRESETS = {
@@ -40,13 +35,15 @@ const PRESETS = {
 
 type CollectionCardProps = {
   href: string;
-  image?: CollectionCardImage;
+  /** Has no text of its own: the title in the same link names it, and would be read twice. */
+  imageSrc?: string;
   /** Name shared with the cover of the page behind the card, so the photo grows into it. */
   morphName: string;
   /**
    * On a listing every photo keeps its name, so the cover of a project shrinks back into its card.
    * Elsewhere only the pressed card's photo travels: the next page may show the others too, further
-   * down, and they would fly across the one that is growing.
+   * down, and they would fly across the one that is growing. There its title also stands under the
+   * heading of a section, so it is one level lower.
    */
   isListing?: boolean;
   /** The page's main photo: loads before anything else. */
@@ -68,7 +65,7 @@ const warmCover = (src?: string) => {
 /** Photo, title and a small line below it; the whole card is one link. In a `Mosaic` the photo takes the shape of its place. */
 const CollectionCard = ({
   href,
-  image,
+  imageSrc,
   morphName,
   isListing = false,
   priority = false,
@@ -85,21 +82,21 @@ const CollectionCard = ({
         href={href}
         onClick={({ currentTarget }) => {
           setIsPressed(true);
-          if (image) notePressed(image.src, currentTarget.querySelector('img'));
+          if (imageSrc) notePressed(imageSrc, currentTarget.querySelector('img'));
         }}
-        onPointerEnter={() => warmCover(image?.src)}
-        onFocus={() => warmCover(image?.src)}
-        onTouchStart={() => warmCover(image?.src)}
+        onPointerEnter={() => warmCover(imageSrc)}
+        onFocus={() => warmCover(imageSrc)}
+        onTouchStart={() => warmCover(imageSrc)}
       >
-        {image ? (
+        {imageSrc ? (
           <PhotoMorph
             name={isListing || isPressed ? morphName : undefined}
             kind={isListing ? 'card' : undefined}
           >
             <Media $isPanorama={size === 'xl'}>
               <StyledImage
-                src={image.src}
-                alt={image.alt}
+                src={imageSrc}
+                alt=''
                 preset={PRESETS[size]}
                 preload={priority}
                 eager={eager}
@@ -112,7 +109,7 @@ const CollectionCard = ({
         <Description>
           <TitleRow>
             <Stack gap='same'>
-              <Title variant='subheading' as='h2' tone='link'>
+              <Title variant='subheading' as={isListing ? 'h2' : 'h3'} tone='link'>
                 <Label>{title}</Label>
               </Title>
               <Text variant='small' tone='subtle'>

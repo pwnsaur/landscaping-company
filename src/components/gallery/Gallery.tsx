@@ -9,7 +9,7 @@ import { Mosaic, MosaicItem } from '@/components/page/Mosaic';
 import Photo from '@/components/page/Photo';
 import { MediaFrame, media, transition } from '@/design-system';
 import { mosaicSpans } from '@/lib/mosaic';
-import { getAssetImageData } from '@/utils/contentfulAsset';
+import { getAssetDescription, getAssetImageData } from '@/utils/contentfulAsset';
 import { canWarmImages, warmImage } from '@/utils/imageWarmup';
 
 import Lightbox, { type LightboxImage } from './Lightbox';
@@ -35,8 +35,7 @@ const Gallery = ({ images, label }: Props) => {
   });
 
   const photos: LightboxImage[] = usable.map(({ asset, data }, index) => {
-    const description =
-      typeof asset.fields.description === 'string' ? asset.fields.description.trim() : '';
+    const description = getAssetDescription(asset);
     const position = { index: index + 1, total: usable.length };
     return {
       id: asset.sys.id,
@@ -45,7 +44,7 @@ const Gallery = ({ images, label }: Props) => {
       alt:
         description ||
         (label ? t('photoAlt', { title: label, ...position }) : t('photoAltUntitled', position)),
-      caption: description || undefined,
+      caption: description,
     };
   });
 
@@ -79,7 +78,9 @@ const Gallery = ({ images, label }: Props) => {
               }}
               as='button'
               type='button'
-              aria-label={t('openPhoto', { index: index + 1, total: photos.length })}
+              aria-label={[t('openPhoto', { index: index + 1, total: photos.length }), photo.caption]
+                .filter(Boolean)
+                .join(': ')}
               aria-haspopup='dialog'
               radius='md'
               onPointerEnter={() => warm(index)}

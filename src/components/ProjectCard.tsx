@@ -28,7 +28,6 @@ const ProjectCard = ({
   const tCategory = useTranslations('categories');
   const locale = useLocale();
   const { coverImage, slug, title, date, category } = project.fields;
-  const coverImageData = getAssetImageData(coverImage);
   const meta = [
     category ? localizeCategory(tCategory, category) : t('cardMeta'),
     formatProjectDate(date, 'year', locale),
@@ -39,7 +38,7 @@ const ProjectCard = ({
   return (
     <CollectionCard
       href={`/projects/${slug}`}
-      image={coverImageData ? { src: coverImageData.src, alt: title } : undefined}
+      imageSrc={getAssetImageData(coverImage)?.src}
       morphName={`project-${slug}`}
       priority={priority}
       eager={eager}
