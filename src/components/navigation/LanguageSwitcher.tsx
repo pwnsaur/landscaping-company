@@ -84,9 +84,10 @@ const LanguageSwitcher = () => {
           $isChosen={option === chosen}
           // Before the click, which a link opened in a new tab never gets.
           onPointerDown={() => rememberLocale(option)}
-          onClick={() => {
+          onClick={({ metaKey, ctrlKey, shiftKey, altKey }) => {
             rememberLocale(option);
-            if (option === locale) return;
+            // In a tab of its own: this page stays in its language.
+            if (option === locale || metaKey || ctrlKey || shiftKey || altKey) return;
             press = { place: currentPlace(), from: locale, at: performance.now() };
             setChosen(option);
             keepPage();
