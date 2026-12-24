@@ -227,7 +227,6 @@ const ContactForm = ({ recaptchaKey, topics = {}, heading }: ContactFormProps) =
           value={formData.name}
           onChange={handleFieldChange}
           onBlur={handleFieldBlur}
-          placeholder={t('namePlaceholder')}
           autoComplete='name'
           maxLength={CONTACT_FORM_LIMITS.nameMax}
           error={errorMessage('name', formErrors.name)}
@@ -241,7 +240,6 @@ const ContactForm = ({ recaptchaKey, topics = {}, heading }: ContactFormProps) =
           onChange={handleFieldChange}
           onBlur={handleFieldBlur}
           value={formData.email}
-          placeholder={t('emailPlaceholder')}
           autoComplete='email'
           inputMode='email'
           error={errorMessage('email', formErrors.email)}
@@ -256,7 +254,6 @@ const ContactForm = ({ recaptchaKey, topics = {}, heading }: ContactFormProps) =
         onChange={handleFieldChange}
         onBlur={handleFieldBlur}
         value={formData.phone}
-        placeholder={t('phonePlaceholder')}
         autoComplete='tel'
         inputMode='tel'
         maxLength={CONTACT_FORM_LIMITS.phoneMax}
@@ -270,7 +267,6 @@ const ContactForm = ({ recaptchaKey, topics = {}, heading }: ContactFormProps) =
         onChange={handleFieldChange}
         onBlur={handleFieldBlur}
         value={formData.message}
-        placeholder={t('messagePlaceholder')}
         maxLength={CONTACT_FORM_LIMITS.messageMax}
         error={errorMessage('message', formErrors.message)}
         isDone={isDone('message')}
@@ -342,6 +338,7 @@ const Row = styled.div`
 
   ${media.down('md')`
     grid-template-columns: 1fr;
+    gap: ${space[3]};
   `}
 `;
 

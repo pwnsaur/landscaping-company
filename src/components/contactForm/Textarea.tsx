@@ -14,9 +14,9 @@ const COUNT_FROM = 200;
 
 type TextareaProps = {
   id: string;
+  /** Stands in the empty field; screen readers hear it as the field's name all the time. */
   label: string;
   value: string;
-  placeholder: string;
   maxLength?: number;
   error?: string;
   /** Filled in well: a leaf grows on the line. */
@@ -30,7 +30,6 @@ const Textarea = ({
   id,
   label,
   value,
-  placeholder,
   maxLength,
   error,
   onChange,
@@ -49,7 +48,7 @@ const Textarea = ({
           id={id}
           name={id}
           value={value}
-          placeholder={placeholder}
+          placeholder={label}
           onChange={onChange}
           onBlur={onBlur}
           required={required}
