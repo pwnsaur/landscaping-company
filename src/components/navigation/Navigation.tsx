@@ -4,6 +4,7 @@ import styled, { css } from 'styled-components';
 
 import Logo from '@/components/brand/Logo';
 import DesktopNav from '@/components/navigation/DesktopNav';
+import { createDrawerMovement } from '@/components/navigation/drawerMovement';
 import HamburgerIcon from '@/components/navigation/HamburgerIcon';
 import LanguageSwitcher from '@/components/navigation/LanguageSwitcher';
 import MobileNav from '@/components/navigation/MobileNav';
@@ -24,20 +25,17 @@ import useBodyScrollLock from '@/utils/hooks/useBodyScrollLock';
 import useIsMobile from '@/utils/hooks/useIsMobile';
 import { isRestoringPage, notePage } from '@/utils/pageReturn';
 
-const MOBILE_NAV_ANIMATION_MS = 300;
 const NAV_VISIBILITY_SCROLL_THRESHOLD = 100;
 /** Up to here the bar is part of the page: no fill, no line. */
 const TOP_THRESHOLD = 8;
 
 const Navigation = () => {
   const [isOpen, setIsOpen] = useState(false);
-  /** The menu is being pulled in or pushed back with a finger. */
-  const [isDragging, setIsDragging] = useState(false);
-  /** Stays true while the menu slides away. */
-  const [isVisible, setIsVisible] = useState(false);
+  /** Some of the menu can be seen: also while a finger pulls it in, and until it has slid away. */
+  const [isOut, setIsOut] = useState(false);
+  const [movement] = useState(() => createDrawerMovement(() => setIsOut(false)));
   const [isNavBarVisible, setIsNavBarVisible] = useState(true);
   const [isAtTop, setIsAtTop] = useState(true);
-  const drawerRef = useRef<HTMLDivElement>(null);
   const prevScrollPosRef = useRef(0);
   const startUpwardsScrollPosRef = useRef<number | null>(null);
   /** Whether the bar was showing, by page. */
@@ -53,16 +51,16 @@ const Navigation = () => {
   };
 
   const toggleMenu = () => {
+    setIsOut(true);
     setIsOpen((current) => !current);
   };
 
   useDrawerSwipe({
     isEnabled: isMobile,
-    isOpen,
-    drawerRef,
-    onDragStart: () => flushSync(() => setIsDragging(true)),
-    onDragEnd: (open) => {
-      setIsDragging(false);
+    movement,
+    onDragStart: () => flushSync(() => setIsOut(true)),
+    onDragEnd: (open, velocity) => {
+      movement.settle(open ? 1 : 0, velocity);
       setIsOpen(open);
     },
   });
@@ -94,17 +92,6 @@ const Navigation = () => {
       closeMenu();
     }
   }, [isMobile, isOpen]);
-
-  useEffect(() => {
-    if (isOpen || isDragging) {
-      setIsVisible(true);
-      return;
-    }
-
-    const timeout = window.setTimeout(() => setIsVisible(false), MOBILE_NAV_ANIMATION_MS);
-
-    return () => window.clearTimeout(timeout);
-  }, [isOpen, isDragging]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -165,11 +152,10 @@ const Navigation = () => {
         </Header>
       </Bar>
       <MobileNav
-        drawerRef={drawerRef}
+        movement={movement}
         currentPath={currentPath}
-        isVisible={isVisible || isDragging}
+        isVisible={isOpen || isOut}
         isOpen={isOpen}
-        isDragging={isDragging}
         onClose={closeMenu}
       />
     </>

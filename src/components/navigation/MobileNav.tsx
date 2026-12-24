@@ -1,35 +1,18 @@
 import { useTranslations } from 'next-intl';
-import {
-  type MouseEvent,
-  type RefObject,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react';
-import styled, { css, keyframes } from 'styled-components';
+import { type MouseEvent, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import styled from 'styled-components';
 
 import Logo from '@/components/brand/Logo';
 import ContactDetails from '@/components/ContactDetails';
+import type { DrawerMovement } from '@/components/navigation/drawerMovement';
 import NavItems from '@/components/navigation/NavItems';
-import {
-  color,
-  Icon,
-  IconButton,
-  motion,
-  Portal,
-  shadow,
-  space,
-  transition,
-  z,
-} from '@/design-system';
+import { color, Icon, IconButton, Portal, shadow, space, z } from '@/design-system';
 import useFocusTrap from '@/utils/hooks/useFocusTrap';
 
 type DrawerProps = {
   isOpen: boolean;
-  /** Following a finger: `useDrawerSwipe` moves it, nothing animates. */
-  isDragging?: boolean;
-  drawerRef?: RefObject<HTMLDivElement | null>;
+  /** Moves it: to its place from here, after a finger from `useDrawerSwipe`. */
+  movement: DrawerMovement;
   currentPath: string;
   onClose: (event?: MouseEvent) => void;
 };
@@ -38,21 +21,26 @@ type DrawerProps = {
 const MobileNav = ({ isVisible, ...drawer }: DrawerProps & { isVisible: boolean }) =>
   isVisible ? <Drawer {...drawer} /> : null;
 
-const Drawer = ({ isOpen, isDragging = false, drawerRef, currentPath, onClose }: DrawerProps) => {
+const Drawer = ({ isOpen, movement, currentPath, onClose }: DrawerProps) => {
   const t = useTranslations('nav');
-  const ownRef = useRef<HTMLDivElement>(null);
-  const rootRef = drawerRef ?? ownRef;
+  const backdropRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
-  /** Pulled in with a finger it is already on its way; from the button it slides in by itself. */
-  const [slidesIn] = useState(!isDragging);
+  /** From the button it slides in by itself; pulled in with a finger it is already on its way. */
+  const [slidesIn] = useState(isOpen);
 
   useFocusTrap(panelRef, isOpen, onClose);
 
-  // While dragging the finger decides; let go, it transitions from there to open or closed.
+  useLayoutEffect(
+    () => movement.attach(panelRef.current!, backdropRef.current!),
+    [movement]
+  );
+
+  // Let go by a finger it is on its way already, at the finger's speed.
   useLayoutEffect(() => {
-    if (!isDragging) rootRef.current?.style.setProperty('--shown', isOpen ? '1' : '0');
-  }, [rootRef, isOpen, isDragging]);
+    const place = isOpen ? 1 : 0;
+    if (movement.target() !== place) movement.settle(place);
+  }, [movement, isOpen]);
 
   // Move the focus into the drawer when it opens and back when it closes. The drawer itself takes
   // it: a button would show a keyboard focus ring to someone who only touched the screen.
@@ -68,8 +56,8 @@ const Drawer = ({ isOpen, isDragging = false, drawerRef, currentPath, onClose }:
 
   return (
     <Portal>
-      <Root ref={rootRef} inert={!isOpen} $isDragging={isDragging} $slidesIn={slidesIn}>
-        <Backdrop onClick={onClose} />
+      <Root>
+        <Backdrop ref={backdropRef} inert={!isOpen} onClick={onClose} />
         <Panel
           ref={panelRef}
           id='mobile-nav'
@@ -103,22 +91,26 @@ const Drawer = ({ isOpen, isDragging = false, drawerRef, currentPath, onClose }:
 
 export default MobileNav;
 
-const slideIn = keyframes`
-  from { transform: translateX(-100%); }
-`;
-
-const fadeIn = keyframes`
-  from { opacity: 0; }
+/** While the menu slides away, the page behind it can be touched again. */
+const Root = styled.div`
+  view-transition-name: menu;
+  position: fixed;
+  inset: 0;
+  z-index: ${z.overlay};
+  overflow: clip;
+  pointer-events: none;
 `;
 
 const Backdrop = styled.div`
   position: absolute;
   inset: 0;
   background: ${color.overlay.scrim};
-  opacity: var(--shown);
+  opacity: 0;
+  will-change: opacity;
+  pointer-events: auto;
 `;
 
-/** Comes in from the side its button is on. */
+/** Comes in from the side its button is on. `drawerMovement` moves it. */
 const Panel = styled.div`
   position: absolute;
   top: 0;
@@ -131,45 +123,15 @@ const Panel = styled.div`
   padding: ${space[4]} ${space[6]} 0;
   background: linear-gradient(${color.bg.canvas} 45%, ${color.scene.dawn});
   box-shadow: ${shadow.drawer};
-  transform: translateX(calc((var(--shown) - 1) * 100%));
+  transform: translateX(-100%);
+  will-change: transform;
+  pointer-events: auto;
+  /* It scrolls by itself, so it doesn't get this from the page (useDrawerSwipe). */
+  touch-action: var(--touch-action, auto);
 
   &:focus {
     outline: none;
   }
-`;
-
-/** `--shown`: 0 is tucked away, 1 is open. */
-const Root = styled.div<{ $isDragging: boolean; $slidesIn: boolean }>`
-  --shown: 0;
-  view-transition-name: menu;
-  position: fixed;
-  inset: 0;
-  z-index: ${z.overlay};
-  overflow: clip;
-
-  ${({ $isDragging }) =>
-    !$isDragging &&
-    css`
-      ${Backdrop} {
-        ${transition('opacity', 'slow', 'out')}
-      }
-
-      ${Panel} {
-        ${transition('transform', 'slow', 'out')}
-      }
-    `}
-
-  ${({ $slidesIn }) =>
-    $slidesIn &&
-    css`
-      ${Backdrop} {
-        animation: ${fadeIn} ${motion.duration.slow} ${motion.easing.out};
-      }
-
-      ${Panel} {
-        animation: ${slideIn} ${motion.duration.slow} ${motion.easing.out};
-      }
-    `}
 `;
 
 /** On a phone held sideways the pages come first and the rest is a scroll away. */
