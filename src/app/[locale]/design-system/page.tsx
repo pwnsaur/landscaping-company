@@ -263,7 +263,7 @@ const DesignSystemPage = () => {
                     <Text variant='small'>measure {tokens.text[role].measure}</Text>
                   </Stack>
                   <Text variant={role} as='p' measure>
-                    Ainavas, kas izskatās dabiski un kalpo ilgi — ā ē ī ū č ģ ķ ļ ņ š ž
+                    Ainavas, kas izskatās dabiski un kalpo ilgi: ā ē ī ū č ģ ķ ļ ņ š ž
                   </Text>
                 </Split>
               ))}

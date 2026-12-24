@@ -16,7 +16,7 @@ describe('Gallery', () => {
     const described = { ...asset, sys: { ...asset.sys, id: '3' }, fields: { ...asset.fields, description: 'Bruģēts celiņš' } } as typeof asset;
     render(<Gallery images={[...assets, described]} label='Dārzs Ādažos' />);
 
-    expect(screen.getByAltText('Dārzs Ādažos — foto 1 no 3')).toBeInTheDocument();
+    expect(screen.getByAltText('Dārzs Ādažos, foto 1 no 3')).toBeInTheDocument();
     expect(screen.getByAltText('Bruģēts celiņš')).toBeInTheDocument();
     // The button's own name replaces what is inside it, so it says what the photo shows, too.
     expect(screen.getByRole('button', { name: 'Atvērt attēlu 3 no 3: Bruģēts celiņš' })).toBeInTheDocument();

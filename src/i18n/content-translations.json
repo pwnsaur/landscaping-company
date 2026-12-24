@@ -32,8 +32,12 @@
     "ru": "Смета и порядок выполнения работ"
   },
   "Projektu var īstenot pa posmiem — sākot ar svarīgāko un turpinot, kad tam ir laiks un budžets.": {
-    "en": "The design can be carried out in stages — starting with what matters most and continuing when time and budget allow.",
-    "ru": "Проект можно реализовать поэтапно — начиная с самого важного и продолжая, когда позволяют время и бюджет."
+    "en": "The design can be carried out in stages, starting with what matters most and continuing when time and budget allow.",
+    "ru": "Проект можно реализовать поэтапно, начиная с самого важного и продолжая, когда позволяют время и бюджет."
+  },
+  "Projektu var īstenot pa posmiem, sākot ar svarīgāko un turpinot, kad tam ir laiks un budžets.": {
+    "en": "The design can be carried out in stages, starting with what matters most and continuing when time and budget allow.",
+    "ru": "Проект можно реализовать поэтапно, начиная с самого важного и продолжая, когда позволяют время и бюджет."
   },
   "Teritorijas labiekārtošana": {
     "en": "Hard landscaping",
@@ -176,8 +180,12 @@
     "ru": "Работы в начале и в конце сезона"
   },
   "Strādājam pēc saskaņota grafika — reizi nedēļā, mēnesī vai sezonas svarīgākajos brīžos.": {
-    "en": "We work to an agreed schedule — weekly, monthly or at the key moments of the season.",
-    "ru": "Работаем по согласованному графику — раз в неделю, раз в месяц или в ключевые моменты сезона."
+    "en": "We work to an agreed schedule: weekly, monthly or at the key moments of the season.",
+    "ru": "Работаем по согласованному графику: раз в неделю, раз в месяц или в ключевые моменты сезона."
+  },
+  "Strādājam pēc saskaņota grafika: reizi nedēļā, mēnesī vai sezonas svarīgākajos brīžos.": {
+    "en": "We work to an agreed schedule: weekly, monthly or at the key moments of the season.",
+    "ru": "Работаем по согласованному графику: раз в неделю, раз в месяц или в ключевые моменты сезона."
   },
   "Ēnas dārzs Tukumā": {
     "en": "A shade garden in Tukums",
@@ -188,8 +196,12 @@
     "ru": "Под большими деревьями, где раньше ничего не росло, теперь зелёный сад, в котором прохладно даже в самый жаркий день."
   },
   "Vecās liepas dod brīnišķīgu ēnu, bet zem tām nekas neauga — ne zāle, ne puķes. Saimnieki jau bija samierinājušies ar kailu zemi.": {
-    "en": "The old lime trees give wonderful shade, but nothing grew beneath them — neither grass nor flowers. The owners had already resigned themselves to bare earth.",
-    "ru": "Старые липы дают чудесную тень, но под ними ничего не росло — ни трава, ни цветы. Хозяева уже смирились с голой землёй."
+    "en": "The old lime trees give wonderful shade, but neither grass nor flowers grew beneath them. The owners had already resigned themselves to bare earth.",
+    "ru": "Старые липы дают чудесную тень, но под ними не росло ни травы, ни цветов. Хозяева уже смирились с голой землёй."
+  },
+  "Vecās liepas dod brīnišķīgu ēnu, bet zem tām neauga ne zāle, ne puķes. Saimnieki jau bija samierinājušies ar kailu zemi.": {
+    "en": "The old lime trees give wonderful shade, but neither grass nor flowers grew beneath them. The owners had already resigned themselves to bare earth.",
+    "ru": "Старые липы дают чудесную тень, но под ними не росло ни травы, ни цветов. Хозяева уже смирились с голой землёй."
   },
   "Ko izdarījām": {
     "en": "What we did",
@@ -827,6 +839,10 @@
     "en": "The thuja hedge planted twenty years ago had grown thin, and the lawn was mossy and uneven. The owners were ready to cut everything down. We suggested giving the old garden one more chance.",
     "ru": "Изгородь из туй, посаженная двадцать лет назад, поредела, а газон зарос мхом и стал неровным. Хозяева уже думали всё вырубить. Мы посоветовали дать старому саду ещё один шанс."
   },
+  "Pirms divdesmit gadiem stādītais tūju dzīvžogs bija izretojies, bet zāliens kļuvis sūnains un nelīdzens. Saimnieki jau domāja visu nocirst. Mēs ieteicām dot vecajam dārzam vēl vienu iespēju.": {
+    "en": "The thuja hedge planted twenty years ago had grown thin, and the lawn was mossy and uneven. The owners were ready to cut everything down. We suggested giving the old garden one more chance.",
+    "ru": "Изгородь из туй, посаженная двадцать лет назад, поредела, а газон зарос мхом и стал неровным. Хозяева уже думали всё вырубить. Мы посоветовали дать старому саду ещё один шанс."
+  },
   "Izretinājām un formējām veco dzīvžogu, tukšās vietas aizpildījām ar jauniem augiem.": {
     "en": "We thinned and reshaped the old hedge and filled the gaps with new plants.",
     "ru": "Проредили и сформировали старую изгородь, а пустоты заполнили новыми растениями."
@@ -996,8 +1012,12 @@
     "ru": "Гостевой дом, Кулдига"
   },
   "Iekšpagalms bija vieta, kur neviens neuzkavējās. Tagad darbinieki tur pusdieno un rīko sapulces. Patīk arī tas, ka kopšanu Brasika uzņēmās pati — mums par to vairs nav jādomā.": {
-    "en": "The courtyard used to be somewhere nobody lingered. Now our staff have lunch and hold meetings there. We also like that Brasika handles the upkeep — it’s one less thing for us to worry about.",
-    "ru": "Во дворе раньше никто не задерживался. Теперь сотрудники там обедают и проводят совещания. Нравится и то, что уход Brasika взяла на себя — нам больше не нужно об этом думать."
+    "en": "The courtyard used to be somewhere nobody lingered. Now our staff have lunch and hold meetings there. We also like that Brasika handles the upkeep. It’s one less thing for us to worry about.",
+    "ru": "Во дворе раньше никто не задерживался. Теперь сотрудники там обедают и проводят совещания. Нравится и то, что уход Brasika взяла на себя. Нам больше не нужно об этом думать."
+  },
+  "Iekšpagalms bija vieta, kur neviens neuzkavējās. Tagad darbinieki tur pusdieno un rīko sapulces. Patīk arī tas, ka kopšanu Brasika uzņēmās pati. Mums par to vairs nav jādomā.": {
+    "en": "The courtyard used to be somewhere nobody lingered. Now our staff have lunch and hold meetings there. We also like that Brasika handles the upkeep. It’s one less thing for us to worry about.",
+    "ru": "Во дворе раньше никто не задерживался. Теперь сотрудники там обедают и проводят совещания. Нравится и то, что уход Brasika взяла на себя. Нам больше не нужно об этом думать."
   },
   "Kristīne": {
     "en": "Kristīne",
@@ -1023,8 +1043,8 @@
     "en": "Riga, the Riga region and all of Latvia",
     "ru": "Рига, Пририжье и вся Латвия"
   },
-  "P.–Pk. 8:00–18:00": {
-    "en": "Mon–Fri 8:00–18:00",
-    "ru": "Пн–Пт 8:00–18:00"
+  "P.–Pk. 8:00–17:00": {
+    "en": "Mon–Fri 8:00–17:00",
+    "ru": "Пн–Пт 8:00–17:00"
   }
 }

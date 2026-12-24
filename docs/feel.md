@@ -98,7 +98,7 @@ Most mistakes are a good quality taken a step too far, or its cheaper cousin.
 
 - One such line on a screen, at most. The others say plainly what we do, for how long and in what order; without them it is only mist.
 - The dream comes from something true: water that returns every spring, a hedge that got one more chance. Never from adjectives, and never a promise we didn't make before.
-- Short sentences. A full stop does more than a dash or an exclamation mark.
+- Short sentences. A full stop does more than a dash or an exclamation mark, and long dashes never appear: they read as written by a machine.
 - Buttons, labels, forms, errors and lists of work stay plain. Nobody wants poetry when something failed.
 - Clients speak in their own words. We don't polish them.
 - Each language is written, not translated: the same feeling, not the same words.
