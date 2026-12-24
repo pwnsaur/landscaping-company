@@ -49,7 +49,7 @@ export {
   ONWARD_ROOM,
   fitWords,
   leaf,
-  unfoldInView,
+  unfoldOnce,
   unfoldNow,
   visuallyHidden,
   easyToHit,
