@@ -16,6 +16,7 @@ import {
   Text,
   text,
   throughWindow,
+  tokens,
 } from '@/design-system';
 import { Link } from '@/i18n/navigation';
 import { widestWord } from '@/lib/wordWidth';
@@ -28,37 +29,39 @@ export type ServicePathItem = {
   imageSrc?: string;
 };
 
-/** Where a stone lies in its stretch of the path, in percent, and which of the shapes it has. */
-type StonePlace = { x: number; y: number; shape: number };
+/** Where a stone lies in its stretch of the path, in percent, which of the shapes it has, and where grass has grown beside it. */
+type StonePlace = { x: number; y: number; shape: number; grass?: 'left' | 'right' };
 
-const place = (x: number, y: number, shape: number): StonePlace => ({ x, y, shape });
+const place = (x: number, y: number, shape: number, grass?: StonePlace['grass']): StonePlace => ({ x, y, shape, grass });
 
 /** Phones: down beside the photo, beside the words, then across to the other side. */
-const BESIDE_PHOTO = [place(44, 9, 0), place(60, 35, 1), place(46, 62, 2), place(56, 88, 3)];
-const BESIDE_WORDS = [place(44, 30, 2), place(58, 80, 0)];
-const ACROSS = [place(76, 20, 1), place(59, 41, 3), place(41, 60, 0), place(24, 80, 2)];
-
-/** Grass grows beside the stones of this shape. */
-const TUFTED = 2;
+const BESIDE_PHOTO = [place(43, 8, 0), place(61, 34, 1), place(45, 61, 2, 'right'), place(58, 88, 3)];
+const BESIDE_WORDS = [place(43, 28, 4), place(60, 78, 5, 'left')];
+const ACROSS = [place(77, 19, 6), place(60, 42, 2), place(41, 58, 3, 'left'), place(24, 81, 4)];
 
 const STONES_PER_SERVICE = 5;
+
+/** Nobody measures the steps when laying such a path: how far each stone is out of line, in percent of a step. */
+const UNEVEN = [0, 9, -6, 4, -10, 7, -3];
 
 /** Larger screens: one path between the two sides, leaning towards each service in turn. */
 const windingPath = (services: number) => {
   const count = services * STONES_PER_SERVICE;
   return Array.from({ length: count }, (_, index) => {
-    const along = (index + 0.5) / count;
+    const uneven = UNEVEN[index % UNEVEN.length]! / 100;
+    const along = (index + 0.5 + uneven) / count;
     const lean = Math.sin(along * services * Math.PI);
-    return place(Math.round(50 + lean * 26 + (index % 2 ? 4 : -4)), Math.round(along * 1000) / 10, index % 4);
+    const grass = index % 5 === 2 ? 'right' : index % 9 === 5 ? 'left' : undefined;
+    return place(Math.round(50 + lean * 26 + (index % 2 ? 4 : -4) + uneven * 20), Math.round(along * 1000) / 10, index % SHAPES.length, grass);
   });
 };
 
 const Stones = ({ places }: { places: StonePlace[] }) =>
-  places.map(({ x, y, shape }) => (
+  places.map(({ x, y, shape, grass }) => (
     <Spot key={y} style={{ left: `${x}%`, top: `${y}%` }}>
       <Stone $shape={shape} />
-      {shape === TUFTED && (
-        <Tuft viewBox='0 0 24 20' focusable='false'>
+      {grass && (
+        <Tuft $side={grass} viewBox='0 0 24 20' focusable='false'>
           <path d='M9 20C8 14 5 9 1 6M12 20C12 12 12 6 14 1M15 20C16 14 19 10 23 9' />
         </Tuft>
       )}
@@ -153,13 +156,24 @@ const settle = keyframes`
   from { opacity: 0; scale: 0.7; }
 `;
 
-/** Four shapes, none of them quite round, as if picked by hand. */
+/** Flat stones picked by hand: no two alike, straight on one side and worn on the other. Drawn 100 wide and 80 high. */
 const SHAPES = [
-  { size: '2.7rem', ratio: '10 / 8', radius: '58% 42% 47% 53% / 55% 48% 52% 45%', turn: '-8deg' },
-  { size: '2.3rem', ratio: '10 / 9', radius: '44% 56% 58% 42% / 48% 56% 44% 52%', turn: '12deg' },
-  { size: '2.9rem', ratio: '10 / 7', radius: '52% 48% 40% 60% / 60% 46% 54% 40%', turn: '5deg' },
-  { size: '2.4rem', ratio: '10 / 8', radius: '46% 54% 55% 45% / 44% 58% 42% 56%', turn: '-15deg' },
-] as const;
+  { size: '3.3rem', turn: '-6deg', outline: 'M83 18Q87 24 88 38L89 43Q90 57 80 63L76 66Q66 72 50 69L44 68Q29 64 21 58L18 55Q10 49 7 41L6 38Q3 29 12 20L16 17Q25 8 47 8L56 9Q77 9 81 16Z' },
+  { size: '2.8rem', turn: '6deg', outline: 'M77 15Q93 24 92 34L92 38Q91 49 81 56L77 58Q67 65 53 68L47 69Q32 72 23 56L19 50Q10 34 14 26L15 23Q19 16 35 10L40 8Q56 3 71 12Z' },
+  { size: '3.6rem', turn: '-3deg', outline: 'M38 12Q48 9 65 14L71 16Q88 21 90 34L90 39Q92 52 81 60L77 63Q65 71 54 69L50 68Q39 66 24 56L18 52Q3 41 11 31L14 27Q22 17 33 13Z' },
+  { size: '2.7rem', turn: '-10deg', outline: 'M85 35Q87 53 75 59L70 62Q58 68 38 64L30 62Q10 58 14 43L15 37Q18 21 32 15L37 13Q51 7 64 9L69 9Q82 11 84 29Z' },
+  { size: '3.1rem', turn: '6deg', outline: 'M89 40Q92 56 78 60L73 62Q60 66 38 61L30 59Q9 53 9 40L9 35Q10 21 20 14L24 11Q35 4 56 10L64 12Q85 18 88 34Z' },
+  { size: '3rem', turn: '-7deg', outline: 'M37 12Q52 8 69 17L76 20Q93 28 92 36L92 38Q91 46 68 56L60 61Q37 71 24 61L18 57Q5 47 10 34L12 29Q17 16 32 13Z' },
+  { size: '2.8rem', turn: '12deg', outline: 'M51 7Q70 6 80 23L84 29Q95 46 86 55L83 59Q75 68 57 68L50 68Q32 69 21 53L17 47Q6 31 14 21L17 17Q25 7 44 7Z' },
+];
+
+/** One stone as a picture, with a low edge below it. */
+const stonePicture = (outline: string) => {
+  const { stone, stoneShade } = tokens.color.scene;
+  return `url('data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80"><path d="${outline}" transform="translate(0 4)" fill="${stoneShade}"/><path d="${outline}" fill="${stone}"/></svg>`
+  )}')`;
+};
 
 const Spot = styled.span`
   position: absolute;
@@ -168,16 +182,14 @@ const Spot = styled.span`
 
 const Stone = styled.span<{ $shape: number }>`
   display: block;
-  background: ${color.scene.stone};
-  box-shadow: inset 0 -2px 0 ${color.scene.stoneShade};
+  aspect-ratio: 100 / 80;
 
   ${({ $shape }) => {
-    const { size, ratio, radius, turn } = SHAPES[$shape]!;
+    const { size, turn, outline } = SHAPES[$shape]!;
     return css`
       width: ${size};
-      aspect-ratio: ${ratio};
-      border-radius: ${radius};
       rotate: ${turn};
+      background: ${stonePicture(outline)} center / contain no-repeat;
     `;
   }}
 
@@ -196,10 +208,10 @@ const grow = keyframes`
   from { scale: 1 0; }
 `;
 
-const Tuft = styled.svg`
+const Tuft = styled.svg<{ $side: 'left' | 'right' }>`
   position: absolute;
-  right: -0.7rem;
-  bottom: 0.1rem;
+  ${({ $side }) => $side}: -0.45rem;
+  bottom: 0.2rem;
   width: 1.3rem;
   height: 1.1rem;
   fill: none;
