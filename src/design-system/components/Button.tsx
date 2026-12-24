@@ -2,7 +2,7 @@ import styled, { css } from 'styled-components';
 
 import { Link } from '@/i18n/navigation';
 
-import { hover, icon, text, transition } from '../mixins';
+import { easyToHit, hover, icon, text, transition } from '../mixins';
 import { color, radius, shadow, space } from '../vars';
 
 import { styleProps } from './styleProps';
@@ -111,6 +111,7 @@ export const TextLink = styled(Link).withConfig(styleProps('arrow'))<TextLinkPro
   display: inline-flex;
   align-items: center;
   gap: ${space[2]};
+  ${easyToHit}
   color: ${color.text.link};
   text-decoration: underline;
   text-decoration-thickness: 1px;

@@ -120,7 +120,9 @@ const Panel = styled.div`
   flex-direction: column;
   width: min(24rem, 86vw);
   overflow: hidden auto;
-  padding: ${space[4]} ${space[6]} 0;
+  /* Clear of the camera on a phone held sideways. */
+  --side: max(${space[6]}, env(safe-area-inset-left, 0px));
+  padding: ${space[4]} ${space[6]} 0 var(--side);
   background: linear-gradient(${color.bg.canvas} 45%, ${color.scene.dawn});
   box-shadow: ${shadow.drawer};
   transform: translateX(-100%);
@@ -172,9 +174,9 @@ const Hills = styled.svg`
   order: 1;
   flex: 0 1 6rem;
   min-height: 2rem;
-  width: calc(100% + 2 * ${space[6]});
+  width: calc(100% + var(--side) + ${space[6]});
   max-width: none;
-  margin: 0 calc(-1 * ${space[6]});
+  margin: 0 calc(-1 * ${space[6]}) 0 calc(-1 * var(--side));
 
   .far {
     fill: ${color.scene.hillMid};

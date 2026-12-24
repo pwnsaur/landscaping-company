@@ -78,7 +78,8 @@ export const revalidate = 900;
 export const generateStaticParams = () => routing.locales.map((locale) => ({ locale }));
 
 /** Phones colour their own bars like the page. */
-export const viewport: Viewport = { themeColor: tokens.color.bg.canvas };
+/** `cover`: on a phone held sideways the page goes on beside the camera (`layout.gutter` keeps words clear of it). */
+export const viewport: Viewport = { themeColor: tokens.color.bg.canvas, viewportFit: 'cover' };
 
 export const generateMetadata = async ({ params }: Props): Promise<Metadata> => {
   const { locale } = await params;

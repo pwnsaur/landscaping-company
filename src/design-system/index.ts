@@ -51,6 +51,7 @@ export {
   unfoldInView,
   unfoldNow,
   visuallyHidden,
+  easyToHit,
   clipToContainer,
   heldInPlace,
   HELD_OVERHANG,

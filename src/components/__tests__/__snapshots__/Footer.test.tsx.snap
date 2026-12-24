@@ -127,6 +127,8 @@ exports[`Footer Component matches the snapshot 1`] = `
   line-height: var(--text-label-line-height);
   font-weight: var(--text-label-weight);
   letter-spacing: var(--text-label-tracking);
+  padding-block: var(--space-2);
+  margin-block: calc(-1 * var(--space-2));
   color: var(--color-text-primary);
   text-decoration: underline;
   text-decoration-color: transparent;

@@ -96,7 +96,7 @@ const Floating = styled(IconButton)<{ $isShown: boolean }>`
   ${transition(['opacity', 'translate', 'visibility', 'transform', 'box-shadow'], 'slow', 'out')}
 
   ${media.down('md')`
-    bottom: ${space[4]};
+    bottom: max(${space[4]}, env(safe-area-inset-bottom, 0px));
   `}
 `;
 
