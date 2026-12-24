@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl';
 import styled from 'styled-components';
 
+import Unfolding from '@/components/page/Unfolding';
 import {
   color,
   distance,
@@ -12,7 +13,7 @@ import {
   space,
   Stack,
   Text,
-  unfoldInView,
+  unfoldOnce,
   z,
 } from '@/design-system';
 
@@ -62,7 +63,7 @@ const Seasons = () => {
 
 export default Seasons;
 
-const Year = styled.div`
+const Year = styled(Unfolding)`
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   column-gap: ${layout.section};
@@ -132,7 +133,7 @@ const Jobs = styled.ul`
 
     &::before {
       ${leaf}
-      ${unfoldInView}
+      ${unfoldOnce()}
       position: absolute;
       top: 0.4em;
       left: 0;

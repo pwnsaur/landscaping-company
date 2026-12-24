@@ -59,7 +59,7 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 | `src/components/craft/` | The quiet drawings beside the titles of the service pages, each from an ordinary place to what we make of it: `crafts.ts` says which service has which and how far it reaches, each scene has its own file (`scene.ts` explains the parts), pen lines, washes and leaves come from `ink.ts`, colours from `tokens.color.craft`. |
 | `src/components/home/` | Home page sections: hero, process, services along a stepping-stone path (`ServicePath`), projects. No client quotes here: they stand on the page of their own project. |
 | `src/components/services/`, `projects/`, `contacts/` | What those pages are made of: `ServiceChapters` with the `Vine` growing between them, `OtherServices` (small photos at the end of a service page), `ProjectWalk` (all projects; its rhythm is in `src/lib/walk.ts`, the day that passes behind it in the page itself), `ProjectMosaic` (a few, on other pages), `ProjectFilter`, `ProjectCover`, `ContactsContent`. |
-| `src/components/page/` | Shared page parts: `PageIntro`, `Prose`, `Band` (dark section), `Mosaic`, `Photo` (every content photo), `PhotoMorph`, `Arrival` and `Words` (how a page's text appears), `FactList`, `AlsoLinks` (related pages in a short list), `EmptyState`, `ClosingCta`. |
+| `src/components/page/` | Shared page parts: `PageIntro`, `Prose`, `Band` (dark section), `Mosaic`, `Photo` (every content photo), `PhotoMorph`, `Arrival` and `Words` (how a page's text appears), `Unfolding` (leaves of a list open once and stay), `FactList`, `AlsoLinks` (related pages in a short list), `EmptyState`, `ClosingCta`. |
 | `src/components/` | Feature components (navigation, cards, contact form, gallery, lightbox). |
 | `src/lib/contentfulData.ts` | CMS queries (wrapped in React `cache`). Content model: README "Content model". |
 | `src/lib/projects.ts`, `src/lib/siteSettings.ts` | Pure helpers for categories, related content and contact details. |
@@ -117,7 +117,8 @@ The site should feel **alive, like a garden**, and understated and elegant at th
 ## Branches and deployments
 
 - `master` is the live site (Vercel production). Merge `dev` into `master` only when the owner says so.
-- `dev` is staging: Vercel builds every merge as a preview.
+- `dev` is staging: Vercel builds every merge as a preview. Staging and every other address except the live site ask for the owner's Vercel login. Its contact form can't send: `EMAIL_PASSWORD` is only set for the live site and for work on the Mac.
+- GitHub holds the rules for both (ruleset on `master` and `dev`): changes only through a pull request with a green `check`, no force pushes, no deleting, merge commits only. Merged thread branches are deleted on GitHub by themselves; push again to go on with one.
 - Threads branch from `dev` (`claude/...`) and merge into `dev`. `vercel.json` keeps `claude/**` from deploying: the free plan allows 100 deployments a day. Vercel reads the file from the pushed branch, so merge `dev` into an older branch before pushing it. Don't use Vercel's Ignored Build Step instead: cancelled builds still count.
 - Threads run on the owner's Mac by default, each in its own worktree, and in the cloud only when the owner asks.
 - Set up a new worktree first: start from `origin/dev`, run `npm ci`, and copy `.env.local` from the main folder if it isn't there (`.worktreeinclude` asks Claude Code to do that). Without both, http://localhost:4040 can't show the work.
@@ -128,8 +129,7 @@ The site should feel **alive, like a garden**, and understated and elegant at th
 
 Finished pull requests can be merged into `dev` without asking, once the GitHub checks pass and the Codex review is read and dealt with.
 
-
-Codex reviews every pull request within a few minutes. Before merging, read its inline comments and check each one against the code (some are wrong; test instead of guessing). Fix what is useful in the same pull request, and answer every comment: what was done and in which commit, or why not, with the evidence. Short and friendly.
+Codex reviews every pull request, usually within two minutes: comments, or a thumbs up on the pull request when it has none. Wait for one of the two before every merge, also when `dev` goes into `master`, and again after pushing a fix. Before merging, read its inline comments and check each one against the code (some are wrong; test instead of guessing). Fix what is useful in the same pull request, and answer every comment: what was done and in which commit, or why not, with the evidence. Short and friendly.
 
 ## Reviews
 

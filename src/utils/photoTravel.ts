@@ -152,7 +152,10 @@ const bringHome = ({ place, image }: Start, box: HTMLElement) => {
   frame.style.clipPath = from.frame;
   photo.style.transform = from.photo;
 
+  let setsOff = 0;
   const clear = () => {
+    // The visitor may move on before the photo has set off.
+    window.cancelAnimationFrame(setsOff);
     layer.remove();
     for (const animation of resting) animation.cancel();
     for (const move of ['wheel', 'touchmove'] as const) window.removeEventListener(move, clear);
@@ -177,7 +180,9 @@ const bringHome = ({ place, image }: Start, box: HTMLElement) => {
     frame.animate(fade, { duration: isSeen ? TRAVEL_MS : TRAVEL_MS / 2, fill: 'forwards' }).finished.then(clear, clear);
   };
   // The place on the page is settled in the first frame (`pageReturn`).
-  window.requestAnimationFrame(() => window.requestAnimationFrame(settle));
+  setsOff = window.requestAnimationFrame(() => {
+    setsOff = window.requestAnimationFrame(settle);
+  });
 };
 
 /** No animations in this browser (or in tests), or none wanted: pages simply change. */

@@ -7,6 +7,7 @@
  *   npm run iphone                      # gets everything ready and stays, until Ctrl+C or --stop
  *   node scripts/iphone/tries/back.mjs  # then, beside it, any script that uses scripts/iphone/phone.mjs
  *   npm run iphone -- --stop            # ends it and takes the app off the phone
+ *   npm run iphone -- --stop --keep     # ends it and leaves the app there for the next thread
  *
  *   --site http://localhost:4000        # another address than 4001
  *   --page                              # no finger: only the page, on any phone that opens the address
@@ -25,12 +26,16 @@ const { values: options } = parseArgs({
     site: { type: 'string', default: 'http://localhost:4001' },
     page: { type: 'boolean', default: false },
     stop: { type: 'boolean', default: false },
+    keep: { type: 'boolean', default: false },
   },
 });
 
 /** Scripts on the Mac talk to this one; the phone only sees the site. */
 const CONTROL_PORT = 4777;
 const SITE_PORT = 4778;
+/** How long it waits for somebody to unlock the phone or trust the developer, and how often it tries. */
+const PATIENCE_MS = 15 * 60_000;
+const AGAIN_MS = 5000;
 
 const fail = (message) => {
   console.error(message);
@@ -38,7 +43,8 @@ const fail = (message) => {
 };
 
 if (options.stop) {
-  const answer = await fetch(`http://localhost:${CONTROL_PORT}/stop`, { method: 'POST' }).catch(() => undefined);
+  const body = JSON.stringify({ keep: options.keep });
+  const answer = await fetch(`http://localhost:${CONTROL_PORT}/stop`, { method: 'POST', body }).catch(() => undefined);
   if (!answer) fail('It is not running.');
   console.log((await answer.json()).said);
   process.exit();
@@ -63,12 +69,12 @@ let phone;
 let finger;
 let ending;
 
-const end = () =>
+const end = ({ keep = false } = {}) =>
   (ending ??= (async () => {
     if (!finger) return 'Ended.';
     try {
-      await finger.stop();
-      return 'Ended, and the app is off the phone.';
+      await finger.stop({ keep });
+      return keep ? 'Ended. The app is still on the phone.' : 'Ended, and the app is off the phone.';
     } catch (error) {
       return `Ended, but the app may still be on the phone (delete "Hand" there): ${error.message.slice(0, 200)}`;
     }
@@ -79,7 +85,7 @@ const answers = {
   '/finger': ({ wait, ...job }) => finger?.do(job, wait) ?? { error: 'Started with --page: there is no finger.' },
   '/net': (change) => Object.assign(proxy.net, { delay: 0, down: false, match: '' }, change),
   '/state': () => ({ phone, address, pageSeenAgo: proxy.seenAgo() }),
-  '/stop': async () => ({ said: await end() }),
+  '/stop': async ({ keep }) => ({ said: await end({ keep }) }),
 };
 
 const control = http.createServer(async (request, response) => {
@@ -104,13 +110,29 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
   });
 }
 
+/** Starts the finger, and tries again while the phone is locked or doesn't trust the developer yet. */
+const startPatiently = async () => {
+  const until = Date.now() + PATIENCE_MS;
+  let asked;
+  for (;;) {
+    try {
+      return await startFinger(phone.id);
+    } catch (error) {
+      if (!error.passing || Date.now() > until) throw error;
+      if (asked !== error.help) console.log(`${error.help} It goes on by itself after that.`);
+      asked = error.help;
+      await new Promise((resolve) => setTimeout(resolve, AGAIN_MS));
+    }
+  }
+};
+
 if (!options.page) {
   try {
     phone = await findPhone();
     console.log(`${phone.name}: building the app and putting it on the phone …`);
     await buildFinger(phone.id);
-    finger = await startFinger(phone.id);
-    await devicectl(phone.id, 'process launch', '--payload-url', address, 'com.apple.mobilesafari');
+    finger = await startPatiently();
+    await proxy.newPage(() => devicectl(phone.id, 'process launch', '--payload-url', address, 'com.apple.mobilesafari'));
   } catch (error) {
     if (finger) await end();
     fail(error.message);

@@ -1,9 +1,10 @@
 import type { Document } from '@contentful/rich-text-types';
 import styled from 'styled-components';
 
-import { color, distance, leaf, media, space, Text, text, unfoldInView, vars } from '@/design-system';
+import { color, distance, leaf, media, space, Text, text, unfoldOnce, vars } from '@/design-system';
 
 import RichText from './RichText';
+import Unfolding from './Unfolding';
 
 type ProseProps = {
   document?: Document;
@@ -13,9 +14,11 @@ type ProseProps = {
 
 /** Long text from Contentful: the first paragraph opens in the serif, every point in a list has a leaf. */
 const Prose = ({ document, isSplit = false }: ProseProps) => (
-  <Article as='article' variant='body' $isSplit={isSplit}>
-    <RichText document={document} />
-  </Article>
+  <Unfolding>
+    <Article as='article' variant='body' $isSplit={isSplit}>
+      <RichText document={document} />
+    </Article>
+  </Unfolding>
 );
 
 export default Prose;
@@ -57,7 +60,7 @@ const Article = styled(Text)<{ $isSplit: boolean }>`
 
     &::before {
       ${leaf}
-      ${unfoldInView}
+      ${unfoldOnce()}
       position: absolute;
       top: 0.4em;
       left: 0;
