@@ -10,6 +10,7 @@
  */
 import { media, tokens } from '@/design-system';
 
+import { isReturningVisit } from './pageReturn';
 import { isInView, type Place, placeOf, poseOnScreen, px, ratioOf, type Rect, wayBetween, wholePhoto } from './photoPlace';
 
 const TRAVEL_MS = parseFloat(tokens.motion.duration.portal);
@@ -194,7 +195,8 @@ export const carryPhoto = (name: string, box: HTMLElement, isResting: boolean) =
     window.cancelAnimationFrame(watch);
     starts.delete(name);
     if (isGoingBack) bringHome(start, box);
-    else if (!isResting && isPageChanging()) openPortal(start, box);
+    // The same page in another language: only the words change.
+    else if (!isResting && !isReturningVisit() && isPageChanging()) openPortal(start, box);
   }
 
   return () => {

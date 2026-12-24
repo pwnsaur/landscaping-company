@@ -181,11 +181,18 @@ const styles = css`
    * on top of each other all the way, inside a frame that changes from one shape to the other, so
    * the photo never doubles: it only comes out of the mist and into focus.
    */
-  ::view-transition-group(.photo) {
+  ::view-transition-group(.photo),
+  ::view-transition-old(.photo),
+  ::view-transition-new(.photo) {
     animation: none;
   }
 
-  ::view-transition-image-pair(.photo) {
+  /* No portal was opened (the same page in another language): the photo is simply there. */
+  :root:not([data-portal])::view-transition-old(.photo) {
+    display: none;
+  }
+
+  :root[data-portal]::view-transition-image-pair(.photo) {
     animation: portal-frame ${motion.duration.portal} ${motion.easing.glide} both;
   }
 
@@ -195,16 +202,16 @@ const styles = css`
     mix-blend-mode: normal;
   }
 
-  ::view-transition-old(.photo) {
+  :root[data-portal]::view-transition-old(.photo) {
     z-index: 1;
-    width: var(--photo-width, 100%);
-    height: var(--photo-height, 100%);
+    width: var(--photo-width);
+    height: var(--photo-height);
     animation:
       portal-old-photo ${motion.duration.portal} ${motion.easing.glide} both,
       portal-clear ${motion.duration.portal} ${motion.easing.sway} both;
   }
 
-  ::view-transition-new(.photo) {
+  :root[data-portal]::view-transition-new(.photo) {
     height: 100%;
     animation: portal-new-photo ${motion.duration.portal} ${motion.easing.glide} both;
   }
