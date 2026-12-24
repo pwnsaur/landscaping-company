@@ -1,3 +1,5 @@
+import { currentPlace, type Place, topOf } from './pagePlace';
+
 /**
  * The Back and Forward buttons put a page back. It should look the way the visitor left it from
  * the first frame: in the same place, nothing moving, no entrance (the meadow growing in, the
@@ -13,13 +15,18 @@ let isRestoring = false;
  * again), it scrolls the old page instead and stops at its end. So `notePage` checks once the page
  * has arrived. Kept by an id in the history entry, as the same page can be in the history twice.
  */
-const STORAGE_KEY = 'places';
-let places: Record<string, number> = {};
-let visit: string | undefined;
-/** Back was pressed and the page isn't there yet: which visit it was, and the place to go to if it is known. */
-let awaited: { visit?: string; top?: number } | undefined;
+const STORAGE_KEY = 'page-places';
+let places: Record<string, Place> = {};
+/** Back was pressed and the page isn't there yet: which visit it was. */
+let awaited: { visit?: string } | undefined;
 
 const visitOf = (state: unknown) => (state as { visit?: string } | null)?.visit;
+
+/**
+ * The id of the history entry the address bar shows. While a page that was put back renders it is
+ * already its own; a page opened anew has one once it has appeared (`notePage`).
+ */
+export const shownVisit = () => visitOf(window.history.state);
 
 const readPlaces = () => {
   try {
@@ -37,36 +44,105 @@ const storePlaces = () => {
   }
 };
 
-const rememberPlace = () => {
-  // Until the page is there, the browser is scrolling the wrong one.
-  if (visit && !awaited) places[visit] = window.scrollY;
-};
-
 /** Gives the history entry of the page being shown an id, or finds the one it has. */
 const noteVisit = () => {
-  const state = window.history.state as object | null;
-  visit = visitOf(state);
-  if (visit) return;
-  visit = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-  window.history.replaceState({ ...state, visit }, '');
+  const known = shownVisit();
+  if (known) return known;
+  const visit = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  window.history.replaceState({ ...(window.history.state as object | null), visit }, '');
+  return visit;
 };
 
 /** How long after its first frame a page that was put back settles (scroll events, state). */
 const SETTLE_MS = 150;
+const settling = { frame: 0, timer: 0 };
 
 /** Nothing moves by itself until the page about to be shown has settled. */
 export const holdStill = () => {
-  if (isRestoring) return;
   isRestoring = true;
   // GlobalStyles switches transitions off meanwhile.
   document.documentElement.dataset.restoring = '';
+  window.cancelAnimationFrame(settling.frame);
+  window.clearTimeout(settling.timer);
   // The new page is rendered before the next frame, however long that takes.
-  window.requestAnimationFrame(() =>
-    window.setTimeout(() => {
-      isRestoring = false;
-      delete document.documentElement.dataset.restoring;
-    }, SETTLE_MS)
-  );
+  settling.frame = window.requestAnimationFrame(() => {
+    settling.timer = window.setTimeout(settle, SETTLE_MS);
+  });
+};
+
+const settle = () => {
+  isRestoring = false;
+  delete document.documentElement.dataset.restoring;
+  // A page that is still on its way has yet to be held.
+  if (!awaited) letGo();
+  notePlace();
+};
+
+/** Scroll events come closer together than this while a page glides on after a flick. */
+const PAUSE_MS = 100;
+/** Longest time a page is held against a glide that can't be stopped. */
+const HOLD_MS = 1500;
+let movedAt = -Infinity;
+let wheeledAt = -Infinity;
+/**
+ * The page before was still gliding when Back was pressed. Browsers don't end the glide: it would carry
+ * the page that was put back away from its place. So that page is held until the glide is over.
+ */
+let held: { top?: number; tries: number; timer: number } | undefined;
+
+const hold = () => {
+  held = { tries: 0, timer: window.setTimeout(letGo, HOLD_MS) };
+  // GlobalStyles switches scrolling off meanwhile.
+  document.documentElement.dataset.held = '';
+};
+
+const letGo = () => {
+  window.clearTimeout(held?.timer);
+  held = undefined;
+  delete document.documentElement.dataset.held;
+};
+
+const goTo = (top: number) => {
+  if (Math.abs(window.scrollY - top) <= 1) return;
+  holdStill();
+  window.scrollTo(0, top);
+};
+
+/** The page put back moves although nobody touches it: back to its place. */
+const endGlide = () => {
+  if (held?.top === undefined) return;
+  const { top } = held;
+  if (Math.abs(window.scrollY - top) <= 1) return;
+  held.tries += 1;
+  if (held.tries % 2) {
+    goTo(top);
+    return;
+  }
+  // A jump doesn't end a glide on iPhones. A smooth scroll takes the glide's place, and a jump ends that.
+  holdStill();
+  window.scrollTo({ top, behavior: 'smooth' });
+};
+
+let resting = 0;
+
+const notePlace = () => {
+  // Until the page is there, the browser is scrolling the wrong one.
+  if (awaited || isRestoring) return;
+  places[noteVisit()] = currentPlace();
+};
+
+const notePlaceSoon = () => {
+  window.clearTimeout(resting);
+  resting = window.setTimeout(notePlace, PAUSE_MS);
+};
+
+const noteScroll = () => {
+  movedAt = performance.now();
+  endGlide();
+  if (awaited || isRestoring) return;
+  // What stands there takes longer to find out: once the page rests.
+  places[noteVisit()] = { top: window.scrollY };
+  notePlaceSoon();
 };
 
 const beginRestoring = () => {
@@ -77,27 +153,31 @@ const beginRestoring = () => {
     return;
   }
   isReturning = true;
-  const returnedTo = visitOf(window.history.state);
-  awaited = { visit: returnedTo, top: places[returnedTo ?? ''] };
+  awaited = { visit: shownVisit() };
+  letGo();
+  if (performance.now() - movedAt < PAUSE_MS) hold();
   holdStill();
 };
 
 if (typeof window !== 'undefined') {
   readPlaces();
-  window.addEventListener('scroll', rememberPlace, { passive: true });
+  window.addEventListener('scroll', noteScroll, { passive: true });
+  window.addEventListener('resize', notePlaceSoon);
+  // A phone may end a page in the background without a word.
   window.addEventListener('pagehide', storePlaces);
+  document.addEventListener('visibilitychange', storePlaces);
   // Capture: before Next renders the page. Any press after that starts something new.
   window.addEventListener('popstate', beginRestoring, { capture: true });
   for (const press of ['pointerdown', 'keydown'] as const) {
-    window.addEventListener(press, () => { isReturning = false; }, { capture: true, passive: true });
+    window.addEventListener(press, () => { isReturning = false; letGo(); }, { capture: true, passive: true });
   }
+  window.addEventListener('wheel', ({ timeStamp }) => {
+    // Without a pause it is still the glide of a trackpad.
+    if (timeStamp - wheeledAt > PAUSE_MS) letGo();
+    else if (held) holdStill();
+    wheeledAt = timeStamp;
+  }, { capture: true, passive: true });
 }
-
-const goBackTo = (top: number | undefined) => {
-  if (top === undefined || Math.abs(window.scrollY - top) <= 1) return;
-  holdStill();
-  window.scrollTo(0, top);
-};
 
 /**
  * Call in a layout effect when a page has appeared: a step back within it isn't taken for a return
@@ -105,17 +185,29 @@ const goBackTo = (top: number | undefined) => {
  */
 export const notePage = () => {
   page = window.location.pathname;
-  noteVisit();
+  const visit = noteVisit();
+  storePlaces();
 
   // Another link was followed before the page arrived: this is a new page, not the one left.
   if (awaited?.visit !== visit) awaited = undefined;
   const arrived = awaited;
-  if (!arrived) return;
-  goBackTo(arrived.top);
+  const place = places[visit];
+  if (!arrived || !place) {
+    awaited = undefined;
+    letGo();
+    notePlaceSoon();
+    return;
+  }
+  const goBack = () => {
+    const top = topOf(place);
+    if (held) held.top = top;
+    goTo(top);
+  };
+  goBack();
   // A browser that scrolls right after this has the last word, and may have noted a wrong place.
   window.requestAnimationFrame(() => {
     if (awaited !== arrived) return;
-    goBackTo(arrived.top);
+    goBack();
     awaited = undefined;
   });
 };
@@ -127,12 +219,6 @@ export const keepPage = () => {
 
 /** The page being mounted was put back. Ask in its first render or mount effect, not later. */
 export const isReturningVisit = () => isReturning;
-
-/**
- * The id of the history entry the address bar shows. While a page that was put back renders it is
- * already its own; a page opened anew has one once it has appeared (`notePage`).
- */
-export const shownVisit = () => visitOf(window.history.state);
 
 /** The browser is restoring the scroll position right now: scroll events aren't the visitor's. */
 export const isRestoringPage = () => isRestoring;

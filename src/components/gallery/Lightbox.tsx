@@ -30,6 +30,7 @@ import {
 import { IMAGE_PRESETS } from '@/lib/imagePresets';
 import useBodyScrollLock from '@/utils/hooks/useBodyScrollLock';
 import useFocusTrap from '@/utils/hooks/useFocusTrap';
+import { shownVisit } from '@/utils/pageReturn';
 
 import {
   FULL_CLIP,
@@ -336,7 +337,8 @@ const Lightbox = ({ images, startIndex, getThumbnail, onClosed }: Props) => {
     const { scrollRestoration } = window.history;
     window.history.scrollRestoration = 'manual';
     if (!(window.history.state as { photoViewer?: boolean } | null)?.photoViewer) {
-      window.history.pushState({ photoViewer: true }, '');
+      // The same visit to the page, so its place on it is remembered once.
+      window.history.pushState({ visit: shownVisit(), photoViewer: true }, '');
     }
     historyEntry.current = true;
     const onPopState = () => {
