@@ -36,4 +36,11 @@ describe('Photo', () => {
     render(photo);
     expect(screen.getByAltText('Dārzs').style.backgroundImage).toContain('http://localhost/card.avif');
   });
+
+  test('lies in a mist only where it is asked for', () => {
+    const { container, rerender } = render(photo);
+    expect(container.querySelector('img + span')).toBeNull();
+    rerender(<Photo src='https://images.ctfassets.net/a/b/c/photo.jpg' alt='Dārzs' preset='card' isSoft />);
+    expect(container.querySelector('img + span')).toBeInTheDocument();
+  });
 });

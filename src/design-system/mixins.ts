@@ -1,6 +1,7 @@
 import { css, keyframes } from 'styled-components';
 
 import { type IconName, iconSvg, LEAF_PATH } from './icons';
+import { media } from './media';
 import { tokens, type TextRole, type TextStyle, type ThemeName } from './tokens';
 import { color, layout, motion, radius, space, themeVariables, vars } from './vars';
 
@@ -99,6 +100,11 @@ export const throughWindow = css`
   }
 `;
 
+/** For whatever else brings the visitor closer to a photo than a link around it. */
+export const mistCleared = css`
+  opacity: 0;
+`;
+
 const uncover = keyframes`
   from { clip-path: inset(9% 7% round ${radius.lg}); }
   to { clip-path: inset(0 round ${radius.lg}); }
@@ -113,6 +119,40 @@ export const unveil = css`
       animation-range: entry 0% entry 90%;
     }
   }
+`;
+
+/**
+ * The air between the visitor and a photo. Photos are sharp and dark beside our drawings, so on
+ * the way through the site they lie in a thin mist: a little of the photo's own light, blurred
+ * (`--glow`, its tiny preview), under morning cream that is thickest at the top, where the light
+ * comes from. Dark corners get milder and fine detail quieter, and it still looks like a photo.
+ * It clears when somebody comes closer: under the pointer, under the finger, and on the way into
+ * the page behind it (`PhotoMorph`). For a sheet over the image inside a `MediaFrame`. Free: no
+ * filter, only something half see-through on top.
+ */
+export const mist = css`
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      color-mix(in srgb, ${color.overlay.mist} 42%, transparent),
+      color-mix(in srgb, ${color.overlay.mist} 18%, transparent)
+    ),
+    var(--glow, none) center / cover;
+  opacity: 0.27;
+  pointer-events: none;
+  ${transition('opacity', 'slower', 'out')}
+
+  a:active &,
+  a:focus-visible & {
+    ${mistCleared}
+  }
+
+  ${media.canHover`
+    a:hover & {
+      ${mistCleared}
+    }
+  `}
 `;
 
 const appear = keyframes`

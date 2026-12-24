@@ -28,7 +28,7 @@ const OtherServices = ({ services }: { services: OtherService[] }) => (
       <Item key={slug}>
         <Way href={`/services/${slug}`}>
           <Frame ratio='4 / 3'>
-            {imageSrc && <Picture src={imageSrc} alt='' preset='small' />}
+            {imageSrc && <Picture src={imageSrc} alt='' preset='small' isSoft />}
           </Frame>
           <Name variant='subheading' as='h3' tone='link'>
             <Label>{title}</Label>

@@ -1,9 +1,9 @@
 import { css } from 'styled-components';
 
 import { fontFaces } from './fonts';
-import { clipToContainer, text } from './mixins';
+import { text } from './mixins';
 import { tokens } from './tokens';
-import { color, cssVariables, layout, motion, radius } from './vars';
+import { color, cssVariables, layout, motion } from './vars';
 
 const styles = css`
   ${fontFaces}
@@ -16,6 +16,13 @@ const styles = css`
 
   /* How much of a title's underline is drawn (titleLine). */
   @property --drawn {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 0%;
+  }
+
+  /* How far the light has spread over the page that is left (portal-light). */
+  @property --light {
     syntax: '<percentage>';
     inherits: false;
     initial-value: 0%;
@@ -135,8 +142,8 @@ const styles = css`
   }
 
   /*
-   * Page changes: the pressed photo grows into the cover of its page (PhotoMorph) while the
-   * rest cross-fades. The project filter glides cards to their new places (glide).
+   * Page changes. A photo that is on both pages stays on the screen and the page changes around it
+   * (portal-*, below). The project filter glides cards to their new places (glide).
    */
   ::view-transition {
     pointer-events: none;
@@ -168,68 +175,155 @@ const styles = css`
     display: none;
   }
 
-  /* Both pictures fill the moving frame, so a different crop never stretches the photo. */
+  /*
+   * The portal: into the page of a project through its photo (PhotoMorph; the values come from
+   * utils/photoTravel). The photo has a picture on each page, with a crop of its own. They lie exactly
+   * on top of each other all the way, inside a frame that changes from one shape to the other, so
+   * the photo never doubles: it only comes out of the mist and into focus.
+   */
+  ::view-transition-group(.photo),
   ::view-transition-old(.photo),
   ::view-transition-new(.photo) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    overflow: clip;
-    border-radius: ${radius.lg};
-  }
-
-  /* A cover is full-width but shown at the width of the text (ProjectCover): arrive like that. */
-  ::view-transition-image-pair(.cover) {
-    animation: clip-cover ${motion.duration.morph} ${motion.easing.emphasized} both;
-  }
-
-  @keyframes clip-cover {
-    from {
-      clip-path: inset(0 0 round ${radius.lg});
-    }
-
-    to {
-      clip-path: ${clipToContainer};
-    }
-  }
-
-  /*
-   * And back into its card on the listing. The card's photo lies underneath, whole, so the trimmed
-   * edges of the cover never show.
-   */
-  ::view-transition-image-pair(.card) {
-    animation: open-card ${motion.duration.morph} ${motion.easing.emphasized} both;
-  }
-
-  ::view-transition-new(.card) {
     animation: none;
   }
 
-  /* An animation of its own: the browser's also adds the light of both photos together. */
-  ::view-transition-old(.card) {
-    z-index: 1;
-    animation: fade-away ${motion.duration.morph} ${motion.easing.emphasized} both;
+  /* No portal was opened (the same page in another language): the photo is simply there. */
+  :root:not([data-portal])::view-transition-old(.photo) {
+    display: none;
   }
 
-  @keyframes fade-away {
+  :root[data-portal]::view-transition-image-pair(.photo) {
+    animation: portal-frame ${motion.duration.portal} ${motion.easing.glide} both;
+  }
+
+  ::view-transition-old(.photo),
+  ::view-transition-new(.photo) {
+    transform-origin: 0 0;
+    mix-blend-mode: normal;
+  }
+
+  :root[data-portal]::view-transition-old(.photo) {
+    z-index: 1;
+    width: var(--photo-width);
+    height: var(--photo-height);
+    animation:
+      portal-old-photo ${motion.duration.portal} ${motion.easing.glide} both,
+      portal-clear ${motion.duration.portal} ${motion.easing.sway} both;
+  }
+
+  :root[data-portal]::view-transition-new(.photo) {
+    height: 100%;
+    animation: portal-new-photo ${motion.duration.portal} ${motion.easing.glide} both;
+  }
+
+  @keyframes portal-frame {
+    from {
+      clip-path: var(--photo-frame-from);
+    }
+
     to {
+      clip-path: var(--photo-frame-to);
+    }
+  }
+
+  @keyframes portal-old-photo {
+    from {
+      transform: var(--photo-old-from);
+    }
+
+    to {
+      transform: var(--photo-old-to);
+    }
+  }
+
+  @keyframes portal-new-photo {
+    from {
+      transform: var(--photo-new-from);
+    }
+  }
+
+  @keyframes portal-clear {
+    0%,
+    20% {
+      opacity: 1;
+    }
+
+    80%,
+    100% {
       opacity: 0;
     }
   }
 
-  @keyframes open-card {
+  /*
+   * And around the photo: the page that is left dissolves from the photo outwards, as if light spread
+   * from it, and the words of the next one come up out of that light. Both give a little in the
+   * direction the photo takes. First one, then the other: two texts never lie on top of each other.
+   */
+  :root[data-portal]::view-transition {
+    background: ${color.bg.canvas};
+  }
+
+  :root[data-portal]::view-transition-group(root) {
+    animation: none;
+  }
+
+  :root[data-portal]::view-transition-old(root),
+  :root[data-portal]::view-transition-new(root) {
+    mix-blend-mode: normal;
+  }
+
+  :root[data-portal]::view-transition-old(root) {
+    z-index: 1;
+    transform-origin: var(--portal-from);
+    mask-image: radial-gradient(
+      circle farthest-corner at var(--portal-from),
+      transparent calc(var(--light) - 55%),
+      black var(--light)
+    );
+    animation:
+      portal-light calc(${motion.duration.portal} * 0.66) ${motion.easing.sway} both,
+      portal-away ${motion.duration.portal} ${motion.easing.glide} both;
+  }
+
+  :root[data-portal]::view-transition-new(root) {
+    transform-origin: var(--portal-to);
+    animation:
+      portal-words calc(${motion.duration.portal} * 0.54) calc(${motion.duration.portal} * 0.36)
+        ${motion.easing.sway} both,
+      portal-near ${motion.duration.portal} ${motion.easing.glide} both;
+  }
+
+  @keyframes portal-light {
     from {
-      clip-path: ${clipToContainer};
+      --light: 0%;
     }
 
     to {
-      clip-path: inset(0 0 round ${radius.lg});
+      --light: 155%;
     }
   }
 
-  /* The same listing in another language: card to card, nothing to open. */
-  :root[data-restoring]::view-transition-image-pair(.card) {
-    animation: none;
+  @keyframes portal-away {
+    to {
+      transform: scale(1.05);
+    }
+  }
+
+  @keyframes portal-words {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes portal-near {
+    from {
+      transform: translate(calc(var(--portal-x) * -0.2), calc(var(--portal-y) * -0.2)) scale(0.97);
+    }
+  }
+
+  /* The travelling photo is there as a whole, wider than a phone. A page that got wider would not animate. */
+  :root[data-portal] main {
+    overflow-x: clip;
   }
 
   /* A page put back by the Back button simply stands there (utils/pageReturn). */
