@@ -10,7 +10,8 @@ description: Try the site on the owner's real iPhone over the cable, with real t
 ## Before
 
 - It is the owner's own phone. Use it only when they offered it for this work, and tell them first that it puts an app on the phone, which goes away at the end. One thread at a time.
-- They have to: connect the cable, unlock the phone and keep it unlocked, and have the Mac in the phone's hotspot or in the same Wi-Fi. The first time also: Developer Mode on, and trust the developer (Settings → General → VPN & Device Management); taking the app off can take the trust away too. The command says which of these is missing.
+- They have to: connect the cable, unlock the phone and keep it unlocked, and have the Mac in the phone's hotspot or in the same Wi-Fi. The first time also: Developer Mode on.
+- When the app is new on the phone, iOS asks them to trust the developer (Settings → General → VPN & Device Management). Taking the app off takes the trust away, so they are asked again the next time. Tell them where to tap; the command waits up to 15 minutes and goes on by itself.
 - Write down what you change in the phone's settings (appearance, Reduce Motion) and put it back.
 
 ## Run
@@ -19,7 +20,8 @@ description: Try the site on the owner's real iPhone over the cable, with real t
 npm run latest:prod                 # the build to try, on 4001
 npm run iphone                      # in the background; wait for "Ready"
 node scripts/iphone/tries/back.mjs  # a try; copy its shape for your own
-npm run iphone -- --stop            # ends it and takes the app off the phone: always do this
+npm run iphone -- --stop            # ends it and takes the app off the phone
+npm run iphone -- --stop --keep     # ends it and leaves the app on: only when another thread goes next
 ```
 
 `--site http://localhost:4011` for a build on another port. `--page` works without the app and the cable, on any phone that opens the address (an Android too): everything but the finger, `shot` and `film`. If the shell's `node` is broken, use `command node` (see AGENTS.md).
@@ -45,6 +47,7 @@ await shot('project');                          // .iphone/project.png
 - A tap that stops a glide doesn't reach the page. Wait, or tap twice.
 - Scroll events can be missing for about 0.4 s after a finger goes down. Measure in every frame.
 - With the network cut or very slow `js` can't answer either, unless `match` leaves the rest alone.
+- The keyboard comes with the `tap` on a field, and `type` makes it go again, as if a real keyboard were connected. Look at what it covers between the two.
 - The form can't be sent: the Mac holds the message back, and the captcha refuses this address.
 - Pictures and films show the owner's own tabs and messages. They stay in `.iphone/`, which is not in git: never in a pull request, a document or a message. No phone or team ids in the repository either, it is public.
 - `XCSynthesizedEventRecord is gone`: a new Xcode renamed what `scripts/iphone/app/Hand/Fingers.m` stands on. Look in the headers of XCTest for its new name.
