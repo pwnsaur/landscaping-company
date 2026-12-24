@@ -8,7 +8,7 @@ This file says when a review runs, what it covers, how each thing is checked, ho
 
 ## What the reviewer does and doesn't do
 
-- **Reads everything, changes nothing on the site.** No edits to pages, components, texts, styles, Contentful or settings. The only files a review changes are this one and the log.
+- **Reads everything, changes nothing on the site.** No edits to pages, components, texts, styles, Contentful or settings. The only files a review changes are this one, the log, and its own tools in `scripts/review/`.
 - **Read-only everywhere else too.** Nothing is published in Contentful, no form is sent that ends in real mail, nothing is posted or changed on the live site, Vercel or GitHub beyond the review's own pull request.
 - **Leaves other work alone.** Its own worktree from `origin/dev`, its own port (not 4000, 4001 or 4040), and no hands on the phone or on servers other threads started unless the owner gives them.
 - **Is independent.** A sentence in the README ("axe reports no violations") is a claim to test, not a result. A claim that is no longer true is a finding.
@@ -48,6 +48,7 @@ A follow-up finds its range in the log: `git log <commit of the last review>..or
 8. **Placeholder content is intended.** Review how the site carries it (length, structure, missing fields), not that it is invented. Do list what has to be replaced before launch.
 9. **The repo is public.** A security finding that could be used before it is fixed goes to the review thread only; the log holds its number and "held back" until the fix is live. Private facts (addresses, keys, account names, what the owner said in confidence) never go in the repo.
 10. **Twice is a pattern.** When the same kind of finding turns up in two reviews, propose a guard (a test, a lint rule, a line in `AGENTS.md`) instead of a third finding.
+11. **Report what is true today.** Other threads merge while a review runs. Before reporting, fetch `dev` again; if it moved, build the newest commit and check every finding on it. What was fixed meanwhile is left out. The log names both commits: the one reviewed and the one the findings were checked on.
 
 ## Who to be, and in what conditions
 
@@ -297,8 +298,36 @@ Three places, from short to long:
 ## Tools
 
 - The repo's own: `npm run check`, `npx next build`, `npm run weigh`, `npm run layout`, `npm run translations`, `npm audit --omit=dev`, `npm outdated`.
-- Chrome through `playwright-core` for walks, pictures and measurements, with the same settings every time, so numbers from two reviews can be compared. What the scripts write (pictures, tables) goes to a scratch folder outside the repo.
+- The review's scripts in `scripts/review/` (below), which drive Chrome through `playwright-core` with the same settings every time, so numbers from two reviews can be compared. What they write (pictures, tables) goes to a scratch folder outside the repo.
 - Safari's engine on the Mac through a small Swift window. The iPhone only when the owner hands it over.
-- The Contentful connector, reading only.
+- The Contentful connector, reading only. The site's own delivery key reads everything that is published in one request.
 - `curl` against the review's own server, and against the live site for headers, `robots.txt` and the sitemap.
 - When it is done: stop the review's server and delete its build. The Mac is short on room.
+
+### The review's scripts
+
+They need the review's build running (`npx next build && npx next start -p 4055`) and a scratch folder:
+
+```bash
+export REVIEW_URL=http://localhost:4055 REVIEW_OUT=/tmp/brasika-review
+node scripts/review/seo.mjs          # every page of the sitemap: titles, descriptions, canonical, hreflang, structured data
+node scripts/review/console.mjs      # console errors, failed requests, other sites contacted, what is sent
+node scripts/review/vitals.mjs       # first text, largest picture, layout shift, blocked time; slow phone and desktop
+node scripts/review/a11y.mjs         # axe-core on every page and state (needs AXE=/path/to/axe.min.js, see the file)
+node scripts/review/contrast.mjs     # contrast of every text against the pixels behind it
+node scripts/review/flows.mjs        # the walk to a project and back, language, menu, the form in every state
+node scripts/review/conditions.mjs   # scripts off, no connection, motion off, forced colours, text spacing, keyboard, New Year
+node scripts/review/shots.mjs        # every page screen by screen, on sheets to look at (--device, --lang, --kind)
+```
+
+`flows.mjs` and `a11y.mjs` never send mail: reCAPTCHA and `/api/send-mail` are stand-ins (`browser.mjs`).
+
+### Ways the tools have lied
+
+Written down so the next review doesn't report them:
+
+- A colour made by `color-mix()` is given as `color(srgb 0.9 0.9 0.8)`, not as `rgb()`: read as 0 to 255 it looks black. `contrast.mjs` resolves colours through a canvas.
+- `/_vercel/insights/script.js` and `/_vercel/speed-insights/script.js` only exist on Vercel. On a local server they are 404s that mean nothing.
+- The Mac's file system ignores upper and lower case, so `/EN` answers like `/en` on a local server. Vercel does not.
+- A full-page screenshot does not scroll, so everything that appears while scrolling is still hidden in it. Photograph screen by screen (`shots.mjs`).
+- "First heading below the header" is not the same heading after a change of language. Measure how far each thing that was on screen has moved.
