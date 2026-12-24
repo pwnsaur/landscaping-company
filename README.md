@@ -54,6 +54,7 @@ It stays understated and elegant. Something belongs if it is what a garden would
 - `npm run lint` - ESLint
 - `npm run lint:fix` - ESLint with autofix
 - `npm run layout` - opens every page in Chrome in all three languages at every width from 320 to 2560 px, zoomed in and in low windows, and looks for layout problems: arrows and short words alone on a line, split or cut words, overlaps, sideways scrolling, soft photos. Run `npm run latest:prod` first; pictures of what it finds are in `.layout/`. `-- --long` tries much longer titles, `-- --page services --lang ru` only some pages (`scripts/layout.mjs`)
+- `npm run iphone` - the site on a real iPhone over the cable, with real touches in Safari: scripts tap, flick, swipe and type, read the page and take pictures (`scripts/iphone/`, needs Xcode and the phone's owner). `-- --page` does without the cable and the finger, on any phone. How to use it: `.claude/skills/iphone/SKILL.md`
 - `npm run check` - generate Next types (`next typegen`, needed on a clean checkout/CI) + type-check + lint + tests (run before committing)
 - `npm run test` - Jest test run
 - `npm run watch` - Jest watch mode
@@ -461,6 +462,7 @@ Required for on-demand ISR:
   - Held sideways, skies, hills and the menu's shade ended in a hard edge beside the camera. Scenes now reach the edges of the screen (`viewport-fit=cover`) and `layout.gutter` keeps words clear of the camera.
   - The caption of a photo fades while the photo is zoomed in, small links answer a finger beside them (`easyToHit`), and an empty request to the mail route gets a 400 instead of a 500.
   - Found working, and left alone: menu swipes, the way into a project and back, the photo viewer, filters, the form with the keyboard, turning the phone, leaving Safari and coming back, reduced motion. Scrolling holds 60 frames a second on every kind of page.
+- The tool behind it is kept (25 December 2026): `npm run iphone` and a skill that tells every thread how to use it. The parts on the Mac are tested; the tidied-up app has been built but not yet run on the phone.
 - Working on the site (24 December 2026): `master` is the live site, `dev` is staging, thread branches don't deploy. Unmerged work is looked at on the Mac: `localhost:4040` while it is being made, `npm run latest:prod` for a production build on `localhost:4001`.
 - A standing review (25 December 2026): one thread stays open as the project's reviewer. Its rules are in `docs/review.md`, its findings in `docs/review-log.md`. The first full review is under way.
 - Monitoring: Vercel Analytics + Speed Insights wired in (need enabling in the dashboard); GitHub Actions check on push.

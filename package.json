@@ -18,6 +18,7 @@
     "analyze": "next experimental-analyze",
     "weigh": "next build && node scripts/weigh.mjs",
     "layout": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/layout.mjs",
+    "iphone": "node scripts/iphone.mjs",
     "icons": "node scripts/generate-icons.mjs",
     "warm": "node scripts/warm-photos.mjs",
     "translations": "node --no-warnings=ExperimentalWarning scripts/translations.mjs",
