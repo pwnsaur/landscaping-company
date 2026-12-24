@@ -76,6 +76,7 @@ export {
   FieldInput,
   FieldTextarea,
   FieldMeta,
+  fieldPlaceholder,
   FieldError,
   FieldHint,
 } from './components/Field';

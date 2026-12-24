@@ -6,6 +6,7 @@ import {
   FieldLabel,
   FieldLeaf,
   FieldMeta,
+  fieldPlaceholder,
   FieldTextarea,
 } from '@/design-system';
 
@@ -47,7 +48,7 @@ const Textarea = ({
           id={id}
           name={id}
           value={value}
-          placeholder={label}
+          placeholder={fieldPlaceholder(label, required)}
           onChange={onChange}
           onBlur={onBlur}
           required={required}

@@ -6,6 +6,7 @@ import {
   FieldLabel,
   FieldLeaf,
   FieldMeta,
+  fieldPlaceholder,
 } from '@/design-system';
 
 type InputProps = {
@@ -57,7 +58,7 @@ const Input = ({
           name={id}
           type={type}
           value={value}
-          placeholder={label}
+          placeholder={fieldPlaceholder(label, required)}
           onChange={onChange}
           onBlur={onBlur}
           autoComplete={autoComplete}
