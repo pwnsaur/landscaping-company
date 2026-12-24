@@ -62,7 +62,7 @@ const BLADES: Blade[] = (() => {
     wide: wide!,
     tone: [colors.grass, colors.grassLight, colors.grassDeep][index % 3]!,
     phase: index * 1.3,
-    from: 0.16 + index * 0.028,
+    from: 0.1 + index * 0.025,
     strength: 0.72,
   }));
   return [...far, ...middle, ...near];
@@ -118,7 +118,7 @@ const SEEDS = (() => {
 })();
 
 const drawBefore = (ctx: CanvasRenderingContext2D, all: number) => {
-  const was = 1 - grow(all, 0.22, 0.3);
+  const was = 1 - grow(all, 0.2, 0.32);
   if (was) {
     haze(ctx, 0, GROUND + 0.01, 0.92, 0.1, colors.stoneShade, 0.5 * was);
     for (const [x, size] of STONES) {
@@ -146,8 +146,8 @@ const drawBefore = (ctx: CanvasRenderingContext2D, all: number) => {
 };
 
 const draw = ({ ctx, done: all, after, wind }: Frame) => {
-  const done = clamp((all - 0.24) / 0.76);
-  haze(ctx, 0.36, -0.18, 0.62, 0.5, colors.gold, 0.18 * grow(done, 0.3, 0.6));
+  const done = clamp((all - 0.14) / 0.86);
+  haze(ctx, 0.36, -0.18, 0.62, 0.5, colors.gold, 0.18 * grow(done, 0.2, 0.6));
   haze(ctx, 0, GROUND, 0.95, 0.17, colors.grassFar, 0.6 * grow(done, 0, 0.5));
   groundLine(ctx, GROUND, 1, 0.45);
   drawBefore(ctx, all);
@@ -160,13 +160,13 @@ const draw = ({ ctx, done: all, after, wind }: Frame) => {
   const fall = isFalling ? step(round, 6.7, 0.75) : 0;
   const freed = round - 6.7;
   const weight = isFalling && freed > 0 ? -0.05 * Math.exp(-freed * 1.6) * Math.cos(freed * 9) : 0.05 * run;
-  const gathered = isFalling && freed > 0 ? smooth((round - 9) / 5) : grow(done, 0.78, 0.2);
+  const gathered = isFalling && freed > 0 ? smooth((round - 9) / 5) : grow(done, 0.8, 0.18);
 
   const first = BLADES.length - 9;
   const spines: Point[][] = [];
 
   BLADES.forEach(({ x, high, lean, bow, wide, tone, phase, from, strength }, index) => {
-    const grown = grow(done, from, 0.5);
+    const grown = grow(done, from, 0.48);
     const near = index - first;
     if (!grown) return;
     const tall = high * grown;
@@ -196,7 +196,7 @@ const draw = ({ ctx, done: all, after, wind }: Frame) => {
   DROPS.forEach(({ blade, at, size }, index) => {
     const spine = spines[blade];
     if (!spine) return;
-    const there = grow(done, 0.72 + index * 0.04, 0.12);
+    const there = grow(done, 0.74 + index * 0.035, 0.12);
     if (blade !== HOST) {
       const place = placeOn(spine, at);
       drop(ctx, place.x, place.y, size, there);
@@ -225,4 +225,4 @@ const draw = ({ ctx, done: all, after, wind }: Frame) => {
 };
 
 /** Patchy, tired ground. It is sown, and becomes the grass one lies down in early in the morning. */
-export const lawn: Scene = { ms: 9500, draw };
+export const lawn: Scene = { ms: 8800, draw };

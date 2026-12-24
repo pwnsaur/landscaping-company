@@ -10,7 +10,11 @@ export type Frame = {
 };
 
 export type Scene = {
-  /** How long it takes. Slow: nobody should have to watch it. */
+  /**
+   * How long it takes. Slow, but never waiting: the next thing begins while the last one settles, and
+   * after some six seconds the place has clearly changed. Only fine things, like petals, dew or the
+   * lit windows, come after that.
+   */
   ms: number;
   /** Nothing in it feels the wind, so it rests once it is finished. */
   isStill?: boolean;
