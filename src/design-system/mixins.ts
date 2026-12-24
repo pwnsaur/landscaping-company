@@ -50,6 +50,12 @@ export const theme = Object.fromEntries(
   ])
 ) as Record<ThemeName, ReturnType<typeof css>>;
 
+/** A link of a few words is hardly 22px high. This lets a finger land a little above or below it; nothing moves. */
+export const easyToHit = css`
+  padding-block: ${space[2]};
+  margin-block: calc(-1 * ${space[2]});
+`;
+
 /**
  * Hover styles only on devices that can hover, so a tap on a phone doesn't
  * leave a control stuck in its hover state.

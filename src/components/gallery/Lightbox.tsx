@@ -663,11 +663,11 @@ const Side = styled.div`
   align-items: center;
 
   &[data-side='left'] {
-    left: ${space[6]};
+    left: max(${space[6]}, env(safe-area-inset-left, 0px));
   }
 
   &[data-side='right'] {
-    right: ${space[6]};
+    right: max(${space[6]}, env(safe-area-inset-right, 0px));
   }
 
   button:disabled {
@@ -693,6 +693,12 @@ const Caption = styled.p`
   inset: auto ${space[24]} max(${space[5]}, env(safe-area-inset-bottom));
   color: ${color.text.muted};
   text-align: center;
+  ${transition('opacity')}
+
+  /* Zoomed in, the photo goes under it and it can't be read. */
+  ${Root}[data-zoomed] & {
+    opacity: 0;
+  }
 
   ${media.down('md')`
     inset-inline: ${space[20]};

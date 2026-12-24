@@ -98,6 +98,7 @@ exports[`MobileNav component matches the snapshot 1`] = `
   position: relative;
   width: 100%;
   padding: var(--space-3) 0 var(--space-3) var(--space-12);
+  -webkit-touch-callout: none;
   transition: color var(--motion-duration-base) var(--motion-easing-standard);
 }
 
@@ -136,6 +137,7 @@ exports[`MobileNav component matches the snapshot 1`] = `
   position: relative;
   width: 100%;
   padding: var(--space-3) 0 var(--space-3) var(--space-12);
+  -webkit-touch-callout: none;
   transition: color var(--motion-duration-base) var(--motion-easing-standard);
 }
 
@@ -174,6 +176,7 @@ exports[`MobileNav component matches the snapshot 1`] = `
   position: relative;
   width: 100%;
   padding: var(--space-3) 0 var(--space-3) var(--space-12);
+  -webkit-touch-callout: none;
   transition: color var(--motion-duration-base) var(--motion-easing-standard);
 }
 
@@ -226,7 +229,8 @@ exports[`MobileNav component matches the snapshot 1`] = `
   flex-direction: column;
   width: min(24rem,86vw);
   overflow: hidden auto;
-  padding: var(--space-4) var(--space-6) 0;
+  --side: max(var(--space-6),env(safe-area-inset-left,0px));
+  padding: var(--space-4) var(--space-6) 0 var(--side);
   background: linear-gradient(var(--color-bg-canvas) 45%,var(--color-scene-dawn));
   box-shadow: var(--shadow-drawer);
   transform: translateX(-100%);
@@ -257,9 +261,9 @@ exports[`MobileNav component matches the snapshot 1`] = `
   order: 1;
   flex: 0 1 6rem;
   min-height: 2rem;
-  width: calc(100% + 2 * var(--space-6));
+  width: calc(100% + var(--side) + var(--space-6));
   max-width: none;
-  margin: 0 calc(-1 * var(--space-6));
+  margin: 0 calc(-1 * var(--space-6)) 0 calc(-1 * var(--side));
 }
 
 .c17 .far {

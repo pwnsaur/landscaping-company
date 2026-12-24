@@ -226,11 +226,10 @@ const asEmailText = ({
 };
 
 export const POST = async (request: Request) => {
-  let payload: Partial<ContactFormPayload>;
+  // Not JSON at all, or JSON that isn't an object (`null`, a number): nothing the form sends.
+  const payload = (await request.json().catch(() => null)) as Partial<ContactFormPayload> | null;
 
-  try {
-    payload = (await request.json()) as Partial<ContactFormPayload>;
-  } catch {
+  if (payload === null || typeof payload !== 'object') {
     return jsonResponse(
       { success: false, status: 'invalid_request' },
       400

@@ -86,6 +86,12 @@ describe('POST /api/send-mail', () => {
     expect(sendMail).not.toHaveBeenCalled();
   });
 
+  test.each(['null', '7', 'not json'])('rejects a body that is no object: %s', async (body) => {
+    const response = await POST(new Request('http://localhost/api/send-mail', { method: 'POST', body }));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ status: 'invalid_request' });
+  });
+
   test('returns field error codes for invalid fields, by the same rules as the form', async () => {
     expect(await post({ email: 'nope', phone: '1------' })).toMatchObject({
       httpStatus: 422,

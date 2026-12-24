@@ -10,6 +10,7 @@ import {
   color,
   Container,
   distance,
+  easyToHit,
   hover,
   media,
   space,
@@ -141,6 +142,7 @@ const Links = styled.ul`
 
 const FooterLink = styled(Link)`
   ${text.label}
+  ${easyToHit}
   color: ${color.text.primary};
   text-decoration: underline;
   text-decoration-color: transparent;

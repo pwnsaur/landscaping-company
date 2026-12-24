@@ -585,7 +585,8 @@ export const tokens = {
 
   /** Page-level rhythm. Fluid, so it scales smoothly between phone and desktop. */
   layout: {
-    gutter: fluid(1, 2),
+    /** On a phone held sideways also clear of the camera: scenes reach the edge of the screen, words don't. */
+    gutter: `max(${fluid(1, 2)}, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px))`,
     pageTop: fluid(3.25, 7),
     /** Leaves room for the meadow that grows out of the footer. */
     pageBottom: fluid(9, 13),
