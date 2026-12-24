@@ -1,19 +1,20 @@
 import styled, { css } from 'styled-components';
 
 import { media } from '../media';
-import { leaf, text, transition, unfoldNow } from '../mixins';
+import { leaf, text, transition, unfoldNow, visuallyHidden } from '../mixins';
 import { color, radius, space } from '../vars';
 
 /** Wraps label + control + hint/error. */
 export const Field = styled.div`
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: ${space[2]};
 `;
 
+/** For screen readers. Everybody else reads the same word in the empty field, as its placeholder. */
 export const FieldLabel = styled.label`
-  ${text.label}
-  color: ${color.text.strong};
+  ${visuallyHidden}
 `;
 
 /** A soft cream patch with a line to write on. The line thickens and turns green in focus, clay when something is missing. */
@@ -29,8 +30,9 @@ const controlStyles = css`
   caret-color: ${color.focus.ring};
   ${transition(['border-color', 'box-shadow'], 'fast')}
 
+  /* The field's name: a tone firmer than a hint would be. */
   &::placeholder {
-    color: ${color.text.subtle};
+    color: ${color.text.muted};
   }
 
   ${media.canHover`

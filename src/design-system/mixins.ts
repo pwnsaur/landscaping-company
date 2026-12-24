@@ -2,7 +2,7 @@ import { css, keyframes } from 'styled-components';
 
 import { type IconName, iconSvg, LEAF_PATH } from './icons';
 import { tokens, type TextRole, type TextStyle, type ThemeName } from './tokens';
-import { color, layout, motion, radius, themeVariables, vars } from './vars';
+import { color, layout, motion, radius, space, themeVariables, vars } from './vars';
 
 type CssArgs = Parameters<typeof css>;
 
@@ -183,6 +183,8 @@ export const icon = (name: IconName) => css`
 const arrowImage = (colour: string) =>
   `url('data:image/svg+xml,${encodeURIComponent(iconSvg('arrowRight', colour))}')`;
 
+const ONWARD_SIZE = '2.5rem';
+
 /**
  * The handle: a round plate with an arrow after everything that opens a page (cards, rows, service
  * titles), for its `::after`. A door shows by its handle that it opens and which way; so whatever
@@ -193,8 +195,8 @@ export const onward = css`
   content: '';
   display: inline-block;
   flex-shrink: 0;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: ${ONWARD_SIZE};
+  height: ${ONWARD_SIZE};
   border-radius: ${radius.pill};
   background: ${arrowImage(tokens.color.text.link)} 50% 50% / 1.15rem no-repeat ${color.action.handle};
   ${transition(['background-color', 'background-position'], 'slow', 'out')}
@@ -203,6 +205,41 @@ export const onward = css`
 export const onwardShown = css`
   background-color: ${color.action.handleHover};
   background-position: calc(50% + 0.15rem) 50%;
+`;
+
+/** What the handle takes at the end of a line of text: itself and the room before it. For `calc()`. */
+export const ONWARD_ROOM = `(${ONWARD_SIZE} + ${space[3]})`;
+
+/**
+ * The handle right after the last word of a title, for its `::after`. It always stays on the line
+ * of that word: to the line it has no width, and the block keeps the room for it with `onwardRoom`.
+ */
+export const onwardAfterText = css`
+  ${onward}
+  /* Above and below it gives way too, or it would push the lines of small type apart. */
+  margin: -0.5rem calc(-1 * ${ONWARD_ROOM}) -0.5rem ${space[3]};
+  /* Its middle at the middle of the small letters, at every size of type. */
+  vertical-align: calc(0.28em - ${ONWARD_SIZE} / 2 + 0.5rem);
+`;
+
+/** Goes on the block of text that ends with `onwardAfterText`. */
+export const onwardRoom = css`
+  padding-right: calc(${ONWARD_ROOM});
+`;
+
+/** The smallest a title gets for the sake of a long word: a card title no smaller than reading size. */
+const smallest = (role: TextRole) =>
+  role === 'subheading' ? vars.text.body.size : vars.text.subheading.size;
+
+/**
+ * Type of a role that gets smaller where there is too little room for its widest word, so words
+ * stay whole. `room` is the width left for the words, in `cqi` of a size container; `--widest-word`
+ * comes from `widestWord` (`src/lib/wordWidth.ts`). Only a word too long even for the smallest size
+ * breaks.
+ */
+export const fitWords = (role: TextRole, room: string) => css`
+  font-size: clamp(${smallest(role)}, (${room}) / var(--widest-word), ${vars.text[role].size});
+  overflow-wrap: anywhere;
 `;
 
 /** Truncates text to the given number of lines with an ellipsis. */

@@ -10,7 +10,6 @@ import {
   distance,
   drawnLine,
   drawnLineShown,
-  lineClamp,
   media,
   MediaFrame,
   onward,
@@ -203,11 +202,6 @@ const TitleRow = styled.div`
 
 const Title = styled(Text)`
   overflow-wrap: anywhere;
-
-  /* In a row they stay even; alone on a phone there is room for all of it. */
-  ${media.up('md')`
-    ${lineClamp(2)}
-  `}
 `;
 
 /** A line draws itself under the title on hover: the whole card is one link. */

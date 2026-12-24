@@ -11,7 +11,6 @@ describe('Input component', () => {
         type='email'
         label='E-pasts'
         value=''
-        placeholder='E-pasts'
         onChange={function (_event: ChangeEvent<HTMLInputElement>): void {}}
         error='Nepareizs e-pasts'
       />
@@ -32,7 +31,6 @@ describe('Input component', () => {
         type='text'
         label='Vārds'
         value='Anna'
-        placeholder='Vārds'
         onChange={() => {}}
         isDone={isDone}
       />

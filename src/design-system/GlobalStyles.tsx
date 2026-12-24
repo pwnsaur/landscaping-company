@@ -108,7 +108,8 @@ const styles = css`
     text-wrap: balance;
   }
 
-  p {
+  /* Inherited: no text ends with one short word on a line of its own where the browser can help it. */
+  body {
     text-wrap: pretty;
   }
 

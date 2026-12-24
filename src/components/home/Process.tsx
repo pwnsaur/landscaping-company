@@ -183,7 +183,12 @@ const Steps = styled.ol`
   --story: 0;
   display: grid;
   gap: ${distance.next};
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  /* One, two or all four beside each other, never three and one. */
+  grid-template-columns: repeat(auto-fit, minmax(max(14rem, 40%), 1fr));
+
+  ${media.up('lg')`
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  `}
 
   ${held`
     gap: 0;

@@ -339,7 +339,7 @@ const DesignSystemPage = () => {
                 <Stack gap='close'>
                   <Field>
                     <FieldLabel htmlFor='ds-name'>Name</FieldLabel>
-                    <FieldInput id='ds-name' placeholder='First and last name' />
+                    <FieldInput id='ds-name' placeholder='Name' />
                   </Field>
                   <Field>
                     <FieldLabel htmlFor='ds-error'>With an error</FieldLabel>
@@ -350,7 +350,7 @@ const DesignSystemPage = () => {
                   </Field>
                   <Field>
                     <FieldLabel htmlFor='ds-message'>Message</FieldLabel>
-                    <FieldTextarea id='ds-message' placeholder='Describe the site' />
+                    <FieldTextarea id='ds-message' placeholder='Message' />
                     <FieldMeta>
                       <FieldHint>0/1500</FieldHint>
                     </FieldMeta>

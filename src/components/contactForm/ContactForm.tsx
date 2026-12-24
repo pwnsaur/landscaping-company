@@ -218,6 +218,7 @@ const ContactForm = ({ recaptchaKey, topics = {}, heading }: ContactFormProps) =
         />
       </HoneypotField>
       {topic && <Topic title={topic} onForget={forgetTopic} />}
+      <AllNeeded>{t('allNeeded')}</AllNeeded>
       <Row>
         <Input
           id='name'
@@ -226,7 +227,6 @@ const ContactForm = ({ recaptchaKey, topics = {}, heading }: ContactFormProps) =
           value={formData.name}
           onChange={handleFieldChange}
           onBlur={handleFieldBlur}
-          placeholder={t('namePlaceholder')}
           autoComplete='name'
           maxLength={CONTACT_FORM_LIMITS.nameMax}
           error={errorMessage('name', formErrors.name)}
@@ -240,7 +240,6 @@ const ContactForm = ({ recaptchaKey, topics = {}, heading }: ContactFormProps) =
           onChange={handleFieldChange}
           onBlur={handleFieldBlur}
           value={formData.email}
-          placeholder={t('emailPlaceholder')}
           autoComplete='email'
           inputMode='email'
           error={errorMessage('email', formErrors.email)}
@@ -255,7 +254,6 @@ const ContactForm = ({ recaptchaKey, topics = {}, heading }: ContactFormProps) =
         onChange={handleFieldChange}
         onBlur={handleFieldBlur}
         value={formData.phone}
-        placeholder={t('phonePlaceholder')}
         autoComplete='tel'
         inputMode='tel'
         maxLength={CONTACT_FORM_LIMITS.phoneMax}
@@ -269,7 +267,6 @@ const ContactForm = ({ recaptchaKey, topics = {}, heading }: ContactFormProps) =
         onChange={handleFieldChange}
         onBlur={handleFieldBlur}
         value={formData.message}
-        placeholder={t('messagePlaceholder')}
         maxLength={CONTACT_FORM_LIMITS.messageMax}
         error={errorMessage('message', formErrors.message)}
         isDone={isDone('message')}
@@ -327,6 +324,13 @@ const Growing = styled(Plant)<{ $isInBloom: boolean }>`
   `}
 `;
 
+/** Said before writing, so an empty field is no surprise after Send. */
+const AllNeeded = styled.p`
+  margin-bottom: ${space[3]};
+  ${text.small}
+  color: ${color.text.muted};
+`;
+
 const Row = styled.div`
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -334,6 +338,7 @@ const Row = styled.div`
 
   ${media.down('md')`
     grid-template-columns: 1fr;
+    gap: ${space[3]};
   `}
 `;
 

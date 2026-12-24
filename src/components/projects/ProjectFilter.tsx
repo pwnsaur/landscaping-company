@@ -130,10 +130,21 @@ const ProjectFilter = ({ categories, total, shownLabels, children }: ProjectFilt
 
 export default ProjectFilter;
 
-/** Wraps on wide screens; on phones it becomes one swipeable row that runs to the screen edges. */
+/** Wraps on wide screens, into rows of even length instead of leaving one behind; on phones it becomes one swipeable row that runs to the screen edges. */
 const Options = styled(Inline)`
   gap: ${space[2]};
   ${lineRow}
+
+  ${media.up('md')`
+    display: block;
+    margin: 0 calc(-1 * ${space[2]}) calc(-1 * ${space[2]}) 0;
+    text-wrap: balance;
+
+    > button {
+      margin: 0 ${space[2]} ${space[2]} 0;
+      vertical-align: top;
+    }
+  `}
 
   ${media.down('md')`
     flex-wrap: nowrap;

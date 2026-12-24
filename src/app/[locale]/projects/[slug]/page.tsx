@@ -118,7 +118,7 @@ const ProjectPage = async ({ params }: Props) => {
   const projectDate = formatProjectDate(date, 'month', locale);
   const path = `/projects/${slug}`;
 
-  const facts = [category && localizeCategory(tCategory, category), projectDate].filter(Boolean).join(' · ');
+  const facts = [category && localizeCategory(tCategory, category), projectDate].filter(Boolean).join('\u00a0· ');
 
   return (
     <Texts of={['projects']}>

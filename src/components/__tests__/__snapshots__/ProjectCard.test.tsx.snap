@@ -118,16 +118,6 @@ button.c3:active {
   }
 }
 
-@media (width >= 768px) {
-  .c10 {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-  }
-}
-
 @media (hover: hover) {
   .c1:hover .c11 {
     background-position: 0 100%;
@@ -185,7 +175,7 @@ button.c3:active {
             <p
               class="c12"
             >
-              Projekts · 2023
+              Projekts · 2023
             </p>
           </div>
         </div>

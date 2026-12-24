@@ -173,7 +173,7 @@ All primitives take plain props (no `$` prefix); they never reach the DOM. Your 
 | `Surface` | `padding` | Raised panel — only for interactive groups. |
 | `MediaFrame` | `ratio`, `radius` | Rounded image frame with loading tone; put `next/image fill` inside. |
 | `Rule` / `Divider` | — | Short accent line / full hairline. |
-| `Field`, `FieldLabel`, `FieldInput`, `FieldTextarea`, `FieldMeta`, `FieldError`, `FieldHint` | — | Form controls: a cream patch whose line thickens in focus and turns clay with `aria-invalid` (never red: nothing on the site scolds). |
+| `Field`, `FieldLabel`, `FieldInput`, `FieldTextarea`, `FieldMeta`, `FieldError`, `FieldHint` | — | Form controls: the field's name stands in it as the placeholder (`FieldLabel` says it to screen readers), a cream patch whose line thickens in focus and turns clay with `aria-invalid` (never red: nothing on the site scolds). |
 | `FieldControl`, `FieldLeaf` | — | Wrap the control in `FieldControl` and add `FieldLeaf` once it is filled in well: a small leaf unfolds in its corner (decoration, hidden from screen readers). |
 | `Reveal` | — | Fade-up on scroll (CSS scroll-driven, no JS, respects reduced motion). |
 | `Portal` | — | Renders children at the end of `<body>`. **Every `position: fixed` overlay (dialog, drawer, floating button) must use it**: an ancestor with `transform`/animation (e.g. `Reveal`) would otherwise pin the overlay to that section instead of the screen. |
@@ -193,7 +193,9 @@ All primitives take plain props (no `$` prefix); they never reach the DOM. Your 
 | `throughWindow` | A photo drifts a little inside its `MediaFrame` while it crosses the screen (CSS scroll-driven). Used by cards and service photos. |
 | `unveil` | A photo opens like a shutter as it scrolls in. |
 | `arrive` | Entrance of a page's first words. Leave it out on a page put back by the Back button: use `Arrival`/`Words` from `components/page`, which do. |
-| `onward` / `onwardShown` | The handle, for the `::after` of whatever opens a page. |
+| `onward` / `onwardShown` | The handle, for the `::after` of whatever opens a page. In a place of its own beside the title (a grid or flex cell). |
+| `onwardAfterText` with `onwardRoom` | The handle right after the last word of a title. It can't fall to a line of its own: the block (`onwardRoom`) keeps the room for it. |
+| `fitWords(role, room)` | Type of a role that gets smaller where the room left for the words is too narrow for the widest one, so words stay whole. `room` is in `cqi`; take off what stands beside the words (`ONWARD_ROOM` for the handle). Needs a size container and `--widest-word` (`widestWord` in `src/lib/wordWidth.ts`). Prefer it to `hyphens: auto` for titles. |
 | `drawnLine` / `drawnLineShown` | A clay underline that draws itself (navigation). |
 | `leaf` | The Brasika leaf in a pseudo-element, growing from its stem. With `unfoldInView` it unfolds while scrolling in, with `unfoldNow` right away. |
 | `icon(name)` | Icon as a CSS mask in a pseudo-element (`&::after { ${icon('arrowRight')} }`). |
@@ -208,6 +210,8 @@ Enforced by ESLint outside this folder (`no-restricted-syntax` in `eslint.config
 
 - No raw colours (`#…`, `rgb()`, `hsl()`), font sizes, font families, spacing (`margin`/`padding`/`gap` with units), z-indexes, or duration+easing pairs.
 - Dimensions of a specific element (icon box, drawer width) may be raw; anything that expresses the system (colour, type, rhythm) may not.
+
+Not enforced, but just as firm: don't cut titles (`lineClamp`) and don't split their words, real titles are longer than today's. `npm run layout -- --long` shows how a place copes with them.
 
 ## Changing the system
 
