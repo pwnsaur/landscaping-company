@@ -61,5 +61,3 @@ export const createBrush = (ctx: CanvasRenderingContext2D) => {
 
   return { line, shape, oval, perennial };
 };
-
-export type Brush = ReturnType<typeof createBrush>;
