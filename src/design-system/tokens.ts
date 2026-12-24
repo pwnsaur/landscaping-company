@@ -647,6 +647,21 @@ export const tokens = {
       /** Back and forth without end, like a branch in the wind. */
       sway: 'ease-in-out',
     },
+    /**
+     * Where on the screen things appear while the page scrolls: how far their upper edge has come
+     * up from the lower edge of the screen. Down there lie the thumb and the bar of the browser,
+     * and nobody looks there yet; what grows does it where the eyes are. Use with `comingUp`.
+     */
+    reach: {
+      /** Text and photos: they dawn from low down, so the way ahead never looks empty, and are clear before they are read. */
+      content: { from: '4svh', to: '32svh' },
+      /** Small things nobody has to wait for: a stone, a leaf, a line. */
+      detail: { from: '26svh', to: '44svh' },
+      /** What belongs to such a thing and follows it: grass beside a stone. */
+      follower: { from: '36svh', to: '52svh' },
+      /** Large photos that open. */
+      photo: { from: '14svh', to: '46svh' },
+    },
   },
 
   z: {

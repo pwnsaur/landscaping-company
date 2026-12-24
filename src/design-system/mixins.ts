@@ -87,6 +87,25 @@ export const frosted = css`
   backdrop-filter: blur(20px) saturate(1.3);
 `;
 
+/**
+ * Ties an animation to the way of an element up the screen (`motion.reach`), so it is seen: not
+ * at the lower edge, under the thumb. Forwards on the way down, back on the way up. CSS only: in
+ * browsers without it and with reduced motion the finished state is simply there. What it hides
+ * has to come up that far on every screen, also at the end of a page.
+ */
+export const comingUp = (
+  animation: ReturnType<typeof keyframes>,
+  reach: keyof typeof tokens.motion.reach
+) => css`
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: ${animation} linear both;
+      animation-timeline: view();
+      animation-range: entry ${motion.reach[reach].from} entry ${motion.reach[reach].to};
+    }
+  }
+`;
+
 const passBy = keyframes`
   from { translate: 0 -3.5%; }
   to { translate: 0 3.5%; }
@@ -117,15 +136,7 @@ const uncover = keyframes`
 `;
 
 /** Opens a large photo like a shutter while it comes up the screen. For a `MediaFrame`. CSS only. */
-export const unveil = css`
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      animation: ${uncover} linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 90%;
-    }
-  }
-`;
+export const unveil = comingUp(uncover, 'photo');
 
 /**
  * The air between the visitor and a photo. Photos are sharp and dark beside our drawings, so on
@@ -344,15 +355,7 @@ export const leaf = css`
 `;
 
 /** Lets a `leaf` unfold when it comes up the screen. CSS only. */
-export const unfoldInView = css`
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      animation: ${unfold} linear both;
-      animation-timeline: view();
-      animation-range: entry 100% cover 28%;
-    }
-  }
-`;
+export const unfoldInView = comingUp(unfold, 'detail');
 
 /** Lets a `leaf` unfold as soon as it appears. */
 export const unfoldNow = css`

@@ -1,5 +1,7 @@
 import styled, { keyframes } from 'styled-components';
 
+import { comingUp } from '../mixins';
+
 const rise = keyframes`
   from {
     opacity: 0;
@@ -13,19 +15,13 @@ const rise = keyframes`
 `;
 
 /**
- * Fades content up as it scrolls into view. Uses CSS scroll-driven animations,
- * so it needs no JS and leaves content fully visible in browsers without support
- * or when reduced motion is requested.
+ * Lets content dawn as it comes up the screen. Uses CSS scroll-driven animations, so it needs no
+ * JS and leaves content fully visible in browsers without support or when reduced motion is
+ * requested. Not for what stands at the lower edge of a page's first screen: it would rest there
+ * half faded.
  */
 const Reveal = styled.div`
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      animation: ${rise} linear both;
-      animation-timeline: view();
-      /* A fixed distance: tall cards at the fold must not sit there half faded. */
-      animation-range: entry 0% entry 7rem;
-    }
-  }
+  ${comingUp(rise, 'content')}
 `;
 
 export default Reveal;

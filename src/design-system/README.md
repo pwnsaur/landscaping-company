@@ -38,8 +38,9 @@ The site should feel like a garden: a little alive everywhere, never a show. Lea
 1. **Would a garden do it?** Things grow, unfold, sway, settle, follow the light and the season. They don't bounce, flash, spin or slide in from the side.
 2. **Does it answer something?** The best ones respond: to a touch, a well-filled field, the time of year, the scroll. Movement for its own sake is decoration, and one ambient movement on screen is enough. What sways or drifts together shares one wind (`drawing/breeze`), so it counts as one.
 3. **Is it quiet?** Small, slow (`motion.duration`, `easing.sway`), in the colours already on the page. If a hurried visitor could take it for dirt or a glitch, it is wrong.
-4. **Does it stay out of the way?** Nothing waits for it: content is readable and clickable from the first moment. It plays once, not on every visit to the same page, and not after Back.
-5. **Is it free?** Only `transform` and `opacity`, or a canvas through `useDrawing`; nothing at page start. With reduced motion the finished state is simply there.
+4. **Can it be seen?** What grows at the lower edge of the screen grows under a thumb, before anybody looks. Let it happen between a quarter and half of the way up (`comingUp`; `rootMargin` for a canvas). Text and photos are clear by a third, and nothing on the first screen of a page waits for a scroll to be readable.
+5. **Does it stay out of the way?** Nothing waits for it: content is readable and clickable from the first moment. It plays once, not on every visit to the same page, and not after Back.
+6. **Is it free?** Only `transform` and `opacity`, or a canvas through `useDrawing`; nothing at page start. With reduced motion the finished state is simply there.
 
 Growth keeps one pace: measure it along the line that grows, not by the height of the page, or the flat parts shoot across (`src/lib/vine.ts`).
 
@@ -87,7 +88,7 @@ Tokens are CSS variables, so there is no ThemeProvider: they work in server and 
 | `layout` | Page rhythm (fluid) | `gutter`, `pageTop`, `pageBottom`, `section`, `navHeight`, container widths, `cardMin`, `heroMeadow` and `horizon` (height of the drawn scenes) |
 | `radius` | Corners | `sm`, `md` (gallery), `lg` (media, panels), `pill` (buttons) |
 | `shadow` | Elevation (layered, one light source) | `sm`, `md`, `lg`, `lift` (primary hover), `drawer` |
-| `motion` | Timing | `duration.fast/base/slow/slower`, `duration.morph` (cards gliding to new places in a filtered list), `duration.portal` (one page dissolving into another around a photo), `duration.arrival` (a page's opening words), `easing.standard/emphasized/out`, `easing.glide` (something large that carries the eye along), `easing.sway` (back and forth) |
+| `motion` | Timing | `duration.fast/base/slow/slower`, `duration.morph` (cards gliding to new places in a filtered list), `duration.portal` (one page dissolving into another around a photo), `duration.arrival` (a page's opening words), `easing.standard/emphasized/out`, `easing.glide` (something large that carries the eye along), `easing.sway` (back and forth), `reach` (how far up the screen things appear while scrolling, for `comingUp`) |
 | `z` | Stacking | `behind` (under the page's content), `raised` (local), `nav`, `overlay`, `skipLink` |
 | `breakpoints` | Layout changes only | `sm` 640, `md` 768, `lg` 1024, `xl` 1280 — via `media` |
 
@@ -175,7 +176,7 @@ All primitives take plain props (no `$` prefix); they never reach the DOM. Your 
 | `Rule` / `Divider` | — | Short accent line / full hairline. |
 | `Field`, `FieldInput`, `FieldTextarea`, `FieldMeta`, `FieldLabel`, `FieldError`, `FieldHint`, `fieldPlaceholder()` | — | Form controls: a cream patch whose line thickens in focus and turns clay with `aria-invalid` (never red: nothing on the site scolds). An empty field says its name itself, as its placeholder. Once something is written there, `FieldLabel` says it under the line, like the label beside a plant; an error, which names the field too, takes its place. A `required` field has an asterisk after its name in both places (`fieldPlaceholder(name, required)` in the field, by itself under the line). Both stand in `FieldMeta`, which always keeps their row free: nothing moves. |
 | `FieldControl`, `FieldLeaf` | — | Wrap the control in `FieldControl` and add `FieldLeaf` once it is filled in well: a small leaf unfolds in its corner (decoration, hidden from screen readers). |
-| `Reveal` | — | Fade-up on scroll (CSS scroll-driven, no JS, respects reduced motion). |
+| `Reveal` | — | Content dawns as it comes up the screen (CSS scroll-driven, no JS, respects reduced motion). Not for what stands at the lower edge of a page's first screen: it would rest there half faded. |
 | `Portal` | — | Renders children at the end of `<body>`. **Every `position: fixed` overlay (dialog, drawer, floating button) must use it**: an ancestor with `transform`/animation (e.g. `Reveal`) would otherwise pin the overlay to that section instead of the screen. |
 
 `gap` accepts a distance: `same`, `close`, `next`, `apart` or `section`. TypeScript refuses anything else.
@@ -190,6 +191,7 @@ All primitives take plain props (no `$` prefix); they never reach the DOM. Your 
 | `transition(props, duration?, easing?)` | Transition with motion tokens. `props` is a string or array. |
 | `lineClamp(n)` | Truncate to `n` lines. |
 | `frosted` | Frosted glass behind a translucent bar (`color.bg.glass`). |
+| `comingUp(keyframes, reach)` | Ties an animation to an element's way up the screen, at one of the heights in `motion.reach` (`content`, `detail`, `follower`, `photo`). Use it for everything that appears while scrolling instead of an `animation-range` of your own. |
 | `throughWindow` | A photo drifts a little inside its `MediaFrame` while it crosses the screen (CSS scroll-driven). Used by cards and service photos. |
 | `mist` / `mistCleared` | The thin mist over photos on the way to something else (`isSoft` on `Photo`). It clears under the pointer, the finger and keyboard focus; use `mistCleared` when something outside the photo's link should clear it too. |
 | `unveil` | A photo opens like a shutter as it scrolls in. |
