@@ -9,7 +9,7 @@ import PageIntro from '@/components/page/PageIntro';
 import Words from '@/components/page/Words';
 import Planting from '@/components/planting/Planting';
 import Seasons from '@/components/seasons/Seasons';
-import { Container, Page, Split, Stack, Text } from '@/design-system';
+import { Container, media, Page, Stack, Text } from '@/design-system';
 import { pageMetadata } from '@/lib/site';
 
 export const generateMetadata = async (): Promise<Metadata> => {
@@ -44,18 +44,18 @@ const AboutPage = async () => {
         <Planting />
         <Band>
           <Container>
-            <Split>
-              {PILLARS.map((pillar) => (
-                <Stack key={pillar.label} gap='close'>
+            <Stack gap='apart'>
+              {PILLARS.map((pillar, index) => (
+                <Pillar key={pillar.label} gap='close' $isAcross={index > 0}>
                   <Text variant='eyebrow' as='h2'>
                     {t(pillar.label)}
                   </Text>
-                  <Text variant='voice'>
+                  <Text variant='voice' measure>
                     <Words effect='light'>{t(pillar.text)}</Words>
                   </Text>
-                </Stack>
+                </Pillar>
               ))}
-            </Split>
+            </Stack>
           </Container>
         </Band>
         <Daybreak />
@@ -80,4 +80,9 @@ export default AboutPage;
 /** One picture: the plants in front root in the dark section, and a new morning comes up below it. */
 const Scene = styled.section`
   width: 100%;
+`;
+
+/** Said one after the other: the second begins across from where the first ends. A phone has no room for that. */
+const Pillar = styled(Stack)<{ $isAcross: boolean }>`
+  ${({ $isAcross }) => $isAcross && media.up('sm')`align-self: flex-end;`}
 `;
