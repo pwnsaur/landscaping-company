@@ -18,6 +18,8 @@ describe('Gallery', () => {
 
     expect(screen.getByAltText('Dārzs Ādažos — foto 1 no 3')).toBeInTheDocument();
     expect(screen.getByAltText('Bruģēts celiņš')).toBeInTheDocument();
+    // The button's own name replaces what is inside it, so it says what the photo shows, too.
+    expect(screen.getByRole('button', { name: 'Atvērt attēlu 3 no 3: Bruģēts celiņš' })).toBeInTheDocument();
   });
 
   test('a thumbnail opens the viewer at that photo and locks page scrolling', () => {

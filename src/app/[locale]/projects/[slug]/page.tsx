@@ -40,7 +40,7 @@ import {
 } from '@/lib/projects';
 import { contentfulOgImage, pageMetadata } from '@/lib/site';
 import { breadcrumbSchema, projectSchema } from '@/lib/structuredData';
-import { getAssetImageData, getResolvedAssets } from '@/utils/contentfulAsset';
+import { getAssetDescription, getAssetImageData, getResolvedAssets } from '@/utils/contentfulAsset';
 
 type Props = {
   params: Promise<{
@@ -69,7 +69,7 @@ export const generateMetadata = async ({ params }: Props): Promise<Metadata> => 
     description: excerpt || t('fallbackDescription', { title }),
     path: `/projects/${slug}`,
     type: 'article',
-    image: cover ? { ...contentfulOgImage(cover.src), alt: title } : undefined,
+    image: cover ? { ...contentfulOgImage(cover.src), alt: getAssetDescription(coverImage) ?? title } : undefined,
   });
 };
 
@@ -153,7 +153,11 @@ const ProjectPage = async ({ params }: Props) => {
               </Stack>
             </Container>
             {coverImageData && (
-              <ProjectCover src={coverImageData.src} alt={title} morphName={`project-${slug}`} />
+              <ProjectCover
+                src={coverImageData.src}
+                alt={getAssetDescription(coverImage) ?? title}
+                morphName={`project-${slug}`}
+              />
             )}
           </Opening>
 

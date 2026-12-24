@@ -14,7 +14,7 @@ const COUNT_FROM = 200;
 
 type TextareaProps = {
   id: string;
-  /** Stands in the empty field; screen readers hear it as the field's name all the time. */
+  /** Stands in the empty field, and under its line once something is written there. */
   label: string;
   value: string;
   maxLength?: number;
@@ -42,7 +42,6 @@ const Textarea = ({
 
   return (
     <Field>
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <FieldControl>
         <FieldTextarea
           id={id}
@@ -59,6 +58,7 @@ const Textarea = ({
         {isDone && <FieldLeaf />}
       </FieldControl>
       <FieldMeta>
+        <FieldLabel htmlFor={id}>{label}</FieldLabel>
         <FieldError id={errorId}>{error}</FieldError>
         {maxLength && maxLength - charCount <= COUNT_FROM && <FieldHint>{`${charCount}/${maxLength}`}</FieldHint>}
       </FieldMeta>

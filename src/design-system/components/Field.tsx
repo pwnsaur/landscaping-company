@@ -1,20 +1,15 @@
 import styled, { css } from 'styled-components';
 
 import { media } from '../media';
-import { leaf, text, transition, unfoldNow, visuallyHidden } from '../mixins';
+import { leaf, text, transition, unfoldNow } from '../mixins';
 import { color, radius, space } from '../vars';
 
-/** Wraps label + control + hint/error. */
+/** Wraps a control and the row under it. */
 export const Field = styled.div`
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: ${space[2]};
-`;
-
-/** For screen readers. Everybody else reads the same word in the empty field, as its placeholder. */
-export const FieldLabel = styled.label`
-  ${visuallyHidden}
+  gap: ${space[1]};
 `;
 
 /** A soft cream patch with a line to write on. The line thickens and turns green in focus, clay when something is missing. */
@@ -41,9 +36,9 @@ const controlStyles = css`
     }
   `}
 
-  /* The thicker line replaces the global focus outline. */
+  /* The thicker line replaces the global focus outline, which stays for high-contrast modes: they draw no shadows. */
   &:focus {
-    outline: none;
+    outline-color: transparent;
     border-color: ${color.focus.ring};
     box-shadow: 0 1px 0 ${color.focus.ring};
   }
@@ -92,13 +87,34 @@ export const FieldLeaf = styled.span.attrs({ 'aria-hidden': true })`
   pointer-events: none;
 `;
 
-/** Row under a control: error on the left, counter/hint on the right. */
+/** Row under a control: its name or an error on the left, counter/hint on the right. One line of it is always kept free, so nothing moves. */
 export const FieldMeta = styled.div`
-  min-height: 1.15rem;
+  position: relative;
+  min-height: 1.3125rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: ${space[2]};
+`;
+
+/**
+ * The field's name, first in its `FieldMeta`. An empty field says it itself, as its placeholder; as
+ * soon as something is written there, the name stands under the line, like the label beside a plant.
+ * An error, which names the field too, takes its place.
+ */
+export const FieldLabel = styled.label`
+  position: absolute;
+  top: 0;
+  left: 0;
+  ${text.small}
+  color: ${color.text.subtle};
+  opacity: 0;
+  pointer-events: none;
+  ${transition('opacity')}
+
+  ${Field}:has(:is(input, textarea):is(:not(:placeholder-shown), :autofill):not([aria-invalid='true'])) & {
+    opacity: 1;
+  }
 `;
 
 export const FieldError = styled.p`

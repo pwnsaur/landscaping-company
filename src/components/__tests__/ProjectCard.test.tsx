@@ -16,4 +16,11 @@ describe('ProjectCard', () => {
 
     expect(asFragment()).toMatchSnapshot();
   });
+
+  test('the link says the title once: the photo beside it adds no words of its own', () => {
+    const { getByRole, container } = render(<ProjectCard project={mockProject} />);
+
+    expect(container.querySelector('img')).toHaveAttribute('alt', '');
+    expect(getByRole('link')).toHaveAccessibleName(/^Fifteenth Project Projekts\s· 2023$/);
+  });
 });

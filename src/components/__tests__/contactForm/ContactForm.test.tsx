@@ -162,6 +162,8 @@ describe('ContactForm component', () => {
     const stage = () => container.querySelector('[data-stage]')?.getAttribute('data-stage');
 
     expect(stage()).toBe('0');
+    fireEvent.change(screen.getByLabelText('Tālrunis'), { target: { value: '1------' } });
+    expect(stage()).toBe('0');
     fireEvent.change(screen.getByLabelText('Tālrunis'), { target: { value: '+371 20 000 000' } });
     expect(stage()).toBe('1');
     fillForm();

@@ -3,7 +3,7 @@
 // eslint-disable-next-line no-restricted-imports -- The one link that leaves the visitor's language.
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
 
 import { color, hover, loadAllLetters, radius, space, text, transition } from '@/design-system';
@@ -23,6 +23,7 @@ const LanguageSwitcher = () => {
   const locale = useLocale();
   const pathname = usePathname();
   const t = useTranslations('nav');
+  const switcherRef = useRef<HTMLDivElement>(null);
 
   // The query is only known in the browser (pages are static), so it joins the links when
   // the pointer or focus reaches them, before any click. The pages behind them and their
@@ -46,11 +47,15 @@ const LanguageSwitcher = () => {
     const top = keptScroll;
     keptScroll = undefined;
     holdStill();
+    // The link that was pressed is gone with the old page. Its twin takes the focus, so somebody
+    // on a keyboard or a screen reader is still where they were.
+    switcherRef.current?.querySelector<HTMLElement>('[aria-current]')?.focus({ preventScroll: true });
     queueMicrotask(() => window.scrollTo(0, top));
   }, []);
 
   return (
     <Switcher
+      ref={switcherRef}
       role='group'
       aria-label={t('language')}
       onPointerEnter={prepare}
@@ -65,7 +70,8 @@ const LanguageSwitcher = () => {
           hrefLang={option}
           lang={option}
           title={LOCALE_TAGS[option].label}
-          aria-label={LOCALE_TAGS[option].label}
+          // Starts with what can be seen, for those who press things by saying what they see.
+          aria-label={`${option.toUpperCase()}, ${LOCALE_TAGS[option].label}`}
           aria-current={option === locale ? 'true' : undefined}
           // Before the click, which a link opened in a new tab never gets.
           onPointerDown={() => rememberLocale(option)}

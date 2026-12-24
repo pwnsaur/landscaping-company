@@ -86,12 +86,13 @@ describe('POST /api/send-mail', () => {
     expect(sendMail).not.toHaveBeenCalled();
   });
 
-  test('returns field error codes for invalid fields', async () => {
-    expect(await post({ email: 'nope' })).toMatchObject({
+  test('returns field error codes for invalid fields, by the same rules as the form', async () => {
+    expect(await post({ email: 'nope', phone: '1------' })).toMatchObject({
       httpStatus: 422,
       status: 'invalid_fields',
-      errors: { email: 'invalid' },
+      errors: { email: 'invalid', phone: 'invalid' },
     });
+    expect(sendMail).not.toHaveBeenCalled();
   });
 
   test('does not send when reCAPTCHA scores the visitor as a bot', async () => {

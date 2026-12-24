@@ -7,17 +7,24 @@ import type {
 export const CONTACT_FORM_LIMITS = {
   nameMin: 2,
   nameMax: 80,
-  phoneMin: 7,
   phoneMax: 32,
+  /** From the shortest numbers in use to the longest the world agreed on (E.164), country code included. */
+  phoneDigitsMin: 7,
+  phoneDigitsMax: 15,
   messageMin: 10,
   messageMax: 1500,
   topicMax: 120,
 } as const;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i;
-/** Any country's number, however it is written: `+371 20 000 000`, `8 (999) 123-45-67`, `(030) 123/456`. */
-const PHONE_PATTERN = /^[+(\d][\d\s+()./\-‐‑–]{6,31}$/;
-const CONTROL_CHAR_PATTERN = /[\u0000-\u001f\u007f]/g;
+/**
+ * How a number may be written, in any country: `+371 20 000 000`, `8 (999) 123-45-67`, `(+44) 20…`,
+ * `(030) 123/456`. A plus only stands before the first digit. How many digits there are is counted
+ * apart from this: `1------` is written like a number and isn't one.
+ */
+const PHONE_PATTERN = /^\(?\+?[\s(]*\d[\d\s()./\-‐‑–]*$/;
+/** Also the invisible direction marks that come along when a number is copied from a phone's contacts. */
+const CONTROL_CHAR_PATTERN = /[\u0000-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;
 /** Same, but keeps tabs and line breaks. */
 const MULTILINE_CONTROL_CHAR_PATTERN = /[\u0000-\u0008\u000b-\u001f\u007f]/g;
 
@@ -58,6 +65,18 @@ export const normalizeContactFormFields = (
 export const normalizeTopic = (value: unknown) =>
   sanitizeSingleLine(asString(value)).slice(0, CONTACT_FORM_LIMITS.topicMax);
 
+const isPhoneNumber = (value: string) => {
+  // `00` is the other way to write the plus.
+  const digits = value.replace(/\D/g, '').replace(/^00/, '').length;
+
+  return (
+    value.length <= CONTACT_FORM_LIMITS.phoneMax &&
+    PHONE_PATTERN.test(value) &&
+    digits >= CONTACT_FORM_LIMITS.phoneDigitsMin &&
+    digits <= CONTACT_FORM_LIMITS.phoneDigitsMax
+  );
+};
+
 /** Returns an error code per invalid field (see ContactFormErrorCode); the UI translates it. */
 export const validateContactFormFields = (
   values: ContactFormFields
@@ -80,11 +99,7 @@ export const validateContactFormFields = (
 
   if (!values.phone) {
     errors.phone = 'required';
-  } else if (
-    values.phone.length < CONTACT_FORM_LIMITS.phoneMin ||
-    values.phone.length > CONTACT_FORM_LIMITS.phoneMax ||
-    !PHONE_PATTERN.test(values.phone)
-  ) {
+  } else if (!isPhoneNumber(values.phone)) {
     errors.phone = 'invalid';
   }
 

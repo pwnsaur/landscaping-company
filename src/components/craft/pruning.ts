@@ -16,11 +16,11 @@ const SHOOT = curve([[0.085, 0.13], [0.16, -0.05], [0.165, -0.27], [0.21, -0.47]
 
 /** Everything that has grown across it over the years, and when each piece goes. */
 const TANGLE = [
-  { points: curve([[-0.5, 0.375], [-0.36, 0.1], [-0.1, -0.05], [0.2, -0.36], [0.24, -0.6]], 10), thick: 0.02, from: 0.04, turn: -1 },
-  { points: curve([[0.02, 0.18], [-0.05, -0.1], [-0.28, -0.3], [-0.36, -0.55]], 10), thick: 0.018, from: 0.11, turn: 1 },
-  { points: curve([[-0.28, 0.3], [-0.05, 0.02], [0.3, -0.12], [0.62, -0.42]], 10), thick: 0.019, from: 0.18, turn: 1 },
-  { points: curve([[0.08, 0.15], [0.18, 0.3], [0.42, 0.34], [0.6, 0.48]], 10), thick: 0.016, from: 0.25, turn: 1 },
-  { points: OLD, thick: 0.034, from: 0.34, turn: 1 },
+  { points: curve([[-0.5, 0.375], [-0.36, 0.1], [-0.1, -0.05], [0.2, -0.36], [0.24, -0.6]], 10), thick: 0.02, from: 0, turn: -1 },
+  { points: curve([[0.02, 0.18], [-0.05, -0.1], [-0.28, -0.3], [-0.36, -0.55]], 10), thick: 0.018, from: 0.06, turn: 1 },
+  { points: curve([[-0.28, 0.3], [-0.05, 0.02], [0.3, -0.12], [0.62, -0.42]], 10), thick: 0.019, from: 0.12, turn: 1 },
+  { points: curve([[0.08, 0.15], [0.18, 0.3], [0.42, 0.34], [0.6, 0.48]], 10), thick: 0.016, from: 0.18, turn: 1 },
+  { points: OLD, thick: 0.034, from: 0.25, turn: 1 },
 ];
 
 const thickAt = (share: number) => mix(0.066, 0.036, share);
@@ -118,7 +118,7 @@ const drawWood = (ctx: CanvasRenderingContext2D, points: readonly Point[], thick
 };
 
 const draw = ({ ctx, done, wind }: Frame) => {
-  haze(ctx, 0.2, -0.2, 0.7, 0.62, colors.grassFar, 0.18 * grow(done, 0.45, 0.5));
+  haze(ctx, 0.2, -0.2, 0.7, 0.62, colors.grassFar, 0.18 * grow(done, 0.32, 0.5));
 
   // The whole drawing is one branch, so it moves as one.
   ctx.save();
@@ -143,7 +143,7 @@ const draw = ({ ctx, done, wind }: Frame) => {
 
   // Too long, too dense, dry: it is taken away piece by piece.
   for (const { points, thick, from, turn } of TANGLE) {
-    const gone = step(done, from, 0.11);
+    const gone = step(done, from, 0.12);
     if (gone >= 1) continue;
     const [x, y] = points[0]!;
     ctx.save();
@@ -160,7 +160,7 @@ const draw = ({ ctx, done, wind }: Frame) => {
   }
 
   // The cut: slanting, clean, pale.
-  const cut = step(done, 0.34, 0.04);
+  const cut = step(done, 0.25, 0.04);
   if (cut) {
     ctx.save();
     ctx.translate(0.158, 0.1);
@@ -182,7 +182,7 @@ const draw = ({ ctx, done, wind }: Frame) => {
 
   SPURS.forEach(({ at, points, leaves }, index) => {
     // Without light they stay small and pale.
-    const well = grow(done, 0.4 + at * 0.1, 0.3);
+    const well = grow(done, 0.26 + at * 0.1, 0.3);
     const place = placeOn(BRANCH, at);
     const twig = curve(points.map(([x, y]): Point => [place.x + x, place.y + y]), 6);
     ctx.globalAlpha = 0.7;
@@ -198,12 +198,12 @@ const draw = ({ ctx, done, wind }: Frame) => {
     );
     if (index) return;
     // The old wood blossoms too, now that it has light.
-    blossom(ctx, end[0] - 0.05, end[1] - 0.03, 0.062, -0.5, grow(done, 0.74, 0.2), 12);
-    blossom(ctx, end[0] + 0.055, end[1] - 0.045, 0.078, 0.4, grow(done, 0.7, 0.2), 5);
+    blossom(ctx, end[0] - 0.05, end[1] - 0.03, 0.062, -0.5, grow(done, 0.7, 0.24), 12);
+    blossom(ctx, end[0] + 0.055, end[1] - 0.045, 0.078, 0.4, grow(done, 0.62, 0.24), 5);
   });
 
   // What the cut was for
-  const grown = grow(done, 0.44, 0.4);
+  const grown = grow(done, 0.29, 0.42);
   if (grown) {
     const sway = wind(0.2, 1) * 0.03;
     const bent = SHOOT.map(([x, y]): Point => {
@@ -211,7 +211,7 @@ const draw = ({ ctx, done, wind }: Frame) => {
       return [x + sway * up * up, y];
     });
     LEAVES.forEach(({ at, side, long }, index) => {
-      const out = grow(done, 0.46 + at * 0.36, 0.2);
+      const out = grow(done, 0.32 + at * 0.37, 0.2);
       if (!out) return;
       const place = placeOn(bent, at);
       leaf(
@@ -227,9 +227,9 @@ const draw = ({ ctx, done, wind }: Frame) => {
     ctx.globalAlpha = 0.9;
     pen(ctx, upTo(bent, grown), colors.grassLight, (t) => mix(0.017, 0.007, t * grown));
     const tip = placeOn(bent, grown);
-    const open = grow(done, 0.8, 0.2);
+    const open = grow(done, 0.7, 0.28);
     if (open) {
-      ctx.globalAlpha = 0.9;
+      ctx.globalAlpha = 0.9 * step(open, 0, 0.2);
       const beside: Point = [tip.x - 0.1, tip.y - 0.035];
       pen(ctx, curve([[tip.x - 0.03, tip.y + 0.06], [tip.x - 0.075, tip.y + 0.02], beside], 5), colors.grassLight, () => 0.006);
       blossom(ctx, beside[0], beside[1], 0.05 * open, -0.5, open * 0.28, 8);
@@ -250,4 +250,4 @@ const draw = ({ ctx, done, wind }: Frame) => {
 };
 
 /** An overgrown branch. What is dry and in the way is cut, and in the light it blossoms again. */
-export const pruning: Scene = { ms: 10_000, draw };
+export const pruning: Scene = { ms: 8800, draw };

@@ -1,5 +1,5 @@
 import MobileNav from '@/components/navigation/MobileNav';
-import { render } from '@/utils/test-utils';
+import { render, screen } from '@/utils/test-utils';
 
 describe('MobileNav component', () => {
   test('matches the snapshot', () => {
@@ -13,5 +13,14 @@ describe('MobileNav component', () => {
       />
     );
     expect(baseElement).toMatchSnapshot();
+  });
+
+  test('is a dialog, so a screen reader stays in it instead of reading the page behind', () => {
+    render(<MobileNav currentPath='/' isOpen isVisible onClose={jest.fn()} />);
+
+    const menu = screen.getByRole('dialog', { name: 'Izvēlne' });
+    expect(menu).toHaveAttribute('aria-modal', 'true');
+    expect(menu).toHaveFocus();
+    expect(menu.querySelector('nav')).toHaveTextContent('Pakalpojumi');
   });
 });

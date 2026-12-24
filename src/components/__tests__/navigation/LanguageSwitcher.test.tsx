@@ -11,17 +11,22 @@ describe('LanguageSwitcher', () => {
 
   test('links to the same page in every language and marks the current one', () => {
     render(<LanguageSwitcher />);
-    expect(screen.getByRole('link', { name: 'English' })).toHaveAttribute('href', '/en/projects');
-    expect(screen.getByRole('link', { name: 'Русский' })).toHaveAttribute('href', '/ru/projects');
-    expect(screen.getByRole('link', { name: 'Latviešu' })).toHaveAttribute('aria-current', 'true');
+    expect(screen.getByRole('link', { name: 'EN, English' })).toHaveAttribute('href', '/en/projects');
+    expect(screen.getByRole('link', { name: 'RU, Русский' })).toHaveAttribute('href', '/ru/projects');
+    expect(screen.getByRole('link', { name: 'LV, Latviešu' })).toHaveAttribute('aria-current', 'true');
+  });
+
+  test('takes the focus only after a change of language', () => {
+    render(<LanguageSwitcher />);
+    expect(document.body).toHaveFocus();
   });
 
   test('carries the project filter along once the pointer or focus reaches it', () => {
     window.history.replaceState(null, '', '/projects?kategorija=apstadijumi');
     render(<LanguageSwitcher />);
-    fireEvent.focus(screen.getByRole('link', { name: 'English' }));
+    fireEvent.focus(screen.getByRole('link', { name: 'EN, English' }));
 
-    expect(screen.getByRole('link', { name: 'English' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'EN, English' })).toHaveAttribute(
       'href',
       '/en/projects?kategorija=apstadijumi'
     );
@@ -29,9 +34,9 @@ describe('LanguageSwitcher', () => {
 
   test('remembers the language, also for a link opened in a new tab', () => {
     render(<LanguageSwitcher />);
-    fireEvent.pointerDown(screen.getByRole('link', { name: 'Русский' }));
+    fireEvent.pointerDown(screen.getByRole('link', { name: 'RU, Русский' }));
     expect(document.cookie).toContain('NEXT_LOCALE=ru');
-    fireEvent.pointerDown(screen.getByRole('link', { name: 'Latviešu' }));
+    fireEvent.pointerDown(screen.getByRole('link', { name: 'LV, Latviešu' }));
     expect(document.cookie).toContain('NEXT_LOCALE=lv');
   });
 
@@ -40,7 +45,7 @@ describe('LanguageSwitcher', () => {
     Object.defineProperty(window, 'scrollY', { value: 640, configurable: true });
 
     const { unmount } = render(<LanguageSwitcher />);
-    const english = screen.getByRole('link', { name: 'English' });
+    const english = screen.getByRole('link', { name: 'EN, English' });
     english.addEventListener('click', (event) => event.preventDefault());
     fireEvent.click(english);
     expect(scrollTo).not.toHaveBeenCalled();
@@ -50,6 +55,7 @@ describe('LanguageSwitcher', () => {
     render(<LanguageSwitcher />);
     await Promise.resolve();
     expect(scrollTo).toHaveBeenCalledWith(0, 640);
+    expect(screen.getByRole('link', { name: 'LV, Latviešu' })).toHaveFocus();
 
     jest.restoreAllMocks();
   });

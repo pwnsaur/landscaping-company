@@ -24,6 +24,24 @@ describe('Navigation component', () => {
     expect(asFragment()).toMatchSnapshot();
   });
 
+  test('comes back after a good way up, also when the page moves in one jump', () => {
+    render(<Navigation />);
+    const bar = screen.getByRole('banner').parentElement!;
+    const scrollTo = (y: number) => {
+      Object.defineProperty(window, 'scrollY', { value: y, configurable: true });
+      fireEvent.scroll(window);
+    };
+
+    scrollTo(900);
+    expect(bar).toHaveStyle({ transform: 'translateY(-100%)' });
+    scrollTo(860);
+    expect(bar).toHaveStyle({ transform: 'translateY(-100%)' });
+    scrollTo(900);
+    scrollTo(780);
+    expect(bar).toHaveStyle({ transform: 'translateY(0)' });
+    scrollTo(0);
+  });
+
   test('renders mobile navigation when in mobile view', () => {
     mockUseIsMobile.mockReturnValue(true);
     render(

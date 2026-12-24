@@ -147,7 +147,7 @@ button.c3:active {
           class="c3 c4"
         >
           <img
-            alt="Fifteenth Project"
+            alt=""
             class="c5"
             sizes="(max-width: 640px) and (min-resolution: 2.5dppx) 63vw, (max-width: 640px) 94vw, (max-width: 1280px) 48vw, 33.75rem"
             src="https://images.ctfassets.net/sandie-clarke-q13Zq1Jufks-unsplash.jpg"
@@ -163,7 +163,7 @@ button.c3:active {
           <div
             class="c8"
           >
-            <h2
+            <h3
               class="c9 c10"
             >
               <span
@@ -171,7 +171,7 @@ button.c3:active {
               >
                 Fifteenth Project
               </span>
-            </h2>
+            </h3>
             <p
               class="c12"
             >

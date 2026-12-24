@@ -116,7 +116,7 @@ const STEMS: Stem[] = [
   {
     points: curve([[0.36, GROUND], [0.4, 0.2], [0.47, -0.2], [0.5, -0.5]]),
     thick: 0.011,
-    from: 0.05,
+    from: 0.02,
     gives: 0.05,
     tone: colors.grass,
     head: lace(0.24),
@@ -125,7 +125,7 @@ const STEMS: Stem[] = [
   {
     points: curve([[-0.3, GROUND], [-0.35, 0.25], [-0.43, -0.05], [-0.46, -0.4]]),
     thick: 0.009,
-    from: 0.12,
+    from: 0.07,
     gives: 0.045,
     tone: colors.grass,
     spire: { from: 0.42, size: 0.036, tone: colors.lupin },
@@ -138,7 +138,7 @@ const STEMS: Stem[] = [
   {
     points: curve([[-0.22, GROUND], [-0.24, 0.35], [-0.21, 0.12], [-0.2, -0.06]]),
     thick: 0.008,
-    from: 0.2,
+    from: 0.15,
     gives: 0.035,
     tone: colors.grass,
     spire: { from: 0.45, size: 0.029, tone: colors.lupin },
@@ -147,7 +147,7 @@ const STEMS: Stem[] = [
   {
     points: curve([[0.05, GROUND], [0.02, 0.3], [0.05, -0.1], [0.1, -0.44]]),
     thick: 0.01,
-    from: 0.16,
+    from: 0.1,
     gives: 0.055,
     tone: colors.grassLight,
     head: cosmos(0.235, 0.62, colors.blossom),
@@ -156,7 +156,7 @@ const STEMS: Stem[] = [
   {
     points: curve([[0.16, GROUND], [0.2, 0.42], [0.21, 0.18], [0.27, -0.0]]),
     thick: 0.008,
-    from: 0.27,
+    from: 0.21,
     gives: 0.04,
     tone: colors.grassLight,
     head: cosmos(0.165, 0.5, colors.blossom),
@@ -204,10 +204,10 @@ const CLODS = (() => {
 
 const draw = ({ ctx, done: all, wind }: Frame) => {
   // The strip by the fence as it was; then the ground is made ready, and only then something can grow.
-  const was = 1 - grow(all, 0, 0.2);
-  const ready = grow(all, 0.04, 0.22);
-  const done = clamp((all - 0.12) / 0.88);
-  drawFence(ctx, mix(1, 0.5, grow(all, 0.2, 0.5)));
+  const was = 1 - grow(all, 0, 0.18);
+  const ready = grow(all, 0, 0.18);
+  const done = clamp((all - 0.04) / 0.96);
+  drawFence(ctx, mix(1, 0.5, grow(all, 0.1, 0.5)));
   haze(ctx, 0, GROUND + 0.03, 0.85, 0.075, colors.stone, 0.75 * was);
   haze(ctx, 0, GROUND + 0.03, 0.85, 0.085, colors.soil, 0.55 * ready);
   haze(ctx, 0, GROUND + 0.02, 0.72, 0.1, colors.grass, 0.3 * grow(done, 0.2, 0.5));
@@ -285,7 +285,8 @@ const draw = ({ ctx, done: all, wind }: Frame) => {
       ctx.save();
       ctx.translate(place.x, place.y);
       ctx.rotate(place.angle + Math.PI / 2 + sway * 1.2);
-      const size = mix(0.25, 1, step(grown, 0.3, 0.7));
+      // The bud only shows once its stem has left the ground.
+      const size = mix(0.25, 1, step(grown, 0.3, 0.7)) * step(grown, 0.04, 0.16);
       ctx.scale(size, size);
       head(ctx, out, 31 + index);
       ctx.restore();
@@ -295,4 +296,4 @@ const draw = ({ ctx, done: all, wind }: Frame) => {
 };
 
 /** A bare strip by an old fence. The ground is made ready, and one after another the flowers come up and open. */
-export const bed: Scene = { ms: 10_000, draw };
+export const bed: Scene = { ms: 8800, draw };

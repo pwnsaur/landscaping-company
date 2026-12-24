@@ -102,7 +102,7 @@ const TUFTS = [[-0.78, 0.5, 0.13], [-0.62, 0.22, 0.1], [0.3, 0.62, 0.14], [0.74,
 const drawMud = (ctx: CanvasRenderingContext2D, done: number) => {
   // It goes the way the work goes: from your feet to the far end.
   // Even before that it has no hard end below: it goes on under your feet.
-  const edge = mix(0.8, HORIZON - 0.3, step(done, 0.04, 0.76));
+  const edge = mix(0.8, HORIZON - 0.3, step(done, 0, 0.72));
   const thereAt = (y: number) => clamp((edge - y) / 0.2);
   if (edge < HORIZON) return;
   const see = (color: string) => {
@@ -136,7 +136,7 @@ const drawMud = (ctx: CanvasRenderingContext2D, done: number) => {
   ctx.globalAlpha = 1;
 };
 
-const startOf = (stone: number) => 0.06 + stone * 0.075;
+const startOf = (stone: number) => 0.02 + stone * 0.07;
 
 const drawStone = (ctx: CanvasRenderingContext2D, { x, y, size, outline, tone, grain, vein }: (typeof STONES)[number], set: number) => {
   const drawn = smooth(step(set, 0, 0.55));
@@ -196,9 +196,9 @@ const drawStone = (ctx: CanvasRenderingContext2D, { x, y, size, outline, tone, g
 };
 
 const draw = ({ ctx, done, wind }: Frame) => {
-  const home = grow(done, 0.72, 0.28);
-  haze(ctx, 0, 0.18, 0.98, 0.56, colors.stone, 0.3 * (1 - grow(done, 0.1, 0.7)));
-  const green = grow(done, 0.1, 0.7);
+  const home = grow(done, 0.7, 0.3);
+  haze(ctx, 0, 0.18, 0.98, 0.56, colors.stone, 0.3 * (1 - grow(done, 0.06, 0.66)));
+  const green = grow(done, 0.06, 0.66);
   haze(ctx, 0.02, 0.2, 0.98, 0.56, colors.grassFar, 0.34 * green);
   haze(ctx, 0.3, 0.02, 0.6, 0.3, colors.grassLight, 0.1 * green);
   // Light at the far end: that is where it leads.
@@ -238,4 +238,4 @@ const draw = ({ ctx, done, wind }: Frame) => {
 };
 
 /** A muddy way to the house becomes a path: stone after stone, until the light comes on at its end. */
-export const paving: Scene = { ms: 9000, draw };
+export const paving: Scene = { ms: 8400, draw };
