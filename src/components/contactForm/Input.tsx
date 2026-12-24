@@ -11,9 +11,9 @@ import {
 type InputProps = {
   id: string;
   type: string;
+  /** Stands in the empty field; screen readers hear it as the field's name all the time. */
   label: string;
   value: string;
-  placeholder: string;
   autoComplete?: string;
   inputMode?:
     | 'none'
@@ -38,7 +38,6 @@ const Input = ({
   type,
   label,
   value,
-  placeholder,
   autoComplete,
   inputMode,
   maxLength,
@@ -59,7 +58,7 @@ const Input = ({
           name={id}
           type={type}
           value={value}
-          placeholder={placeholder}
+          placeholder={label}
           onChange={onChange}
           onBlur={onBlur}
           autoComplete={autoComplete}
