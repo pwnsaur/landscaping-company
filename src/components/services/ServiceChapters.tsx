@@ -8,8 +8,6 @@ import Photo from '@/components/page/Photo';
 import {
   color,
   distance,
-  drawnLine,
-  drawnLineShown,
   fitWords,
   layout,
   media,
@@ -23,6 +21,8 @@ import {
   Text,
   TextLink,
   throughWindow,
+  titleLine,
+  titleLineShown,
   transition,
   unveil,
   z,
@@ -176,7 +176,7 @@ const TitleLine = styled(Text)`
 /** The whole chapter opens the service; the project links sit above this layer. */
 const Title = styled(Link)`
   color: ${color.text.link};
-  ${drawnLine}
+  ${titleLine}
 
   &::before {
     content: '';
@@ -194,7 +194,7 @@ const Title = styled(Link)`
 
   ${media.canHover`
     &:hover {
-      ${drawnLineShown}
+      ${titleLineShown}
     }
 
     &:hover::after {

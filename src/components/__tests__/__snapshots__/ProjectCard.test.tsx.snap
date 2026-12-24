@@ -103,6 +103,7 @@ button.c3:active {
 .c11 {
   background: linear-gradient(var(--color-accent-default),var(--color-accent-default)) 100% 100%/0 1px no-repeat content-box;
   transition: color var(--motion-duration-slower) var(--motion-easing-out),background-size var(--motion-duration-slower) var(--motion-easing-out);
+  background-position: 100% calc(100% - 0.175em);
 }
 
 @media (hover: hover) {
@@ -118,10 +119,22 @@ button.c3:active {
   }
 }
 
+@supports (text-decoration-inset: 0 100%) {
+  .c11 {
+    background: none;
+    text-decoration: underline 1px var(--color-accent-default);
+    text-decoration-inset: calc(100% - var(--drawn)) 0;
+    text-underline-offset: 0.14em;
+    transition: color var(--motion-duration-slower) var(--motion-easing-out),--drawn var(--motion-duration-slower) var(--motion-easing-out);
+  }
+}
+
 @media (hover: hover) {
   .c1:hover .c11 {
-    background-position: 0 100%;
+    --drawn: 100%;
+    background-position: 0 calc(100% - 0.175em);
     background-size: 100% 1px;
+    text-decoration-inset: 0 calc(100% - var(--drawn));
   }
 }
 
