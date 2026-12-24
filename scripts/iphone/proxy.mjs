@@ -53,7 +53,8 @@ const inPage = () => {
 };
 
 const HOLD_MS = 20_000;
-const SCRIPT = `<script>(${inPage})()</script>`;
+/** Every page gets a number, so that a new one can be told from the one before it. */
+const script = (number) => `<script>window.__number = ${number};(${inPage})()</script>`;
 
 export const readJson = async (request) => {
   let text = '';
@@ -73,6 +74,7 @@ export const startProxy = async ({ site, port }) => {
   const waiting = new Map();
   let lastId = 0;
   let lastSeen = 0;
+  let pagesSent = 0;
   let page; // the page that holds a request open, waiting for a question
 
   const handOver = () => {
@@ -138,7 +140,7 @@ export const startProxy = async ({ site, port }) => {
         let html = '';
         reply.setEncoding('utf8');
         for await (const part of reply) html += part;
-        html = html.replace(/<head[^>]*>/, (head) => head + SCRIPT);
+        html = html.replace(/<head[^>]*>/, (head) => head + script(++pagesSent));
         const kept = { ...reply.headers };
         for (const name of ['content-length', 'transfer-encoding', 'etag']) delete kept[name];
         // Without this the phone shows pages of an earlier build.
@@ -170,5 +172,18 @@ export const startProxy = async ({ site, port }) => {
     server.listen(port, '0.0.0.0', resolve);
   });
 
-  return { ask, net, seenAgo: () => (lastSeen ? Date.now() - lastSeen : undefined), close: () => server.close() };
+  /** Waits until a page that is sent after `open` was called answers. */
+  const newPage = async (open, wait = 20_000) => {
+    const before = pagesSent;
+    const until = Date.now() + wait;
+    await open();
+    while (Date.now() < until) {
+      const { value } = await ask('return window.__number', 2000);
+      if (value > before) return;
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    }
+    throw new Error('The page did not open on the phone. Are the phone and this Mac in the same network?');
+  };
+
+  return { ask, net, newPage, seenAgo: () => (lastSeen ? Date.now() - lastSeen : undefined), close: () => server.close() };
 };

@@ -132,7 +132,7 @@ if (!options.page) {
     console.log(`${phone.name}: building the app and putting it on the phone …`);
     await buildFinger(phone.id);
     finger = await startPatiently();
-    await devicectl(phone.id, 'process launch', '--payload-url', address, 'com.apple.mobilesafari');
+    await proxy.newPage(() => devicectl(phone.id, 'process launch', '--payload-url', address, 'com.apple.mobilesafari'));
   } catch (error) {
     if (finger) await end();
     fail(error.message);
