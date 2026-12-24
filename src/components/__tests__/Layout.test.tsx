@@ -1,17 +1,21 @@
 import Layout from '@/components/Layout';
-import { render } from '@/utils/test-utils';
+import { render, screen } from '@/utils/test-utils';
 
 jest.mock('next/navigation', () => ({
   usePathname: () => '/',
 }));
 
 describe('Layout component', () => {
-  test('matches the snapshot', () => {
-    const { asFragment } = render(
+  test('puts the page between header and footer, and the way past the menu first', () => {
+    const { container } = render(
       <Layout>
-        <div>Would you test me? Id test me.</div>
+        <main id='main'>Dārzs</main>
       </Layout>
     );
-    expect(asFragment()).toMatchSnapshot();
+    const [header, main, footer] = [screen.getByRole('banner'), screen.getByRole('main'), screen.getByRole('contentinfo')];
+
+    expect(header.compareDocumentPosition(main)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(main.compareDocumentPosition(footer)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(container.querySelector('a, button, input')).toHaveAttribute('href', '#main');
   });
 });

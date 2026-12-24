@@ -117,7 +117,28 @@ type Side = 'left' | 'right';
 /** Room between two services on a phone, where the path crosses over. */
 const CROSSING = '7rem';
 
+/** Flat stones picked by hand: no two alike, straight on one side and worn on the other. Drawn 100 wide and 80 high. */
+const SHAPES = [
+  { size: '3.3rem', turn: '-6deg', outline: 'M83 18Q87 24 88 38L89 43Q90 57 80 63L76 66Q66 72 50 69L44 68Q29 64 21 58L18 55Q10 49 7 41L6 38Q3 29 12 20L16 17Q25 8 47 8L56 9Q77 9 81 16Z' },
+  { size: '2.8rem', turn: '6deg', outline: 'M77 15Q93 24 92 34L92 38Q91 49 81 56L77 58Q67 65 53 68L47 69Q32 72 23 56L19 50Q10 34 14 26L15 23Q19 16 35 10L40 8Q56 3 71 12Z' },
+  { size: '3.6rem', turn: '-3deg', outline: 'M38 12Q48 9 65 14L71 16Q88 21 90 34L90 39Q92 52 81 60L77 63Q65 71 54 69L50 68Q39 66 24 56L18 52Q3 41 11 31L14 27Q22 17 33 13Z' },
+  { size: '2.7rem', turn: '-10deg', outline: 'M85 35Q87 53 75 59L70 62Q58 68 38 64L30 62Q10 58 14 43L15 37Q18 21 32 15L37 13Q51 7 64 9L69 9Q82 11 84 29Z' },
+  { size: '3.1rem', turn: '6deg', outline: 'M89 40Q92 56 78 60L73 62Q60 66 38 61L30 59Q9 53 9 40L9 35Q10 21 20 14L24 11Q35 4 56 10L64 12Q85 18 88 34Z' },
+  { size: '3rem', turn: '-7deg', outline: 'M37 12Q52 8 69 17L76 20Q93 28 92 36L92 38Q91 46 68 56L60 61Q37 71 24 61L18 57Q5 47 10 34L12 29Q17 16 32 13Z' },
+  { size: '2.8rem', turn: '12deg', outline: 'M51 7Q70 6 80 23L84 29Q95 46 86 55L83 59Q75 68 57 68L50 68Q32 69 21 53L17 47Q6 31 14 21L17 17Q25 7 44 7Z' },
+];
+
+/** One stone as a picture, with a low edge below it. */
+const stonePicture = (outline: string) => {
+  const { stone, stoneShade } = tokens.color.scene;
+  return `url('data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80"><path d="${outline}" transform="translate(0 4)" fill="${stoneShade}"/><path d="${outline}" fill="${stone}"/></svg>`
+  )}')`;
+};
+
+/** Knows what each stone looks like, so that it is said once and not for every stone. */
 const Path = styled.ul`
+  ${SHAPES.map(({ outline }, shape) => `--stone-${shape}: ${stonePicture(outline)};`)}
   display: grid;
   gap: ${CROSSING};
 
@@ -156,25 +177,6 @@ const settle = keyframes`
   from { opacity: 0; scale: 0.7; }
 `;
 
-/** Flat stones picked by hand: no two alike, straight on one side and worn on the other. Drawn 100 wide and 80 high. */
-const SHAPES = [
-  { size: '3.3rem', turn: '-6deg', outline: 'M83 18Q87 24 88 38L89 43Q90 57 80 63L76 66Q66 72 50 69L44 68Q29 64 21 58L18 55Q10 49 7 41L6 38Q3 29 12 20L16 17Q25 8 47 8L56 9Q77 9 81 16Z' },
-  { size: '2.8rem', turn: '6deg', outline: 'M77 15Q93 24 92 34L92 38Q91 49 81 56L77 58Q67 65 53 68L47 69Q32 72 23 56L19 50Q10 34 14 26L15 23Q19 16 35 10L40 8Q56 3 71 12Z' },
-  { size: '3.6rem', turn: '-3deg', outline: 'M38 12Q48 9 65 14L71 16Q88 21 90 34L90 39Q92 52 81 60L77 63Q65 71 54 69L50 68Q39 66 24 56L18 52Q3 41 11 31L14 27Q22 17 33 13Z' },
-  { size: '2.7rem', turn: '-10deg', outline: 'M85 35Q87 53 75 59L70 62Q58 68 38 64L30 62Q10 58 14 43L15 37Q18 21 32 15L37 13Q51 7 64 9L69 9Q82 11 84 29Z' },
-  { size: '3.1rem', turn: '6deg', outline: 'M89 40Q92 56 78 60L73 62Q60 66 38 61L30 59Q9 53 9 40L9 35Q10 21 20 14L24 11Q35 4 56 10L64 12Q85 18 88 34Z' },
-  { size: '3rem', turn: '-7deg', outline: 'M37 12Q52 8 69 17L76 20Q93 28 92 36L92 38Q91 46 68 56L60 61Q37 71 24 61L18 57Q5 47 10 34L12 29Q17 16 32 13Z' },
-  { size: '2.8rem', turn: '12deg', outline: 'M51 7Q70 6 80 23L84 29Q95 46 86 55L83 59Q75 68 57 68L50 68Q32 69 21 53L17 47Q6 31 14 21L17 17Q25 7 44 7Z' },
-];
-
-/** One stone as a picture, with a low edge below it. */
-const stonePicture = (outline: string) => {
-  const { stone, stoneShade } = tokens.color.scene;
-  return `url('data:image/svg+xml,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80"><path d="${outline}" transform="translate(0 4)" fill="${stoneShade}"/><path d="${outline}" fill="${stone}"/></svg>`
-  )}')`;
-};
-
 const Spot = styled.span`
   position: absolute;
   translate: -50% -50%;
@@ -185,11 +187,11 @@ const Stone = styled.span<{ $shape: number }>`
   aspect-ratio: 100 / 80;
 
   ${({ $shape }) => {
-    const { size, turn, outline } = SHAPES[$shape]!;
+    const { size, turn } = SHAPES[$shape]!;
     return css`
       width: ${size};
       rotate: ${turn};
-      background: ${stonePicture(outline)} center / contain no-repeat;
+      background: var(--stone-${$shape}) center / contain no-repeat;
     `;
   }}
 

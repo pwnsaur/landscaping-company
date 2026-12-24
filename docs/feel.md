@@ -120,21 +120,21 @@ Look at the whole page, on a phone, and not only at the part you changed. Start 
 
 Clear is not enough: a sign can be clear. It has to be clear *and* kind.
 
-## Where the pages stand (23 December 2026)
+## Where the pages stand (24 December 2026)
 
 Our own reading, from close to the feeling to far from it. Update it when a page changes.
 
 | | Has | Lacks | Direction |
 |---|---|---|---|
 | Home, opening and plot | All five | Little | Protect it. Change it only to take away or to deepen |
-| Home, below the plot | Wonder, trust: mist, a path to walk, then straight into dusk | A secret to find; the photos' moods differ | The owner: "this is what alive feels like". Let it settle |
+| Home, below the plot | Wonder, trust: mist, a path of flat stones to walk, no two alike, then straight into dusk | A secret to find; the photos' moods differ | The owner: "this is what alive feels like". Let it settle |
 | Projects | Longing: room between the photos, now one, now two, while a day passes behind all of them, from morning cream through green shade and afternoon sun straight into the sunset | Some photos are cool and grey beside the lush ones | Warmer photos where the mood drops |
 | End of every page | Dusk, the gentle yes, and a secret: the evening moves on with the visitor, from sunset to lit windows in the hills. Nobody is told | Little | Let it settle |
 | Footer | The gate again, seen from inside: the name, one line, two ways to reach us | Little | Keep it this short |
-| Contacts | Relief, trust, the gentle yes: a missing field is told kindly | "What happens next" is still a list | Fine as it is |
+| Contacts | Relief, trust, the gentle yes: a missing field is told kindly, and a filled one keeps its name under the line, like a label beside a plant | "What happens next" is still a list | Fine as it is |
 | About | Wonder, trust: a garden in the making, and one tree, standing in the page without a frame, that lives through the year beside the season's jobs | Little about the people themselves | Let it settle |
 | Services | Trust; the stem leads on, on phones along the edge with the chapters leaning away from it | Depth | Let it settle |
-| One service | Relief, trust: an ordinary place, drawn in ink and watercolour, that turns into what we make of it (mud into a path, a bare strip into flowers), then only what a visitor needs, and at the end the other services as small photos | Little | Let it settle |
+| One service | Relief, trust: an ordinary place, drawn in ink and watercolour, that turns into what we make of it while one looks (mud into a path, a bare strip into flowers), then only what a visitor needs, and at the end the other services as small photos | Little | Let it settle |
 | Phone menu | Relief: the pages grow on a stem out of evening hills, open where you are, where the thumb already is | Little | Let it settle |
 | One project | Longing: the photos have room, the client's words stand quietly in the story, and one next project leads on | A touch of its own | Let it settle |
 
@@ -158,6 +158,8 @@ So nobody tries them again. All of them were clear, and all of them broke the fe
 - snow falling over the green meadow at the end of the page: two seasons at once
 - a passing day on the projects page so faint that the owner looked for it and missed it. Quiet is not invisible: a visitor should feel it without being told
 - a button to the top of the page that stayed on the screen and covered what was being read: also somebody walking behind you. It comes when a visitor turns back
+- a breath of green around every stepping stone, to settle it in the ground: it glowed like a button. A stone lies there and that is all
+- far woods behind the house on the design drawing: pretty, but the empty plot was no longer empty, and the tree lost its sky
 - a dark section that ended in a hard wave: an edge where the garden has none
 - blurred leaf shadows over the page: taken for dirt on the screen. Tried again in place of the branch, with the same result
 - a branch over the top corner of every inner page: from a time when the pages had less of their own. Now each has its own drawing, and the empty space around it is worth more
