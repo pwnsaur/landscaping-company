@@ -5,8 +5,6 @@ import Photo from '@/components/page/Photo';
 import {
   color,
   distance,
-  drawnLine,
-  drawnLineShown,
   fitWords,
   media,
   MediaFrame,
@@ -16,6 +14,8 @@ import {
   Text,
   text,
   throughWindow,
+  titleLine,
+  titleLineShown,
   tokens,
 } from '@/design-system';
 import { Link } from '@/i18n/navigation';
@@ -268,7 +268,7 @@ const Picture = styled(Photo)`
 `;
 
 const Label = styled.span`
-  ${drawnLine}
+  ${titleLine}
 `;
 
 /** Beside the path a long word has little room. */
@@ -328,7 +328,7 @@ const Way = styled(Link)`
 
   ${media.canHover`
     &:hover ${Label} {
-      ${drawnLineShown}
+      ${titleLineShown}
     }
 
     &:hover ${Handle}::after {

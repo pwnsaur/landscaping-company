@@ -143,6 +143,33 @@ export const drawnLineShown = css`
   background-size: 100% 1px;
 `;
 
+const UNDER_WORDS = 'text-decoration-inset: 0 100%';
+
+/**
+ * The same line under a title, which may take two lines: close to the words it belongs to, never
+ * halfway to the next ones, and open where a letter reaches below it (j, p, ķ). `--drawn` is how much
+ * of it is there. Where the browser can't draw its own underline by parts, ours runs behind the letters.
+ */
+export const titleLine = css`
+  ${drawnLine}
+  background-position: 100% calc(100% - 0.175em);
+
+  @supports (${UNDER_WORDS}) {
+    background: none;
+    text-decoration: underline 1px ${color.accent.default};
+    text-decoration-inset: calc(100% - var(--drawn)) 0;
+    text-underline-offset: 0.14em;
+    ${transition(['color', '--drawn'], 'slower', 'out')}
+  }
+`;
+
+export const titleLineShown = css`
+  --drawn: 100%;
+  background-position: 0 calc(100% - 0.175em);
+  background-size: 100% 1px;
+  text-decoration-inset: 0 calc(100% - var(--drawn));
+`;
+
 /** The current word of a row with a `TravellingLine`: the line rests under it. */
 export const lineStop = css`
   ${drawnLineShown}

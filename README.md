@@ -402,6 +402,7 @@ Required for on-demand ISR:
 - Photos fetched ahead for the projects page are the ones it shows again (23 December 2026; they still followed its old layout).
 - The iPhone's address bar over the dark part of the landing page: the page keeps its light background there now, as on the other pages, so Safari has no dark colour to paint the bar with (23 December 2026; not yet confirmed on a phone).
 - The seasons on the About page say how and why each job is done (23 December 2026).
+- The underline of a title that opens a page (24 December 2026) stays close to its own words, also when the title takes two lines, and leaves room for letters that reach below it.
 - About page (24 December 2026): what we do and how we work no longer stand side by side like twins. The second begins across from where the first ends, so they are read, and light up, one after the other.
 - Three small fixes (24 December 2026): photos on the services page are sharp on tablets (they asked for a file made for half the width), the scrollbar no longer leaves a pale strip beside coloured sections, and the shade garden in Tukums doesn't list lawn work any more (Contentful).
 - Small corrections (24 December 2026): "What happens next" on the contact page tells the same order as the home page (a visit first, then the plan), headlines are slightly smaller on phones so the longest Russian word keeps the page's margin, and `npm audit` finds nothing in the packages the site ships (`npm audit --omit=dev`).

@@ -35,6 +35,8 @@ export {
   arrive,
   drawnLine,
   drawnLineShown,
+  titleLine,
+  titleLineShown,
   lineStop,
   yielding,
   onward,

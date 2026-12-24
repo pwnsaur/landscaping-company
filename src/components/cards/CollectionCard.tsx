@@ -8,8 +8,6 @@ import PhotoMorph from '@/components/page/PhotoMorph';
 import {
   color,
   distance,
-  drawnLine,
-  drawnLineShown,
   media,
   MediaFrame,
   onward,
@@ -19,6 +17,8 @@ import {
   Stack,
   Text,
   throughWindow,
+  titleLine,
+  titleLineShown,
   transition,
 } from '@/design-system';
 import { Link } from '@/i18n/navigation';
@@ -203,11 +203,11 @@ const Title = styled(Text)`
 
 /** A line draws itself under the title on hover: the whole card is one link. */
 const Label = styled.span`
-  ${drawnLine}
+  ${titleLine}
 
   ${media.canHover`
     ${StyledLink}:hover & {
-      ${drawnLineShown}
+      ${titleLineShown}
     }
   `}
 `;

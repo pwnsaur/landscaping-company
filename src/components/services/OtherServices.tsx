@@ -5,8 +5,6 @@ import Photo from '@/components/page/Photo';
 import {
   color,
   distance,
-  drawnLine,
-  drawnLineShown,
   fitWords,
   media,
   MediaFrame,
@@ -14,6 +12,8 @@ import {
   onwardShown,
   Text,
   throughWindow,
+  titleLine,
+  titleLineShown,
   vars,
 } from '@/design-system';
 import { Link } from '@/i18n/navigation';
@@ -76,7 +76,7 @@ const Picture = styled(Photo)`
 
 const Label = styled.span`
   color: ${color.text.link};
-  ${drawnLine}
+  ${titleLine}
 `;
 
 /** What is left beside the photo and the handle, and further up beside the handle alone. */
@@ -116,7 +116,7 @@ const Way = styled(Link)`
 
   ${media.canHover`
     &:hover ${Label} {
-      ${drawnLineShown}
+      ${titleLineShown}
     }
 
     &:hover ${Handle}::after {
