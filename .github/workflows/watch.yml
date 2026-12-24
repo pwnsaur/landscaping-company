@@ -1,0 +1,32 @@
+name: Watch
+
+# Looks at the live site every morning. GitHub e-mails the owner when something fails.
+# Scheduled workflows only run from the default branch, so a change here counts once it is in `master`.
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+env:
+  SITE: https://landscaping-company-site.vercel.app
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Pages open
+        run: |
+          for path in / /en /ru /services /projects /about /contacts /sitemap.xml; do
+            curl --silent --show-error --fail --max-time 30 --retry 3 --retry-delay 20 --retry-all-errors \
+              --output /dev/null --write-out "%{http_code} $path\n" "$SITE$path"
+          done
+
+      # The mailbox, the spam check and Contentful. An answer is kept for a minute, so wait longer than that.
+      - name: Contact form and content work
+        if: always()
+        run: |
+          curl --silent --show-error --fail-with-body --max-time 40 --retry 3 --retry-delay 70 --retry-all-errors \
+            "$SITE/api/health"
