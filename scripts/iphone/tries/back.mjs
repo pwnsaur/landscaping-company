@@ -6,6 +6,8 @@
 import { backButton, edgeSwipe, errors, flick, js, play, record, sleep, tap, visit } from '../phone.mjs';
 
 const LEFT_AT = 1500;
+/** The address changes a few frames before the page does. In every good try on the phone it stood after 70 ms. */
+const THERE_MS = 100;
 const WAYS = [
   ['button, 0.2 s after the flick', () => backButton(0.2)],
   ['button, 0.28 s after', () => backButton(0.28)],
@@ -28,11 +30,14 @@ for (const [name, goBack] of WAYS) {
 
   const back = await goBack();
   const frames = await record(() => play(flick('up'), back), { after: 1800 });
-  const returned = frames.filter(({ path }) => path === '/projects').map(({ y }) => y);
-  const places = returned.filter((y, index) => y !== returned[index - 1]);
-  const right = opened !== '/projects' && places.at(-1) === LEFT_AT;
+  const returned = frames.filter(({ path }) => path === '/projects');
+  const places = returned.map(({ y }) => y).filter((y, index, all) => y !== all[index - 1]);
+  // Every frame counts, not only the last: a page that hops and then stands has been seen hopping.
+  const seen = returned.filter(({ ms }) => ms - returned[0].ms > THERE_MS).map(({ y }) => Math.abs(y - LEFT_AT));
+  const off = seen.length ? Math.max(...seen) : Infinity;
+  const right = opened !== '/projects' && off <= 1;
   if (!right) wrong += 1;
-  console.log(right ? 'ok ' : 'BAD', name.padEnd(30), `${opened} → ${places.slice(0, 8).join(' ')} … ${places.at(-1)}`);
+  console.log(right ? 'ok ' : 'BAD', name.padEnd(30), `${opened} → ${places.slice(0, 8).join(' ')} … ${places.at(-1)}, off by ${off}`);
 }
 console.log('errors in the page:', await errors());
 process.exitCode = wrong ? 1 : 0;
