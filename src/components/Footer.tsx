@@ -41,8 +41,7 @@ const Footer = () => {
   return (
     <FooterShell {...besideBar([{ at: 0, colour: tokens.color.scene.footer }])}>
       <Ground />
-      {/* It grows once it has come up a little. The footer is higher than that, so it always does. */}
-      <Edge scene='footer' rootMargin='0px 0px -240px 0px' />
+      <Edge scene='footer' />
       <Container>
         <Columns>
           <Stack gap='close'>

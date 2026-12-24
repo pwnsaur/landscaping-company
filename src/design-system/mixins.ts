@@ -88,10 +88,10 @@ export const frosted = css`
 `;
 
 /**
- * Ties an animation to the way of an element up the screen (`motion.reach`), so it is seen: not
- * at the lower edge, under the thumb. Forwards on the way down, back on the way up. CSS only: in
- * browsers without it and with reduced motion the finished state is simply there. What it hides
- * has to come up that far on every screen, also at the end of a page.
+ * Ties an animation to the way of an element up the screen (`motion.reach`). Forwards on the way
+ * down, back on the way up. CSS only: in browsers without it and with reduced motion the finished
+ * state is simply there. What it hides has to come up that far on every screen, also at the end of
+ * a page.
  */
 export const comingUp = (
   animation: ReturnType<typeof keyframes>,
@@ -354,8 +354,15 @@ export const leaf = css`
   transform-origin: 85% 85%;
 `;
 
-/** Lets a `leaf` unfold when it comes up the screen. CSS only. */
-export const unfoldInView = comingUp(unfold, 'detail');
+/**
+ * Lets something grow once, when `Unfolding` (`components/page`) says that the visitor has come to
+ * it, and stay. `along` is the scale it has before that: a `leaf` grows in both directions.
+ */
+export const unfoldOnce = (along: 'both' | 'across' = 'both') => css`
+  scale: var(--unfolded, 1) ${along === 'across' && '1'};
+  ${transition('scale', 'slower', 'out')}
+  transition-delay: var(--unfold-after, 0ms);
+`;
 
 /** Lets a `leaf` unfold as soon as it appears. */
 export const unfoldNow = css`
