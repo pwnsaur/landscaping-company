@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import type { CSSProperties } from 'react';
 import styled from 'styled-components';
 
-import Photo from '@/components/page/Photo';
+import Photo, { Mist } from '@/components/page/Photo';
 import {
   color,
   distance,
@@ -12,6 +12,7 @@ import {
   layout,
   media,
   MediaFrame,
+  mistCleared,
   ONWARD_ROOM,
   onwardAfterText,
   onwardRoom,
@@ -67,6 +68,7 @@ const ServiceChapters = ({ services }: { services: ServiceChapter[] }) => {
                       alt=''
                       preset='chapter'
                       preload={index === 0}
+                      isSoft
                     />
                   )}
                 </Frame>
@@ -150,8 +152,16 @@ const Picture = styled(Photo)`
   ${media.canHover`
     ${Chapter}:has(h2 a:hover) & {
       transform: scale(1.04);
+
+      + ${Mist} {
+        ${mistCleared}
+      }
     }
   `}
+
+  ${Chapter}:has(h2 a:active) & + ${Mist} {
+    ${mistCleared}
+  }
 `;
 
 const Copy = styled(Stack)<{ $side: 'left' | 'right' }>`

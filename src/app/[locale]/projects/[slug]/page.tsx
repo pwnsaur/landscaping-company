@@ -200,7 +200,7 @@ const ProjectPage = async ({ params }: Props) => {
               <Stack gap='apart'>
                 <Text variant='title'>{t('next')}</Text>
                 <Stack gap='next'>
-                  <ProjectCard project={next} size='xl' />
+                  <ProjectCard project={next} size='xl' isClear />
                   <div>
                     <TextLink href='/projects'>{common('allProjects')}</TextLink>
                   </div>

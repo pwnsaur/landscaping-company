@@ -87,7 +87,7 @@ Tokens are CSS variables, so there is no ThemeProvider: they work in server and 
 | `layout` | Page rhythm (fluid) | `gutter`, `pageTop`, `pageBottom`, `section`, `navHeight`, container widths, `cardMin`, `heroMeadow` and `horizon` (height of the drawn scenes) |
 | `radius` | Corners | `sm`, `md` (gallery), `lg` (media, panels), `pill` (buttons) |
 | `shadow` | Elevation (layered, one light source) | `sm`, `md`, `lg`, `lift` (primary hover), `drawer` |
-| `motion` | Timing | `duration.fast/base/slow/slower`, `duration.morph` (a photo growing into its page), `duration.arrival` (a page's opening words), `easing.standard/emphasized/out`, `easing.sway` (back and forth) |
+| `motion` | Timing | `duration.fast/base/slow/slower`, `duration.morph` (cards gliding to new places in a filtered list), `duration.portal` (one page dissolving into another around a photo), `duration.arrival` (a page's opening words), `easing.standard/emphasized/out`, `easing.glide` (something large that carries the eye along), `easing.sway` (back and forth) |
 | `z` | Stacking | `behind` (under the page's content), `raised` (local), `nav`, `overlay`, `skipLink` |
 | `breakpoints` | Layout changes only | `sm` 640, `md` 768, `lg` 1024, `xl` 1280 — via `media` |
 
@@ -191,6 +191,7 @@ All primitives take plain props (no `$` prefix); they never reach the DOM. Your 
 | `lineClamp(n)` | Truncate to `n` lines. |
 | `frosted` | Frosted glass behind a translucent bar (`color.bg.glass`). |
 | `throughWindow` | A photo drifts a little inside its `MediaFrame` while it crosses the screen (CSS scroll-driven). Used by cards and service photos. |
+| `mist` / `mistCleared` | The thin mist over photos on the way to something else (`isSoft` on `Photo`). It clears under the pointer, the finger and keyboard focus; use `mistCleared` when something outside the photo's link should clear it too. |
 | `unveil` | A photo opens like a shutter as it scrolls in. |
 | `arrive` | Entrance of a page's first words. Leave it out on a page put back by the Back button: use `Arrival`/`Words` from `components/page`, which do. |
 | `onward` / `onwardShown` | The handle, for the `::after` of whatever opens a page. In a place of its own beside the title (a grid or flex cell). |

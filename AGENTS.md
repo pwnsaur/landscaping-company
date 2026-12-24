@@ -67,7 +67,7 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 | `src/design-system/fonts.ts` | The two typefaces, their files (`public/fonts/`) and which letters each file has. |
 | `src/components/SiteWarmup.tsx` | Fetches the other pages and their first photos once the browser is idle. |
 | `src/drawing/` | What every canvas stands on. `useDrawing` loads and starts it, `openStage` (`stage.ts`) sizes it and runs its clock: a drawing gives `onSize`, `step` and `draw` and never calls `requestAnimationFrame` itself. `breeze.ts` is the one wind on the site, made by scrolling and page changes (`Breeze`); new drawings read it with `breezeAt` instead of swaying on their own. `random.ts`: the same seed always grows the same plant. |
-| `src/utils/` | Validation, reCAPTCHA loader, image warm-up, photos already seen (`shownPhotos.ts`), pages put back by the Back button (`pageReturn.ts`), hooks. |
+| `src/utils/` | Validation, reCAPTCHA loader, image warm-up, photos already seen (`shownPhotos.ts`), the photo that stays on the screen while the page changes (`photoTravel.ts`, `photoPlace.ts`), pages put back by the Back button (`pageReturn.ts`), hooks. |
 
 ## Structure
 
@@ -141,7 +141,8 @@ Codex reviews every pull request within a few minutes. Before merging, read its 
 - Back and Forward must show a page exactly as it was left, from the first frame (`pageReturn.ts` also remembers the place, because the browser scrolls before a page that has to be fetched again is there): no `scroll-behavior: smooth` (use `scrollToTop`), every entrance skips itself when `isReturningVisit()`, content photos go through `Photo`. Changing the language counts as the same page (`keepPage`).
 - `GlobalStyles` is not a `createGlobalStyle`: changing the language replaces the root layout, and colours would be undefined for a moment. Keep it flat CSS.
 - `header` and `menu` are view transition names of the header and the phone menu (rules in `GlobalStyles`); don't reuse them.
-- `PhotoMorph` names (`project-<slug>`) may appear once per page. Projects also say `kind`: `cover` on the project's own page, `card` in lists.
+- `PhotoMorph` names (`project-<slug>`) may appear once per page. The way into a project and back is in `src/utils/photoTravel.ts` and `GlobalStyles` ("The portal"). React hides everything around a shared photo in a view transition unless `<html>` has a `view-transition-name` of its own in its `style`; without that the page around the photo is cut in one frame.
+- Photos on the way to something else are `isSoft` (the `mist` mixin); everything on a project's own page is clear, also the card of the next project (`isClear`).
 - Design-system primitives take plain props (`gap`, `variant`, `size`) and filter them from the DOM (`components/styleProps.ts`). Your own styled components use `$transient` props.
 - Fonts are our own files, not `next/font`. The small ones hold only the letters the site is written in; a new character in the messages may need adding to them (`fonts.test.ts` tells; how to cut them is in `fonts.ts`). Browsers keep them for a year: changed files go in a new folder (`public/fonts/v2`). Before changing a typeface, look at Ā Ē Ī Ū Ģ Ķ and Cyrillic at a large size (`/design-system`, Typography): several Google serifs draw Latvian macrons wrong.
 - No `Intl` formatting or plural messages in client components that every visitor loads: the first use costs a slow phone about 45 ms. Write the text on the server and pass it down (`shownLabels` in `ProjectFilter`).

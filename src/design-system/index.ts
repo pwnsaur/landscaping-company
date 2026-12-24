@@ -31,6 +31,8 @@ export {
   icon,
   frosted,
   throughWindow,
+  mist,
+  mistCleared,
   unveil,
   arrive,
   drawnLine,
