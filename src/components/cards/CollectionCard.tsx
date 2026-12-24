@@ -23,7 +23,6 @@ import {
 } from '@/design-system';
 import { Link } from '@/i18n/navigation';
 import { warmImage } from '@/utils/imageWarmup';
-import { notePressed } from '@/utils/shownPhotos';
 
 export type CardSize = 'md' | 'lg' | 'xl';
 
@@ -46,6 +45,8 @@ type CollectionCardProps = {
    * heading of a section, so it is one level lower.
    */
   isListing?: boolean;
+  /** Without the mist: the pages of projects show every photo as it is. */
+  isClear?: boolean;
   /** The page's main photo: loads before anything else. */
   priority?: boolean;
   /** Also in view when the page opens. */
@@ -68,6 +69,7 @@ const CollectionCard = ({
   imageSrc,
   morphName,
   isListing = false,
+  isClear = false,
   priority = false,
   eager = false,
   size = 'md',
@@ -80,19 +82,13 @@ const CollectionCard = ({
     <Card>
       <StyledLink
         href={href}
-        onClick={({ currentTarget }) => {
-          setIsPressed(true);
-          if (imageSrc) notePressed(imageSrc, currentTarget.querySelector('img'));
-        }}
+        onClick={() => setIsPressed(true)}
         onPointerEnter={() => warmCover(imageSrc)}
         onFocus={() => warmCover(imageSrc)}
         onTouchStart={() => warmCover(imageSrc)}
       >
         {imageSrc ? (
-          <PhotoMorph
-            name={isListing || isPressed ? morphName : undefined}
-            kind={isListing ? 'card' : undefined}
-          >
+          <PhotoMorph name={morphName} isResting={!isListing && !isPressed}>
             <Media $isPanorama={size === 'xl'}>
               <StyledImage
                 src={imageSrc}
@@ -100,6 +96,7 @@ const CollectionCard = ({
                 preset={PRESETS[size]}
                 preload={priority}
                 eager={eager}
+                isSoft={!isClear}
               />
             </Media>
           </PhotoMorph>

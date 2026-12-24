@@ -127,8 +127,8 @@ Our own reading, from close to the feeling to far from it. Update it when a page
 | | Has | Lacks | Direction |
 |---|---|---|---|
 | Home, opening and plot | All five | Little | Protect it. Change it only to take away or to deepen |
-| Home, below the plot | Wonder, trust: mist, a path of flat stones to walk, no two alike, then straight into dusk | A secret to find; the photos' moods differ | The owner: "this is what alive feels like". Let it settle |
-| Projects | Longing: room between the photos, now one, now two, while a day passes behind all of them, from morning cream through green shade and afternoon sun straight into the sunset | Some photos are cool and grey beside the lush ones | Warmer photos where the mood drops |
+| Home, below the plot | Wonder, trust: mist, a path of flat stones to walk, no two alike, then straight into dusk | A secret to find; the photos' moods differ, though a thin mist now holds them together | The owner: "this is what alive feels like". Let it settle |
+| Projects | Longing: room between the photos, now one, now two, while a day passes behind all of them, from morning cream through green shade and afternoon sun straight into the sunset. The photos lie in a thin mist that clears when you come closer, and the one you choose takes you along into its garden | Some photos are cool and grey beside the lush ones | Warmer photos where the mood drops |
 | End of every page | Dusk, the gentle yes, and a secret: the evening moves on with the visitor, from sunset to lit windows in the hills. Nobody is told | Little | Let it settle |
 | Footer | The gate again, seen from inside: the name, one line, two ways to reach us | Little | Keep it this short |
 | Contacts | Relief, trust, the gentle yes: a missing field is told kindly, and a filled one keeps its name under the line, like a label beside a plant | "What happens next" is still a list | Fine as it is |
@@ -136,7 +136,7 @@ Our own reading, from close to the feeling to far from it. Update it when a page
 | Services | Trust; the stem leads on, on phones along the edge with the chapters leaning away from it | Depth | Let it settle |
 | One service | Relief, trust: an ordinary place, drawn in ink and watercolour, that turns into what we make of it while one looks (mud into a path, a bare strip into flowers), then only what a visitor needs, and at the end the other services as small photos | Little | Let it settle |
 | Phone menu | Relief: the pages grow on a stem out of evening hills, open where you are, where the thumb already is | Little | Let it settle |
-| One project | Longing: the photos have room, the client's words stand quietly in the story, and one next project leads on | A touch of its own | Let it settle |
+| One project | Longing: the photos have room, the client's words stand quietly in the story, and one next project leads on | A touch of its own | The photos are shown as they are here, with nothing over them. Let it settle |
 
 ## Tried and rejected
 
@@ -161,6 +161,7 @@ So nobody tries them again. All of them were clear, and all of them broke the fe
 - a button to the top of the page that stayed on the screen and covered what was being read: also somebody walking behind you. It comes when a visitor turns back
 - a breath of green around every stepping stone, to settle it in the ground: it glowed like a button. A stone lies there and that is all
 - far woods behind the house on the design drawing: pretty, but the empty plot was no longer empty, and the tree lost its sky
+- one flat pale haze over every photo, to make them calmer: washed out, like a print left in the sun. Air has the colour of what is behind it, so the mist is made of the photo's own light, and it is thin
 - a dark section that ended in a hard wave: an edge where the garden has none
 - blurred leaf shadows over the page: taken for dirt on the screen. Tried again in place of the branch, with the same result
 - a branch over the top corner of every inner page: from a time when the pages had less of their own. Now each has its own drawing, and the empty space around it is worth more

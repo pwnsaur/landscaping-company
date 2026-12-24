@@ -2,7 +2,7 @@
 
 exports[`ProjectCard renders correctly 1`] = `
 <DocumentFragment>
-  .c9 {
+  .c10 {
   font-family: var(--text-subheading-family);
   font-size: var(--text-subheading-size);
   line-height: var(--text-subheading-line-height);
@@ -11,7 +11,7 @@ exports[`ProjectCard renders correctly 1`] = `
   color: var(--color-text-link);
 }
 
-.c12 {
+.c13 {
   font-family: var(--text-small-family);
   font-size: var(--text-small-size);
   line-height: var(--text-small-line-height);
@@ -20,7 +20,7 @@ exports[`ProjectCard renders correctly 1`] = `
   color: var(--color-text-subtle);
 }
 
-.c8 {
+.c9 {
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -45,6 +45,20 @@ button.c3:active {
   object-fit: cover;
 }
 
+.c6 {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient( color-mix(in srgb,var(--color-overlay-mist) 42%,transparent),color-mix(in srgb,var(--color-overlay-mist) 18%,transparent) ),var(--glow,none) center/cover;
+  opacity: 0.27;
+  pointer-events: none;
+  transition: opacity var(--motion-duration-slower) var(--motion-easing-out);
+}
+
+a:active .c6,
+a:focus-visible .c6 {
+  opacity: 0;
+}
+
 .c0 {
   display: flex;
   height: 100%;
@@ -65,14 +79,14 @@ button.c3:active {
   transition: transform var(--motion-duration-slower) var(--motion-easing-emphasized);
 }
 
-.c6 {
+.c7 {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   padding-top: var(--distance-close);
 }
 
-.c7 {
+.c8 {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -80,7 +94,7 @@ button.c3:active {
   width: 100%;
 }
 
-.c7::after {
+.c8::after {
   content: '';
   display: inline-block;
   flex-shrink: 0;
@@ -91,19 +105,25 @@ button.c3:active {
   transition: background-color var(--motion-duration-slow) var(--motion-easing-out),background-position var(--motion-duration-slow) var(--motion-easing-out);
 }
 
-.c1:active .c7::after {
+.c1:active .c8::after {
   background-color: var(--color-action-handle-hover);
   background-position: calc(50% + 0.15rem) 50%;
 }
 
-.c10 {
+.c11 {
   overflow-wrap: anywhere;
 }
 
-.c11 {
+.c12 {
   background: linear-gradient(var(--color-accent-default),var(--color-accent-default)) 100% 100%/0 1px no-repeat content-box;
   transition: color var(--motion-duration-slower) var(--motion-easing-out),background-size var(--motion-duration-slower) var(--motion-easing-out);
   background-position: 100% calc(100% - 0.175em);
+}
+
+@media (hover: hover) {
+  a:hover .c6 {
+    opacity: 0;
+  }
 }
 
 @media (hover: hover) {
@@ -113,14 +133,14 @@ button.c3:active {
 }
 
 @media (hover: hover) {
-  .c1:hover .c7::after {
+  .c1:hover .c8::after {
     background-color: var(--color-action-handle-hover);
     background-position: calc(50% + 0.15rem) 50%;
   }
 }
 
 @supports (text-decoration-inset: 0 100%) {
-  .c11 {
+  .c12 {
     background: none;
     text-decoration: underline 1px var(--color-accent-default);
     text-decoration-inset: calc(100% - var(--drawn)) 0;
@@ -130,7 +150,7 @@ button.c3:active {
 }
 
 @media (hover: hover) {
-  .c1:hover .c11 {
+  .c1:hover .c12 {
     --drawn: 100%;
     background-position: 0 calc(100% - 0.175em);
     background-size: 100% 1px;
@@ -165,28 +185,31 @@ button.c3:active {
             sizes="(max-width: 640px) and (min-resolution: 2.5dppx) 63vw, (max-width: 640px) 94vw, (max-width: 1280px) 48vw, 33.75rem"
             src="https://images.ctfassets.net/sandie-clarke-q13Zq1Jufks-unsplash.jpg"
           />
+          <span
+            class="c6"
+          />
         </div>
       </div>
       <div
-        class="c6"
+        class="c7"
       >
         <div
-          class="c7"
+          class="c8"
         >
           <div
-            class="c8"
+            class="c9"
           >
             <h3
-              class="c9 c10"
+              class="c10 c11"
             >
               <span
-                class="c11"
+                class="c12"
               >
                 Fifteenth Project
               </span>
             </h3>
             <p
-              class="c12"
+              class="c13"
             >
               Projekts · 2023
             </p>

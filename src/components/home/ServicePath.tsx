@@ -85,7 +85,7 @@ const ServicePath = ({ services }: { services: ServicePathItem[] }) => (
         <Place key={id} $side={side} $row={index + 1}>
           <Way href={href}>
             <Frame ratio='4 / 3'>
-              {imageSrc && <Picture src={imageSrc} alt='' preset='path' />}
+              {imageSrc && <Picture src={imageSrc} alt='' preset='path' isSoft />}
             </Frame>
             <Lane aria-hidden='true'>
               <Stones places={BESIDE_PHOTO} />

@@ -2,7 +2,9 @@
 
 import Image, { type ImageProps } from 'next/image';
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import styled from 'styled-components';
 
+import { mist } from '@/design-system';
 import { IMAGE_PRESETS, type ImagePreset } from '@/lib/imagePresets';
 import { isReturningVisit } from '@/utils/pageReturn';
 import { noteShown, shownFile } from '@/utils/shownPhotos';
@@ -18,6 +20,11 @@ type PhotoProps = Omit<
   preset: ImagePreset;
   /** In view when the page opens, without being its main photo (that one is `preload`). */
   eager?: boolean;
+  /**
+   * A photo on the way to something else lies in a thin mist (`mist` in the design system). Where
+   * the photo is what the visitor came for, on the page of a project, it is shown as it is.
+   */
+  isSoft?: boolean;
 };
 
 const FOCUS = { duration: 450, easing: 'ease-out' };
@@ -37,7 +44,7 @@ const behind = (url: string): CSSProperties => ({
  * - any other shows a tiny blurred preview from the page's HTML, and comes into focus when it
  *   arrives.
  */
-const Photo = ({ src, preset, preload, eager = false, alt, ...props }: PhotoProps) => {
+const Photo = ({ src, preset, preload, eager = false, isSoft = false, alt, ...props }: PhotoProps) => {
   const [isReturning] = useState(isReturningVisit);
   const [standIn] = useState(() => shownFile(src));
   const preview = usePhotoPreview(src);
@@ -73,21 +80,30 @@ const Photo = ({ src, preset, preload, eager = false, alt, ...props }: PhotoProp
   }, [standIn]);
 
   return (
-    <Image
-      {...props}
-      src={src}
-      alt={alt}
-      ref={imageRef}
-      fill
-      sizes={sizes}
-      quality={quality}
-      preload={preload}
-      {...(preload && { fetchPriority: 'high' })}
-      {...(!preload && (eager || isReturning) && { loading: 'eager' })}
-      {...(isReturning && { decoding: 'sync' })}
-      style={placeholder ? behind(placeholder) : undefined}
-    />
+    <>
+      <Image
+        {...props}
+        src={src}
+        alt={alt}
+        ref={imageRef}
+        fill
+        sizes={sizes}
+        quality={quality}
+        preload={preload}
+        {...(preload && { fetchPriority: 'high' })}
+        {...(!preload && (eager || isReturning) && { loading: 'eager' })}
+        {...(isReturning && { decoding: 'sync' })}
+        style={placeholder ? behind(placeholder) : undefined}
+      />
+      {isSoft && (
+        <Mist style={preview ? ({ '--glow': `url("${preview}")` } as CSSProperties) : undefined} />
+      )}
+    </>
   );
 };
 
 export default Photo;
+
+export const Mist = styled.span`
+  ${mist}
+`;

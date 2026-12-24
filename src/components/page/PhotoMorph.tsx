@@ -1,29 +1,40 @@
-import { ViewTransition, type ReactNode } from 'react';
+'use client';
+
+import { type ReactNode, useLayoutEffect, useRef, ViewTransition } from 'react';
+
+import { carryPhoto } from '@/utils/photoTravel';
 
 type PhotoMorphProps = {
-  /** The same on both pages, and used once per page: `project-<slug>`. Without it the photo stays where it is. */
-  name?: string;
-  /**
-   * `cover`: a full-width photo clipped to the container (see `clipToContainer`). `card`: a photo
-   * on a listing, which a cover shrinks back into.
-   */
-  kind?: 'cover' | 'card';
+  /** The same on both pages, and used once per page: `project-<slug>`. */
+  name: string;
+  /** This one doesn't travel now. */
+  isResting?: boolean;
+  /** One frame with the photo in it. */
   children: ReactNode;
 };
 
 /**
- * Carries a photo across a navigation: the picture in a card grows into the cover of the page
- * it opens. Browsers without view transitions just change page. Timing: `::view-transition-*`
- * in the design system's GlobalStyles.
+ * Carries a photo across a page change: it stays on the screen while one page dissolves around it
+ * and the next one opens. Browsers without view transitions just change page. The way from one place
+ * to the other: `photoTravel`; its timing: `::view-transition-*` in GlobalStyles.
  */
-const PhotoMorph = ({ name, kind, children }: PhotoMorphProps) => (
-  <ViewTransition name={name} share={kind ? `photo ${kind}` : 'photo'} default='none'>
-    {/*
-      A plain element of its own: in server components styled-components puts a <style> tag
-      beside the photo, and React would give the shared name to that tag instead.
-    */}
-    <div>{children}</div>
-  </ViewTransition>
-);
+const PhotoMorph = ({ name, isResting = false, children }: PhotoMorphProps) => {
+  const boxRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    if (!boxRef.current) return;
+    return carryPhoto(name, boxRef.current, isResting);
+  }, [name, isResting]);
+
+  return (
+    <ViewTransition name={isResting ? undefined : name} share='photo' default='none'>
+      {/*
+        A plain element of its own: in server components styled-components puts a <style> tag
+        beside the photo, and React would give the shared name to that tag instead.
+      */}
+      <div ref={boxRef}>{children}</div>
+    </ViewTransition>
+  );
+};
 
 export default PhotoMorph;

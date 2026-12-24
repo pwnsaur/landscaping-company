@@ -307,6 +307,8 @@ export const tokens = {
       scrim: shade(0.5),
       /** Photo viewer stage: near-black pine, so photos read true and still feel on-brand. */
       stage: palette.pine[950],
+      /** Morning light in the thin mist over photos on the way to something else (`mist` mixin). */
+      mist: palette.meadow.cream,
     },
     /**
      * The drawn landscape: the home hero in the morning, the end of every page at dusk and
@@ -626,8 +628,10 @@ export const tokens = {
       fast: '150ms',
       base: '200ms',
       slow: '300ms',
-      /** A photo travelling to its place on the next page. */
+      /** Cards gliding to new places when the projects are filtered. */
       morph: '480ms',
+      /** One page dissolving into another around a photo that is on both. */
+      portal: '680ms',
       /** Image zooms and other large, gentle movements. */
       slower: '700ms',
       /** Words and leaves that arrive when a page opens. */
@@ -637,6 +641,8 @@ export const tokens = {
       standard: 'ease',
       emphasized: 'cubic-bezier(0.2, 0, 0, 1)',
       out: 'cubic-bezier(0.16, 1, 0.3, 1)',
+      /** Sets off gently and settles for a long time: something large that carries the eye along. */
+      glide: 'cubic-bezier(0.4, 0, 0.1, 1)',
       /** Back and forth without end, like a branch in the wind. */
       sway: 'ease-in-out',
     },
