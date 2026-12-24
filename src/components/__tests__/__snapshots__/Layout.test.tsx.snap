@@ -651,7 +651,7 @@ exports[`Layout component matches the snapshot 1`] = `
           >
             <a
               aria-current="true"
-              aria-label="Latviešu"
+              aria-label="LV, Latviešu"
               class="c22"
               href="/"
               hreflang="lv"
@@ -661,7 +661,7 @@ exports[`Layout component matches the snapshot 1`] = `
               LV
             </a>
             <a
-              aria-label="English"
+              aria-label="EN, English"
               class="c22"
               href="/en"
               hreflang="en"
@@ -671,7 +671,7 @@ exports[`Layout component matches the snapshot 1`] = `
               EN
             </a>
             <a
-              aria-label="Русский"
+              aria-label="RU, Русский"
               class="c22"
               href="/ru"
               hreflang="ru"

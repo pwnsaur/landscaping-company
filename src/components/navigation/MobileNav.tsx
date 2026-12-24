@@ -42,7 +42,7 @@ const Drawer = ({ isOpen, isDragging = false, drawerRef, currentPath, onClose }:
   const t = useTranslations('nav');
   const ownRef = useRef<HTMLDivElement>(null);
   const rootRef = drawerRef ?? ownRef;
-  const panelRef = useRef<HTMLElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
   /** Pulled in with a finger it is already on its way; from the button it slides in by itself. */
   const [slidesIn] = useState(!isDragging);
@@ -74,6 +74,8 @@ const Drawer = ({ isOpen, isDragging = false, drawerRef, currentPath, onClose }:
           ref={panelRef}
           id='mobile-nav'
           tabIndex={-1}
+          role='dialog'
+          aria-modal='true'
           aria-label={t('menu')}
           data-testid='mobile-nav'
         >
@@ -117,7 +119,7 @@ const Backdrop = styled.div`
 `;
 
 /** Comes in from the side its button is on. */
-const Panel = styled.nav`
+const Panel = styled.div`
   position: absolute;
   top: 0;
   bottom: 0;
@@ -186,7 +188,7 @@ const DrawerContacts = styled.div`
 `;
 
 /** At the bottom of the drawer, where the thumb is, growing out of the hills. */
-const Pages = styled.div`
+const Pages = styled.nav`
   margin-top: auto;
   padding-top: ${space[8]};
 

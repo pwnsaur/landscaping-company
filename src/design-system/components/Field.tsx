@@ -41,9 +41,9 @@ const controlStyles = css`
     }
   `}
 
-  /* The thicker line replaces the global focus outline. */
+  /* The thicker line replaces the global focus outline, which stays for high-contrast modes: they draw no shadows. */
   &:focus {
-    outline: none;
+    outline-color: transparent;
     border-color: ${color.focus.ring};
     box-shadow: 0 1px 0 ${color.focus.ring};
   }

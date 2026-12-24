@@ -467,7 +467,7 @@ exports[`Navigation component matches the snapshot 1`] = `
         >
           <a
             aria-current="true"
-            aria-label="Latviešu"
+            aria-label="LV, Latviešu"
             class="c20"
             href="/"
             hreflang="lv"
@@ -477,7 +477,7 @@ exports[`Navigation component matches the snapshot 1`] = `
             LV
           </a>
           <a
-            aria-label="English"
+            aria-label="EN, English"
             class="c20"
             href="/en"
             hreflang="en"
@@ -487,7 +487,7 @@ exports[`Navigation component matches the snapshot 1`] = `
             EN
           </a>
           <a
-            aria-label="Русский"
+            aria-label="RU, Русский"
             class="c20"
             href="/ru"
             hreflang="ru"
