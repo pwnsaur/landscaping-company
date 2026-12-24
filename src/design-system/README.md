@@ -190,7 +190,7 @@ All primitives take plain props (no `$` prefix); they never reach the DOM. Your 
 | `` hover`…` `` | Hover styles only on devices that can hover (no sticky hover after a tap). For parent-hover selectors use `` media.canHover`…` ``. |
 | `transition(props, duration?, easing?)` | Transition with motion tokens. `props` is a string or array. |
 | `lineClamp(n)` | Truncate to `n` lines. |
-| `frosted` | Frosted glass behind a translucent bar (`color.bg.glass`). |
+| `frosted` | Frosted glass behind a translucent bar (`color.bg.glass`). `--over` (0 to 1) on the element says how much of it is there. |
 | `comingUp(keyframes, reach)` | Ties an animation to an element's way up the screen, at one of the heights in `motion.reach` (`content`, `detail`, `follower`, `photo`). Use it for everything that appears while scrolling instead of an `animation-range` of your own. |
 | `throughWindow` | A photo drifts a little inside its `MediaFrame` while it crosses the screen (CSS scroll-driven). Used by cards and service photos. |
 | `mist` / `mistCleared` | The thin mist over photos on the way to something else (`isSoft` on `Photo`). It clears under the pointer, the finger and keyboard focus; use `mistCleared` when something outside the photo's link should clear it too. |
