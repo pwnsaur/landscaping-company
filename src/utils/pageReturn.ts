@@ -83,21 +83,29 @@ const PAUSE_MS = 100;
 /** Longest time a page is held against a glide that can't be stopped. */
 const HOLD_MS = 1500;
 let movedAt = -Infinity;
+/** Where the page stood at its last scroll event. */
+let seenTop = 0;
 let wheeledAt = -Infinity;
 /**
  * The page before was still gliding when Back was pressed. Browsers don't end the glide: it would carry
  * the page that was put back away from its place. So that page is held until the glide is over.
  */
-let held: { top?: number; tries: number; timer: number } | undefined;
+let held: { timer: number; frame: number } | undefined;
+
+/** iPhones can glide for a tenth of a second before the first scroll event: the place tells then. */
+const isGliding = () =>
+  performance.now() - movedAt < PAUSE_MS || Math.abs(window.scrollY - seenTop) > 1;
 
 const hold = () => {
-  held = { tries: 0, timer: window.setTimeout(letGo, HOLD_MS) };
+  held = { timer: window.setTimeout(letGo, HOLD_MS), frame: 0 };
   // GlobalStyles switches scrolling off meanwhile.
   document.documentElement.dataset.held = '';
 };
 
 const letGo = () => {
-  window.clearTimeout(held?.timer);
+  if (!held) return;
+  window.clearTimeout(held.timer);
+  window.cancelAnimationFrame(held.frame);
   held = undefined;
   delete document.documentElement.dataset.held;
 };
@@ -108,19 +116,25 @@ const goTo = (top: number) => {
   window.scrollTo(0, top);
 };
 
-/** The page put back moves although nobody touches it: back to its place. */
-const endGlide = () => {
-  if (held?.top === undefined) return;
-  const { top } = held;
-  if (Math.abs(window.scrollY - top) <= 1) return;
-  held.tries += 1;
-  if (held.tries % 2) {
-    goTo(top);
-    return;
-  }
-  // A jump doesn't end a glide on iPhones. A smooth scroll takes the glide's place, and a jump ends that.
+/**
+ * On iPhones a jump doesn't end a glide, but a smooth scroll takes its place. It needs somewhere to go:
+ * the jump ends one pixel short, and the smooth scroll does the rest.
+ */
+const stopAt = (top: number) => {
   holdStill();
+  window.scrollTo(0, top > 0 ? top - 1 : 1);
   window.scrollTo({ top, behavior: 'smooth' });
+};
+
+/**
+ * Keeps the page that was put back in its place, whatever still moves it. Looked at in every frame:
+ * iPhones may take several tries, and scroll events can be late.
+ */
+const keepAt = (top: number) => {
+  if (!held) return;
+  window.cancelAnimationFrame(held.frame);
+  if (Math.abs(window.scrollY - top) > 1) stopAt(top);
+  held.frame = window.requestAnimationFrame(() => keepAt(top));
 };
 
 let resting = 0;
@@ -138,7 +152,7 @@ const notePlaceSoon = () => {
 
 const noteScroll = () => {
   movedAt = performance.now();
-  endGlide();
+  seenTop = window.scrollY;
   if (awaited || isRestoring) return;
   // What stands there takes longer to find out: once the page rests.
   places[noteVisit()] = { top: window.scrollY };
@@ -155,7 +169,7 @@ const beginRestoring = () => {
   isReturning = true;
   awaited = { visit: shownVisit() };
   letGo();
-  if (performance.now() - movedAt < PAUSE_MS) hold();
+  if (isGliding()) hold();
   holdStill();
 };
 
@@ -200,8 +214,13 @@ export const notePage = () => {
   }
   const goBack = () => {
     const top = topOf(place);
-    if (held) held.top = top;
-    goTo(top);
+    if (!held) {
+      goTo(top);
+      return;
+    }
+    // Also when it is there already: it may only be passing by.
+    stopAt(top);
+    keepAt(top);
   };
   goBack();
   // A browser that scrolls right after this has the last word, and may have noted a wrong place.

@@ -88,6 +88,7 @@ describe('pageReturn', () => {
         window.dispatchEvent(new PopStateEvent('popstate'));
         scrollTo(4500);
         notePage();
+        jest.advanceTimersToNextFrame();
         jest.mocked(window.scrollTo).mockClear();
       };
 
@@ -96,14 +97,26 @@ describe('pageReturn', () => {
         expect(root).toHaveAttribute('data-held');
 
         scrollTo(4540);
-        expect(window.scrollTo).toHaveBeenLastCalledWith(0, 4500);
-        // A jump was not enough (iPhones): a smooth scroll takes the place of the glide.
-        scrollTo(4580);
-        expect(window.scrollTo).toHaveBeenLastCalledWith({ top: 4500, behavior: 'smooth' });
+        jest.advanceTimersToNextFrame();
+        // A jump is not enough on iPhones: a smooth scroll over the last pixel takes the place of the glide.
+        expect(window.scrollTo).toHaveBeenNthCalledWith(1, 0, 4499);
+        expect(window.scrollTo).toHaveBeenNthCalledWith(2, { top: 4500, behavior: 'smooth' });
 
         scrollTo(4500);
         jest.runAllTimers();
         expect(root).not.toHaveAttribute('data-held');
+      });
+
+      test('a glide that no scroll event has told of yet is noticed too', () => {
+        open('/');
+        scrollTo(4500);
+        const home: unknown = window.history.state;
+        open('/about');
+        jest.advanceTimersByTime(1000);
+        Object.defineProperty(window, 'scrollY', { value: 120, configurable: true });
+        window.history.replaceState(home, '', '/');
+        window.dispatchEvent(new PopStateEvent('popstate'));
+        expect(root).toHaveAttribute('data-held');
       });
 
       test('the visitor can move on at once', () => {
@@ -112,6 +125,7 @@ describe('pageReturn', () => {
         expect(root).not.toHaveAttribute('data-held');
 
         scrollTo(4540);
+        jest.advanceTimersToNextFrame();
         expect(window.scrollTo).not.toHaveBeenCalled();
       });
 
@@ -136,6 +150,7 @@ describe('pageReturn', () => {
       window.history.pushState(null, '', '/projects');
       scrollTo(5000);
       open('/about');
+      jest.advanceTimersByTime(1000);
 
       window.history.replaceState(filtered, '', '/projects?kategorija=a');
       window.dispatchEvent(new PopStateEvent('popstate'));
@@ -148,6 +163,7 @@ describe('pageReturn', () => {
       scrollTo(4500);
       const home: unknown = window.history.state;
       open('/about');
+      jest.advanceTimersByTime(1000);
       window.history.replaceState(home, '', '/');
       window.dispatchEvent(new PopStateEvent('popstate'));
       scrollTo(4500);
