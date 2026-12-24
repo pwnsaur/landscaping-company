@@ -404,7 +404,7 @@ Required for on-demand ISR:
 - The seasons on the About page say how and why each job is done (23 December 2026).
 - Contact details, dashes, flowers and logo (24 December 2026):
   - The real phone, address and opening hours are published in Contentful.
-  - No long dashes in the texts, in any language: sentences were reworded, a test keeps them out of the messages and translations, and `typeset.ts` shortens any that are typed in Contentful. Five reworded Latvian texts wait in Contentful as unpublished changes (services `ainavu-projektesana` and `darza-kopsana`, projects `enas-darzs-tukums` and `dzivzogs-un-zaliens-garkalne`, the quote by Kristīne): publish them once this version is on `master`, because the live site has no translations for them before that. Then run `npm run translations -- --prune`.
+  - No long dashes in the texts, in any language: sentences were reworded, a test keeps them out of the messages and translations, and `typeset.ts` shortens any that are typed in Contentful. Five Latvian texts in Contentful were reworded with it.
   - A flower planted in a meadow never grows above the tallest flower that was there before, however high the press (`keepBelow` in `plants.ts`).
   - The leaf in the logo stands a little higher, with air between it and the letter, also in the share image. The app icon already had that gap.
 - The underline of a title that opens a page (24 December 2026) stays close to its own words, also when the title takes two lines, and leaves room for letters that reach below it.
