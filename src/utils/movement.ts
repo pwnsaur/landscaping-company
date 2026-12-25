@@ -36,16 +36,17 @@ const NEARLY_THERE = 0.002;
 /**
  * Where a thing on its way between 0 and 1 is, frame by frame, from the moment it is let go: a spring
  * that never swings past its place. It sets off at the speed the finger had (`velocity`, whole ways
- * per second), so there is no seam between being pulled and moving by itself.
+ * per second), so there is no seam between being pulled and moving by itself. `pull`: how firmly it is
+ * drawn there, softer for something that goes the whole way without a finger.
  */
-export const settlePath = (from: number, to: number, velocity = 0) => {
+export const settlePath = (from: number, to: number, velocity = 0, pull = PULL) => {
   const distance = from - to;
   // Any faster towards its place and it would shoot past it.
-  const limit = PULL * Math.abs(distance);
+  const limit = pull * Math.abs(distance);
   const speed = distance > 0 ? Math.max(velocity, -limit) : Math.min(velocity, limit);
   const at = (ms: number) => {
     const t = ms / 1000;
-    return clamp(to + (distance + (speed + PULL * distance) * t) * Math.exp(-PULL * t), 0, 1);
+    return clamp(to + (distance + (speed + pull * distance) * t) * Math.exp(-pull * t), 0, 1);
   };
 
   let frames = 1;

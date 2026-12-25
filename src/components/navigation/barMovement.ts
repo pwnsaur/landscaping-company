@@ -10,6 +10,8 @@ const ENOUGH = 0.2;
 const REST_MS = 90;
 /** In those that do, should they ever forget: a finger may lie still on the page, and nothing moves under it. */
 const LONG_REST_MS = 1000;
+/** How firmly it is drawn to its place without a finger (per second): most of the way in a quarter of a second. */
+const SOFT_PULL = 16;
 /** Let go at 1 px per ms a page glides on by about so many px. */
 const GLIDE = 400;
 /** Let go any slower (px per ms), an iPhone page simply stops. */
@@ -26,22 +28,35 @@ const goneBy = new Map<string, number>();
  *
  * Left for us: to move `place` along while the bar can't be seen, or is all there, so that it sets off
  * the moment the visitor turns round; and to finish a move that was left halfway.
+ *
+ * All that is for a finger, which moves the page evenly. A wheel or a key moves it in leaps: a bar that
+ * keeps to the page would be there, or gone, within a frame, or be left halfway after every small turn of
+ * the wheel. So there it keeps to the screen and slides all the way by itself, once it is clear where the
+ * visitor is going. At the top of the page it is a part of the page for everybody.
  */
 export const createBarMovement = () => {
   let parts: { track: HTMLElement; bar: HTMLElement } | null = null;
   let height = 0;
   /** Where on the page the bar is. `Infinity`: at the top of the screen, whatever the page does. */
   let place = 0;
+  /** What the browser was told last. Without a finger the bar keeps to the screen, or waits at the top of the page. */
+  let kept = 0;
+  /** Without a finger: where the visitor turned round, the furthest the page has been since the bar came or went. */
+  let turn = 0;
   /** How far the page is scrolled. */
   let top = 0;
   let page = '';
   let isGoingUp = false;
   let isTouched = false;
+  /** A finger moves the page, not a wheel, a trackpad or a key. */
+  let isByFinger = false;
   let isPinned = false;
   let samples: Sample[] = [];
   let resting = 0;
   /** What is left of a move it makes by itself, on top of what the page does. */
-  let flight: { from: number; at: (ms: number) => number; animation: Animation } | null = null;
+  let flight: { from: number; to: number; at: (ms: number) => number; animation: Animation } | null = null;
+  /** On its way out of sight while it keeps to the screen. */
+  let isLeaving = false;
 
   /** An iPhone swings back from beyond the ends of a page: that is nobody turning round. */
   const readTop = () => {
@@ -57,9 +72,11 @@ export const createBarMovement = () => {
 
   const write = () => {
     if (!parts) return;
-    parts.track.style.height = place === Infinity ? '100%' : `${place + height}px`;
+    kept = place;
+    if (!isByFinger && place > 0) kept = isLeaving || shown() > 0 ? Infinity : 0;
+    parts.track.style.height = kept === Infinity ? '100%' : `${kept + height}px`;
     // At the top of the page it is a part of it. From there on it lies over it, more and more.
-    const over = height ? clamp(Math.min(place, top) / height, 0, 1) : 0;
+    const over = height ? clamp(Math.min(kept, top) / height, 0, 1) : 0;
     parts.bar.style.setProperty('--over', String(Math.round(over * 100) / 100));
   };
 
@@ -71,34 +88,53 @@ export const createBarMovement = () => {
   const land = () => {
     flight?.animation.cancel();
     flight = null;
+    isLeaving = false;
+  };
+
+  /** How far from the top of the screen it is seen now (px): above it, so 0 or less. */
+  const seen = () => {
+    if (!flight) return -clamp(top - kept, 0, height);
+    const { from, to, at, animation } = flight;
+    const flown = to + (from - to) * at(Number(animation.currentTime ?? 0));
+    return flown - clamp(top - kept, 0, height + SLACK);
   };
 
   /** To another place, softly from where it is seen now. `speed`: how fast it is coming down (px per ms). */
   const goTo = (next: number, speed = 0) => {
+    turn = top;
     // There, or on the way there already. While nobody could see it, it wasn't written down.
-    if (next === place) return write();
-    const flown = flight ? flight.from * flight.at(Number(flight.animation.currentTime ?? 0)) : 0;
-    const before = flown - gone();
+    if (next === place && !isLeaving) return write();
+    const before = seen();
+    const isStill = !parts || staysStill(parts.bar);
     land();
     place = next;
+    // Away from the screen it can only go by itself, and until it is gone it has to be kept there.
+    isLeaving = !isByFinger && !isStill && place > 0 && shown() === 0;
     write();
     note();
-    const from = before + gone();
-    if (!parts || Math.abs(from) < 1 || staysStill(parts.bar)) return;
+    const to = isLeaving ? -height : 0;
+    const from = before + (isLeaving ? 0 : gone());
+    if (!parts || isStill || Math.abs(from - to) < 1) {
+      isLeaving = false;
+      return write();
+    }
 
-    const { at, places, duration } = settlePath(1, 0, (speed * 1000) / from);
-    const transform = places.map((share) => `translateY(${from * share}px)`);
-    // Backwards: it may begin a frame late, and the bar would be seen at its end already.
-    const animation = parts.bar.animate({ transform }, { duration, fill: 'backwards' });
-    flight = { from, at, animation };
+    const velocity = (speed * 1000) / (from - to);
+    const { at, places, duration } = settlePath(1, 0, velocity, isByFinger ? undefined : SOFT_PULL);
+    const transform = places.map((share) => `translateY(${to + (from - to) * share}px)`);
+    // It may begin a frame late, and we may hear a frame late that it is over: held at both ends, or the bar would flash.
+    const animation = parts.bar.animate({ transform }, { duration, fill: 'both' });
+    flight = { from, to, at, animation };
     animation.onfinish = () => {
-      if (flight?.animation === animation) flight = null;
+      if (flight?.animation !== animation) return;
+      land();
+      write();
     };
   };
 
   /** Doesn't stay halfway, except at the top of the page, where it scrolls like everything else. */
   const settle = (speed = 0) => {
-    if (isPinned || place === 0) return;
+    if (isPinned || !isByFinger || place === 0) return;
     const share = shown();
     if (share > (isGoingUp ? ENOUGH : 1 - ENOUGH)) goTo(top, isGoingUp ? speed : 0);
     else goTo(tucked());
@@ -118,9 +154,26 @@ export const createBarMovement = () => {
   const putBack = () => {
     land();
     samples = [];
+    turn = top;
     const was = goneBy.get(shownVisit() ?? '') ?? 0;
     place = was ? Math.max(0, top - was) : Infinity;
     write();
+  };
+
+  /** The page has moved, and no finger did it. `last`: where it was before. */
+  const slide = (last: number) => {
+    // At the top of the page nothing keeps to the screen.
+    const isThere = last > 0 && kept === Infinity && !isLeaving;
+    const walk = walkingTo();
+    if (isThere) turn = Math.min(turn, top);
+    else turn = walk === undefined ? Math.max(turn, top) : Math.min(top, walk);
+
+    place = isThere ? top : tucked();
+    if (isThere && top - turn > SLACK && tucked() > 0) goTo(tucked());
+    // Whoever has never left the top of the page finds it there, where it is a part of it.
+    else if (!isThere && turn - top > SLACK && turn > height + SLACK) goTo(top);
+    else write();
+    note();
   };
 
   const handleScroll = ({ timeStamp }: Event) => {
@@ -128,6 +181,7 @@ export const createBarMovement = () => {
     top = readTop();
     if (isRestoringPage()) return putBack();
     if (isPinned) return write();
+    if (!isByFinger) return slide(last);
 
     const wasSeen = shown() > 0;
     if (top !== last) isGoingUp = top < last;
@@ -149,8 +203,17 @@ export const createBarMovement = () => {
     write();
   };
 
+  /** From now on a finger moves the page, or no finger any more. The bar is all there, or it is away. */
+  const handOver = (finger: boolean) => {
+    if (finger === isByFinger) return;
+    isByFinger = finger;
+    if (!isPinned) goTo(place > 0 && shown() > 0 ? top : tucked());
+  };
+  const handleWheel = () => handOver(false);
+
   const handleTouch = ({ type, touches, timeStamp }: TouchEvent) => {
     isTouched = touches.length > 0;
+    handOver(true);
     if (type === 'touchstart' || isTouched) return;
     // Let go. A page that glides on takes the bar with it, otherwise it goes by itself, at that speed.
     const speed = Math.abs(releaseVelocity(samples, timeStamp).y);
@@ -165,6 +228,7 @@ export const createBarMovement = () => {
       parts = { track, bar };
       page = window.location.pathname;
       top = readTop();
+      turn = top;
       const measure = () => {
         height = bar.getBoundingClientRect().height;
         write();
@@ -177,6 +241,7 @@ export const createBarMovement = () => {
 
       const touches = ['touchstart', 'touchend', 'touchcancel'] as const;
       window.addEventListener('scroll', handleScroll, { passive: true });
+      window.addEventListener('wheel', handleWheel, { passive: true });
       // On an iPhone also the only word of a finger that caught the page while it was gliding.
       window.addEventListener('scrollend', rest);
       window.addEventListener('resize', measure);
@@ -185,6 +250,7 @@ export const createBarMovement = () => {
       return () => {
         window.clearTimeout(resting);
         window.removeEventListener('scroll', handleScroll);
+        window.removeEventListener('wheel', handleWheel);
         window.removeEventListener('scrollend', rest);
         window.removeEventListener('resize', measure);
         touches.forEach((type) => window.removeEventListener(type, handleTouch));
@@ -211,6 +277,7 @@ export const createBarMovement = () => {
       isPinned = pinned;
       land();
       place = pinned ? Infinity : top;
+      turn = top;
       write();
       note();
     },
