@@ -1,7 +1,8 @@
 import { tokens } from '@/design-system';
+import type { Point } from '@/drawing/curve';
 import { between, createRandom } from '@/drawing/random';
 
-import type { Camera, Point } from './camera';
+import type { Camera } from './camera';
 import { beds, shrubs, trees, type Tree } from './plot';
 import { isInside } from './shapes';
 

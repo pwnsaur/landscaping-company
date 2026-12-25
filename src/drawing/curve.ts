@@ -1,4 +1,4 @@
-import type { Point } from './brush';
+export type Point = readonly [x: number, y: number];
 
 /** On a soft line (Catmull-Rom) that goes through `b` and `c`, a share `t` of the way between them. `a` and `d` are its neighbours. */
 export const onCurve = ([a, b, c, d]: readonly [Point, Point, Point, Point], t: number): Point => {

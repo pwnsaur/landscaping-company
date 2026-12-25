@@ -1,5 +1,5 @@
 import { tokens } from '@/design-system';
-import type { Point } from '@/drawing/brush';
+import type { Point } from '@/drawing/curve';
 
 import { FINE, haze, pen, wash } from './ink';
 

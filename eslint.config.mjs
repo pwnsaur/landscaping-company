@@ -103,6 +103,13 @@ config.push({
   },
 });
 
+/** A function nobody can hold in their head any more. The drawings had grown to 580 lines before this. */
+config.push({
+  files: ['src/**/*.{ts,tsx}'],
+  ignores: ['src/**/__tests__/**'],
+  rules: { 'max-lines-per-function': ['error', { max: 240, skipBlankLines: true, skipComments: true }] },
+});
+
 config.push({
   files: ['src/i18n/**'],
   rules: {

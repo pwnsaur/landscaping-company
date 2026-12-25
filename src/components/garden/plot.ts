@@ -1,6 +1,5 @@
-import { curve } from '@/drawing/curve';
+import { curve, type Point } from '@/drawing/curve';
 
-import type { Point } from './camera';
 import { circle, line, roundedRect, slabsAlong, slabsAround } from './shapes';
 
 /**
@@ -102,6 +101,9 @@ export const pavingOutlines: Point[][] = [
   circle(FIRE, 0.62, 20),
 ];
 
+/** Everything about the pond grows from here. */
+export const POND_MIDDLE: Point = [6.6, 4.8];
+
 export const pond = soft([
   [3.6, 4.2],
   [5.6, 2.7],
@@ -160,6 +162,12 @@ export const shrubs: Shrub[] = [
   { at: [3.8, -10.6], radius: 0.8 },
   { at: [-0.6, 5.4], radius: 0.7 },
   { at: [-13.9, 4.6], radius: 0.65, isPale: true },
+];
+
+/** Two benches at the fire. */
+export const benches: Point[] = [
+  [8, -2.55],
+  [5.2, -3.6],
 ];
 
 /** Low lights along the way from the gate to the door and on to the fire. */

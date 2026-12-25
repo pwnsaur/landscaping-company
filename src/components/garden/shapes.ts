@@ -1,4 +1,4 @@
-import type { Point } from './camera';
+import type { Point } from '@/drawing/curve';
 
 /** Adds points along straight sides, so a line can be drawn little by little at an even speed. */
 export const line = (corners: readonly Point[], isClosed = true, step = 0.5): Point[] => {

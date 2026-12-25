@@ -1,6 +1,7 @@
 import styled, { css, keyframes } from 'styled-components';
 
 import { color, motion, transition } from '@/design-system';
+import { LEAF_FROM_FOOT, LEAF_IN_LIGHT } from '@/drawing/leafPath';
 
 type PlantProps = {
   /** How many fields are filled in well, out of `STAGES`. */
@@ -87,8 +88,8 @@ const Plant = ({ stage, isInBloom = false, className }: PlantProps) => {
           transform={`translate(${onStem(at).join(' ')})scale(${side * scale} ${scale})rotate(${-lift})`}
         >
           <Leaf $isOpen={grown >= from} $tone={index % 3}>
-            <path d='M0 0C7-10 21-11 35 0C23 9 9 9 0 0Z' />
-            <path className='lit' d='M0 0C7-10 21-11 35 0C24-2 11-1 0 0Z' />
+            <path d={LEAF_FROM_FOOT} />
+            <path className='lit' d={LEAF_IN_LIGHT} />
           </Leaf>
         </g>
       ))}

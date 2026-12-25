@@ -1,5 +1,5 @@
 import { tokens } from '@/design-system';
-import type { Point } from '@/drawing/brush';
+import type { Point } from '@/drawing/curve';
 import { clamp, mix, smooth, TAU } from '@/drawing/ease';
 import { between, createRandom } from '@/drawing/random';
 
