@@ -5,6 +5,9 @@
  */
 export const STEP_STARTS = [0, 0.19, 0.46, 0.8] as const;
 
+/** Where the story comes to rest when a step is pressed: what the step tells about can be seen. */
+export const STEP_RESTS = [0.12, 0.43, 0.77, 0.97] as const;
+
 export const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 
 /** Starts and ends gently. */
