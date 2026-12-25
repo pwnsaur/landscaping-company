@@ -45,7 +45,7 @@ export const ErrorFallback = () => {
       <Text variant='heading' as='h1' align='center'>
         {t('title')}
       </Text>
-      <Button type='button' variant='secondary' onClick={() => window.location.reload()}>
+      <Button type='button' onClick={() => window.location.reload()}>
         {t('retry')}
       </Button>
     </Fallback>

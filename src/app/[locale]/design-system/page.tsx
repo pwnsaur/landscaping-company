@@ -37,6 +37,7 @@ import {
   Stack,
   Surface,
   Text,
+  TextButton,
   TextLink,
   theme,
   themes,
@@ -119,9 +120,6 @@ const Actions = () => (
     </Stack>
     <Inline gap='close'>
       <ButtonLink href='#'>Primary</ButtonLink>
-      <ButtonLink href='#' variant='secondary'>
-        Secondary
-      </ButtonLink>
       <ButtonLink href='#' size='sm'>
         Small
       </ButtonLink>
@@ -142,6 +140,10 @@ const Actions = () => (
       <TextLink href='#' arrow='back'>
         Back link
       </TextLink>
+      <TextLink href='https://www.openstreetmap.org' arrow='out'>
+        Another site
+      </TextLink>
+      <TextButton>Something here</TextButton>
     </Inline>
     <Inline gap='same'>
       <IconButton type='button' aria-label='Outline'>

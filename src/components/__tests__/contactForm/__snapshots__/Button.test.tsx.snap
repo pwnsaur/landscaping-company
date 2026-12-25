@@ -12,16 +12,28 @@ exports[`Button component matches the snapshot for enabled state 1`] = `
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  border: 1px solid;
+  border: 1px solid var(--color-action-primary);
   border-radius: var(--radius-pill);
+  background: var(--color-action-primary);
+  color: var(--color-action-on-primary);
   white-space: nowrap;
   cursor: pointer;
   transition: background-color var(--motion-duration-base) var(--motion-easing-standard),border-color var(--motion-duration-base) var(--motion-easing-standard),color var(--motion-duration-base) var(--motion-easing-standard),box-shadow var(--motion-duration-base) var(--motion-easing-standard),transform var(--motion-duration-base) var(--motion-easing-standard),scale var(--motion-duration-base) var(--motion-easing-standard);
   min-height: 3rem;
   padding: var(--space-3) var(--space-6);
-  background: var(--color-action-primary);
-  border-color: var(--color-action-primary);
-  color: var(--color-action-on-primary);
+}
+
+.c0:active:not(:disabled) {
+  background: var(--color-action-primary-hover);
+  border-color: var(--color-action-primary-hover);
+  box-shadow: var(--shadow-lift);
+  transform: translateY(-1px);
+}
+
+.c0:active:not(:disabled),
+.c0:active:not(:disabled)::before,
+.c0:active:not(:disabled)::after {
+  transition-duration: var(--motion-duration-fast);
 }
 
 .c0:active:not(:disabled) {

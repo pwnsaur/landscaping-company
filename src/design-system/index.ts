@@ -53,6 +53,8 @@ export {
   unfoldNow,
   visuallyHidden,
   easyToHit,
+  wordLink,
+  wordLinkOut,
   clipToContainer,
   heldInPlace,
   HELD_OVERHANG,
@@ -63,8 +65,8 @@ export { default as GlobalStyles } from './GlobalStyles';
 
 export { Text } from './components/Text';
 export type { TextProps, TextTone } from './components/Text';
-export { Button, ButtonLink, TextLink, buttonStyles } from './components/Button';
-export type { ButtonProps, ButtonSize, ButtonVariant, TextLinkProps } from './components/Button';
+export { Button, ButtonLink, TextButton, TextLink } from './components/Button';
+export type { ButtonProps, ButtonSize, TextLinkProps } from './components/Button';
 export { FilterOption, FilterCount } from './components/FilterOption';
 export { TravellingLine, lineRow } from './components/TravellingLine';
 export { Icon } from './components/Icon';

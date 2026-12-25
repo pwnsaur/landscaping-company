@@ -21,9 +21,6 @@ const links = [
   { href: '/contacts', label: 'contacts' },
 ] as const;
 
-/** What the rest of the site leads up to: outlined in the header, so it is found from anywhere. */
-const MAIN_ACTION = '/contacts';
-
 const isActivePath = (currentPath: string, href: string) => {
   if (href === '/') {
     return currentPath === '/';
@@ -46,7 +43,6 @@ const NavItems = ({ currentPath, isMobile, arrives = false, onItemClick }: NavIt
               href={link.href}
               $active={isActive}
               $mobile={isMobile}
-              $isAction={link.href === MAIN_ACTION}
               onClick={onItemClick}
               aria-current={isActive ? 'page' : undefined}
             >
@@ -58,8 +54,7 @@ const NavItems = ({ currentPath, isMobile, arrives = false, onItemClick }: NavIt
       {!isMobile && (
         <TravellingLine
           as='li'
-          // The main action is filled instead: there the line goes in under it and disappears.
-          $isShown={links.some(({ href }) => href !== MAIN_ACTION && isActivePath(currentPath, href))}
+          $isShown={links.some(({ href }) => isActivePath(currentPath, href))}
         />
       )}
     </List>
@@ -136,24 +131,6 @@ const desktopLink = css<{ $active: boolean }>`
   ${({ $active }) => ($active ? lineStop : hover`${drawnLineShown}`)}
 `;
 
-/** The header's quiet button. On its own page it is filled in a little instead of underlined. */
-const actionLink = css<{ $active: boolean }>`
-  ${text.label}
-  justify-content: center;
-  min-height: 2.5rem;
-  margin-inline: ${space[2]};
-  padding: ${space[2]} ${space[4]};
-  border: 1px solid ${color.border.strong};
-  border-radius: ${radius.pill};
-  ${transition(['color', 'background-color', 'border-color'])}
-  ${({ $active }) => $active && css`background: ${color.action.selected}; anchor-name: --line-stop;`}
-
-  ${hover`
-    border-color: ${color.text.link};
-    background: ${color.action.ghostHover};
-  `}
-`;
-
 /** A bud on the stem for every page, open on the page you are on and under your finger. */
 const mobileLink = css<{ $active: boolean }>`
   ${text.heading}
@@ -182,12 +159,12 @@ const mobileLink = css<{ $active: boolean }>`
   }
 `;
 
-const StyledLink = styled(Link)<{ $active: boolean; $mobile?: boolean; $isAction: boolean }>`
+const StyledLink = styled(Link)<{ $active: boolean; $mobile?: boolean }>`
   display: flex;
   align-items: center;
   white-space: nowrap;
-  color: ${({ $active, $isAction, $mobile }) => ($active || ($isAction && !$mobile) ? color.text.link : color.text.strong)};
-  ${({ $mobile, $isAction }) => ($mobile ? mobileLink : $isAction ? actionLink : desktopLink)}
+  color: ${({ $active }) => ($active ? color.text.link : color.text.strong)};
+  ${({ $mobile }) => ($mobile ? mobileLink : desktopLink)}
 
   ${hover`
     color: ${color.text.link};

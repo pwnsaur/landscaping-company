@@ -62,6 +62,10 @@ exports[`Footer Component matches the snapshot 1`] = `
   transition: rotate var(--motion-duration-slower) var(--motion-easing-out);
 }
 
+a:active .c8 {
+  rotate: 16deg;
+}
+
 .c1 {
   display: block;
   width: 100%;
@@ -134,6 +138,16 @@ exports[`Footer Component matches the snapshot 1`] = `
   text-decoration-color: transparent;
   text-underline-offset: 0.3em;
   transition: text-decoration-color var(--motion-duration-base) var(--motion-easing-standard);
+}
+
+.c12:active:not(:disabled) {
+  text-decoration-color: var(--color-border-strong);
+}
+
+.c12:active:not(:disabled),
+.c12:active:not(:disabled)::before,
+.c12:active:not(:disabled)::after {
+  transition-duration: var(--motion-duration-fast);
 }
 
 @media (hover: hover) {

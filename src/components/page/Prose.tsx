@@ -1,7 +1,7 @@
 import type { Document } from '@contentful/rich-text-types';
 import styled from 'styled-components';
 
-import { color, distance, leaf, media, space, Text, text, unfoldOnce, vars } from '@/design-system';
+import { color, distance, leaf, media, space, Text, text, unfoldOnce, vars, wordLink } from '@/design-system';
 
 import RichText from './RichText';
 import Unfolding from './Unfolding';
@@ -79,8 +79,7 @@ const Article = styled(Text)<{ $isSplit: boolean }>`
 
   a {
     color: ${color.text.link};
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+    ${wordLink}
   }
 
   ${({ $isSplit }) =>
