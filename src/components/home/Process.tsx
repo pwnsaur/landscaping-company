@@ -1,11 +1,12 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import styled, { css } from 'styled-components';
 
 import Garden from '@/components/garden/Garden';
+import { walkToStep } from '@/components/garden/walkToStep';
 import Band from '@/components/page/Band';
 import {
   color,
@@ -13,8 +14,10 @@ import {
   distance,
   HELD_OVERHANG,
   heldInPlace,
+  hover,
   LEAF_PATH,
   media,
+  motion,
   Reveal,
   space,
   Split,
@@ -33,7 +36,8 @@ const STEPS = [
 
 /**
  * How the work goes. The section stays in place while the visitor scrolls: an empty plot turns
- * into a plan and the plan into a garden, and the step that is happening opens beside it.
+ * into a plan and the plan into a garden, and the step that is happening opens beside it. Pressing
+ * the name of another step walks the page there.
  * With reduced motion and on very low screens it is a finished garden above four steps; without
  * scripts, just the steps.
  */
@@ -43,6 +47,12 @@ const Process = () => {
   const stepsRef = useRef<HTMLOListElement>(null);
   const [active, setActive] = useState(0);
   const isFollowing = useRef(false);
+  const stopWalking = useRef<() => void>(undefined);
+  useEffect(() => () => stopWalking.current?.(), []);
+
+  const openStep = (index: number) => {
+    if (index !== active && trackRef.current) stopWalking.current = walkToStep(trackRef.current, index);
+  };
 
   const followStory = useCallback((story: number) => {
     stepsRef.current?.style.setProperty('--story', String(story));
@@ -83,12 +93,18 @@ const Process = () => {
                     <Bud viewBox='0 0 24 24' aria-hidden='true' focusable='false'>
                       <path d={LEAF_PATH} />
                     </Bud>
-                    <Name variant='heading' as='h3'>
+                    <Name variant='heading' as='h3' id={`step-${name}`}>
                       {t(name)}
                     </Name>
                     <Details>
                       <Text tone='muted'>{t(text)}</Text>
                     </Details>
+                    <OpenStep
+                      type='button'
+                      aria-labelledby={`step-${name}`}
+                      aria-current={index === active ? 'step' : undefined}
+                      onClick={() => openStep(index)}
+                    />
                   </Step>
                 ))}
               </Steps>
@@ -121,7 +137,7 @@ const Stage = styled.div`
 
   ${held`
     /* Phones and tablets: the picture above, and always enough room below for the open step. */
-    --picture: min(58%, 100% - 19rem);
+    --picture: min(58%, 100% - 19.75rem);
     position: sticky;
     top: 0;
     /* All of the screen, but only its children say so (heldInPlace). */
@@ -226,6 +242,9 @@ const Details = styled.div`
   margin-top: ${distance.same};
 
   ${held`
+    /* Over the button: words that can be selected. */
+    position: relative;
+    z-index: ${z.raised};
     display: grid;
     margin-top: 0;
     ${transition(['grid-template-rows', 'opacity'], 'slower', 'out')}
@@ -233,6 +252,21 @@ const Details = styled.div`
     > * {
       min-height: 0;
       overflow: hidden;
+    }
+  `}
+`;
+
+/** All of the step. Where nothing is held in place all four are open, and there is nothing to press. */
+const OpenStep = styled.button`
+  display: none;
+
+  ${held`
+    display: block;
+    position: absolute;
+    inset: 0;
+
+    &[aria-current] {
+      cursor: default;
     }
   `}
 `;
@@ -281,8 +315,34 @@ const Step = styled.li<{ $order: number; $isActive: boolean; $isReached: boolean
       padding-top: ${$isActive ? distance.same : 0};
     }
 
+    ${!$isActive && css`
+      &:active :is(${Bud}, ${Name}) {
+        transition-duration: ${motion.duration.fast};
+      }
+
+      ${hover`
+        ${Bud} {
+          scale: ${$isReached ? 1.15 : 0.75};
+          opacity: 1;
+        }
+
+        ${Name} {
+          color: ${color.text.strong};
+        }
+      `}
+    `}
+
     ${media.down('lg')`
-      padding-bottom: ${distance.same};
+      /* As high as a thumb while it is closed. The last one takes no room for that. */
+      padding-bottom: ${space[4]};
+
+      &:last-child {
+        padding-bottom: 0;
+
+        ${OpenStep} {
+          bottom: calc(${space[4]} * -1);
+        }
+      }
     `}
   `}
 `;

@@ -128,7 +128,7 @@ Our own reading, from close to the feeling to far from it. Update it when a page
 
 | | Has | Lacks | Direction |
 |---|---|---|---|
-| Home, opening and plot | All five | Little | Protect it. Change it only to take away or to deepen |
+| Home, opening and plot | All five. A step's name can be pressed: the page walks there while the garden changes | Little | Protect it. Change it only to take away or to deepen |
 | Home, below the plot | Wonder, trust: mist, a path of flat stones to walk, no two alike, then straight into dusk | A secret to find; the photos' moods differ, though a thin mist now holds them together | The owner: "this is what alive feels like". Let it settle |
 | Projects | Longing: room between the photos, now one, now two, while a day passes behind all of them, from morning cream through green shade and afternoon sun straight into the sunset. The photos lie in a thin mist that clears when you come closer, and the one you choose takes you along into its garden | Some photos are cool and grey beside the lush ones | Warmer photos where the mood drops |
 | End of every page | Dusk, the gentle yes, and a secret: the evening moves on with the visitor, from sunset to lit windows in the hills. Nobody is told | Little | Let it settle |
