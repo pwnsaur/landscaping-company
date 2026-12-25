@@ -286,7 +286,7 @@ A standing review thread looks over the whole site from time to time: code, bugs
 
 - [`docs/review.md`](docs/review.md) - the rules: when a review runs, what it checks and how, how findings are ranked and reported
 - [`docs/review-log.md`](docs/review-log.md) - every review with the commit it covered, and every finding with its state. A pull request that fixes a finding changes its line there
-- `scripts/review/` - the scripts a review measures with: search and sharing, console and network, speed, axe-core, contrast from pixels, the walks through the site, unusual conditions, pictures. Each says at its top how to run it; none of them sends mail
+- `scripts/review/` - the scripts a review measures with: search and sharing, console and network, speed, axe-core, contrast from pixels, the walks through the site, unusual conditions, pictures, and what a page does while it is open (frames, layout questions, canvases and their memory, leaks). Each says at its top how to run it; none of them sends mail
 
 ## Key implementation patterns
 
@@ -482,6 +482,7 @@ Required for on-demand ISR:
 - The tool behind it is kept (25 December 2026): `npm run iphone` and a skill that tells every thread how to use it. Tried on the phone the same day: every part works, and it waits by itself while the phone is locked or doesn't trust the app yet.
 - Working on the site (24 December 2026): `master` is the live site, `dev` is staging, thread branches don't deploy. Unmerged work is looked at on the Mac: `localhost:4040` while it is being made, `npm run latest:prod` for a production build on `localhost:4001`.
 - A standing review (25 December 2026): one thread stays open as the project's reviewer. Its rules are in `docs/review.md`, its findings in `docs/review-log.md`. The first full review (R1, 25 December 2026) found nothing broken, one way a message can be lost, five things worth a thread and nineteen small ones; they are listed in the log, and the full report is in the review thread.
+- A review of the code alone (R2, 25 December 2026): every source file read, then a production build measured. The surface holds: no `any`, no unused exports, no import circles, nothing running at rest and nothing left behind after 54 page changes. Underneath it has drifted in four places worth a thread each: tests run 46% of the code and the least where a slip is likeliest, the About page holds 125 MB of canvas on a laptop, the drawings are single functions of up to 583 lines with their helpers written several times, and the design system leaves the same behaviour to be wired by hand in four to nine places. Twelve smaller findings and four questions for the owner are in the log; the full report is in the review thread. `scripts/review/work.mjs` is new with it.
 - After the first review (25 December 2026), nearly everything it found is put right:
   - Contact form: reCAPTCHA stays (the owner's choice), but it can no longer turn a person away or leave them waiting: a message Google isn't sure about arrives marked. Nothing is lost when scripts come late or never; long messages are kept whole.
   - Every unknown address shows the garden's 404 in the right language, at once. When a page breaks, the header and the footer stay.

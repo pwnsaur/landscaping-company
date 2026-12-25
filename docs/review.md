@@ -94,6 +94,8 @@ Fourteen sides. A full review goes through all of them; a follow-up through the 
 
 How: the commands above; `git log --stat` since the last review to see what moves most; `rg` for the shortcuts; read every file that takes input, talks to a network, touches history or scroll, or was changed since the last review; sample the rest by size.
 
+A review of the code alone (R2 was one) reads every file and adds what lint doesn't hold: the length of functions and their branches, promises nobody waits for and stricter TypeScript flags one at a time (ESLint and `tsc` with extra rules as a trial, nothing changed), coverage with every source file counted, the import graph by layer and by feature folder, helpers written more than once, names that script and styles share only by spelling. Then it measures what the reading raised (`work.mjs` below), because half of what looks costly in the code is not.
+
 ### 2. Bugs and edge cases
 
 - Logic read line by line where a mistake costs most: the contact form and its route, routing and languages, Back and Forward, gestures, the filter, the photo viewer, fetching and translating content, anything with dates.
@@ -121,7 +123,7 @@ How: read the routes and `next.config.mjs`; `curl -I` every kind of address; sea
 - `npm run weigh` within its limits, and how close.
 - On a phone profile (slow 4G, processor slowed 4×) and on a desktop: first text, largest picture or text, layout shift, time blocked by scripts, what a tap costs.
 - What is sent: page, script, styles, fonts, photos (right size and format for the slot), number of requests, anything fetched and never used.
-- While it runs: frames while scrolling and during each animation, long tasks, memory after many page changes, work done off screen.
+- While it runs: frames while scrolling and during each animation, long tasks, memory after many page changes, work done off screen, and the memory of the canvases (every one a page makes, also those never put on the page) on a phone, a tablet and a large screen.
 - Caching: what the server says about pages, photos, fonts and scripts.
 - What fetching ahead costs a visitor on mobile data.
 
@@ -318,6 +320,8 @@ node scripts/review/contrast.mjs     # contrast of every text against the pixels
 node scripts/review/flows.mjs        # the walk to a project and back, language, menu, the form in every state
 node scripts/review/conditions.mjs   # scripts off, no connection, motion off, forced colours, text spacing, keyboard, New Year
 node scripts/review/shots.mjs        # every page screen by screen, on sheets to look at (--device, --lang, --kind)
+node scripts/review/work.mjs         # what a page does while it is open: frames and layout questions at rest, canvases and their memory,
+                                     # the ten seconds after a link press, what stays behind after many page changes, processor profiles
 ```
 
 `flows.mjs` and `a11y.mjs` never send mail: reCAPTCHA and `/api/send-mail` are stand-ins (`browser.mjs`).
@@ -332,3 +336,9 @@ Written down so the next review doesn't report them:
 - A full-page screenshot does not scroll, so everything that appears while scrolling is still hidden in it. Photograph screen by screen (`shots.mjs`).
 - "First heading below the header" is not the same heading after a change of language. Measure how far each thing that was on screen has moved.
 - Text that appears while scrolling is hidden again once the page is back at the top, so it has to be looked for at every step down the page. And text that is see-through on purpose (the counts in the project filter) must not be mistaken for text still on its way in. `contrast.mjs` does both.
+- A counter that keeps what it counts keeps it alive. A list of every canvas a page made held on to the pages those canvases stood on, and the site seemed to leak 1,900 elements with every round. `work.mjs` holds them weakly.
+- `jest --coverage` counts only the files some test loads: 80% where every file counted gives 46%. Ask with `--collectCoverageFrom='src/**/*.{ts,tsx}'`.
+- With the processor slowed down in Chrome, a sampling profile reports less script time, not more. Compare profiles only at the same speed.
+- A profile of script shows what the code asks for, not what painting a canvas costs. Half a millisecond of script per frame says nothing about a phone's graphics chip.
+- A click made in script on a link that has no page to open (a modified click, an e-mail address) can still load a page and end the measurement. Stop the link's own action first.
+- A function's name is gone in a production build. A profile's hot spot is found again by the text around its position in the chunk.
