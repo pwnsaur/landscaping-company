@@ -9,29 +9,38 @@ This file says when a review runs, what it covers, how each thing is checked, ho
 ## What the reviewer does and doesn't do
 
 - **Reads everything, changes nothing on the site.** No edits to pages, components, texts, styles, Contentful or settings. The only files a review changes are this one, the log, and its own tools in `scripts/review/`.
-- **Read-only everywhere else too.** Nothing is published in Contentful, no form is sent that ends in real mail, nothing is posted or changed on the live site, Vercel or GitHub beyond the review's own pull request.
+- **Read-only everywhere else too.** Nothing is published in Contentful, no form is sent that ends in real mail, nothing is posted or changed on the live site, Vercel or GitHub beyond the review's own pull request and the answer to a second look.
 - **Leaves other work alone.** Its own worktree from `origin/dev`, its own port (not 4000, 4001 or 4040), and no hands on the phone or on servers other threads started unless the owner gives them.
 - **Is independent.** A sentence in the README ("axe reports no violations") is a claim to test, not a result. A claim that is no longer true is a finding.
 - **Knows what was decided.** A decision of the owner's is never reported as a defect. See "Decisions" below.
 
 ## When a review runs
 
-On the owner's word, in the review thread. There are three kinds:
+On the owner's word, in the review thread; a second look when a development thread asks for one. There are four kinds:
 
 | Kind | Covers | When |
 |---|---|---|
 | **Full** | Everything in "What to check", on the current `dev` | The first review; before `dev` goes into `master`; after a large redesign; when the last full one is more than a month or about 50 merged pull requests old; when asked |
 | **Follow-up** | What changed since the commit of the last review, every finding marked fixed, and the basics (below) | The default when the owner says only "review" |
 | **Focused** | One page, one area or one pull request, as deep as it goes | When asked |
+| **Second look** | One pull request that changes the drawings, the gestures or Back | Before it is merged, every time (`AGENTS.md`, "Pull requests") |
 
-**The basics** run in every kind, because they are cheap and tell at once when something broke: `npm run check`, a production build, `npm run weigh`, `npm audit --omit=dev`, `npm run translations`, and a walk through every kind of page on a phone width with the console open.
+**The basics** run in every kind but the second look, because they are cheap and tell at once when something broke: `npm run check`, a production build, `npm run weigh`, `npm audit --omit=dev`, `npm run translations`, and a walk through every kind of page on a phone width with the console open.
+
+**A second look** is short, because a finished change is waiting for it. Read the whole difference, build the branch and the `dev` it starts from, and try what changed the way a visitor meets it:
+
+- drawings: `drawings.mjs` between the two builds. A change that should not show differs in 0 pixels; one that should is looked at from its first moment to its last, on a phone width too
+- gestures and Back: `flows.mjs`, then by hand what a script doesn't do: slowly, fast, turned round halfway, let go in the middle, twice in a row. On the owner's iPhone when it is there, because Safari is where these went wrong
+- what stands on the changed code elsewhere, and `work.mjs` for what it costs
+
+Answer with one comment on the pull request: the commit that was looked at, what was tried, and either that it can be merged or what has to change first. No number, no line in the log, no report. After a fix, look only at the fix. Something wrong that was there before is a finding for the next review and holds nothing up.
 
 A follow-up finds its range in the log: `git log <commit of the last review>..origin/dev`. Read what changed, then check each changed thing from every side in "What to check" that it touches, and the pages around it. A change to something shared (design system, layout, `Photo`, texts) counts as a change to every page that uses it.
 
 ## Before it starts
 
 1. Fetch `origin/dev`, branch from it in a worktree of its own, and write down the commit. That commit is what the review covers, whatever is merged while it runs.
-2. Read, in this order: `AGENTS.md`, `docs/feel.md`, `src/design-system/README.md`, "Current status" in the README, this file, the log (open findings, what was declined), and the project's memory (the owner's decisions and tastes are there).
+2. Read, in this order: `AGENTS.md`, `docs/feel.md`, `src/design-system/README.md`, the README, this file, the log (open findings, what was declined), and the project's memory (the owner's decisions and tastes are there).
 3. Find out what other threads are working on right now. What they are already fixing is not a new finding.
 4. Run the basics. If one fails on a clean `dev`, that is the first finding.
 5. Build and serve the pinned commit on the review's own port. Everything that is looked at or measured is that build, not a dev server and not another thread's.
@@ -240,7 +249,7 @@ Earlier choices that may no longer serve the site, in code, design, content or p
 What the owner chose on purpose is not a defect, however a reviewer would have chosen. Before reporting, look for the thing in:
 
 - `docs/feel.md`, "Tried and rejected" and "Where the pages stand"
-- the README, "Current status" ("left as it is", "the owner's decision")
+- the README ("left alone", "the owner's decision"), and what its status told until 25 December 2026: `git show 3969ecc:README.md`
 - the project's memory
 - the log, "Declined"
 
@@ -280,7 +289,7 @@ Three places, from short to long:
 
 1. **The thread.** A few lines for the owner: the state of the site in a sentence, the findings that matter most, what is good, and the link to the rest.
 2. **The report**, a private document attached in the thread: the summary, a table of numbers (check, build, weights, speed, axe, audit) beside those of the last review, findings in order of rank, what is good and should stay, decisions to look at again, what was not covered and why, things for the owner to try by hand, and a suggestion of how to group the fixes into threads.
-3. **The log** in the repo, [`review-log.md`](review-log.md): one row per review with its commit, and one line per finding with its state. It goes in by a pull request into `dev`, with the README's date and status.
+3. **The log** in the repo, [`review-log.md`](review-log.md): one row per review with its commit, and one line per finding with its state. It goes in by a pull request into `dev`, with the README's date.
 
 ## After a review
 

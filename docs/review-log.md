@@ -52,10 +52,10 @@ A thread that fixes a finding changes its state here in the same pull request.
 | R2-14 | P3 | Code | The main pages are listed in four places | fixed in #109 |
 | R2-15 | P3 | Code | The new mail route's main function is the most tangled in the code (89 lines, 23 branches). One more detail is held back: it is in the review thread | fixed in #111 |
 | R2-16 | P3 | Code | Thirteen small things, listed in the report: a cache that misses for three forest edges, an unused canvas in winter, a frame limit that stutters at 100 Hz, leftovers and pins | fixed in #105, #106 and #111. These stay: `/design-system` in three languages and the measuring of `SeasonTree` cost nothing that can be felt, GitHub's own actions are pinned by version, the live address is only where `npm run warm` starts without another, `clearTag` is what the Next.js guide says to call, the menu's `appear` differs on purpose, and the arrow of the handle waits for the first dark section that needs one |
-| R2-17 | Q | How the work is done | The README changes in 90 of the last 126 commits and is 74 KB: keep the date and one line of status, and let the history tell the rest? | open |
-| R2-18 | Q | Code | styled-components is in maintenance mode: stay for good, or note a move to plain CSS files for later? | open |
-| R2-19 | Q | How the work is done | About 60 pull requests in two days, checked by a machine: should changes to drawings, gestures and Back wait for a second look? | open |
-| R2-20 | Q | Code | An eighth of the code is home-made machinery (photo viewer, menu and bar, Back, the travelling photo). Keep all of it, or let the browser's own `<dialog>` take over two parts? | open |
+| R2-17 | Q | How the work is done | The README changes in 90 of the last 126 commits and is 74 KB: keep the date and one line of status, and let the history tell the rest? | fixed in #112: the owner said yes. What only the owner can do stands under "Before launch" |
+| R2-18 | Q | Code | styled-components is in maintenance mode: stay for good, or note a move to plain CSS files for later? | declined |
+| R2-19 | Q | How the work is done | About 60 pull requests in two days, checked by a machine: should changes to drawings, gestures and Back wait for a second look? | fixed in #112: the owner said yes. The rule is in `AGENTS.md`, "Pull requests" |
+| R2-20 | Q | Code | An eighth of the code is home-made machinery (photo viewer, menu and bar, Back, the travelling photo). Keep all of it, or let the browser's own `<dialog>` take over two parts? | declined |
 | R1-01 | P1 | Forms | Without the page's scripts, Send reloads the page with the visitor's words in the address and sends nothing | fixed in #93 |
 | R1-02 | P2 | Forms | The form waits forever when reCAPTCHA never becomes ready | fixed in #93 |
 | R1-03 | P2 | Forms | A real visitor whom reCAPTCHA scores low is turned away, with no other way through the form | fixed in #93 |
@@ -98,3 +98,5 @@ What the owner chose to leave as it is, so no review raises it again without som
 |---|---|---|
 | R1-28 | 25 December 2026 | reCAPTCHA stays: the owner doesn't want the site live without protection from spam robots. What was wrong with it (R1-02, R1-03) is fixed instead. |
 | R1-32 | 25 December 2026 | The owner looked at the pale photos on the site and likes the mist as it is. |
+| R2-18 | 25 December 2026 | styled-components stays: it works, and a move would touch every component for nothing a visitor feels. |
+| R2-20 | 25 December 2026 | The photo viewer and the menu stay our own: how they move is part of the feel, and each has its reasons written beside it. |
