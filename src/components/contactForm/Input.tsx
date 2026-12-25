@@ -63,6 +63,8 @@ const Input = ({
           onBlur={onBlur}
           autoComplete={autoComplete}
           inputMode={inputMode}
+          // What the Return key of a phone says; the form does it (ContactForm).
+          enterKeyHint='next'
           maxLength={maxLength}
           required={required}
           aria-invalid={Boolean(error)}
