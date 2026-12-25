@@ -228,12 +228,24 @@ const photographPage = async (browser, site, path, screen) => {
   }
   await page.evaluate(async () => {
     window.scrollTo(0, 0);
-    await Promise.all([...document.images].map((image) => image.decode().catch(() => undefined)));
+    // Not for ever: a photo that is not shown at this width may never be decoded.
+    const enough = new Promise((resolve) => { setTimeout(resolve, 3000); });
+    await Promise.race([enough, Promise.all([...document.images].map((image) => image.decode().catch(() => undefined)))]);
   });
   await settle();
   const picture = await page.screenshot({ fullPage: true, animations: 'disabled' });
   await context.close();
   return picture;
+};
+
+/** Now and then Chrome never answers. Such a page is opened again. */
+const PATIENCE_MS = 45_000;
+const patiently = async (work) => {
+  for (let left = 2; ; left -= 1) {
+    const isDone = await Promise.race([work().then((result) => ({ result })), sleep(PATIENCE_MS)]);
+    if (isDone) return isDone.result;
+    if (left === 0) throw new Error('Chrome does not answer.');
+  }
 };
 
 /** A few at a time: more would only wait for each other. */
@@ -260,7 +272,7 @@ try {
     for (const path of PAGES.filter(isWanted)) {
       for (const screen of Object.keys(SCREENS)) {
         jobs.push(async () => {
-          const photograph = () => Promise.all(SITES.map((site) => photographPage(browser, site, path, screen)));
+          const photograph = () => Promise.all(SITES.map((site) => patiently(() => photographPage(browser, site, path, screen))));
           let pair = await photograph();
           for (let again = 0; again < 2 && (await compare(...pair, DITHER)).differ; again += 1) pair = await photograph();
           await note(`page ${path} ${screen}`, ...pair, DITHER);
