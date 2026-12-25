@@ -7,7 +7,8 @@ import { color, radius, space, z } from '../vars';
  * One choice in a row of filters: `<FilterOption aria-pressed={active} onClick={…}>Apstādījumi</FilterOption>`.
  * Outlined, so it can be told from a word; the chosen one is filled in. The selected look
  * comes from `aria-pressed`, so state and accessibility can't drift apart.
- * Group several in an `<Inline role='group' aria-label='…'>` that has `lineRow` and a `<TravellingLine isFilled />`.
+ * Group several in an `<Inline role='group' aria-label='…'>` that has `lineRow` and a `<TravellingLine isFilled />`;
+ * `components/projects/filterMovement` moves the fill, and the row on phones.
  */
 export const FilterOption = styled.button.attrs({ type: 'button' })`
   ${text.label}

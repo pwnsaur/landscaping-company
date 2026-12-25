@@ -162,7 +162,7 @@ All primitives take plain props (no `$` prefix); they never reach the DOM. Your 
 | `Text` | `variant`, `tone`, `as`, `align`, `measure` | All text. |
 | `ButtonLink` / `Button` | `variant` primary · secondary, `size` sm · md | One `primary` per view. Adapts to themes. |
 | `TextLink` | `arrow` forward · back · none | Quiet links next to a button, "see all", back links. |
-| `FilterOption` / `FilterCount` | `aria-pressed` | Outlined pill, filled when `aria-pressed`, with a small raised count. Group them in `<Inline role='group' aria-label=…>` with `lineRow` and `<TravellingLine isFilled />`. |
+| `FilterOption` / `FilterCount` | `aria-pressed` | Outlined pill, filled when `aria-pressed`, with a small raised count. Group them in `<Inline role='group' aria-label=…>` with `lineRow` and `<TravellingLine isFilled />`, and move the fill with `travel` (`components/projects/filterMovement`). |
 | `Icon` | `name`, `label` | Inline SVG, `1em`, current colour. Names: `arrowRight`, `arrowLeft`, `arrowUp`, `chevronLeft`, `chevronRight`, `close`, `menu`. |
 | `IconButton` | `variant` outline · glass · ghost, `size` sm · md · lg | Holds an `<Icon>`. Always set `aria-label`. |
 | `Page` | `flush` | Route `<main>` with page padding; children are spaced by `layout.section`. |

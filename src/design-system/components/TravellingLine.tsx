@@ -8,8 +8,10 @@ import { styleProps } from './styleProps';
 /**
  * For a row where one word is current (menu, filters): one clay line that travels from word to word.
  * Put `lineRow` on the row, `lineStop` on the current word and this last in the row (`as='li'` in a
- * list). `isFilled` fills the whole word instead of underlining it. `--line-x` and `--line-y` on the row are the padding of its words. Browsers without anchor
- * positioning draw the word's own line. An element, not a pseudo-element: Safari doesn't animate those here.
+ * list). `--line-x` and `--line-y` on the row are the padding of its words. `isFilled` fills the
+ * whole word instead of underlining it; it only rests there, and whoever uses it moves it
+ * (`components/projects/filterMovement`). Browsers without anchor positioning draw the word's own
+ * line. An element, not a pseudo-element: Safari doesn't animate those here.
  */
 export const TravellingLine = styled.span
   .withConfig(styleProps('isFilled'))
@@ -32,6 +34,8 @@ export const TravellingLine = styled.span
     ${({ isFilled }) =>
       isFilled &&
       css`
+        /* Chrome would start it anew in every frame while the cards change: the fill crept, then ran. */
+        transition: none;
         top: anchor(top);
         height: auto;
         border-radius: ${radius.pill};

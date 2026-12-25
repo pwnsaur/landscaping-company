@@ -162,16 +162,20 @@ const styles = css`
   /*
    * The header and the phone menu stay while the page behind them changes: no picture of the old one,
    * and the new one is live, so the line under the menu travels and the menu slides away meanwhile.
+   * The same for the options of the project filter (filter) while the cards change below them.
    */
   ::view-transition-group(header),
   ::view-transition-group(menu),
+  ::view-transition-group(filter),
   ::view-transition-new(header),
-  ::view-transition-new(menu) {
+  ::view-transition-new(menu),
+  ::view-transition-new(filter) {
     animation: none;
   }
 
   ::view-transition-old(header),
-  ::view-transition-old(menu) {
+  ::view-transition-old(menu),
+  ::view-transition-old(filter) {
     display: none;
   }
 
