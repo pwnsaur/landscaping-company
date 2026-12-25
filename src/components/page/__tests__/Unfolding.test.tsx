@@ -13,6 +13,8 @@ beforeEach(() => {
   isReturning = false;
   margin = undefined;
   window.innerHeight = SCREEN;
+  window.scrollY = 0;
+  jest.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(5000);
   global.IntersectionObserver = class {
     constructor(callback: IntersectionObserverCallback, options: IntersectionObserverInit = {}) {
       margin = options.rootMargin;
@@ -23,7 +25,7 @@ beforeEach(() => {
               ({ target, top }) =>
                 ({
                   target,
-                  isIntersecting: top < SCREEN * 0.86,
+                  isIntersecting: top < SCREEN * 0.82,
                   boundingClientRect: { top, bottom: top + 40 },
                 }) as unknown as IntersectionObserverEntry
             ),
@@ -36,6 +38,8 @@ beforeEach(() => {
     disconnect() {}
   } as unknown as typeof IntersectionObserver;
 });
+
+afterEach(() => jest.restoreAllMocks());
 
 const show = () => {
   render(
@@ -51,9 +55,30 @@ const show = () => {
 
 const isUnfolded = (point: HTMLElement) => point.dataset.unfolded !== undefined;
 
+const scrollTo = (top: number) =>
+  act(() => {
+    window.scrollY = top;
+    window.dispatchEvent(new Event('scroll'));
+  });
+
+test('nothing unfolds before the visitor scrolls, however high on the screen it is', () => {
+  const [first, second] = show();
+  report({ target: first, top: 300 }, { target: second, top: 350 });
+  expect([first, second].map(isUnfolded)).toEqual([false, false]);
+
+  scrollTo(10);
+  expect(isUnfolded(first)).toBe(false);
+
+  scrollTo(60);
+  expect([first, second].map(isUnfolded)).toEqual([true, true]);
+  expect(second.style.getPropertyValue('--unfold-after')).toBe('110ms');
+});
+
 test('a leaf unfolds when its point has come up the screen, and stays', () => {
   const [first, second] = show();
   report({ target: first, top: 1200 }, { target: second, top: 1300 });
+  scrollTo(100);
+  report({ target: first, top: 740 });
   expect([first, second].map(isUnfolded)).toEqual([false, false]);
 
   report({ target: first, top: 640 });
@@ -63,18 +88,23 @@ test('a leaf unfolds when its point has come up the screen, and stays', () => {
   expect(isUnfolded(first)).toBe(true);
 });
 
-test('what is on the screen when the page opens unfolds without a scroll, one after another', () => {
-  const [first, second] = show();
-  report({ target: first, top: 700 }, { target: second, top: 750 });
-  expect([first, second].map(isUnfolded)).toEqual([true, true]);
-  expect(second.style.getPropertyValue('--unfold-after')).toBe('110ms');
+test('a page loaded anew in the middle still waits for the visitor', () => {
+  jest.spyOn(document, 'readyState', 'get').mockReturnValue('loading');
+  const [first] = show();
+  report({ target: first, top: 300 });
+  scrollTo(2000);
+  act(() => void window.dispatchEvent(new Event('load')));
+  expect(isUnfolded(first)).toBe(false);
+
+  scrollTo(2100);
+  expect(isUnfolded(first)).toBe(true);
 });
 
-test('low on the screen it waits', () => {
+test('where there is nothing to scroll nothing waits', () => {
+  jest.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(SCREEN);
   const [first] = show();
-  report({ target: first, top: 1200 });
-  report({ target: first, top: 740 });
-  expect(isUnfolded(first)).toBe(false);
+  report({ target: first, top: 300 });
+  expect(isUnfolded(first)).toBe(true);
 });
 
 test('on a page put back by the Back button nothing waits', () => {

@@ -88,7 +88,7 @@ Most mistakes are a good quality taken a step too far, or its cheaper cousin.
 
 **Time.** Slow enough to breathe with. Things grow, settle, open. Nothing repeats to be noticed, nothing hurries, nothing makes anyone wait.
 
-And it happens where one looks. A leaf that opens at the lower edge of the screen, under the thumb, has opened for nobody. Only small things may wait for that, though: where a photo, a tree or the meadow comes late, the page has a hole. And what has opened stays open, like a leaf.
+And it happens where one looks. A leaf that opens at the lower edge of the screen, under the thumb, has opened for nobody. Only small things may wait for that, though: where a photo, a tree or the meadow comes late, the page has a hole. And what has opened stays open, like a leaf. It opens for somebody: not by itself while the page loads, but when the visitor sets off.
 
 **Touch.** The place answers, softly and at once: a leaf, a give under the finger, a warmer tone. The visitor acts first.
 
