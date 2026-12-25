@@ -26,7 +26,7 @@ describe('the way the bar at the top moves', () => {
   };
   const touch = (type: 'touchstart' | 'touchend') =>
     window.dispatchEvent(Object.assign(new Event(type), { touches: type === 'touchstart' ? [{}] : [] }));
-  const rest = () => jest.advanceTimersByTime(200);
+  const rest = () => jest.advanceTimersByTime(1000);
   const gone = () => goneOf(track);
 
   beforeEach(() => {
@@ -102,6 +102,20 @@ describe('the way the bar at the top moves', () => {
     scrollBy(-36);
     rest();
     expect(gone()).toBeGreaterThanOrEqual(HEIGHT);
+  });
+
+  test('finishes the moment the browser says that the page has stopped', () => {
+    scrollBy(900);
+    rest();
+    scrollBy(-70);
+    window.dispatchEvent(new Event('scrollend'));
+    expect(gone()).toBe(0);
+
+    // Not while a finger still holds it.
+    touch('touchstart');
+    scrollBy(40);
+    window.dispatchEvent(new Event('scrollend'));
+    expect(gone()).toBe(40);
   });
 
   test('does not take the swing back at the end of a page for turning round', () => {

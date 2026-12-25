@@ -6,10 +6,14 @@ import { isRestoringPage, shownVisit } from '@/utils/pageReturn';
 const SLACK = 24;
 /** Share of the bar that has to have come, or gone, for it to go the rest of the way by itself. One press of an arrow key (40 px) is enough. */
 const ENOUGH = 0.2;
-/** Without a scroll event for so long (ms) the page has come to rest. */
+/** Without a scroll event for so long (ms) the page has come to rest, in browsers that don't say so themselves. */
 const REST_MS = 90;
+/** In those that do, should they ever forget: a finger may lie still on the page, and nothing moves under it. */
+const LONG_REST_MS = 1000;
 /** Let go at 1 px per ms a page glides on by about so many px. */
 const GLIDE = 400;
+/** Let go any slower (px per ms), an iPhone page simply stops. */
+const SLOWEST_GLIDE = 0.3;
 
 /** How many px of the bar were gone, by visit to a page (`pageReturn`), for Back and Forward. */
 const goneBy = new Map<string, number>();
@@ -71,6 +75,8 @@ export const createBarMovement = () => {
 
   /** To another place, softly from where it is seen now. `speed`: how fast it is coming down (px per ms). */
   const goTo = (next: number, speed = 0) => {
+    // There, or on the way there already. While nobody could see it, it wasn't written down.
+    if (next === place) return write();
     const flown = flight ? flight.from * flight.at(Number(flight.animation.currentTime ?? 0)) : 0;
     const before = flown - gone();
     land();
@@ -98,11 +104,14 @@ export const createBarMovement = () => {
     else goTo(tucked());
   };
 
+  const rest = () => {
+    window.clearTimeout(resting);
+    if (!isTouched) settle();
+  };
+
   const restSoon = () => {
     window.clearTimeout(resting);
-    resting = window.setTimeout(() => {
-      if (!isTouched) settle();
-    }, REST_MS);
+    resting = window.setTimeout(rest, 'onscrollend' in window ? LONG_REST_MS : REST_MS);
   };
 
   /** Back and Forward: it is there, or not, the way it was when the visitor left that page. */
@@ -136,7 +145,7 @@ export const createBarMovement = () => {
     // Let go. A page that glides on takes the bar with it, otherwise it goes by itself, at that speed.
     const speed = Math.abs(releaseVelocity(samples, timeStamp).y);
     const left = height * (isGoingUp ? 1 - shown() : shown());
-    if (speed * GLIDE < left) settle(speed);
+    if (speed < SLOWEST_GLIDE || speed * GLIDE < left) settle(speed);
     else restSoon();
   };
 
@@ -158,11 +167,14 @@ export const createBarMovement = () => {
 
       const touches = ['touchstart', 'touchend', 'touchcancel'] as const;
       window.addEventListener('scroll', handleScroll, { passive: true });
+      // On an iPhone also the only word of a finger that caught the page while it was gliding.
+      window.addEventListener('scrollend', rest);
       window.addEventListener('resize', measure);
       touches.forEach((type) => window.addEventListener(type, handleTouch, { passive: true }));
       return () => {
         window.clearTimeout(resting);
         window.removeEventListener('scroll', handleScroll);
+        window.removeEventListener('scrollend', rest);
         window.removeEventListener('resize', measure);
         touches.forEach((type) => window.removeEventListener(type, handleTouch));
         land();
