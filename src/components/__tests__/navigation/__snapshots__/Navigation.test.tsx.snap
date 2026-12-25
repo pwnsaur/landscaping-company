@@ -10,7 +10,7 @@ exports[`Navigation component matches the snapshot 1`] = `
 <div
     class="c0"
   />
-  .c18 {
+  .c17 {
   display: none;
 }
 
@@ -35,6 +35,16 @@ exports[`Navigation component matches the snapshot 1`] = `
   transition: background-color var(--motion-duration-base) var(--motion-easing-standard),border-color var(--motion-duration-base) var(--motion-easing-standard),box-shadow var(--motion-duration-base) var(--motion-easing-standard),transform var(--motion-duration-base) var(--motion-easing-standard),scale var(--motion-duration-base) var(--motion-easing-standard),opacity var(--motion-duration-base) var(--motion-easing-standard);
   border: 1px solid transparent;
   border-radius: var(--radius-pill);
+}
+
+.c6:active:not(:disabled) {
+  background-color: var(--color-action-ghost-hover);
+}
+
+.c6:active:not(:disabled),
+.c6:active:not(:disabled)::before,
+.c6:active:not(:disabled)::after {
+  transition-duration: var(--motion-duration-fast);
 }
 
 .c6:active:not(:disabled) {
@@ -82,6 +92,10 @@ exports[`Navigation component matches the snapshot 1`] = `
   transition: rotate var(--motion-duration-slower) var(--motion-easing-out);
 }
 
+a:active .c11 {
+  rotate: 16deg;
+}
+
 .c13 {
   display: flex;
   flex-direction: row;
@@ -117,6 +131,16 @@ exports[`Navigation component matches the snapshot 1`] = `
   background-size: 100% 1px;
 }
 
+.c15:active:not(:disabled) {
+  color: var(--color-text-link);
+}
+
+.c15:active:not(:disabled),
+.c15:active:not(:disabled)::before,
+.c15:active:not(:disabled)::after {
+  transition-duration: var(--motion-duration-fast);
+}
+
 .c16 {
   display: flex;
   align-items: center;
@@ -135,23 +159,25 @@ exports[`Navigation component matches the snapshot 1`] = `
   transition: color var(--motion-duration-slower) var(--motion-easing-out),background-size var(--motion-duration-slower) var(--motion-easing-out);
 }
 
-.c17 {
-  display: flex;
-  align-items: center;
-  white-space: nowrap;
+.c16:active:not(:disabled) {
+  background-position: 0 100%;
+  background-size: 100% 1px;
+}
+
+.c16:active:not(:disabled),
+.c16:active:not(:disabled)::before,
+.c16:active:not(:disabled)::after {
+  transition-duration: var(--motion-duration-fast);
+}
+
+.c16:active:not(:disabled) {
   color: var(--color-text-link);
-  font-family: var(--text-label-family);
-  font-size: var(--text-label-size);
-  line-height: var(--text-label-line-height);
-  font-weight: var(--text-label-weight);
-  letter-spacing: var(--text-label-tracking);
-  justify-content: center;
-  min-height: 2.5rem;
-  margin-inline: var(--space-2);
-  padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-pill);
-  transition: color var(--motion-duration-base) var(--motion-easing-standard),background-color var(--motion-duration-base) var(--motion-easing-standard),border-color var(--motion-duration-base) var(--motion-easing-standard);
+}
+
+.c16:active:not(:disabled),
+.c16:active:not(:disabled)::before,
+.c16:active:not(:disabled)::after {
+  transition-duration: var(--motion-duration-fast);
 }
 
 .c12 {
@@ -161,7 +187,7 @@ exports[`Navigation component matches the snapshot 1`] = `
   flex: 1;
 }
 
-.c20 {
+.c19 {
   position: relative;
   anchor-scope: --line-stop;
   --line-x: var(--space-2);
@@ -172,7 +198,7 @@ exports[`Navigation component matches the snapshot 1`] = `
   margin-right: calc(-1 * var(--space-2));
 }
 
-.c21 {
+.c20 {
   font-family: var(--text-label-family);
   font-size: var(--text-label-size);
   line-height: var(--text-label-line-height);
@@ -193,7 +219,17 @@ exports[`Navigation component matches the snapshot 1`] = `
   background-size: 100% 1px;
 }
 
-.c22 {
+.c20:active:not(:disabled) {
+  color: var(--color-text-link);
+}
+
+.c20:active:not(:disabled),
+.c20:active:not(:disabled)::before,
+.c20:active:not(:disabled)::after {
+  transition-duration: var(--motion-duration-fast);
+}
+
+.c21 {
   font-family: var(--text-label-family);
   font-size: var(--text-label-size);
   line-height: var(--text-label-line-height);
@@ -210,6 +246,16 @@ exports[`Navigation component matches the snapshot 1`] = `
   color: var(--color-text-muted);
   background: linear-gradient(var(--color-accent-default),var(--color-accent-default)) 100% 100%/0 1px no-repeat content-box;
   transition: color var(--motion-duration-slower) var(--motion-easing-out),background-size var(--motion-duration-slower) var(--motion-easing-out);
+}
+
+.c21:active:not(:disabled) {
+  color: var(--color-text-link);
+}
+
+.c21:active:not(:disabled),
+.c21:active:not(:disabled)::before,
+.c21:active:not(:disabled)::after {
+  transition-duration: var(--motion-duration-fast);
 }
 
 .c0 {
@@ -262,20 +308,22 @@ exports[`Navigation component matches the snapshot 1`] = `
   margin-left: calc(var(--space-3) * -1);
 }
 
-.c19 {
+.c18 {
   display: flex;
   padding-left: var(--space-3);
   border-left: 1px solid var(--color-border-subtle);
 }
 
 .c8 {
+  padding-block: var(--space-2);
+  margin-block: calc(-1 * var(--space-2));
   display: flex;
   align-items: center;
   border-radius: var(--radius-sm);
 }
 
 @supports (anchor-scope:--line-stop) {
-  .c18 {
+  .c17 {
     display: block;
     position: absolute;
     position-anchor: --line-stop;
@@ -292,7 +340,7 @@ exports[`Navigation component matches the snapshot 1`] = `
 
 @media (hover:hover) {
   .c6:hover:not(:disabled) {
-    background: var(--color-action-ghost-hover);
+    background-color: var(--color-action-ghost-hover);
   }
 }
 
@@ -328,19 +376,6 @@ exports[`Navigation component matches the snapshot 1`] = `
   }
 }
 
-@media (hover:hover) {
-  .c17:hover:not(:disabled) {
-    border-color: var(--color-text-link);
-    background: var(--color-action-ghost-hover);
-  }
-}
-
-@media (hover:hover) {
-  .c17:hover:not(:disabled) {
-    color: var(--color-text-link);
-  }
-}
-
 @media (width < 1024px) {
   .c12 {
     display: none;
@@ -348,20 +383,20 @@ exports[`Navigation component matches the snapshot 1`] = `
 }
 
 @supports (anchor-scope:--line-stop) {
-  .c21 {
+  .c20 {
     anchor-name: --line-stop;
     background-size: 0 1px;
   }
 }
 
 @media (hover:hover) {
-  .c21:hover:not(:disabled) {
+  .c20:hover:not(:disabled) {
     color: var(--color-text-link);
   }
 }
 
 @media (hover:hover) {
-  .c22:hover:not(:disabled) {
+  .c21:hover:not(:disabled) {
     color: var(--color-text-link);
   }
 }
@@ -373,7 +408,7 @@ exports[`Navigation component matches the snapshot 1`] = `
 }
 
 @media (width < 1024px) {
-  .c19 {
+  .c18 {
     padding-left: 0;
     border-left: none;
   }
@@ -501,7 +536,7 @@ exports[`Navigation component matches the snapshot 1`] = `
               class="c14"
             >
               <a
-                class="c17"
+                class="c16"
                 href="/contacts"
               >
                 Kontakti
@@ -509,22 +544,22 @@ exports[`Navigation component matches the snapshot 1`] = `
             </li>
             <li
               aria-hidden="true"
-              class="c18"
+              class="c17"
             />
           </ul>
         </nav>
         <div
-          class="c19"
+          class="c18"
         >
           <div
             aria-label="Valoda"
-            class="c20"
+            class="c19"
             role="group"
           >
             <a
               aria-current="true"
               aria-label="LV, Latviešu"
-              class="c21"
+              class="c20"
               href="/"
               hreflang="lv"
               lang="lv"
@@ -534,7 +569,7 @@ exports[`Navigation component matches the snapshot 1`] = `
             </a>
             <a
               aria-label="EN, English"
-              class="c22"
+              class="c21"
               href="/en"
               hreflang="en"
               lang="en"
@@ -544,7 +579,7 @@ exports[`Navigation component matches the snapshot 1`] = `
             </a>
             <a
               aria-label="RU, Русский"
-              class="c22"
+              class="c21"
               href="/ru"
               hreflang="ru"
               lang="ru"
@@ -554,7 +589,7 @@ exports[`Navigation component matches the snapshot 1`] = `
             </a>
             <span
               aria-hidden="true"
-              class="c18"
+              class="c17"
             />
           </div>
         </div>

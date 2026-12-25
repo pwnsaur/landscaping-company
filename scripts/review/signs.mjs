@@ -66,11 +66,12 @@ const readSigns = async (THUMB_PX) => {
       // A line that is there to be seen: not a see-through one, and not one that only grows under a pointer.
       const line = style.textDecorationLine.includes('underline') && !isClear(style.textDecorationColor);
       const border = parseFloat(style.borderBottomWidth) > 0 && !isClear(style.borderBottomColor) && part.children.length === 0 && style.display.includes('inline');
-      const [across = '', down = ''] = style.backgroundSize.split(' ');
-      const drawn = style.backgroundImage.includes('gradient') && parseFloat(down) <= 3 && parseFloat(across) > 0;
-      // And a hairline drawn as a shadow right under the words (the phone number and the e-mail address).
-      const shadow = /\b0px 1px 0px 0px\b/.test(style.boxShadow) && !/rgba\(0, 0, 0, 0\)/.test(style.boxShadow);
-      return part.innerText?.trim() && (line || border || drawn || shadow);
+      // Drawn as a picture behind the words; there may be two (the phone number has a faint one under the clay one).
+      const drawn = style.backgroundImage.includes('gradient') && style.backgroundSize.split(', ').some((size) => {
+        const [across = '', down = ''] = size.split(' ');
+        return parseFloat(down) <= 3 && parseFloat(across) > 0;
+      });
+      return part.innerText?.trim() && (line || border || drawn);
     });
 
   const signOf = (el) => {

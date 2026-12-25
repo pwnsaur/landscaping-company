@@ -22,6 +22,8 @@ import {
   TextLink,
   unfoldOnce,
   visuallyHidden,
+  wordLink,
+  wordLinkOut,
 } from '@/design-system';
 import { mapHref, phoneHref } from '@/lib/siteSettings';
 
@@ -94,8 +96,9 @@ const ContactsContent = ({ recaptchaKey, phone, email, hours, address, serviceAr
                     <Way>
                       <Hidden>{label('address')}</Hidden>
                       <dd>
-                        <TextLink href={mapHref(address)} arrow='none' target='_blank' rel='noreferrer'>
+                        <TextLink href={mapHref(address)} arrow='out'>
                           {address}
+                          <NewTab>{t('newTab')}</NewTab>
                         </TextLink>
                       </dd>
                       {serviceArea && (
@@ -123,14 +126,16 @@ const ContactsContent = ({ recaptchaKey, phone, email, hours, address, serviceAr
                   {' '}
                   {t.rich('notice', {
                     privacy: (chunks) => (
-                      <a href='https://policies.google.com/privacy' target='_blank' rel='noreferrer'>
+                      <Rules href='https://policies.google.com/privacy' target='_blank' rel='noreferrer'>
                         {chunks}
-                      </a>
+                        <NewTab>{t('newTab')}</NewTab>
+                      </Rules>
                     ),
                     terms: (chunks) => (
-                      <a href='https://policies.google.com/terms' target='_blank' rel='noreferrer'>
+                      <Rules href='https://policies.google.com/terms' target='_blank' rel='noreferrer'>
                         {chunks}
-                      </a>
+                        <NewTab>{t('newTab')}</NewTab>
+                      </Rules>
                     ),
                   })}
                 </>
@@ -201,11 +206,16 @@ const Notice = styled(Text)`
   ${media.down('md')`
     margin-top: ${space[8]};
   `}
+`;
 
-  a {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
+const Rules = styled.a`
+  ${wordLink}
+  ${wordLinkOut}
+`;
+
+/** What the arrow at the end of these links says, for those who can't see it. */
+const NewTab = styled.span`
+  ${visuallyHidden}
 `;
 
 /** Side by side, the last step would stand in the sun: this lifts them above it. */

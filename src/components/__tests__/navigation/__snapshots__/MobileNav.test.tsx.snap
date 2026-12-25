@@ -25,6 +25,16 @@ exports[`MobileNav component matches the snapshot 1`] = `
 }
 
 .c7:active:not(:disabled) {
+  background-color: var(--color-action-ghost-hover);
+}
+
+.c7:active:not(:disabled),
+.c7:active:not(:disabled)::before,
+.c7:active:not(:disabled)::after {
+  transition-duration: var(--motion-duration-fast);
+}
+
+.c7:active:not(:disabled) {
   scale: 0.94;
 }
 
@@ -69,6 +79,10 @@ exports[`MobileNav component matches the snapshot 1`] = `
   fill: var(--color-accent-default);
   transform-origin: 85% 85%;
   transition: rotate var(--motion-duration-slower) var(--motion-easing-out);
+}
+
+a:active .c6 {
+  rotate: 16deg;
 }
 
 .c12 {
@@ -133,6 +147,16 @@ exports[`MobileNav component matches the snapshot 1`] = `
   opacity: 1;
 }
 
+.c14:active:not(:disabled) {
+  color: var(--color-text-link);
+}
+
+.c14:active:not(:disabled),
+.c14:active:not(:disabled)::before,
+.c14:active:not(:disabled)::after {
+  transition-duration: var(--motion-duration-fast);
+}
+
 .c15 {
   display: flex;
   align-items: center;
@@ -170,6 +194,16 @@ exports[`MobileNav component matches the snapshot 1`] = `
 .c15:active::before {
   scale: 1;
   opacity: 1;
+}
+
+.c15:active:not(:disabled) {
+  color: var(--color-text-link);
+}
+
+.c15:active:not(:disabled),
+.c15:active:not(:disabled)::before,
+.c15:active:not(:disabled)::after {
+  transition-duration: var(--motion-duration-fast);
 }
 
 .c0 {
@@ -262,7 +296,7 @@ exports[`MobileNav component matches the snapshot 1`] = `
 
 @media (hover:hover) {
   .c7:hover:not(:disabled) {
-    background: var(--color-action-ghost-hover);
+    background-color: var(--color-action-ghost-hover);
   }
 }
 

@@ -57,8 +57,10 @@ export const easyToHit = css`
 `;
 
 /**
- * Hover styles only on devices that can hover, so a tap on a phone doesn't
- * leave a control stuck in its hover state.
+ * How a thing answers the visitor: a pointer that comes over it, and a finger on it. Under a finger
+ * the look is there almost at once and leaves in its own time, so a short tap is seen as well and
+ * the page doesn't stand still until the next one opens. Never `:hover` by itself: a tap on a phone
+ * would leave a control stuck in it.
  *
  *   ${hover`background: ${color.action.ghostHover};`}
  */
@@ -67,6 +69,16 @@ export const hover = (...args: CssArgs) => css`
     &:hover:not(:disabled) {
       ${css(...args)}
     }
+  }
+
+  &:active:not(:disabled) {
+    &,
+    &::before,
+    &::after {
+      transition-duration: ${motion.duration.fast};
+    }
+
+    ${css(...args)}
   }
 `;
 
@@ -269,8 +281,32 @@ export const icon = (name: IconName) => css`
     no-repeat;
 `;
 
-const arrowImage = (colour: string) =>
-  `url('data:image/svg+xml,${encodeURIComponent(iconSvg('arrowRight', colour))}')`;
+const iconImage = (name: IconName, colour: string) =>
+  `url('data:image/svg+xml,${encodeURIComponent(iconSvg(name, colour))}')`;
+
+/** A link among other words, as firm as they are: underlined, and it answers like every other link. */
+export const wordLink = css`
+  /* Between the lines of a sentence there is room for a finger; nothing moves. */
+  padding-block: ${space[2]};
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  ${transition(['color', 'text-decoration-color'])}
+
+  ${hover`
+    color: ${color.text.link};
+    text-decoration-color: ${color.accent.default};
+  `}
+`;
+
+/**
+ * Goes with `wordLink` on a link that opens another site: the small arrow that points out. It is a
+ * part of the last word, so it can't fall to a line of its own.
+ */
+export const wordLinkOut = css`
+  padding-right: 0.8em;
+  /* The empty edge of the icon hangs over, so a full stop stands close to it. */
+  background: ${iconImage('arrowOut', tokens.color.text.subtle)} calc(100% + 0.2em) 50% / 0.95em no-repeat;
+`;
 
 const ONWARD_SIZE = '2.5rem';
 
@@ -287,7 +323,7 @@ export const onward = css`
   width: ${ONWARD_SIZE};
   height: ${ONWARD_SIZE};
   border-radius: ${radius.pill};
-  background: ${arrowImage(tokens.color.text.link)} 50% 50% / 1.15rem no-repeat ${color.action.handle};
+  background: ${iconImage('arrowRight', tokens.color.text.link)} 50% 50% / 1.15rem no-repeat ${color.action.handle};
   ${transition(['background-color', 'background-position'], 'slow', 'out')}
 `;
 

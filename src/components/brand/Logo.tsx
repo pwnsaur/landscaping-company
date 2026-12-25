@@ -59,6 +59,10 @@ const Leaf = styled.svg`
   transform-origin: 85% 85%;
   ${transition('rotate', 'slower', 'out')}
 
+  a:active & {
+    rotate: 16deg;
+  }
+
   ${media.canHover`
     a:hover & {
       rotate: 16deg;
