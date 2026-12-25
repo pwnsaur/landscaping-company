@@ -9,10 +9,13 @@ The full reports, with the evidence and the suggested fixes, are private documen
 | Review | Date | Kind | Commit on `dev` | P0 | P1 | P2 | P3 | Q |
 |---|---|---|---|---|---|---|---|---|
 | R1 | 2026-12-25 | Full | `ac45745`; findings checked again on `fe2dc2b` | 0 | 1 | 7 | 19 | 6 |
+| R2 | 2026-12-25 | Focused: the code itself | `863c8d5`; everything run again on `d745817` | 0 | 0 | 4 | 12 | 4 |
 
 Of R1's findings, two P2 and one question were already settled by another thread before the report went out (R1-05, R1-06, R1-31). They stay in the list as closed, so nobody raises them again.
 
-The next follow-up starts from the commit of the last row: for R1 that is `ac45745`, so pull requests 82 to 84 are still to be looked at.
+R2 looked only at the code: how it is built, written and tested, and what it costs to run. It read every source file and measured a production build. It did not check whether R1's fixes closed their findings.
+
+The next follow-up starts from R1's commit, `ac45745`: pull requests 82 to 95 are still to be looked at as a visitor would, and the lines marked `fixed in` below are still to be checked and closed.
 
 ## Findings
 
@@ -22,6 +25,26 @@ A thread that fixes a finding changes its state here in the same pull request.
 
 | Finding | Rank | Side | What | State |
 |---|---|---|---|---|
+| R2-01 | P2 | Tests | Tests run 46% of the code and the least where a slip is likeliest (drawings 0 to 26%, gestures of the photo viewer 27%). The coverage report says 80% because it leaves out files no test loads. Six snapshots are re-made in more than a quarter of all commits. Nothing in CI opens a browser | open |
+| R2-02 | P2 | Speed | The About page holds 125 MB of canvas on a laptop: twelve copies of the tree, each as large as its whole canvas. No canvas has an upper limit (the home page is 121 MB on a large screen) and none gives memory back when the page is left | open |
+| R2-03 | P2 | Code | The drawings have outgrown their shape: single functions of 583, 310, 248 and 197 lines, the garden's timings written inline in 35 places, and the same small helpers (clamp, smooth step, ease out, curves) written three to five times, not always alike | open |
+| R2-04 | P2 | Code | Gaps in the design system that each component fills by hand: a way on (4 places), an animation that follows the scroll (7 files), "less motion?" asked from script (9 ways). A token named for the page titles also times the plant beside the form | open |
+| R2-05 | P3 | Speed | Every page declares 328 custom properties (13 KB). 111 are paint for the canvases that no style ever reads | open |
+| R2-06 | P3 | Speed | The home page carries 256 style tags, 55 KB of it said more than once: a styled element drawn on the server brings its tag for every copy | open |
+| R2-07 | P3 | Speed | A press on a link that opens no page (e-mail, phone, another site) keeps the page busy for ten seconds: 60 frames, 960 positions and 480 computed styles a second | open |
+| R2-08 | P3 | Code | TypeScript and lint are a notch below what the code assumes: `noUncheckedIndexedAccess` is off (19 places to fix), lint knows no types (6 promises nobody waits for), one React rule is off for the whole project | open |
+| R2-09 | P3 | Tests | Tests load the real `.env.local`, though CI shows nothing needs it. The types say every variable is always there, and 8 files check by hand | open |
+| R2-10 | P3 | Code | Script and styles agree on about twenty names only by spelling (`data-portal`, `data-held`, `--beside-bar`, `--garden-held` and others). A rename on one side fails without a word | open |
+| R2-11 | P3 | Code | The layers beside the main line form a ring that the architecture test allows, `lib` and `utils` have no stated difference, and shared gesture maths lives in the photo viewer's folder | open |
+| R2-12 | P3 | Code | Three modules keep their state in module variables and listen from the moment they are imported (`pageReturn`, `photoTravel`, `moveFocus`), where the top bar and the menu show a pattern that is easier to test | open |
+| R2-13 | P3 | Speed | `ServiceChapters` is a client component without needing to be, so the texts of all services are sent twice | open |
+| R2-14 | P3 | Code | The main pages are listed in four places | open |
+| R2-15 | P3 | Code | The new mail route's main function is the most tangled in the code (89 lines, 23 branches). One more detail is held back: it is in the review thread | open |
+| R2-16 | P3 | Code | Thirteen small things, listed in the report: a cache that misses for three forest edges, an unused canvas in winter, a frame limit that stutters at 100 Hz, leftovers and pins | open |
+| R2-17 | Q | How the work is done | The README changes in 90 of the last 126 commits and is 74 KB: keep the date and one line of status, and let the history tell the rest? | open |
+| R2-18 | Q | Code | styled-components is in maintenance mode: stay for good, or note a move to plain CSS files for later? | open |
+| R2-19 | Q | How the work is done | About 60 pull requests in two days, checked by a machine: should changes to drawings, gestures and Back wait for a second look? | open |
+| R2-20 | Q | Code | An eighth of the code is home-made machinery (photo viewer, menu and bar, Back, the travelling photo). Keep all of it, or let the browser's own `<dialog>` take over two parts? | open |
 | R1-01 | P1 | Forms | Without the page's scripts, Send reloads the page with the visitor's words in the address and sends nothing | fixed in #93 |
 | R1-02 | P2 | Forms | The form waits forever when reCAPTCHA never becomes ready | fixed in #93 |
 | R1-03 | P2 | Forms | A real visitor whom reCAPTCHA scores low is turned away, with no other way through the form | fixed in #93 |
