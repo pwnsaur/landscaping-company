@@ -1,6 +1,5 @@
-import { RECAPTCHA_ACTION } from '@/utils/recaptcha';
-
 import { readEnv } from './env';
+import { RECAPTCHA_ACTION } from './recaptchaAction';
 
 type GoogleAnswer = {
   success?: boolean;

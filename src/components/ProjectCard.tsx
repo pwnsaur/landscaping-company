@@ -1,10 +1,10 @@
 import { useLocale, useTranslations } from 'next-intl';
 
 import CollectionCard, { type CardSize } from '@/components/cards/CollectionCard';
-import { localizeCategory } from '@/i18n/categories';
+import { localizeCategory } from '@/lib/categories';
+import { getAssetImageData } from '@/lib/contentfulAsset';
 import { formatProjectDate } from '@/lib/projects';
 import { TypeProject } from '@/types/contentfulTypes';
-import { getAssetImageData } from '@/utils/contentfulAsset';
 
 type ProjectCardProps = {
   project: TypeProject;

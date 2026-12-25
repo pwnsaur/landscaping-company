@@ -46,6 +46,10 @@ export type ServiceChapter = {
  * Services as chapters: a large photo and a few words, swapping sides. A vine grows down
  * the page between them (`Vine`). On small screens it runs along the edge and the chapters lean away
  * from it.
+ *
+ * It uses nothing of the browser and is a client component all the same: drawn on the server, every
+ * chapter would bring the style tags of its parts again. That is 50 KB more HTML to read, for 5 KB
+ * less script.
  */
 const ServiceChapters = ({ services }: { services: ServiceChapter[] }) => {
   const t = useTranslations('services');
@@ -110,7 +114,6 @@ const List = styled.ol`
   position: relative;
   display: grid;
   gap: ${layout.section};
-
 `;
 
 const Chapter = styled.li<{ $side: 'left' | 'right' }>`

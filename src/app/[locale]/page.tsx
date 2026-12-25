@@ -6,9 +6,9 @@ import Hero from '@/components/home/Hero';
 import HomeSections from '@/components/home/HomeSections';
 import { Page } from '@/design-system';
 import Texts from '@/i18n/Texts';
+import { getAssetImageData } from '@/lib/contentfulAsset';
 import { getProjects, getServices } from '@/lib/contentfulData';
 import { pageMetadata } from '@/lib/site';
-import { getAssetImageData } from '@/utils/contentfulAsset';
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const locale = await getLocale();

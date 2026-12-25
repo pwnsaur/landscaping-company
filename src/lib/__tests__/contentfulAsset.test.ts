@@ -1,5 +1,5 @@
 import { createMockAsset } from '@/components/__mocks__/mockAsset';
-import { getAssetDescription } from '@/utils/contentfulAsset';
+import { getAssetDescription } from '@/lib/contentfulAsset';
 
 const described = (description: unknown) => {
   const asset = createMockAsset();

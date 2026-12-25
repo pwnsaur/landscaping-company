@@ -1,6 +1,13 @@
 import { NextResponse } from 'next/server';
 
 import { LOCALE_TAGS, routing } from '@/i18n/routing';
+import {
+  escapeHtml,
+  hasContactFormErrors,
+  normalizeContactFormFields,
+  normalizeTopic,
+  validateContactFormFields,
+} from '@/lib/contactFormValidation';
 import { mailTransport, resolveMailConfig } from '@/lib/mail';
 import { createRateLimit } from '@/lib/rateLimit';
 import { checkForRobot, type RobotCheck } from '@/lib/robotCheck';
@@ -10,13 +17,6 @@ import type {
   ContactFormMailErrorCode,
   ContactFormPayload,
 } from '@/types/contactForm';
-import {
-  escapeHtml,
-  hasContactFormErrors,
-  normalizeContactFormFields,
-  normalizeTopic,
-  validateContactFormFields,
-} from '@/utils/contactFormValidation';
 
 type MailError = Error & {
   code?: string;

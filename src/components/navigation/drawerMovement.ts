@@ -1,45 +1,9 @@
-import { clamp } from '@/components/gallery/geometry';
-import { wantsStill } from '@/design-system';
-import { isRestoringPage } from '@/utils/pageReturn';
-
-/** How firmly the menu is drawn to its place (per second): most of the way in a sixth of a second, then softly. */
-const PULL = 22;
-const FRAME_MS = 1000 / 60;
-/** Share of the drawer's width that nobody can see any more. */
-const NEARLY_THERE = 0.002;
-
-/**
- * Where the drawer is, frame by frame, from the moment it is let go: a spring that never swings
- * past its place. It sets off at the speed the finger had (`velocity`, drawer widths per second),
- * so there is no seam between being pulled and moving by itself.
- */
-export const settlePath = (from: number, to: number, velocity = 0) => {
-  const distance = from - to;
-  // Any faster towards its place and it would shoot past it.
-  const limit = PULL * Math.abs(distance);
-  const speed = distance > 0 ? Math.max(velocity, -limit) : Math.min(velocity, limit);
-  const at = (ms: number) => {
-    const t = ms / 1000;
-    return clamp(to + (distance + (speed + PULL * distance) * t) * Math.exp(-PULL * t), 0, 1);
-  };
-
-  let frames = 1;
-  while (Math.abs(at(frames * FRAME_MS) - to) > NEARLY_THERE) frames += 1;
-  const places = Array.from({ length: frames + 1 }, (_, frame) => (frame < frames ? at(frame * FRAME_MS) : to));
-
-  return { at, places, duration: frames * FRAME_MS };
-};
+import { clamp, settlePath, staysStill } from '@/utils/movement';
 
 type Parts = { panel: HTMLElement; backdrop: HTMLElement };
 type Flight = { at: (ms: number) => number; animations: readonly [Animation, Animation] };
 
 const slide = (shown: number) => `translateX(${(shown - 1) * 100}%)`;
-
-/** Nothing glides here: it is simply in its new place. */
-export const staysStill = (element: HTMLElement) =>
-  typeof element.animate !== 'function' ||
-  isRestoringPage() ||
-  wantsStill();
 
 /**
  * Moves the phone menu, under a finger or by itself, and always knows where it is: 0 is tucked

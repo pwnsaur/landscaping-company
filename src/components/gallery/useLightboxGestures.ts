@@ -1,15 +1,12 @@
 import { type RefObject, useEffect, useRef } from 'react';
 
+import { clamp, type Point, releaseVelocity, type Sample, VELOCITY_WINDOW_MS } from '@/utils/movement';
+
 import {
-  clamp,
   clampZoom,
   IDENTITY,
   panLimits,
-  type Point,
-  releaseVelocity,
   rubberBand,
-  type Sample,
-  VELOCITY_WINDOW_MS,
   type ZoomState,
   zoomAround,
 } from './geometry';
