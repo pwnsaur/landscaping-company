@@ -117,7 +117,8 @@ The site should feel **alive, like a garden**, and understated and elegant at th
 ## Branches and deployments
 
 - `master` is the live site (Vercel production). Merge `dev` into `master` only when the owner says so.
-- `dev` is staging: Vercel builds every merge as a preview.
+- `dev` is staging: Vercel builds every merge as a preview. Staging and every other address except the live site ask for the owner's Vercel login. Its contact form can't send: `EMAIL_PASSWORD` is only set for the live site and for work on the Mac.
+- GitHub holds the rules for both (ruleset on `master` and `dev`): changes only through a pull request with a green `check`, no force pushes, no deleting, merge commits only. Merged thread branches are deleted on GitHub by themselves; push again to go on with one.
 - Threads branch from `dev` (`claude/...`) and merge into `dev`. `vercel.json` keeps `claude/**` from deploying: the free plan allows 100 deployments a day. Vercel reads the file from the pushed branch, so merge `dev` into an older branch before pushing it. Don't use Vercel's Ignored Build Step instead: cancelled builds still count.
 - Threads run on the owner's Mac by default, each in its own worktree, and in the cloud only when the owner asks.
 - Set up a new worktree first: start from `origin/dev`, run `npm ci`, and copy `.env.local` from the main folder if it isn't there (`.worktreeinclude` asks Claude Code to do that). Without both, http://localhost:4040 can't show the work.
@@ -128,8 +129,7 @@ The site should feel **alive, like a garden**, and understated and elegant at th
 
 Finished pull requests can be merged into `dev` without asking, once the GitHub checks pass and the Codex review is read and dealt with.
 
-
-Codex reviews every pull request within a few minutes. Before merging, read its inline comments and check each one against the code (some are wrong; test instead of guessing). Fix what is useful in the same pull request, and answer every comment: what was done and in which commit, or why not, with the evidence. Short and friendly.
+Codex reviews every pull request, usually within two minutes: comments, or a thumbs up on the pull request when it has none. Wait for one of the two before every merge, also when `dev` goes into `master`, and again after pushing a fix. Before merging, read its inline comments and check each one against the code (some are wrong; test instead of guessing). Fix what is useful in the same pull request, and answer every comment: what was done and in which commit, or why not, with the evidence. Short and friendly.
 
 ## Reviews
 

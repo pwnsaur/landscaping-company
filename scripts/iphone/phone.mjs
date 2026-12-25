@@ -148,7 +148,9 @@ export const record = async (during, { watch = 'null', after = 900 } = {}) => {
     look();`);
   await during();
   await sleep(after);
-  return js('const frames = window.__frames; window.__frames = undefined; return frames');
+  const frames = await js('const frames = window.__frames; window.__frames = undefined; return frames');
+  if (!frames) throw new Error('The page was loaded anew while it was being recorded');
+  return frames;
 };
 
 /** How evenly the frames came, in milliseconds: 17 is 60 a second. */
