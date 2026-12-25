@@ -35,7 +35,8 @@ type Flight = { at: (ms: number) => number; animations: Animation[] };
 
 const slide = (shown: number) => `translateX(${(shown - 1) * 100}%)`;
 
-const staysStill = (element: HTMLElement) =>
+/** Nothing glides here: it is simply in its new place. */
+export const staysStill = (element: HTMLElement) =>
   typeof element.animate !== 'function' ||
   isRestoringPage() ||
   !!window.matchMedia?.(media.query.reducedMotion).matches;
@@ -80,9 +81,11 @@ export const createDrawerMovement = (onTuckedAway: () => void) => {
     if (!parts || from === to || staysStill(parts.panel)) return rest();
 
     const { at, places, duration } = settlePath(from, to, velocity);
+    // Backwards: an animation may begin a frame late, and it would be seen at its end already.
+    const timing = { duration, fill: 'backwards' } as const;
     const animations = [
-      parts.panel.animate({ transform: places.map(slide) }, { duration }),
-      parts.backdrop.animate({ opacity: places }, { duration }),
+      parts.panel.animate({ transform: places.map(slide) }, timing),
+      parts.backdrop.animate({ opacity: places }, timing),
     ];
     const current = { at, animations };
     flight = current;

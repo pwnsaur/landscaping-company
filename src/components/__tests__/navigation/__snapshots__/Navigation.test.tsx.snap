@@ -2,17 +2,25 @@
 
 exports[`Navigation component matches the snapshot 1`] = `
 <DocumentFragment>
-  .c17 {
+  .c0 {
+  flex: none;
+  height: calc(var(--layout-nav-height) + 1px);
+}
+
+<div
+    class="c0"
+  />
+  .c18 {
   display: none;
 }
 
-.c6 {
+.c7 {
   width: 1em;
   height: 1em;
   flex-shrink: 0;
 }
 
-.c5 {
+.c6 {
   position: relative;
   display: inline-flex;
   flex-shrink: 0;
@@ -29,24 +37,24 @@ exports[`Navigation component matches the snapshot 1`] = `
   border-radius: var(--radius-pill);
 }
 
-.c5:active:not(:disabled) {
+.c6:active:not(:disabled) {
   scale: 0.94;
 }
 
-.c5:disabled {
+.c6:disabled {
   opacity: 0.35;
   cursor: default;
   box-shadow: none;
 }
 
-.c1 {
+.c2 {
   width: 100%;
   max-width: calc(var(--layout-container-wide) + 2 * var(--layout-gutter));
   margin-inline: auto;
   padding-inline: var(--layout-gutter);
 }
 
-.c8 {
+.c9 {
   display: inline-block;
   font-family: var(--font-display);
   font-weight: var(--font-weight-regular);
@@ -57,11 +65,11 @@ exports[`Navigation component matches the snapshot 1`] = `
   white-space: nowrap;
 }
 
-.c9 {
+.c10 {
   position: relative;
 }
 
-.c10 {
+.c11 {
   position: absolute;
   left: 50%;
   bottom: 0.86em;
@@ -74,7 +82,7 @@ exports[`Navigation component matches the snapshot 1`] = `
   transition: rotate var(--motion-duration-slower) var(--motion-easing-out);
 }
 
-.c12 {
+.c13 {
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -85,11 +93,11 @@ exports[`Navigation component matches the snapshot 1`] = `
   anchor-scope: --line-stop;
 }
 
-.c13 {
+.c14 {
   display: flex;
 }
 
-.c14 {
+.c15 {
   display: flex;
   align-items: center;
   white-space: nowrap;
@@ -109,7 +117,7 @@ exports[`Navigation component matches the snapshot 1`] = `
   background-size: 100% 1px;
 }
 
-.c15 {
+.c16 {
   display: flex;
   align-items: center;
   white-space: nowrap;
@@ -127,7 +135,7 @@ exports[`Navigation component matches the snapshot 1`] = `
   transition: color var(--motion-duration-slower) var(--motion-easing-out),background-size var(--motion-duration-slower) var(--motion-easing-out);
 }
 
-.c16 {
+.c17 {
   display: flex;
   align-items: center;
   white-space: nowrap;
@@ -146,21 +154,25 @@ exports[`Navigation component matches the snapshot 1`] = `
   transition: color var(--motion-duration-base) var(--motion-easing-standard),background-color var(--motion-duration-base) var(--motion-easing-standard),border-color var(--motion-duration-base) var(--motion-easing-standard);
 }
 
-.c11 {
+.c12 {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   flex: 1;
 }
 
-.c19 {
+.c20 {
+  position: relative;
+  anchor-scope: --line-stop;
+  --line-x: var(--space-2);
+  --line-y: var(--space-2);
   display: flex;
   align-items: center;
   gap: var(--space-1);
   margin-right: calc(-1 * var(--space-2));
 }
 
-.c20 {
+.c21 {
   font-family: var(--text-label-family);
   font-size: var(--text-label-size);
   line-height: var(--text-label-line-height);
@@ -171,41 +183,67 @@ exports[`Navigation component matches the snapshot 1`] = `
   justify-content: center;
   min-width: 2.5rem;
   min-height: 2.5rem;
+  padding: var(--space-2);
+  border-radius: var(--radius-pill);
+  letter-spacing: 0.06em;
+  color: var(--color-text-strong);
+  background: linear-gradient(var(--color-accent-default),var(--color-accent-default)) 100% 100%/0 1px no-repeat content-box;
+  transition: color var(--motion-duration-slower) var(--motion-easing-out),background-size var(--motion-duration-slower) var(--motion-easing-out);
+  background-position: 0 100%;
+  background-size: 100% 1px;
+}
+
+.c22 {
+  font-family: var(--text-label-family);
+  font-size: var(--text-label-size);
+  line-height: var(--text-label-line-height);
+  font-weight: var(--text-label-weight);
+  letter-spacing: var(--text-label-tracking);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  padding: var(--space-2);
   border-radius: var(--radius-pill);
   letter-spacing: 0.06em;
   color: var(--color-text-muted);
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-underline-offset: 0.45em;
-  transition: color var(--motion-duration-base) var(--motion-easing-standard),text-decoration-color var(--motion-duration-base) var(--motion-easing-standard);
-}
-
-.c20[aria-current='true'] {
-  color: var(--color-text-strong);
-  text-decoration-color: var(--color-accent-default);
+  background: linear-gradient(var(--color-accent-default),var(--color-accent-default)) 100% 100%/0 1px no-repeat content-box;
+  transition: color var(--motion-duration-slower) var(--motion-easing-out),background-size var(--motion-duration-slower) var(--motion-easing-out);
 }
 
 .c0 {
-  view-transition-name: header;
-  position: sticky;
+  position: absolute;
   top: 0;
+  left: 0;
   z-index: var(--z-nav);
   width: 100%;
-  border-bottom: 1px solid var(--color-border-subtle);
-  background: var(--color-bg-glass);
-  backdrop-filter: blur(20px) saturate(1.3);
-  border-color: transparent;
-  background: transparent;
-  backdrop-filter: none;
-  transform: translateY(0);
-  transition: transform var(--motion-duration-slow) var(--motion-easing-emphasized),background-color var(--motion-duration-slow) var(--motion-easing-emphasized),border-color var(--motion-duration-slow) var(--motion-easing-emphasized);
+  height: calc(var(--layout-nav-height) + 1px);
+  max-height: 100%;
+  pointer-events: none;
 }
 
 .c0:has(:focus-visible) {
-  transform: none;
+  height: 100%!important;
 }
 
-.c2 {
+.c1 {
+  view-transition-name: header;
+  position: sticky;
+  top: 0;
+  --fill: calc(var(--over,0) * 100%);
+  border-bottom: 1px solid color-mix(in srgb,var(--color-border-subtle) var(--fill),transparent);
+  background: color-mix(in srgb,var(--color-bg-glass) var(--fill),transparent);
+  backdrop-filter: blur(calc(var(--over,1) * 20px)) saturate(calc(1 + var(--over,1) * 0.3));
+  pointer-events: auto;
+}
+
+.c1 a,
+.c1 button {
+  scroll-margin-top: calc(-1 * var(--layout-nav-height));
+}
+
+.c3 {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -213,31 +251,31 @@ exports[`Navigation component matches the snapshot 1`] = `
   min-height: var(--layout-nav-height);
 }
 
-.c3 {
+.c4 {
   display: flex;
   align-items: center;
   gap: var(--space-1);
 }
 
-.c4 {
+.c5 {
   display: none;
   margin-left: calc(var(--space-3) * -1);
 }
 
-.c18 {
+.c19 {
   display: flex;
   padding-left: var(--space-3);
   border-left: 1px solid var(--color-border-subtle);
 }
 
-.c7 {
+.c8 {
   display: flex;
   align-items: center;
   border-radius: var(--radius-sm);
 }
 
 @supports (anchor-scope:--line-stop) {
-  .c17 {
+  .c18 {
     display: block;
     position: absolute;
     position-anchor: --line-stop;
@@ -253,76 +291,89 @@ exports[`Navigation component matches the snapshot 1`] = `
 }
 
 @media (hover:hover) {
-  .c5:hover:not(:disabled) {
+  .c6:hover:not(:disabled) {
     background: var(--color-action-ghost-hover);
   }
 }
 
 @media (hover: hover) {
-  a:hover .c10 {
+  a:hover .c11 {
     rotate: 16deg;
   }
 }
 
 @supports (anchor-scope:--line-stop) {
-  .c14 {
+  .c15 {
     anchor-name: --line-stop;
     background-size: 0 1px;
   }
 }
 
 @media (hover:hover) {
-  .c14:hover:not(:disabled) {
+  .c15:hover:not(:disabled) {
     color: var(--color-text-link);
   }
 }
 
 @media (hover:hover) {
-  .c15:hover:not(:disabled) {
+  .c16:hover:not(:disabled) {
     background-position: 0 100%;
     background-size: 100% 1px;
   }
 }
 
 @media (hover:hover) {
-  .c15:hover:not(:disabled) {
+  .c16:hover:not(:disabled) {
     color: var(--color-text-link);
   }
 }
 
 @media (hover:hover) {
-  .c16:hover:not(:disabled) {
+  .c17:hover:not(:disabled) {
     border-color: var(--color-text-link);
     background: var(--color-action-ghost-hover);
   }
 }
 
 @media (hover:hover) {
-  .c16:hover:not(:disabled) {
+  .c17:hover:not(:disabled) {
     color: var(--color-text-link);
   }
 }
 
 @media (width < 1024px) {
-  .c11 {
+  .c12 {
     display: none;
   }
 }
 
+@supports (anchor-scope:--line-stop) {
+  .c21 {
+    anchor-name: --line-stop;
+    background-size: 0 1px;
+  }
+}
+
 @media (hover:hover) {
-  .c20:hover:not(:disabled) {
+  .c21:hover:not(:disabled) {
+    color: var(--color-text-link);
+  }
+}
+
+@media (hover:hover) {
+  .c22:hover:not(:disabled) {
     color: var(--color-text-link);
   }
 }
 
 @media (width < 1024px) {
-  .c4 {
+  .c5 {
     display: flex;
   }
 }
 
 @media (width < 1024px) {
-  .c18 {
+  .c19 {
     padding-left: 0;
     border-left: none;
   }
@@ -330,175 +381,185 @@ exports[`Navigation component matches the snapshot 1`] = `
 
 <div
     class="c0"
+    style="height: 0px;"
   >
-    <header
-      class="c1 c2"
+    <div
+      class="c1"
+      style="--over: 0;"
     >
-      <div
-        class="c3"
+      <header
+        class="c2 c3"
       >
         <div
           class="c4"
         >
-          <button
-            aria-controls="mobile-nav"
-            aria-expanded="false"
-            aria-label="Atvērt izvēlni"
+          <div
             class="c5"
           >
-            <svg
-              aria-hidden="true"
+            <button
+              aria-controls="mobile-nav"
+              aria-expanded="false"
+              aria-label="Atvērt izvēlni"
               class="c6"
-              fill="none"
-              focusable="false"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="1.75"
-              viewBox="0 0 24 24"
             >
-              <path
-                d="M4 7h16M4 12h16M4 17h16"
-              />
-            </svg>
-          </button>
-        </div>
-        <a
-          class="c7"
-          href="/"
-        >
-          <span
-            aria-label="Brasika"
+              <svg
+                aria-hidden="true"
+                class="c7"
+                fill="none"
+                focusable="false"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.75"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  d="M4 7h16M4 12h16M4 17h16"
+                />
+              </svg>
+            </button>
+          </div>
+          <a
             class="c8"
-            role="img"
+            href="/"
           >
             <span
-              aria-hidden="true"
+              aria-label="Brasika"
+              class="c9"
+              role="img"
             >
-              Bras
               <span
-                class="c9"
+                aria-hidden="true"
               >
-                ı
-                <svg
+                Bras
+                <span
                   class="c10"
-                  viewBox="0 0 24 24"
                 >
-                  <path
-                    d="M20.5 20.5C21 11 14.5 3.5 3.5 3.5C3 13.5 10.5 21 20.5 20.5Z"
-                  />
-                </svg>
+                  ı
+                  <svg
+                    class="c11"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      d="M20.5 20.5C21 11 14.5 3.5 3.5 3.5C3 13.5 10.5 21 20.5 20.5Z"
+                    />
+                  </svg>
+                </span>
+                ka
               </span>
-              ka
             </span>
-          </span>
-        </a>
-      </div>
-      <nav
-        class="c11"
-      >
-        <ul
-          class="c12"
-        >
-          <li
-            class="c13"
-          >
-            <a
-              aria-current="page"
-              class="c14"
-              href="/"
-            >
-              Sākums
-            </a>
-          </li>
-          <li
-            class="c13"
-          >
-            <a
-              class="c15"
-              href="/services"
-            >
-              Pakalpojumi
-            </a>
-          </li>
-          <li
-            class="c13"
-          >
-            <a
-              class="c15"
-              href="/projects"
-            >
-              Projekti
-            </a>
-          </li>
-          <li
-            class="c13"
-          >
-            <a
-              class="c15"
-              href="/about"
-            >
-              Par mums
-            </a>
-          </li>
-          <li
-            class="c13"
-          >
-            <a
-              class="c16"
-              href="/contacts"
-            >
-              Kontakti
-            </a>
-          </li>
-          <li
-            aria-hidden="true"
-            class="c17"
-          />
-        </ul>
-      </nav>
-      <div
-        class="c18"
-      >
-        <div
-          aria-label="Valoda"
-          class="c19"
-          role="group"
-        >
-          <a
-            aria-current="true"
-            aria-label="LV, Latviešu"
-            class="c20"
-            href="/"
-            hreflang="lv"
-            lang="lv"
-            title="Latviešu"
-          >
-            LV
-          </a>
-          <a
-            aria-label="EN, English"
-            class="c20"
-            href="/en"
-            hreflang="en"
-            lang="en"
-            title="English"
-          >
-            EN
-          </a>
-          <a
-            aria-label="RU, Русский"
-            class="c20"
-            href="/ru"
-            hreflang="ru"
-            lang="ru"
-            title="Русский"
-          >
-            RU
           </a>
         </div>
-      </div>
-    </header>
+        <nav
+          class="c12"
+        >
+          <ul
+            class="c13"
+          >
+            <li
+              class="c14"
+            >
+              <a
+                aria-current="page"
+                class="c15"
+                href="/"
+              >
+                Sākums
+              </a>
+            </li>
+            <li
+              class="c14"
+            >
+              <a
+                class="c16"
+                href="/services"
+              >
+                Pakalpojumi
+              </a>
+            </li>
+            <li
+              class="c14"
+            >
+              <a
+                class="c16"
+                href="/projects"
+              >
+                Projekti
+              </a>
+            </li>
+            <li
+              class="c14"
+            >
+              <a
+                class="c16"
+                href="/about"
+              >
+                Par mums
+              </a>
+            </li>
+            <li
+              class="c14"
+            >
+              <a
+                class="c17"
+                href="/contacts"
+              >
+                Kontakti
+              </a>
+            </li>
+            <li
+              aria-hidden="true"
+              class="c18"
+            />
+          </ul>
+        </nav>
+        <div
+          class="c19"
+        >
+          <div
+            aria-label="Valoda"
+            class="c20"
+            role="group"
+          >
+            <a
+              aria-current="true"
+              aria-label="LV, Latviešu"
+              class="c21"
+              href="/"
+              hreflang="lv"
+              lang="lv"
+              title="Latviešu"
+            >
+              LV
+            </a>
+            <a
+              aria-label="EN, English"
+              class="c22"
+              href="/en"
+              hreflang="en"
+              lang="en"
+              title="English"
+            >
+              EN
+            </a>
+            <a
+              aria-label="RU, Русский"
+              class="c22"
+              href="/ru"
+              hreflang="ru"
+              lang="ru"
+              title="Русский"
+            >
+              RU
+            </a>
+            <span
+              aria-hidden="true"
+              class="c18"
+            />
+          </div>
+        </div>
+      </header>
+    </div>
   </div>
 </DocumentFragment>
 `;

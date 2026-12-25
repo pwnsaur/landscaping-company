@@ -8,6 +8,7 @@ import type { DrawerMovement } from '@/components/navigation/drawerMovement';
 import NavItems from '@/components/navigation/NavItems';
 import { color, Icon, IconButton, Portal, shadow, space, z } from '@/design-system';
 import useFocusTrap from '@/utils/hooks/useFocusTrap';
+import { moveFocus } from '@/utils/moveFocus';
 
 type DrawerProps = {
   isOpen: boolean;
@@ -49,7 +50,7 @@ const Drawer = ({ isOpen, movement, currentPath, onClose }: DrawerProps) => {
       openerRef.current = document.activeElement as HTMLElement | null;
       panelRef.current?.focus({ preventScroll: true });
     } else if (openerRef.current) {
-      openerRef.current.focus({ preventScroll: true });
+      moveFocus(openerRef.current);
       openerRef.current = null;
     }
   }, [isOpen]);

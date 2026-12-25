@@ -6,14 +6,15 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
 
-import { color, hover, loadAllLetters, radius, space, text, transition } from '@/design-system';
+import { color, drawnLine, hover, lineRow, lineStop, loadAllLetters, media, radius, space, text, tokens, TravellingLine } from '@/design-system';
 import { usePathname } from '@/i18n/navigation';
-import { LOCALE_TAGS, localizedPath, rememberLocale, routing } from '@/i18n/routing';
+import { type Locale, LOCALE_TAGS, localizedPath, rememberLocale, routing } from '@/i18n/routing';
+import { moveFocus } from '@/utils/moveFocus';
 import { currentPlace, type Place, topOf } from '@/utils/pagePlace';
 import { holdStill, keepPage } from '@/utils/pageReturn';
 
-/** Where the visitor was when they changed the language. The whole page is replaced, this component included. */
-let keptPlace: Place | undefined;
+/** The press that changed the language. The whole page is replaced, this component included. */
+let press: { place: Place; from: Locale; at: number } | undefined;
 
 /**
  * "LV · EN · RU" in the header. Each link points to the same page in another language
@@ -26,6 +27,9 @@ const LanguageSwitcher = () => {
   const pathname = usePathname();
   const t = useTranslations('nav');
   const switcherRef = useRef<HTMLDivElement>(null);
+  const lineRef = useRef<HTMLSpanElement>(null);
+  /** Pressed, and on its way: the line sets off at once, however long the page takes. */
+  const [chosen, setChosen] = useState(locale);
 
   // The query is only known in the browser (pages are static), so it joins the links when
   // the pointer or focus reaches them, before any click. The pages behind them and their
@@ -45,15 +49,17 @@ const LanguageSwitcher = () => {
   // a query. That happens in a layout effect further up, so after this one. A microtask runs once
   // they are all done and before the page transition takes its picture of the new page.
   useLayoutEffect(() => {
-    if (!keptPlace) return;
-    const place = keptPlace;
-    keptPlace = undefined;
+    if (!press) return;
+    const { place, from, at } = press;
+    press = undefined;
     holdStill();
+    const linkOf = (option: Locale) => switcherRef.current?.querySelector<HTMLElement>(`[hreflang=${option}]`);
     // The link that was pressed is gone with the old page. Its twin takes the focus, so somebody
     // on a keyboard or a screen reader is still where they were.
-    switcherRef.current?.querySelector<HTMLElement>('[aria-current]')?.focus({ preventScroll: true });
+    moveFocus(linkOf(locale));
+    goOn(lineRef.current, linkOf(from), linkOf(locale), performance.now() - at);
     queueMicrotask(() => window.scrollTo(0, topOf(place)));
-  }, []);
+  }, [locale]);
 
   return (
     <Switcher
@@ -75,25 +81,43 @@ const LanguageSwitcher = () => {
           // Starts with what can be seen, for those who press things by saying what they see.
           aria-label={`${option.toUpperCase()}, ${LOCALE_TAGS[option].label}`}
           aria-current={option === locale ? 'true' : undefined}
+          $isChosen={option === chosen}
           // Before the click, which a link opened in a new tab never gets.
           onPointerDown={() => rememberLocale(option)}
-          onClick={() => {
+          onClick={({ metaKey, ctrlKey, shiftKey, altKey }) => {
             rememberLocale(option);
-            if (option === locale) return;
-            keptPlace = currentPlace();
+            // In a tab of its own: this page stays in its language.
+            if (option === locale || metaKey || ctrlKey || shiftKey || altKey) return;
+            press = { place: currentPlace(), from: locale, at: performance.now() };
+            setChosen(option);
             keepPage();
           }}
         >
           {option.toUpperCase()}
         </LocaleLink>
       ))}
+      <TravellingLine ref={lineRef} />
     </Switcher>
   );
 };
 
 export default LanguageSwitcher;
 
+/** The line was on its way when the page was replaced: the new one goes on from there. */
+const goOn = (line: HTMLElement | null, from?: HTMLElement | null, to?: HTMLElement | null, after = 0) => {
+  if (!line?.animate || !from || !to || window.matchMedia(media.query.reducedMotion).matches) return;
+  const way = from.getBoundingClientRect().left - to.getBoundingClientRect().left;
+  const { duration, easing } = tokens.motion;
+  line.animate(
+    { translate: [`${way}px 0`, '0 0'] },
+    { duration: Number.parseFloat(duration.slower), easing: easing.emphasized }
+  ).currentTime = after;
+};
+
 const Switcher = styled.div`
+  ${lineRow}
+  --line-x: ${space[2]};
+  --line-y: ${space[2]};
   display: flex;
   align-items: center;
   gap: ${space[1]};
@@ -101,27 +125,21 @@ const Switcher = styled.div`
   margin-right: calc(-1 * ${space[2]});
 `;
 
-const LocaleLink = styled(Link)`
+const LocaleLink = styled(Link)<{ $isChosen: boolean }>`
   ${text.label}
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-width: 2.5rem;
   min-height: 2.5rem;
+  padding: ${space[2]};
   border-radius: ${radius.pill};
   letter-spacing: 0.06em;
-  color: ${color.text.muted};
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-underline-offset: 0.45em;
-  ${transition(['color', 'text-decoration-color'])}
+  color: ${({ $isChosen }) => ($isChosen ? color.text.strong : color.text.muted)};
+  ${drawnLine}
+  ${({ $isChosen }) => $isChosen && lineStop}
 
   ${hover`
     color: ${color.text.link};
   `}
-
-  &[aria-current='true'] {
-    color: ${color.text.strong};
-    text-decoration-color: ${color.accent.default};
-  }
 `;

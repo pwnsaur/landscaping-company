@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import styled, { css } from 'styled-components';
+import styled from 'styled-components';
 
 import Logo from '@/components/brand/Logo';
+import { createBarMovement } from '@/components/navigation/barMovement';
 import DesktopNav from '@/components/navigation/DesktopNav';
 import { createDrawerMovement } from '@/components/navigation/drawerMovement';
 import HamburgerIcon from '@/components/navigation/HamburgerIcon';
@@ -17,29 +18,21 @@ import {
   media,
   radius,
   space,
-  transition,
   z,
 } from '@/design-system';
 import { Link, usePathname } from '@/i18n/navigation';
 import useBodyScrollLock from '@/utils/hooks/useBodyScrollLock';
 import useIsMobile from '@/utils/hooks/useIsMobile';
-import { isRestoringPage, notePage } from '@/utils/pageReturn';
-
-const NAV_VISIBILITY_SCROLL_THRESHOLD = 100;
-/** Up to here the bar is part of the page: no fill, no line. */
-const TOP_THRESHOLD = 8;
+import { notePage } from '@/utils/pageReturn';
 
 const Navigation = () => {
   const [isOpen, setIsOpen] = useState(false);
   /** Some of the menu can be seen: also while a finger pulls it in, and until it has slid away. */
   const [isOut, setIsOut] = useState(false);
   const [movement] = useState(() => createDrawerMovement(() => setIsOut(false)));
-  const [isNavBarVisible, setIsNavBarVisible] = useState(true);
-  const [isAtTop, setIsAtTop] = useState(true);
-  const prevScrollPosRef = useRef(0);
-  const startUpwardsScrollPosRef = useRef<number | null>(null);
-  /** Whether the bar was showing, by page. */
-  const barStatesRef = useRef(new Map<string, boolean>());
+  const [barMovement] = useState(createBarMovement);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
   const pathname = usePathname();
   const currentPath = pathname || '/';
@@ -69,23 +62,12 @@ const Navigation = () => {
     closeMenu();
   }, [pathname]);
 
-  // Back and Forward: the bar is where it was when the visitor left that page.
-  useEffect(() => {
-    const restoreBar = () => {
-      if (isRestoringPage()) {
-        setIsNavBarVisible(barStatesRef.current.get(window.location.pathname) ?? true);
-      }
-    };
+  useLayoutEffect(() => barMovement.attach(trackRef.current!, barRef.current!), [barMovement]);
 
-    window.addEventListener('popstate', restoreBar);
-    return () => window.removeEventListener('popstate', restoreBar);
-  }, []);
-
-  useLayoutEffect(notePage, [pathname]);
-
-  useEffect(() => {
-    barStatesRef.current.set(window.location.pathname, isNavBarVisible);
-  }, [pathname, isNavBarVisible]);
+  useLayoutEffect(() => {
+    barMovement.arrive();
+    notePage();
+  }, [barMovement, pathname]);
 
   useEffect(() => {
     if (!isMobile && isOpen) {
@@ -93,64 +75,31 @@ const Navigation = () => {
     }
   }, [isMobile, isOpen]);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      const currentScrollPos = window.scrollY;
-
-      if (isRestoringPage()) {
-        // Nobody is scrolling: the page jumps back to where it was, and the bar with it.
-        flushSync(() => setIsAtTop(currentScrollPos <= TOP_THRESHOLD));
-        prevScrollPosRef.current = currentScrollPos;
-        startUpwardsScrollPosRef.current = null;
-        return;
-      }
-
-      const prevScrollPos = prevScrollPosRef.current;
-
-      setIsAtTop(currentScrollPos <= TOP_THRESHOLD);
-
-      if (currentScrollPos <= NAV_VISIBILITY_SCROLL_THRESHOLD) {
-        setIsNavBarVisible(true);
-        startUpwardsScrollPosRef.current = null;
-      } else if (currentScrollPos < prevScrollPos) {
-        startUpwardsScrollPosRef.current ??= prevScrollPos;
-        if (startUpwardsScrollPosRef.current - currentScrollPos >= NAV_VISIBILITY_SCROLL_THRESHOLD) {
-          setIsNavBarVisible(true);
-          startUpwardsScrollPosRef.current = null;
-        }
-      } else if (currentScrollPos > prevScrollPos) {
-        setIsNavBarVisible(false);
-        startUpwardsScrollPosRef.current = null;
-      }
-
-      prevScrollPosRef.current = currentScrollPos;
-    };
-
-    prevScrollPosRef.current = window.scrollY;
-    setIsAtTop(window.scrollY <= TOP_THRESHOLD);
-    window.addEventListener('scroll', handleScroll, { passive: true });
-
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
   return (
     <>
-      <Bar $isNavBarVisible={isNavBarVisible} $isAtTop={isAtTop}>
-        <Header>
-          <BrandRow>
-            <HamburgerWrapper>
-              <HamburgerIcon isOpen={isOpen} onClick={toggleMenu} />
-            </HamburgerWrapper>
-            <HomeLink href='/'>
-              <Logo />
-            </HomeLink>
-          </BrandRow>
-          <DesktopNav currentPath={currentPath} />
-          <Languages>
-            <LanguageSwitcher />
-          </Languages>
-        </Header>
-      </Bar>
+      <Room />
+      <Track ref={trackRef}>
+        <Bar
+          ref={barRef}
+          onFocus={({ target }) => barMovement.pin(target.matches(':focus-visible'))}
+          onBlur={() => barMovement.pin(false)}
+        >
+          <Header>
+            <BrandRow>
+              <HamburgerWrapper>
+                <HamburgerIcon isOpen={isOpen} onClick={toggleMenu} />
+              </HamburgerWrapper>
+              <HomeLink href='/'>
+                <Logo />
+              </HomeLink>
+            </BrandRow>
+            <DesktopNav currentPath={currentPath} />
+            <Languages>
+              <LanguageSwitcher />
+            </Languages>
+          </Header>
+        </Bar>
+      </Track>
       <MobileNav
         movement={movement}
         currentPath={currentPath}
@@ -164,28 +113,46 @@ const Navigation = () => {
 
 export default Navigation;
 
-const Bar = styled.div<{ $isNavBarVisible: boolean; $isAtTop: boolean }>`
+const HEIGHT = `calc(${layout.navHeight} + 1px)`;
+
+/** The bar has its place at the top of the page, wherever it is just now. */
+const Room = styled.div`
+  flex: none;
+  height: ${HEIGHT};
+`;
+
+/** How far down the page the bar may go. `barMovement` makes it longer and shorter. */
+const Track = styled.div`
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: ${z.nav};
+  width: 100%;
+  height: ${HEIGHT};
+  max-height: 100%;
+  pointer-events: none;
+
+  /* The keyboard is in the bar. Said here as well, because Chrome looks where it is before barMovement hears of it. */
+  &:has(:focus-visible) {
+    height: 100% !important;
+  }
+`;
+
+/** `--over`: 0 at the top of the page, where it is a part of it (no fill, no line), 1 where it lies over it. */
+const Bar = styled.div`
   view-transition-name: header;
   position: sticky;
   top: 0;
-  z-index: ${z.nav};
-  width: 100%;
-  border-bottom: 1px solid ${color.border.subtle};
-  background: ${color.bg.glass};
+  --fill: calc(var(--over, 0) * 100%);
+  border-bottom: 1px solid color-mix(in srgb, ${color.border.subtle} var(--fill), transparent);
+  background: color-mix(in srgb, ${color.bg.glass} var(--fill), transparent);
   ${frosted}
-  ${({ $isAtTop }) =>
-    $isAtTop &&
-    css`
-      border-color: transparent;
-      background: transparent;
-      backdrop-filter: none;
-    `}
-  transform: translateY(${({ $isNavBarVisible }) => ($isNavBarVisible ? '0' : '-100%')});
-  ${transition(['transform', 'background-color', 'border-color'], 'slow', 'emphasized')}
+  pointer-events: auto;
 
-  /* Tabbing into the bar while it is tucked away brings it back. */
-  &:has(:focus-visible) {
-    transform: none;
+  /* It is never in the way of itself: the keyboard comes here without the page being scrolled. */
+  a,
+  button {
+    scroll-margin-top: calc(-1 * ${layout.navHeight});
   }
 `;
 

@@ -82,9 +82,9 @@ export const transition = (
     .join(', ')};
 `;
 
-/** Frosted glass: what passes behind is softened but keeps its colour. Use with `color.bg.glass`. */
+/** Frosted glass: what passes behind is softened but keeps its colour. Use with `color.bg.glass`. `--over` (0 to 1) says how much of it is there. */
 export const frosted = css`
-  backdrop-filter: blur(20px) saturate(1.3);
+  backdrop-filter: blur(calc(var(--over, 1) * 20px)) saturate(calc(1 + var(--over, 1) * 0.3));
 `;
 
 /**
