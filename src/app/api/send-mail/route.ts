@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
-import nodemailer from 'nodemailer';
 
 import { LOCALE_TAGS, routing } from '@/i18n/routing';
+import { mailTransport, resolveMailConfig } from '@/lib/mail';
 import type {
   ContactFormApiResponse,
   ContactFormFields,
@@ -36,6 +36,8 @@ const RECAPTCHA_MIN_SCORE = 0.5;
 const MIN_FORM_FILL_TIME_MS = 1200;
 
 export const runtime = 'nodejs';
+/** The spam check may take 8 s and the mail server a few more. */
+export const maxDuration = 30;
 
 const jsonResponse = (payload: ContactFormApiResponse, status: number) => {
   return NextResponse.json(payload, { status });
@@ -94,49 +96,6 @@ const verifyRecaptcha = async (recaptchaToken: string, clientIp?: string) => {
     console.error('[send-mail] Failed to verify recaptcha', error);
     return false;
   }
-};
-
-const resolveMailConfig = () => {
-  const readEnv = (...keys: string[]) => {
-    for (const key of keys) {
-      const rawValue = process.env[key];
-      if (typeof rawValue !== 'string') {
-        continue;
-      }
-
-      const value = rawValue.trim();
-      if (value) {
-        return value;
-      }
-    }
-
-    return undefined;
-  };
-
-  const user = readEnv('EMAIL_ADDRESS');
-  const pass = readEnv('EMAIL_PASSWORD');
-  const rawService = readEnv('EMAIL_SERVICE')?.toLowerCase();
-  const service =
-    rawService === 'google' || rawService === 'googlemail'
-      ? 'gmail'
-      : rawService;
-  const to = readEnv('EMAIL_TO') || user;
-  const from = readEnv('EMAIL_FROM') || user;
-  const isGmailTransport = service === 'gmail';
-  const normalizedPass =
-    pass && isGmailTransport ? pass.replace(/\s+/g, '') : pass;
-
-  if (!user || !normalizedPass || !service || !to || !from) {
-    return null;
-  }
-
-  return {
-    user,
-    pass: normalizedPass,
-    service,
-    to,
-    from,
-  };
 };
 
 /** Classifies a mail failure for the server log. Visitors only ever see "unavailable". */
@@ -226,11 +185,10 @@ const asEmailText = ({
 };
 
 export const POST = async (request: Request) => {
-  let payload: Partial<ContactFormPayload>;
+  // Not JSON at all, or JSON that isn't an object (`null`, a number): nothing the form sends.
+  const payload = (await request.json().catch(() => null)) as Partial<ContactFormPayload> | null;
 
-  try {
-    payload = (await request.json()) as Partial<ContactFormPayload>;
-  } catch {
+  if (payload === null || typeof payload !== 'object') {
     return jsonResponse(
       { success: false, status: 'invalid_request' },
       400
@@ -293,20 +251,8 @@ export const POST = async (request: Request) => {
     );
   }
 
-  const transportBase = {
-    auth: {
-      user: mailConfig.user,
-      pass: mailConfig.pass,
-    },
-  };
-
-  const transporter = nodemailer.createTransport({
-    service: mailConfig.service,
-    ...transportBase,
-  });
-
   try {
-    await transporter.sendMail({
+    await mailTransport(mailConfig).sendMail({
       from: `"Kontaktforma" <${mailConfig.from}>`,
       to: mailConfig.to,
       replyTo: normalizedFields.email,

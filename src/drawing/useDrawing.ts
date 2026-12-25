@@ -10,9 +10,11 @@ export type LazyEngine<Engine> = { load: () => Promise<Engine>; loaded?: Engine 
 export const lazyEngine = <Engine>(load: () => Promise<Engine>): LazyEngine<Engine> => ({ load });
 
 type Options = {
-  /** Start this far before the canvas comes on screen (`IntersectionObserver` margin). */
+  /** Start this far before the canvas comes on screen, or after it with a negative one (`IntersectionObserver` margin). */
   rootMargin?: string;
 };
+
+const isOnScreen = ({ top, bottom }: DOMRectReadOnly) => bottom > 0 && top < window.innerHeight;
 
 /**
  * Loads the drawing code when the canvas comes on screen and starts it once. `start` gets
@@ -46,7 +48,9 @@ const useDrawing = <Engine>(
     let isReturning = isReturningVisit();
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry?.isIntersecting) void begin(isReturning);
+        if (!entry) return;
+        // Put back in view, it doesn't wait until it has come up as far as `rootMargin` wants it.
+        if (entry.isIntersecting || (isReturning && isOnScreen(entry.boundingClientRect))) void begin(isReturning);
         // Whatever the visitor scrolls to later is new to them.
         isReturning = false;
       },
@@ -56,8 +60,7 @@ const useDrawing = <Engine>(
 
     // The observer reports a frame late. By this frame the scroll position is restored.
     const firstFrame = window.requestAnimationFrame(() => {
-      const { top, bottom } = canvas.getBoundingClientRect();
-      if (engine.loaded && isReturning && bottom > 0 && top < window.innerHeight) void begin(true);
+      if (engine.loaded && isReturning && isOnScreen(canvas.getBoundingClientRect())) void begin(true);
     });
 
     return () => {

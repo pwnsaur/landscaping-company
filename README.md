@@ -1,7 +1,7 @@
 # brasika site
 
 Living technical documentation for the Brasika web app.  
-Last updated: 2026-12-24
+Last updated: 2026-12-25
 
 ## How it works
 
@@ -54,6 +54,7 @@ It stays understated and elegant. Something belongs if it is what a garden would
 - `npm run lint` - ESLint
 - `npm run lint:fix` - ESLint with autofix
 - `npm run layout` - opens every page in Chrome in all three languages at every width from 320 to 2560 px, zoomed in and in low windows, and looks for layout problems: arrows and short words alone on a line, split or cut words, overlaps, sideways scrolling, soft photos. Run `npm run latest:prod` first; pictures of what it finds are in `.layout/`. `-- --long` tries much longer titles, `-- --page services --lang ru` only some pages (`scripts/layout.mjs`)
+- `npm run iphone` - the site on a real iPhone over the cable, with real touches in Safari: scripts tap, flick, swipe and type, read the page and take pictures (`scripts/iphone/`, needs Xcode and the phone's owner). `-- --page` does without the cable and the finger, on any phone. How to use it: `.claude/skills/iphone/SKILL.md`
 - `npm run check` - generate Next types (`next typegen`, needed on a clean checkout/CI) + type-check + lint + tests (run before committing)
 - `npm run test` - Jest test run
 - `npm run watch` - Jest watch mode
@@ -79,6 +80,7 @@ API routes:
 
 - `/api/send-mail` - sends contact form mail (with reCAPTCHA server-side verification)
 - `/api/revalidate` - secure on-demand revalidation endpoint
+- `/api/health` - says whether signing in to the mailbox, the spam check and Contentful work (200, or 503 with `false` beside what is broken); sends nothing, and signs in once a minute at most
 
 ### Rendering strategy (current)
 
@@ -190,7 +192,7 @@ Client:
 
 Server:
 
-- `src/app/api/send-mail/route.ts`
+- `src/app/api/send-mail/route.ts`; the mailbox itself is in `src/lib/mail.ts`
 - verifies reCAPTCHA token against Google (action + score threshold)
 - validates/sanitizes payload server-side before mail send; paragraphs in the message are kept, single-line fields can't carry line breaks into mail headers
 - spam signals: honeypot, reCAPTCHA, and how long the form was open (`fillTimeMs`, measured in the browser, so a wrong clock or a tab left open for hours never blocks a real person)
@@ -272,6 +274,15 @@ What makes it so:
 
 - Vercel Web Analytics and Speed Insights (cookieless) are mounted in the root layout; enable both in the Vercel project dashboard
 - GitHub Actions (`.github/workflows/check.yml`) runs `npm run check` on pushes to `dev`/`master` and on pull requests
+- `.github/workflows/watch.yml` looks at the live site every morning: the main pages, and `/api/health` for the contact form and Contentful. GitHub e-mails the owner when it fails. It runs from `master` only; to run it now: Actions > Watch > Run workflow. Vercel's free plan keeps logs for one hour, so without it a broken form would go unnoticed
+- GitHub warns about leaked keys (and refuses to take them in a push) and about packages with known security holes
+
+## Reviews
+
+A standing review thread looks over the whole site from time to time: code, bugs, security, speed, accessibility, search and sharing, every page and flow at every width, the three languages, the content in Contentful, how clear it is to somebody new, and how it feels. It runs on a different model from the development threads, reports, and doesn't fix.
+
+- [`docs/review.md`](docs/review.md) - the rules: when a review runs, what it checks and how, how findings are ranked and reported
+- [`docs/review-log.md`](docs/review-log.md) - every review with the commit it covered, and every finding with its state. A pull request that fixes a finding changes its line there
 
 ## Key implementation patterns
 
@@ -281,7 +292,7 @@ What makes it so:
 - Shared card/template abstractions for listings/details to reduce duplication
 - Meadow (`src/components/meadow/`): the drawn plants in the home hero and above the footer on every page. `Meadow` is a canvas; its drawing code (about 5 KB) loads when the canvas first comes on screen and runs only while it is visible. `scenes.ts` describes each scene (plant mix, heights along the width, colours, soil), `plants.ts` draws the plants (stems are quadratic Béziers, so wind, growth and the pointer brushing past are arithmetic), `sprites.ts` paints flower heads once and stamps them. Layout is seeded, so the meadow is the same on every visit. With reduced motion it is drawn once, fully grown
 - Landscapes (`src/components/landscape/`): `Landscape` is the morning in the home hero, `Horizon` the evening that closes every page (and fills the 404 page). Sky, sun, hills and forest edges are CSS and SVG in the page's HTML (`treeline.ts` draws the forests, `TreelinePath` keeps the browser from drawing them again), so they show before any script runs. The headline scales with the screen height, and `layout.heroMeadow` keeps the plants clear of the text in every language
-- Back and Forward (`src/utils/pageReturn.ts`): a page that is put back looks the way it was left from its first frame. The browser's own scroll restoration does the positioning (so no `scroll-behavior: smooth`; the site scrolls smoothly only through `scrollToTop`), `isReturningVisit()` tells entrances and drawings to show their end state, transitions are off for a moment (`:root[data-restoring]`), and the project filter is applied before the first paint. Changing the language works the same way: the page stays in place and only the words change
+- Back and Forward (`src/utils/pageReturn.ts`): a page that is put back looks the way it was left from its first frame. The browser's own scroll restoration does the positioning (so no `scroll-behavior: smooth`; the site scrolls smoothly only through `scrollToTop`), `isReturningVisit()` tells entrances and drawings to show their end state, transitions are off for a moment (`:root[data-restoring]`), and the project filter is applied before the first paint. A page left while it was still gliding from a flick would pass the glide on to the page put back (browsers don't end it), so that page is held in place until the glide is over (`:root[data-held]`). Places are remembered as pixels and as what stood there (`src/utils/pagePlace.ts`): when the page is laid out anew meanwhile (a turned phone, a resized window), it opens at the same thing instead of the same pixel. Changing the language works the same way: what the visitor was looking at stays in place and only the words change
 - Global styles are one `<style href precedence>` that React keeps in the head: changing the language replaces the whole root layout, and `createGlobalStyle` would leave the page without colours for a moment
 - Branch (`landscape/Branch.tsx`, `growBranch.ts`), hidden since 23 December 2026 and only shown on `/design-system`; how to bring it back is written in the file: a drawn branch over the top of every inner page, dressed for the current month: blossom in spring, leaves in summer, gold in autumn, snow on rowan berries in winter. Grown from a seed, part of the page's HTML. It belongs to the layout: it unfolds once per visit, stays from page to page and stirs a little when the page changes or the pointer brushes past (at most every 6 seconds); then it lets go of a little snow, a few petals or a leaf (`BranchFall.tsx`). All four are on `/design-system`
 - Words (`page/Words.tsx`, `page/Arrival.tsx`): titles arrive word by word; statements light up word by word while they are scrolled through. Plain text to screen readers and search engines
@@ -297,6 +308,7 @@ What makes it so:
 - Travelling line (`TravellingLine` in the design system): the line under the current menu item and the fill of the chosen project filter move to the next one (CSS anchor positioning; without it each word draws its own line). The header and the phone menu have view transition names of their own, so they stay live while the page behind them changes
 - Garden (`src/components/garden/`): the "how the work goes" section on the home page stays in place while the visitor scrolls 3 screens, and a canvas shows an empty plot, the plan drawing itself seen from above, the works and an evening in the finished garden. `plot.ts` lists what is in the garden, in metres; `timeline.ts` says when each thing happens and where the camera is, all from one number (`progress`); `camera.ts` projects metres to pixels; `foliage.ts` paints leaves once and stamps them; `engine.ts` draws a frame and follows the scroll with a little weight. `Process` opens the step that is happening and grows the stem beside it (`--story`). The code (about 9 KB) loads one screen ahead and runs only while visible. With reduced motion or on very low screens nothing is held in place: it shows the finished garden above the four steps (without scripts, just the steps)
 - Photos in cards and service chapters drift slightly inside their frames while they cross the screen (`throughWindow` in the design system); the header is frosted glass (`frosted`), and buttons and photos give a little when pressed
+- Where things appear while scrolling: the larger a thing, the sooner. Text, cards and photos dawn as soon as they come into view and are clear by a fifth of the screen; an empty place where a photo should be looks broken. Only the small stones of the path, with their grass, wait until they are clear of the thumb. The heights are in one place (`motion.reach` in `tokens.ts`, used through the `comingUp` mixin). The leaves of lists unfold once, a little above the lower edge, and stay open until the page is left (`page/Unfolding.tsx` with the `unfoldOnce` mixin). The first photo and the first words of a page are simply there. Whatever is placed near the end of a page must still come up that far on every screen, or it never finishes
 - Scroll effects (scene depth, the vine between the services (`services/Vine`), the opening `ProjectCover`, the setting sun in `Horizon`) are CSS scroll-driven animations: no scripts, and browsers without support show the finished state
 - The way into a project (`PhotoMorph`, `src/utils/photoTravel.ts`, geometry in `photoPlace.ts`, look and timing in `GlobalStyles` under "The portal"): the pressed photo stays on the screen and travels to its place on the project's page. Around it the old page comes a little closer and dissolves from the photo outwards, and the new one appears the same way. It is React's `<ViewTransition>` with one addition: React leaves everything around a shared photo out of the transition, so the page would be cut in a single frame; naming the root element while the page changes brings it back. Only a photo that is on screen at both ends travels
 - The way back: the browser puts the page back at once, at the place it was left, and the photo travels home into its card on a sheet above it. A swipe back on a phone is the browser's own animation and nothing is added to it. Scrolling or touching the page ends the journey at once. Changing the language opens no portal: the photos stay where they are and only the words change. Without view transitions or with reduced motion pages just switch
@@ -313,7 +325,7 @@ What makes it so:
 - Contact details reach client components through `SiteSettingsProvider` (`useSiteSettings()`), filled once in the root layout; `ContactDetails` renders only the fields that exist
 - Project filter: cards are server-rendered with `data-category`; `ProjectFilter` hides non-matching ones with CSS and mirrors the choice in `?kategorija=`, so the page stays static. Each card knows its place in the whole walk (`src/lib/walk.ts`) and in its own category's short one, and cards glide between them (`document.startViewTransition`)
 - The root layout sets `revalidate = 900`, so pages without their own data (about, contacts) still pick up contact details
-- Phone menu swipe (`components/navigation/useDrawerSwipe.ts`): the drawer follows the finger through one CSS variable (`--shown`, 0 to 1), then settles open or closed by distance or flick. It starts anywhere on the page, since phones keep the screen edge for their own back gesture; form fields, the photo viewer and rows that scroll sideways keep their own gestures. `touch-action: pan-y` leaves vertical scrolling to the browser, so no listener blocks it
+- Phone menu swipe (`components/navigation/useDrawerSwipe.ts`, `drawerMovement.ts`): the drawer follows the finger and, let go, goes on at the finger's speed on a spring that never swings past its place. It can be caught and turned round on the way, and the menu button uses the same movement. The spring is handed to the browser as a finished animation of transform and opacity, so a busy page doesn't make it stutter. A swipe starts anywhere on the page or on the menu itself, since phones keep the screen edge for their own back gesture; form fields, the photo viewer and rows that scroll sideways keep their own gestures. `touch-action: pan-y` leaves vertical scrolling to the browser. It listens to touch events, not pointer events: Safari on iPhones takes the pointer away as soon as a sideways swipe is slightly slanted, and there the page is also told not to scroll along once a swipe has begun
 - Back to top (`components/BackToTop.tsx`): shows after 1.5 screens, and only when the visitor scrolls back up or reaches the end, so it never covers what is being read; the ring around it is a CSS scroll-driven animation
 - Clicking a link to the current page (nav item, logo, footer link) scrolls back to the top: `src/components/SamePageLinkScroll.tsx` intercepts it in the capture phase, before `next/link`
 
@@ -335,7 +347,8 @@ Setup:
 
 Current suite:
 
-- 288 tests: the structure of the code (`src/__tests__/architecture.test.ts`: no circles, layers only use the ones below, every canvas on the shared stage, every page names the texts it sends), component snapshots (navigation, footer, cards, form, gallery; each part once, the layout itself only by the order of its parts), mosaic layout (no row is ever left unfinished), the rhythm of the projects walk, the way a photo takes into its page and back, the length of the vine, the time of the year and the robin on the About page, photo viewer (navigation, closing, Back button, focus return, zoom and open/close geometry), contact form behaviour (thank-you in place, errors by the button, the kept draft, what the message is about, the growing plant), typographic fixes, validation, the mail API route (paragraphs, spam checks, error codes), the revalidation route, contacts page, swiping the menu, the back-to-top button, media-query hook, message catalogues in sync across languages, stored content translations complete, translation order (stored → DeepL → Latvian), rich-text formatting kept, meadow growth and scene colours, forest outline, services along the path, the garden's timeline, camera and plot, the four steps of the process section, pages put back by the Back button, changing the language in place, photos, words, the branch in its four seasons, leaves in form fields, global styles as plain CSS, language rules (which address leads where, with and without a chosen language), letters covered by the small font files, photo previews
+- Things that appear while scrolling (25 December 2026): the stones of the path appear higher up, clear of the thumb. The leaves of lists unfold a little higher than before, once, and stay open on the way back up. Cards, photos, the tree of the year, the sunset and the lights in the windows come only a little later than they used to, and the meadow above the footer grows at the first glimpse: a first try had moved all of them too far up, and the page looked empty.
+- 321 tests: the structure of the code (`src/__tests__/architecture.test.ts`: no circles, layers only use the ones below, every canvas on the shared stage, every page names the texts it sends), component snapshots (navigation, footer, cards, form, gallery; each part once, the layout itself only by the order of its parts), mosaic layout (no row is ever left unfinished), the rhythm of the projects walk, the way a photo takes into its page and back, the length of the vine, the time of the year and the robin on the About page, photo viewer (navigation, closing, Back button, focus return, zoom and open/close geometry), contact form behaviour (thank-you in place, errors by the button, the kept draft, what the message is about, the growing plant), typographic fixes, validation, the mail API route (paragraphs, spam checks, error codes), the revalidation and health routes, contacts page, swiping the menu and the way it moves by itself, the back-to-top button, media-query hook, message catalogues in sync across languages, stored content translations complete, translation order (stored → DeepL → Latvian), rich-text formatting kept, meadow growth and scene colours, forest outline, services along the path, the garden's timeline, camera and plot, the four steps of the process section, pages put back by the Back button (also after a flick or a turned phone), changing the language in place, photos, words, the branch in its four seasons, leaves in form fields, global styles as plain CSS, language rules (which address leads where, with and without a chosen language), letters covered by the small font files, photo previews
 - `npm run check` runs type-check + lint + tests; CI runs the same on every push
 
 ## Environment variables
@@ -350,6 +363,7 @@ Required for contact mail:
 - `EMAIL_SERVICE`
 - `EMAIL_ADDRESS`
 - `EMAIL_PASSWORD`
+- `EMAIL_PASSWORD` is set for production and development only, so the form on staging can't send (it asks the visitor to try again or call)
 - optional routing/sender overrides:
 - `EMAIL_TO`, `EMAIL_FROM`
 - for Gmail/Google Workspace, `EMAIL_PASSWORD` must be an App Password (16 chars)
@@ -377,6 +391,9 @@ Required for on-demand ISR:
 - `master` is production: Vercel deploys it to the live site. `dev` goes into `master` only when the owner says so.
 - `dev` is staging: Vercel builds it as a preview. Work branches start from `dev` and merge into `dev`.
 - `claude/**` branches (one per Claude thread) don't deploy at all (`vercel.json`): the free plan allows 100 deployments a day. Look at them on http://localhost:4040 instead. A branch made before `vercel.json` needs `dev` merged into it first. The Ignored Build Step is no substitute: builds it cancels still count.
+- `master` and `dev` are protected on GitHub: changes only through a pull request with a green `check`, no force pushes, no deleting, merge commits only. Merged branches are deleted by themselves.
+- Only the live site is open to everybody. Staging and the addresses of single deployments ask for the owner's Vercel login; to show staging to somebody else, make a shareable link in Vercel.
+- Functions run on Fluid compute (`vercel.json`), with 30 seconds for the contact form.
 - A build fails when Contentful is unreachable or its keys are missing, so the previous deployment stays live. The GitHub check doesn't build, so it needs no keys.
 - `next.config.mjs` sends security headers with every response (no MIME sniffing, no framing by other sites, short referrer, no camera/microphone/location).
 - For production quality, keep Contentful credentials valid in deployment env so pages render full content at build/ISR time.
@@ -400,9 +417,10 @@ Required for on-demand ISR:
 - Drawings on the service pages (23 December 2026): in ink and watercolour, each from an ordinary place to what we make of it. The branch over the inner pages is hidden; the space stays empty.
 - The evening at the end of a page is remembered per visit, so a page that is in the history twice comes back at the hour it was left each time (23 December 2026, found by Codex).
 - Back opens a page where the visitor left it, also when the page has to be loaded again (23 December 2026): the place is remembered in `src/utils/pageReturn.ts` instead of being left to the browser.
+- Back after a flick (24 December 2026): pressing Back while the page was still gliding let the glide carry on in the page put back, up to 1200 px away from where it was left. Now it stays put. Also after a turned phone or a resized window Back opens at the same thing on the page, a language change keeps the line being read where it is, the same page at two addresses (with and without a filter) keeps two places, and the skip link no longer adds a step to the history that Back got wrong. Checked in Chrome and in Safari's engine on the Mac; a flick on the iPhone itself is still to be tried.
 - Spacing and type with a meaning (23 December 2026): five distances between things, each about twice the last; a `voice` style for opening sentences and clients' words; one reading size, one small size and a lighter weight for links and labels.
 - Photos fetched ahead for the projects page are the ones it shows again (23 December 2026; they still followed its old layout).
-- The iPhone's address bar over the dark part of the landing page: the page keeps its light background there now, as on the other pages, so Safari has no dark colour to paint the bar with (23 December 2026; not yet confirmed on a phone).
+- The iPhone's address bar over the dark part of the landing page: the page keeps its light background there now, as on the other pages, so Safari has no dark colour to paint the bar with (23 December 2026; confirmed on an iPhone on 25 December).
 - The seasons on the About page say how and why each job is done (23 December 2026).
 - Contact details, dashes, flowers and logo (24 December 2026):
   - The real phone, address and opening hours are published in Contentful.
@@ -414,6 +432,7 @@ Required for on-demand ISR:
 - Softer photos and the way into a project (24 December 2026): photos on the home, projects and services pages lie in a thin mist that clears when somebody comes closer; on project pages they are as they were taken. Opening a project no longer cuts to another page: the photo stays and the page changes around it, and on the way back it travels home into its card.
 - Three small fixes (24 December 2026): photos on the services page are sharp on tablets (they asked for a file made for half the width), the scrollbar no longer leaves a pale strip beside coloured sections, and the shade garden in Tukums doesn't list lawn work any more (Contentful).
 - Small corrections (24 December 2026): "What happens next" on the contact page tells the same order as the home page (a visit first, then the plan), headlines are slightly smaller on phones so the longest Russian word keeps the page's margin, and `npm audit` finds nothing in the packages the site ships (`npm audit --omit=dev`).
+- Swiping the phone menu (24 December 2026): it follows the finger more closely, keeps the finger's speed when let go, can be caught on the way, and closes with a swipe on the menu itself again (that only worked on the strip beside it). On iPhones a slightly slanted swipe no longer drops it.
 - Titles that end with the round arrow (24 December 2026): on the services page the arrow always stays beside the last word, and the type gets a little smaller where a long word would not fit its column, so no word is split, also with longer titles (`onwardAfterText`, `fitWords`).
 - Phone numbers from any country (24 December 2026): the contact form always took them, but its hint said only "+371". Now more ways of writing a number pass (a bracket first, slashes, long dashes). All four fields stay required, and a line above them now says so. The names of the fields stand inside them, with no labels above and no examples.
 - Review and refinement (24 December 2026), no redesign:
@@ -444,8 +463,17 @@ Required for on-demand ISR:
 - Content features: project categories with a shareable filter (a swipeable row on phones), project facts (category, date, services), client quotes (on their project's page), every project leads on to the next, service pages show their projects and lead on to the other services and to all of them, contact details from Contentful.
 - Content: 15 realistic placeholder projects across Latvia, 5 services in process order, 4 client quotes, all tagged `placeholder` in Contentful. Photos were replaced on 23 December 2026: every project now shows one believable garden that matches its text, in one calm northern look.
 - Every width, not only the usual ones (24 December 2026): `npm run layout` checks 26 pages in three languages at about 60 widths and with longer titles. Fixed what it found: long Russian and Latvian words are no longer split on the home and service pages, project titles are never cut with "…", project photos are sharp on phones, the four steps never stand three and one, the project filter leaves no single button on a row of its own, dates and facts stay together, texts avoid a last line of one short word. Left as they are: a very wide cover photo is slightly soft on small phones, and a title of 70 letters takes five lines or more.
+- Tried on a real iPhone (25 December 2026, iPhone 15 Pro Max, iOS 27, real touches and screen recordings), and put right:
+  - Back after a flick still let the glide carry the page away about every second time. A jump doesn't end a glide in Safari, a smooth scroll over the last pixel does, and the page is now watched in every frame because scroll events can come late (`src/utils/pageReturn.ts`).
+  - A finger that rested on a link in the open menu lost hold of the menu, because Safari began a preview of the page.
+  - Held sideways, skies, hills and the menu's shade ended in a hard edge beside the camera. Scenes now reach the edges of the screen (`viewport-fit=cover`) and `layout.gutter` keeps words clear of the camera.
+  - The caption of a photo fades while the photo is zoomed in, small links answer a finger beside them (`easyToHit`), and an empty request to the mail route gets a 400 instead of a 500.
+  - Found working, and left alone: menu swipes, the way into a project and back, the photo viewer, filters, the form with the keyboard, turning the phone, leaving Safari and coming back, reduced motion. Scrolling holds 60 frames a second on every kind of page.
+- The tool behind it is kept (25 December 2026): `npm run iphone` and a skill that tells every thread how to use it. Tried on the phone the same day: every part works, and it waits by itself while the phone is locked or doesn't trust the app yet.
 - Working on the site (24 December 2026): `master` is the live site, `dev` is staging, thread branches don't deploy. Unmerged work is looked at on the Mac: `localhost:4040` while it is being made, `npm run latest:prod` for a production build on `localhost:4001`.
-- Monitoring: Vercel Analytics + Speed Insights wired in (need enabling in the dashboard); GitHub Actions check on push.
+- A standing review (25 December 2026): one thread stays open as the project's reviewer. Its rules are in `docs/review.md`, its findings in `docs/review-log.md`. The first full review is under way.
+- Monitoring: Vercel Analytics + Speed Insights wired in; GitHub Actions check on push, and a look at the live site every morning once it is in `master`.
+- GitHub and Vercel (25 December 2026): protected branches, security alerts, staging behind a login, Fluid compute, a daily check of the live site and its form. Back to a page with photos: scrolling at once no longer leaves the photo blank for half a second. Still to do by the owner before launch: a paid Vercel plan (the free one is for non-commercial sites), `REVALIDATE_SECRET` with the Contentful webhook, and saving the keys again as "Secret" in Vercel.
 - Brand: leaf wordmark logo (leaf leaning left), matching favicon and Apple touch icon (also used as the logo in structured data).
 - Not indexed by search engines until the real domain is added in Vercel (see SEO).
 - Open items that need owner input: a privacy policy page (the contact form collects personal data; needs the company's legal details); optionally a DeepL API Free key (`DEEPL_API_KEY`) so new content is translated automatically; production domain (`NEXT_PUBLIC_SITE_URL`); replace everything tagged `placeholder` in Contentful (projects and photos, client quotes) before launch, and confirm the e-mail address.

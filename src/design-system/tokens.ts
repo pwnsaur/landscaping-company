@@ -585,7 +585,8 @@ export const tokens = {
 
   /** Page-level rhythm. Fluid, so it scales smoothly between phone and desktop. */
   layout: {
-    gutter: fluid(1, 2),
+    /** On a phone held sideways also clear of the camera: scenes reach the edge of the screen, words don't. */
+    gutter: `max(${fluid(1, 2)}, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px))`,
     pageTop: fluid(3.25, 7),
     /** Leaves room for the meadow that grows out of the footer. */
     pageBottom: fluid(9, 13),
@@ -645,6 +646,20 @@ export const tokens = {
       glide: 'cubic-bezier(0.4, 0, 0.1, 1)',
       /** Back and forth without end, like a branch in the wind. */
       sway: 'ease-in-out',
+    },
+    /**
+     * Where on the screen things appear while the page scrolls: how far their upper edge has come
+     * up from the lower edge of the screen. The larger a thing, the sooner: an empty place where a
+     * photo should be looks broken, while a small stone can wait until it is clear of the thumb.
+     * Use with `comingUp`.
+     */
+    reach: {
+      /** Text, cards and photos: there as soon as they come into view, clear before anybody reads them. */
+      content: { from: '0svh', to: '18svh' },
+      /** Large photos that open. */
+      photo: { from: '2svh', to: '30svh' },
+      /** The stones of the path, with the grass beside them. */
+      stone: { from: '26svh', to: '44svh' },
     },
   },
 

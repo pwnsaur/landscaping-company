@@ -50,6 +50,12 @@ export const theme = Object.fromEntries(
   ])
 ) as Record<ThemeName, ReturnType<typeof css>>;
 
+/** A link of a few words is hardly 22px high. This lets a finger land a little above or below it; nothing moves. */
+export const easyToHit = css`
+  padding-block: ${space[2]};
+  margin-block: calc(-1 * ${space[2]});
+`;
+
 /**
  * Hover styles only on devices that can hover, so a tap on a phone doesn't
  * leave a control stuck in its hover state.
@@ -79,6 +85,25 @@ export const transition = (
 /** Frosted glass: what passes behind is softened but keeps its colour. Use with `color.bg.glass`. */
 export const frosted = css`
   backdrop-filter: blur(20px) saturate(1.3);
+`;
+
+/**
+ * Ties an animation to the way of an element up the screen (`motion.reach`). Forwards on the way
+ * down, back on the way up. CSS only: in browsers without it and with reduced motion the finished
+ * state is simply there. What it hides has to come up that far on every screen, also at the end of
+ * a page.
+ */
+export const comingUp = (
+  animation: ReturnType<typeof keyframes>,
+  reach: keyof typeof tokens.motion.reach
+) => css`
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: ${animation} linear both;
+      animation-timeline: view();
+      animation-range: entry ${motion.reach[reach].from} entry ${motion.reach[reach].to};
+    }
+  }
 `;
 
 const passBy = keyframes`
@@ -111,15 +136,7 @@ const uncover = keyframes`
 `;
 
 /** Opens a large photo like a shutter while it comes up the screen. For a `MediaFrame`. CSS only. */
-export const unveil = css`
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      animation: ${uncover} linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 90%;
-    }
-  }
-`;
+export const unveil = comingUp(uncover, 'photo');
 
 /**
  * The air between the visitor and a photo. Photos are sharp and dark beside our drawings, so on
@@ -337,15 +354,14 @@ export const leaf = css`
   transform-origin: 85% 85%;
 `;
 
-/** Lets a `leaf` unfold when it comes up the screen. CSS only. */
-export const unfoldInView = css`
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      animation: ${unfold} linear both;
-      animation-timeline: view();
-      animation-range: entry 100% cover 28%;
-    }
-  }
+/**
+ * Lets something grow once, when `Unfolding` (`components/page`) says that the visitor has come to
+ * it, and stay. `along` is the scale it has before that: a `leaf` grows in both directions.
+ */
+export const unfoldOnce = (along: 'both' | 'across' = 'both') => css`
+  scale: var(--unfolded, 1) ${along === 'across' && '1'};
+  ${transition('scale', 'slower', 'out')}
+  transition-delay: var(--unfold-after, 0ms);
 `;
 
 /** Lets a `leaf` unfold as soon as it appears. */

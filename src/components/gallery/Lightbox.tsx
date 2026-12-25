@@ -30,6 +30,7 @@ import {
 import { IMAGE_PRESETS } from '@/lib/imagePresets';
 import useBodyScrollLock from '@/utils/hooks/useBodyScrollLock';
 import useFocusTrap from '@/utils/hooks/useFocusTrap';
+import { shownVisit } from '@/utils/pageReturn';
 
 import {
   FULL_CLIP,
@@ -336,7 +337,8 @@ const Lightbox = ({ images, startIndex, getThumbnail, onClosed }: Props) => {
     const { scrollRestoration } = window.history;
     window.history.scrollRestoration = 'manual';
     if (!(window.history.state as { photoViewer?: boolean } | null)?.photoViewer) {
-      window.history.pushState({ photoViewer: true }, '');
+      // The same visit to the page, so its place on it is remembered once.
+      window.history.pushState({ visit: shownVisit(), photoViewer: true }, '');
     }
     historyEntry.current = true;
     const onPopState = () => {
@@ -661,11 +663,11 @@ const Side = styled.div`
   align-items: center;
 
   &[data-side='left'] {
-    left: ${space[6]};
+    left: max(${space[6]}, env(safe-area-inset-left, 0px));
   }
 
   &[data-side='right'] {
-    right: ${space[6]};
+    right: max(${space[6]}, env(safe-area-inset-right, 0px));
   }
 
   button:disabled {
@@ -691,6 +693,12 @@ const Caption = styled.p`
   inset: auto ${space[24]} max(${space[5]}, env(safe-area-inset-bottom));
   color: ${color.text.muted};
   text-align: center;
+  ${transition('opacity')}
+
+  /* Zoomed in, the photo goes under it and it can't be read. */
+  ${Root}[data-zoomed] & {
+    opacity: 0;
+  }
 
   ${media.down('md')`
     inset-inline: ${space[20]};

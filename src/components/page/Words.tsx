@@ -58,7 +58,7 @@ const Lit = styled.span`
   view-timeline: --statement block;
 `;
 
-/** The first word lights up low on the screen, the last before the text reaches the middle. */
+/** The first word lights up low on the screen, but clear of the thumb, the last before the text reaches the middle. */
 const LitWord = styled.span`
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
@@ -66,8 +66,8 @@ const LitWord = styled.span`
         animation: ${lightUp} linear both;
       `}
       animation-timeline: --statement;
-      animation-range: cover calc(18% + 26% * var(--word) / var(--words))
-        cover calc(26% + 26% * var(--word) / var(--words));
+      animation-range: cover calc(20% + 24% * var(--word) / var(--words))
+        cover calc(28% + 24% * var(--word) / var(--words));
     }
   }
 `;

@@ -1,0 +1,304 @@
+# The standing review
+
+A second pair of eyes on the whole site. One Claude thread stays open as the project's reviewer and is run from time to time. It runs on a different model from the development threads on purpose: whoever built a thing reads it the way they meant it, and a reviewer should read it the way it is.
+
+The reviewer looks, measures and reports. The development threads fix. The owner decides what is left as it is.
+
+This file says when a review runs, what it covers, how each thing is checked, how findings are ranked and how they are reported. What each review found, and what became of it, is in [`review-log.md`](review-log.md).
+
+## What the reviewer does and doesn't do
+
+- **Reads everything, changes nothing on the site.** No edits to pages, components, texts, styles, Contentful or settings. The only files a review changes are this one and the log.
+- **Read-only everywhere else too.** Nothing is published in Contentful, no form is sent that ends in real mail, nothing is posted or changed on the live site, Vercel or GitHub beyond the review's own pull request.
+- **Leaves other work alone.** Its own worktree from `origin/dev`, its own port (not 4000, 4001 or 4040), and no hands on the phone or on servers other threads started unless the owner gives them.
+- **Is independent.** A sentence in the README ("axe reports no violations") is a claim to test, not a result. A claim that is no longer true is a finding.
+- **Knows what was decided.** A decision of the owner's is never reported as a defect. See "Decisions" below.
+
+## When a review runs
+
+On the owner's word, in the review thread. There are three kinds:
+
+| Kind | Covers | When |
+|---|---|---|
+| **Full** | Everything in "What to check", on the current `dev` | The first review; before `dev` goes into `master`; after a large redesign; when the last full one is more than a month or about 50 merged pull requests old; when asked |
+| **Follow-up** | What changed since the commit of the last review, every finding marked fixed, and the basics (below) | The default when the owner says only "review" |
+| **Focused** | One page, one area or one pull request, as deep as it goes | When asked |
+
+**The basics** run in every kind, because they are cheap and tell at once when something broke: `npm run check`, a production build, `npm run weigh`, `npm audit --omit=dev`, `npm run translations`, and a walk through every kind of page on a phone width with the console open.
+
+A follow-up finds its range in the log: `git log <commit of the last review>..origin/dev`. Read what changed, then check each changed thing from every side in "What to check" that it touches, and the pages around it. A change to something shared (design system, layout, `Photo`, texts) counts as a change to every page that uses it.
+
+## Before it starts
+
+1. Fetch `origin/dev`, branch from it in a worktree of its own, and write down the commit. That commit is what the review covers, whatever is merged while it runs.
+2. Read, in this order: `AGENTS.md`, `docs/feel.md`, `src/design-system/README.md`, "Current status" in the README, this file, the log (open findings, what was declined), and the project's memory (the owner's decisions and tastes are there).
+3. Find out what other threads are working on right now. What they are already fixing is not a new finding.
+4. Run the basics. If one fails on a clean `dev`, that is the first finding.
+5. Build and serve the pinned commit on the review's own port. Everything that is looked at or measured is that build, not a dev server and not another thread's.
+
+## Ground rules
+
+1. **Evidence, or it isn't a finding.** What was seen, where (file and line, or address, width and language), and how to see it again. Numbers come with how they were measured.
+2. **Check before reporting.** See it twice. Read the code behind it. Rule out the tool: a headless browser, a snapshot or a stubbed request can lie. A thing that could not be confirmed is reported as "to check", with what would confirm it.
+3. **The whole page, on a phone, first.** Then the part, then the desktop.
+4. **Rank by who meets it and what it costs them**, not by how interesting it was to find.
+5. **Suggest the smallest fix that works**, and say how to tell that it worked. Name a larger alternative only when the small one has a real cost.
+6. **Say what is good.** What works well is listed too, so nobody "fixes" it away.
+7. **Say what was not covered.** An area that was not checked is listed as not checked, never as fine.
+8. **Placeholder content is intended.** Review how the site carries it (length, structure, missing fields), not that it is invented. Do list what has to be replaced before launch.
+9. **The repo is public.** A security finding that could be used before it is fixed goes to the review thread only; the log holds its number and "held back" until the fix is live. Private facts (addresses, keys, account names, what the owner said in confidence) never go in the repo.
+10. **Twice is a pattern.** When the same kind of finding turns up in two reviews, propose a guard (a test, a lint rule, a line in `AGENTS.md`) instead of a third finding.
+
+## Who to be, and in what conditions
+
+A review walks the site as each of these people. A page that is fine for one can fail another.
+
+- somebody on a phone, in a hurry, who has never heard of Brasika
+- somebody careful on a laptop, comparing three companies
+- somebody who comes back a week later to find the phone number
+- an English or a Russian speaker
+- somebody on an old phone or a slow connection
+- somebody who uses only the keyboard; somebody who uses a screen reader; somebody who zooms to 200 %; somebody who has turned motion off
+- the owner, editing content in Contentful
+- a search engine, and somebody pasting a link into a chat
+- a spammer, and somebody looking for a way in
+- the next thread that has to change this code
+
+And in these conditions, alone and combined where it matters:
+
+- **Width and height:** 320 to 2560 px, a phone on its side, a low window, browser zoom. `npm run layout` covers the range; the pictures still need eyes.
+- **Language:** Latvian, English, Russian. Russian runs longest.
+- **Visit:** first visit and cold cache; a return; Back and Forward; a reload in the middle; a deep link straight to an inner page; a language change in the middle of a page.
+- **Input:** touch, mouse, trackpad, keyboard.
+- **Browser:** Chrome, Safari's engine (WebKit), Firefox when it is at hand. Without view transitions, scroll-driven animations or anchor positioning the finished state must simply be there.
+- **Things going wrong:** scripts off or failed, a slow or dropped connection, Contentful not answering, a photo that doesn't load, the mail service down, a request that times out.
+- **Content at its edges:** no projects, one project, many; a title of 70 letters; an entry without its optional fields; a category with one project.
+- **Time:** each season and month (drawings and texts follow the calendar), around midnight and at a month's end.
+- **Settings:** reduced motion, more contrast, forced colours, a dark system theme, large text.
+
+## What to check
+
+Fourteen sides. A full review goes through all of them; a follow-up through the ones a change touches. Under each: what to look for, then how.
+
+### 1. Health of the code
+
+- `npm run check` passes with no warnings worth hiding; the build prints nothing unexpected.
+- Structure: the layers in `AGENTS.md` hold, files sit where the map says, nothing does two jobs. Large files and long functions: is the size earned?
+- Dead weight: unused files, exports, tokens, messages, dependencies, flags and leftovers of removed features.
+- Shortcuts: `any`, `as` casts, `@ts-ignore`, `eslint-disable`, `TODO`. Each one: still needed, and does it say why?
+- Tests: do they test behaviour or only that something renders? What risky code has none? Snapshots that nobody could review?
+- Comments and docs say what the code does today. `README.md`, `AGENTS.md`, the design-system README and `docs/how-it-works.svg` against reality: drift is a finding.
+- Dependencies: current, needed, no known holes.
+- The repo itself: nothing large or secret in it or in its history, CI checks what it should.
+
+How: the commands above; `git log --stat` since the last review to see what moves most; `rg` for the shortcuts; read every file that takes input, talks to a network, touches history or scroll, or was changed since the last review; sample the rest by size.
+
+### 2. Bugs and edge cases
+
+- Logic read line by line where a mistake costs most: the contact form and its route, routing and languages, Back and Forward, gestures, the filter, the photo viewer, fetching and translating content, anything with dates.
+- Every "Things going wrong" and "Content at its edges" condition above: what does the visitor see?
+- Addresses: unknown paths in each language, a wrong slug, odd parameters (`?kategorija=`, `?par=`), upper case, a trailing slash, a double prefix, a stale language cookie.
+- Doing things twice or too fast: double submit, a filter pressed during a transition, the menu opened while a page changes, Back during an animation.
+- The console: no errors, no hydration warnings, no failed requests on any page in any language.
+
+How: read the code, then try each case in the review's build with a script or by hand; stub the network for failures.
+
+### 3. Security and privacy
+
+- API routes: who may call them, what they accept, what they do before checking, what an error tells, how often they can be called, how large a body they read.
+- What a visitor can inject: form fields into mail, parameters into pages, rich text and links from Contentful into HTML, anything into JSON-LD.
+- Headers: content security policy, framing, referrer, permissions, transport security, caching of anything personal.
+- Secrets: none in the repo, its history, the browser's bundle, source maps, logs or error pages. Server-only values stay on the server.
+- Third parties: what loads from where and when, what it sets or sends, before the visitor did anything.
+- Privacy: what personal data is asked for, where it goes, how long it stays, whether the visitor is told (privacy notice, reCAPTCHA notice), cookies and storage.
+- The image optimiser, redirects and rewrites: nothing that serves or forwards what it shouldn't.
+
+How: read the routes and `next.config.mjs`; `curl -I` every kind of address; search the built files in `.next/static` for anything that belongs on the server; `npm audit`; call the routes with wrong, missing, oversized and hostile input, but only in ways that end before mail is sent.
+
+### 4. Speed
+
+- `npm run weigh` within its limits, and how close.
+- On a phone profile (slow 4G, processor slowed 4×) and on a desktop: first text, largest picture or text, layout shift, time blocked by scripts, what a tap costs.
+- What is sent: page, script, styles, fonts, photos (right size and format for the slot), number of requests, anything fetched and never used.
+- While it runs: frames while scrolling and during each animation, long tasks, memory after many page changes, work done off screen.
+- Caching: what the server says about pages, photos, fonts and scripts.
+- What fetching ahead costs a visitor on mobile data.
+
+How: measure the review's production build in Chrome through `playwright-core` with the same profile every time, three runs, the middle one counts; compare with the numbers of the last review in the log and in the README. Field numbers from Vercel Speed Insights when they can be reached.
+
+### 5. Accessibility
+
+- axe-core (WCAG 2.2 AA and best practices) on every kind of page, also with the menu open, the photo viewer open, the form with errors and the form sent.
+- Keyboard: everything reachable, in a sensible order, always visibly focused, nothing traps, Escape closes, focus returns where it came from.
+- Screen reader: one `h1`, headings in order, landmarks, names of links and buttons that make sense alone, what is announced when something changes, decoration hidden.
+- Sight: contrast of text on every background it can stand on (drawn skies, photos, mist), 200 % and 400 % zoom, more room between letters and lines, forced colours.
+- Motion: with reduced motion everything is simply there; nothing that moves for long can't be left behind.
+- Touch: targets large enough and far enough apart; no gesture without another way.
+- Forms: fields have real names, errors are tied to their fields and announced, the browser can fill them in.
+- Language: `lang` on the page and on words in another language.
+- Photos: alt text that says what is there, or silence where the link already says it.
+
+How: axe through a script on the review's build; tab through every page; read the accessibility tree; measure contrast from pixels where a background is drawn.
+
+### 6. Search engines and sharing
+
+- Every page in every language: a title and a description of its own, in that language, of a sensible length.
+- Canonical address, `hreflang` to all three languages and `x-default`, each pointing back.
+- The sitemap lists exactly the pages that exist; `robots.txt` says what is meant; the rule that keeps the site out of search engines before launch does that, and will stop when it should.
+- Status codes: 404 for what doesn't exist, in every language; redirects in one step.
+- Structured data that is valid and true.
+- Link previews: picture (size, weight, it exists), title and text for each kind of page and language.
+- Icons and the name shown when the site is saved to a phone.
+
+How: a script that opens every address of the sitemap and collects these into one table; look at the table for doubles and holes; fetch `robots.txt`, `sitemap.xml` and a missing page with `curl`; check the live site's answers too, reading only.
+
+### 7. Pages and flows at every width
+
+- Every page, three languages, the widths above: nothing cut, overlapping, alone on a line, scrolling sideways or soft.
+- The flows, start to end: arriving and reaching the contact form; walking the projects, filtering, opening one, the photo viewer, the next project, back; the services and one service; changing the language in the middle; the phone menu; a wrong address and the way home from it.
+- States that are seen rarely: loading, empty, error, sent, the 404.
+- Back, Forward and reload at each step.
+
+How: `npm run layout -- --url <the review's server>` and look at what it leaves; scripted walks at 390 and 1280 px with pictures at each step; the same walk once in Safari's engine.
+
+### 8. Languages and texts
+
+- All three catalogues read from the first key to the last: spelling, grammar, diacritics, the polite form, one word for one thing everywhere.
+- The voice in `docs/feel.md` ("Words"): one line that opens a door per screen at most, the rest plain; buttons, labels and errors plain; nothing urges; no long dashes.
+- Each language written, not translated: does the English read as English and the Russian as Russian?
+- Stored translations of Contentful texts against their Latvian: complete, true, in the same voice. Nothing Latvian left on an English or Russian page.
+- What changes with the language besides words: quotes, dates, numbers, phone numbers, the order of a name and its detail.
+- Texts nobody sees at first: metadata, alt texts, labels for screen readers, errors, the mail to the owner.
+
+How: read the files; `npm run translations`; open each page in each language and search the rendered text for Latvian letters where none belong.
+
+### 9. Forms and errors
+
+- The contact form: empty, each field wrong in each way, pasted text, very long text, other alphabets, a number from another country; what is kept when something fails; what happens on a second press.
+- Every answer of the server shown as it should be: sent, invalid, security failed, unavailable, too slow, no connection.
+- The mail itself, read in the route's code and tests: what it contains, what it can be made to contain.
+- Error pages: the 404 in each language, an error while a page renders, a page whose content is gone.
+
+How: drive the form in the review's build with the request to `/api/send-mail` answered by the script, so no mail leaves; read the route and its tests for the rest.
+
+### 10. Contentful content
+
+- The model, `src/types/contentfulTypes.ts` and the README table say the same.
+- Every entry: fields filled, links that lead somewhere, slugs, dates and categories that make sense, photos with a description and a sensible size.
+- Things lying around: drafts, changed and not published, entries and photos nothing links to.
+- The texts: Latvian grammar and voice, no long dashes, facts that agree with each other and with the pages built from them.
+- The `placeholder` tag on everything that is a placeholder, and nothing real under it.
+
+How: the Contentful connector, reading only; compare with what the pages show.
+
+### 11. Logic and clarity for somebody new
+
+- Five seconds on each page: who is this, what do they do, where, and how do I reach them?
+- The order of a visit follows "The walk" in `docs/feel.md`: the contact comes when the wish is ripe.
+- Names in the menu say what is behind them. No dead ends. Nothing important only behind a secret.
+- What a careful visitor asks and doesn't find: where they work, what a job costs or how a price is made, how long it takes, who the people are.
+- Facts agree across pages: hours, the steps of the work, the number and names of the services, the area.
+
+How: walk it cold, on a phone, in each language, writing down every moment of doubt before reading any code.
+
+### 12. The feel
+
+Measured against `docs/feel.md` and `src/design-system/README.md`, never against taste alone.
+
+- The one sentence and the kernel: is it beautiful, the whole page, on a phone?
+- The four questions of the vine for everything new: does the vine reach it, does it grow out of the page, is it a true taste, is it still quiet?
+- "The walk": which of the five feelings is each part for?
+- "Close, but not it": has a good quality gone a step too far?
+- What it is made of: light, edges, depth, space, time, touch, letters, words, silence.
+- "Before calling something done", all eight questions, for each page.
+- "It shows how it works": one look for one job, the same everywhere, one primary thing per view.
+- "Alive, not animated": a list of everything that moves, each held to the five questions. One ambient movement on a screen. Plays once, not after Back, not with reduced motion.
+- Distances and type: each gap is one of the five and says what two things are to each other; each text is one of the roles.
+- Nothing from "Tried and rejected" has crept back.
+- "Where the pages stand": the reviewer's own reading of each page beside the one written there.
+
+How: pictures of every page at 390 and 1280 px, top to bottom, looked at with blurred eyes first; then the page in motion, scrolled slowly and fast; then in Safari's engine. What only a hand can judge (a flick, a swipe back, the address bar, how a press gives) is listed for the owner to try on the phone.
+
+### 13. Decisions to look at again
+
+Earlier choices that may no longer serve the site, in code, design, content or process. This is the one place where a decision may be questioned, and only with something new: a measurement, a changed circumstance, a cost that was not visible then. A few per review at most.
+
+### 14. How the work is done
+
+- The branch and deploy rules hold and still make sense. CI catches what it is trusted to catch.
+- What is set up outside the repo and what is only assumed: environment variables, the webhook, analytics, the domain.
+- The launch list: what stands between `dev` and a real, indexed site.
+- Instructions that contradict each other or the repo, in `AGENTS.md`, the README, the project's settings or memory.
+- The Mac: old worktrees, builds and servers left behind, disk space.
+
+## Decisions
+
+What the owner chose on purpose is not a defect, however a reviewer would have chosen. Before reporting, look for the thing in:
+
+- `docs/feel.md`, "Tried and rejected" and "Where the pages stand"
+- the README, "Current status" ("left as it is", "the owner's decision")
+- the project's memory
+- the log, "Declined"
+
+Found there: leave it, or, with new evidence, put it under "Decisions to look at again". Not found, and it looks deliberate: ask in the report instead of assuming either way. When the owner declines a finding, it goes in the log with the date and the reason in a few words, and is not raised again without new evidence.
+
+## Ranking
+
+| Rank | Means | For example |
+|---|---|---|
+| **P0** | The site is broken for many, a message can be lost, something leaks, or going live would break a law. Before anything else | The form says "sent" and nothing arrives |
+| **P1** | A visitor on a common device meets it, and it costs trust or a contact; a wrong fact; a page hidden from search; an accessibility failure that locks somebody out; the feeling broken where it matters most | A title cut on a 390 px phone; the first screen of the home page feels pushed |
+| **P2** | A rarer case, a clear improvement, or debt that will cost soon | A layout that breaks at 820 px in Russian; a risky function without a test |
+| **P3** | Polish. When somebody is nearby anyway | A gap that is `next` and should be `close` |
+| **Q** | Not a defect: a question or a choice for the owner | "Should a project show its year?" |
+
+Each finding also says how sure it is (**seen**, **likely**, **to check**) and roughly how large the fix is (**S** under an hour, **M** a session, **L** more). Within a rank, findings are ordered by what they cost visitors.
+
+A finding about the feel is ranked like any other, by where it is and who meets it.
+
+## A finding
+
+```
+R3-07  P2  Speed  seen  S
+The cover of a project is fetched twice on phones
+Where: /projects/<slug> at 390 px, all languages; src/components/projects/ProjectCover.tsx:41
+Seen: two requests for the same photo, 828 and 1080 wide (network log, three runs)
+Costs: about 90 KB and 0.3 s on slow 4G for every visitor who opens a project
+Fix: use the `cover` preset in the preload as well
+Check: one request for the cover in the network log
+```
+
+The number is `R<review>-<finding>` and never changes. Titles are plain words that the owner understands without the code.
+
+## The report
+
+Three places, from short to long:
+
+1. **The thread.** A few lines for the owner: the state of the site in a sentence, the findings that matter most, what is good, and the link to the rest.
+2. **The report**, a private document attached in the thread: the summary, a table of numbers (check, build, weights, speed, axe, audit) beside those of the last review, findings in order of rank, what is good and should stay, decisions to look at again, what was not covered and why, things for the owner to try by hand, and a suggestion of how to group the fixes into threads.
+3. **The log** in the repo, [`review-log.md`](review-log.md): one row per review with its commit, and one line per finding with its state. It goes in by a pull request into `dev`, with the README's date and status.
+
+## After a review
+
+- A development thread that fixes a finding changes its line in the log in the same pull request: `fixed in #<number>`. One that finds the finding wrong writes `disputed` and why.
+- The next review checks every `fixed` and every `disputed`: `closed` when it holds, `open` again when not.
+- The owner's "leave it" makes it `declined`, with the date and the reason.
+- When a review missed something that the owner or a visitor found later, the check that would have caught it is added to this file.
+
+| State | Means |
+|---|---|
+| `open` | Reported, nobody has taken it |
+| `fixed in #n` | A pull request says it is fixed; the reviewer has not looked yet |
+| `closed (R<n>)` | The reviewer saw the fix hold |
+| `disputed` | A development thread thinks the finding is wrong |
+| `declined` | The owner chose to leave it |
+| `held back` | Details are in the review thread only, until the fix is live |
+
+## Tools
+
+- The repo's own: `npm run check`, `npx next build`, `npm run weigh`, `npm run layout`, `npm run translations`, `npm audit --omit=dev`, `npm outdated`.
+- Chrome through `playwright-core` for walks, pictures and measurements, with the same settings every time, so numbers from two reviews can be compared. What the scripts write (pictures, tables) goes to a scratch folder outside the repo.
+- Safari's engine on the Mac through a small Swift window. The iPhone only when the owner hands it over.
+- The Contentful connector, reading only.
+- `curl` against the review's own server, and against the live site for headers, `robots.txt` and the sitemap.
+- When it is done: stop the review's server and delete its build. The Mac is short on room.

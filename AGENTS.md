@@ -30,6 +30,7 @@ npm run check      # tsc + eslint + jest — run before every commit
 npm run start      # production build + server, http://localhost:4001
 npm run layout     # every page, width and language in a real browser: finds layout problems (after npm run latest:prod)
 npm run weigh      # build, then weigh every kind of page against its limit
+npm run iphone     # the site on the owner's real iPhone, with real touches; read .claude/skills/iphone/SKILL.md first
 npx jest -u        # update snapshots after intended visual changes
 ```
 
@@ -41,6 +42,7 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 |---|---|
 | `docs/how-it-works.svg` | One-picture overview shown in the README. Edit it by hand when a step, service or path in it changes. |
 | `docs/feel.md` | **How the site should feel.** Everything visual and every word follows from it. |
+| `docs/review.md`, `docs/review-log.md` | The standing review: how the whole site is looked over from time to time, and what each review found. A fix for a finding changes its line in the log. |
 | `src/design-system/` | **All visual decisions.** Tokens, primitives, mixins. Read its README before styling anything. |
 | `src/app/[locale]/` | Routes. Pages compose templates + design-system primitives. `api/`, `sitemap.ts`, `robots.ts` and icons stay at `src/app/`. |
 | `src/i18n/` | Locales and routing, locale-aware `Link`/router, message catalogues (`messages/{lv,en,ru}.json`), stored translations of CMS text (`content-translations.json`). |
@@ -57,7 +59,7 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 | `src/components/craft/` | The quiet drawings beside the titles of the service pages, each from an ordinary place to what we make of it: `crafts.ts` says which service has which and how far it reaches, each scene has its own file (`scene.ts` explains the parts), pen lines, washes and leaves come from `ink.ts`, colours from `tokens.color.craft`. |
 | `src/components/home/` | Home page sections: hero, process, services along a stepping-stone path (`ServicePath`), projects. No client quotes here: they stand on the page of their own project. |
 | `src/components/services/`, `projects/`, `contacts/` | What those pages are made of: `ServiceChapters` with the `Vine` growing between them, `OtherServices` (small photos at the end of a service page), `ProjectWalk` (all projects; its rhythm is in `src/lib/walk.ts`, the day that passes behind it in the page itself), `ProjectMosaic` (a few, on other pages), `ProjectFilter`, `ProjectCover`, `ContactsContent`. |
-| `src/components/page/` | Shared page parts: `PageIntro`, `Prose`, `Band` (dark section), `Mosaic`, `Photo` (every content photo), `PhotoMorph`, `Arrival` and `Words` (how a page's text appears), `FactList`, `AlsoLinks` (related pages in a short list), `EmptyState`, `ClosingCta`. |
+| `src/components/page/` | Shared page parts: `PageIntro`, `Prose`, `Band` (dark section), `Mosaic`, `Photo` (every content photo), `PhotoMorph`, `Arrival` and `Words` (how a page's text appears), `Unfolding` (leaves of a list open once and stay), `FactList`, `AlsoLinks` (related pages in a short list), `EmptyState`, `ClosingCta`. |
 | `src/components/` | Feature components (navigation, cards, contact form, gallery, lightbox). |
 | `src/lib/contentfulData.ts` | CMS queries (wrapped in React `cache`). Content model: README "Content model". |
 | `src/lib/projects.ts`, `src/lib/siteSettings.ts` | Pure helpers for categories, related content and contact details. |
@@ -67,7 +69,8 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 | `src/design-system/fonts.ts` | The two typefaces, their files (`public/fonts/`) and which letters each file has. |
 | `src/components/SiteWarmup.tsx` | Fetches the other pages and their first photos once the browser is idle. |
 | `src/drawing/` | What every canvas stands on. `useDrawing` loads and starts it, `openStage` (`stage.ts`) sizes it and runs its clock: a drawing gives `onSize`, `step` and `draw` and never calls `requestAnimationFrame` itself. `breeze.ts` is the one wind on the site, made by scrolling and page changes (`Breeze`); new drawings read it with `breezeAt` instead of swaying on their own. `random.ts`: the same seed always grows the same plant. |
-| `src/utils/` | Validation, reCAPTCHA loader, image warm-up, photos already seen (`shownPhotos.ts`), the photo that stays on the screen while the page changes (`photoTravel.ts`, `photoPlace.ts`), pages put back by the Back button (`pageReturn.ts`), hooks. |
+| `scripts/iphone/` | Trying the site on a real iPhone: the app with the finger (`app/`), what tries are written with (`phone.mjs`), tries worth keeping (`tries/`). How: the `iphone` skill in `.claude/skills/`. |
+| `src/utils/` | Validation, reCAPTCHA loader, image warm-up, photos already seen (`shownPhotos.ts`), the photo that stays on the screen while the page changes (`photoTravel.ts`, `photoPlace.ts`), pages put back by the Back button (`pageReturn.ts`), where on a page somebody is (`pagePlace.ts`), hooks. |
 
 ## Structure
 
@@ -107,13 +110,15 @@ The site should feel **alive, like a garden**, and understated and elegant at th
 
 - Visual: open `http://localhost:4000/design-system` (dev only) for tokens/components, then the affected pages at desktop (1280px) and mobile (375px), in Latvian and at least one of `/en`, `/ru` (Russian runs longest).
 - Layout: after any change to it, run `npm run layout` against a production build (`--page services --lang ru` for a part, `--long` for much longer titles, `--url` for another port), and look at the pictures it leaves in `.layout/`: a script can't judge beauty. It must work at every width, so prefer layouts that adapt to the room they have (`auto-fit`, `cqi`, `fitWords`) to another breakpoint. Known and accepted: the covers of three projects are slightly soft on small phones; with `--long`, titles of five lines and more.
+- On the phone: what Chrome can't show (flicks and Back, Safari's gestures and bars, the keyboard) is tried on the owner's iPhone with the `iphone` skill, when they offer it. After a change to `pageReturn.ts`: `scripts/iphone/tries/back.mjs`.
 - `.claude/launch.json` has `brasika-dev` (port 4000) and `brasika-prod` (production build) preview configs.
 - Every page is statically prerendered in all three languages with ISR (15 min). `npx next build` shows which routes are static.
 
 ## Branches and deployments
 
 - `master` is the live site (Vercel production). Merge `dev` into `master` only when the owner says so.
-- `dev` is staging: Vercel builds every merge as a preview.
+- `dev` is staging: Vercel builds every merge as a preview. Staging and every other address except the live site ask for the owner's Vercel login. Its contact form can't send: `EMAIL_PASSWORD` is only set for the live site and for work on the Mac.
+- GitHub holds the rules for both (ruleset on `master` and `dev`): changes only through a pull request with a green `check`, no force pushes, no deleting, merge commits only. Merged thread branches are deleted on GitHub by themselves; push again to go on with one.
 - Threads branch from `dev` (`claude/...`) and merge into `dev`. `vercel.json` keeps `claude/**` from deploying: the free plan allows 100 deployments a day. Vercel reads the file from the pushed branch, so merge `dev` into an older branch before pushing it. Don't use Vercel's Ignored Build Step instead: cancelled builds still count.
 - Threads run on the owner's Mac by default, each in its own worktree, and in the cloud only when the owner asks.
 - Set up a new worktree first: start from `origin/dev`, run `npm ci`, and copy `.env.local` from the main folder if it isn't there (`.worktreeinclude` asks Claude Code to do that). Without both, http://localhost:4040 can't show the work.
@@ -124,8 +129,15 @@ The site should feel **alive, like a garden**, and understated and elegant at th
 
 Finished pull requests can be merged into `dev` without asking, once the GitHub checks pass and the Codex review is read and dealt with.
 
+Codex reviews every pull request, usually within two minutes: comments, or a thumbs up on the pull request when it has none. Wait for one of the two before every merge, also when `dev` goes into `master`, and again after pushing a fix. Before merging, read its inline comments and check each one against the code (some are wrong; test instead of guessing). Fix what is useful in the same pull request, and answer every comment: what was done and in which commit, or why not, with the evidence. Short and friendly.
 
-Codex reviews every pull request within a few minutes. Before merging, read its inline comments and check each one against the code (some are wrong; test instead of guessing). Fix what is useful in the same pull request, and answer every comment: what was done and in which commit, or why not, with the evidence. Short and friendly.
+## Reviews
+
+A separate thread reviews the whole site from time to time (`docs/review.md`). It reports and doesn't fix. Its findings are numbered (`R2-07`) and listed in `docs/review-log.md`.
+
+- Fixing a finding: change its state in the log to `fixed in #<pull request>` in the same pull request. The next review checks it and closes it.
+- Think a finding is wrong? Write `disputed` and why, instead of leaving it open.
+- Don't redo what is under "Declined" in the log.
 
 ## Gotchas
 
@@ -138,7 +150,8 @@ Codex reviews every pull request within a few minutes. Before merging, read its 
 - `styled(Text)` and `as` work normally (Text is a styled component). When wrapping a plain React component with `styled()`, use `forwardedAs` instead of `as`.
 - In server components, styled-components puts `<style>` tags beside the elements: `:first-child`/`:nth-child` match the wrong thing (use a `$prop`), and React's `<ViewTransition>` would name the tag instead of the element (use `PhotoMorph`). Styles of an extended primitive (`styled(Text)`) land in `:where()`, so element rules in `GlobalStyles` must stay in `:where()` too.
 - `ClosingCta`/`Horizon` must be the last child of `Page`: it cancels the page's bottom padding to meet the footer.
-- Back and Forward must show a page exactly as it was left, from the first frame (`pageReturn.ts` also remembers the place, because the browser scrolls before a page that has to be fetched again is there): no `scroll-behavior: smooth` (use `scrollToTop`), every entrance skips itself when `isReturningVisit()`, content photos go through `Photo`. Changing the language counts as the same page (`keepPage`).
+- Back and Forward must show a page exactly as it was left, from the first frame (`pageReturn.ts` also remembers the place, because the browser scrolls before a page that has to be fetched again is there): no `scroll-behavior: smooth` (use `scrollToTop`), every entrance skips itself when `isReturningVisit()`, content photos go through `Photo`. A page put back after a flick is held until the glide is over (`data-held`), and places are kept as what stood there, not only as pixels (`pagePlace.ts`). A new entry in the history for the same page must carry its `visit` (see `Lightbox`). Changing the language counts as the same page (`keepPage`).
+- The page reaches behind the camera of a phone held sideways (`viewport-fit=cover`). `layout.gutter` keeps clear of it; anything placed at an edge without it needs `env(safe-area-inset-*)`.
 - `GlobalStyles` is not a `createGlobalStyle`: changing the language replaces the root layout, and colours would be undefined for a moment. Keep it flat CSS.
 - `header` and `menu` are view transition names of the header and the phone menu (rules in `GlobalStyles`); don't reuse them.
 - `PhotoMorph` names (`project-<slug>`) may appear once per page. The way into a project and back is in `src/utils/photoTravel.ts` and `GlobalStyles` ("The portal"). React hides everything around a shared photo in a view transition unless `<html>` has a `view-transition-name` of its own in its `style`; without that the page around the photo is cut in one frame.

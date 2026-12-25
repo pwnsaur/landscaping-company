@@ -35,8 +35,12 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# claude
-/.claude/
+# claude (the skills are for every thread)
+/.claude/*
+!/.claude/skills/
 
 # layout check (npm run layout)
 /.layout/
+
+# tries on a real iphone (npm run iphone)
+/.iphone/

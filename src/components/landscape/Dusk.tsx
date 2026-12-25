@@ -174,7 +174,7 @@ const Sun = styled.g`
     @media (prefers-reduced-motion: no-preference) {
       animation: ${sunset} linear both;
       animation-timeline: --dusk;
-      animation-range: entry-crossing 45% entry-crossing 100%;
+      animation-range: entry-crossing 48% entry-crossing calc(100% + 2rem);
     }
   }
 `;
@@ -183,13 +183,13 @@ const comeOn = keyframes`
   from { opacity: 0; }
 `;
 
-/** Comes on while the visitor is looking. */
+/** Comes on while the visitor is looking. The footer below is high enough for that on every screen. */
 const Light = styled.g`
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
       animation: ${comeOn} linear both;
       animation-timeline: --dusk;
-      animation-range: entry-crossing 78% entry-crossing 96%;
+      animation-range: entry-crossing 86% entry-crossing calc(100% + 2rem);
     }
   }
 `;

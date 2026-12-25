@@ -149,6 +149,8 @@ const mobileLink = css<{ $active: boolean }>`
   position: relative;
   width: 100%;
   padding: ${space[3]} 0 ${space[3]} ${space[12]};
+  /* iPhones take the finger away from the menu when it rests on a link, to show a preview of the page. */
+  -webkit-touch-callout: none;
   ${transition('color')}
 
   &::before {

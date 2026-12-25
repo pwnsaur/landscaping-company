@@ -19,7 +19,6 @@ import {
   Inline,
   media,
   Page,
-  Reveal,
   Split,
   Stack,
   Text,
@@ -155,9 +154,8 @@ const ServicePage = async ({ params }: Props) => {
         </Container>
 
         <Container>
-          <Reveal>
-            <Prose document={description as Document} isSplit />
-          </Reveal>
+          {/* No `Reveal`: on most screens it begins at the lower edge of the first screen. */}
+          <Prose document={description as Document} isSplit />
         </Container>
 
         {serviceProjects.length > 0 && (

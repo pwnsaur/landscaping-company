@@ -88,6 +88,8 @@ Most mistakes are a good quality taken a step too far, or its cheaper cousin.
 
 **Time.** Slow enough to breathe with. Things grow, settle, open. Nothing repeats to be noticed, nothing hurries, nothing makes anyone wait.
 
+And it happens where one looks. A leaf that opens at the lower edge of the screen, under the thumb, has opened for nobody. Only small things may wait for that, though: where a photo, a tree or the meadow comes late, the page has a hole. And what has opened stays open, like a leaf.
+
 **Touch.** The place answers, softly and at once: a leaf, a give under the finger, a warmer tone. The visitor acts first.
 
 **Letters.** The serif speaks, the sans explains. A large line needs no weight, a sentence in our own voice needs air, and what can be pressed is a little firmer than what is read.
@@ -120,7 +122,7 @@ Look at the whole page, on a phone, and not only at the part you changed. Start 
 
 Clear is not enough: a sign can be clear. It has to be clear *and* kind.
 
-## Where the pages stand (24 December 2026)
+## Where the pages stand (25 December 2026)
 
 Our own reading, from close to the feeling to far from it. Update it when a page changes.
 
@@ -135,7 +137,7 @@ Our own reading, from close to the feeling to far from it. Update it when a page
 | About | Wonder, trust: a garden in the making, and one tree, standing in the page without a frame, that lives through the year beside the season's jobs | Little about the people themselves | Let it settle |
 | Services | Trust; the stem leads on, on phones along the edge with the chapters leaning away from it | Depth | Let it settle |
 | One service | Relief, trust: an ordinary place, drawn in ink and watercolour, that turns into what we make of it while one looks (mud into a path, a bare strip into flowers), then only what a visitor needs, and at the end the other services as small photos | Little | Let it settle |
-| Phone menu | Relief: the pages grow on a stem out of evening hills, open where you are, where the thumb already is | Little | Let it settle |
+| Phone menu | Relief: the pages grow on a stem out of evening hills, open where you are, where the thumb already is. It moves with the finger and keeps its speed | Little | Let it settle |
 | One project | Longing: the photos have room, the client's words stand quietly in the story, and one next project leads on | A touch of its own | The photos are shown as they are here, with nothing over them. Let it settle |
 
 ## Tried and rejected
@@ -162,6 +164,7 @@ So nobody tries them again. All of them were clear, and all of them broke the fe
 - a breath of green around every stepping stone, to settle it in the ground: it glowed like a button. A stone lies there and that is all
 - far woods behind the house on the design drawing: pretty, but the empty plot was no longer empty, and the tree lost its sky
 - one flat pale haze over every photo, to make them calmer: washed out, like a print left in the sun. Air has the colour of what is behind it, so the mist is made of the photo's own light, and it is thin
+- cards, photos, the tree of the year, the meadow and the sunset waiting until they were a third of the way up the screen, so that nobody would miss them: empty places, and a garden that is late. Being there matters more than being seen arriving
 - a dark section that ended in a hard wave: an edge where the garden has none
 - blurred leaf shadows over the page: taken for dirt on the screen. Tried again in place of the branch, with the same result
 - a branch over the top corner of every inner page: from a time when the pages had less of their own. Now each has its own drawing, and the empty space around it is worth more

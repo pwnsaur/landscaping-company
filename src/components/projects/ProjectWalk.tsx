@@ -19,12 +19,15 @@ const ProjectWalk = ({ projects }: { projects: TypeProject[] }) => {
       {projects.map((project, index) => {
         const { category } = project.fields;
         const siblings = projects.filter((item) => item.fields.category === category);
+        const ownIndex = siblings.indexOf(project);
 
         return (
           <Stop
             key={project.sys.id}
             $place={places[index]!}
-            $own={walkPlaces(siblings.length)[siblings.indexOf(project)]!}
+            $own={walkPlaces(siblings.length)[ownIndex]!}
+            $isFirst={index === 0}
+            $isFirstOfOwn={ownIndex === 0}
             data-category={category ? categorySlug(category) : ''}
           >
             <ProjectCard project={project} size='lg' priority={index === 0} eager={index === 1} isListing />
@@ -76,11 +79,14 @@ const standAt = (place: WalkPlace) => {
   `;
 };
 
-const Stop = styled(Reveal)<{ $place: WalkPlace; $own: WalkPlace }>`
+/** The first photo is on the first screen, so it is simply there. */
+const Stop = styled(Reveal)<{ $place: WalkPlace; $own: WalkPlace; $isFirst: boolean; $isFirstOfOwn: boolean }>`
   min-width: 0;
   ${({ $place }) => standAt($place)}
+  ${({ $isFirst }) => $isFirst && '&& { animation: none; }'}
 
   [data-filtered] && {
     ${({ $own }) => standAt($own)}
+    ${({ $isFirstOfOwn }) => $isFirstOfOwn && 'animation: none;'}
   }
 `;
