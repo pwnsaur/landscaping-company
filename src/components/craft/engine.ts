@@ -1,4 +1,5 @@
 import { breezeAt } from '@/drawing/breeze';
+import { clamp } from '@/drawing/ease';
 import { openStage, prefersStill } from '@/drawing/stage';
 
 import { bed } from './bed';
@@ -7,7 +8,7 @@ import { design } from './design';
 import { lawn } from './lawn';
 import { paving } from './paving';
 import { pruning } from './pruning';
-import { clamp, type Frame, type Scene } from './scene';
+import { type Frame, type Scene } from './scene';
 
 const SCENES: Record<Craft, Scene> = { design, paving, bed, lawn, pruning };
 

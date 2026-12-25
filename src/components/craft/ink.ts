@@ -1,5 +1,7 @@
 import { tokens } from '@/design-system';
 import type { Point } from '@/drawing/brush';
+import { curve } from '@/drawing/curve';
+import { clamp, mix, TAU } from '@/drawing/ease';
 import type { Random } from '@/drawing/random';
 import { between } from '@/drawing/random';
 
@@ -8,35 +10,12 @@ const colors = tokens.color.craft;
 /** Strokes of a fine pen and washes of watercolour: what all the craft drawings are made of. */
 type Ctx = CanvasRenderingContext2D;
 
-export const TAU = Math.PI * 2;
 /** The width of a fine pen line. */
 export const FINE = 0.0052;
 
-export const mix = (from: number, to: number, share: number) => from + (to - from) * share;
-
-/** A flowing line through a few points. */
-export const curve = (knots: readonly Point[], steps = 12): Point[] => {
-  const at = (index: number) => knots[Math.min(knots.length - 1, Math.max(0, index))]!;
-  const points: Point[] = [];
-  for (let index = 0; index < knots.length - 1; index += 1) {
-    const [a, b, c, d] = [at(index - 1), at(index), at(index + 1), at(index + 2)];
-    for (let part = 0; part < steps; part += 1) {
-      const t = part / steps;
-      const along = (axis: 0 | 1) =>
-        0.5 *
-        (2 * b[axis] +
-          (c[axis] - a[axis]) * t +
-          (2 * a[axis] - 5 * b[axis] + 4 * c[axis] - d[axis]) * t * t +
-          (3 * b[axis] - a[axis] - 3 * c[axis] + d[axis]) * t ** 3);
-      points.push([along(0), along(1)]);
-    }
-  }
-  return [...points, at(knots.length - 1)];
-};
-
 /** Where a line is after `share` of its length, and which way it goes there. */
 export const placeOn = (points: readonly Point[], share: number) => {
-  const reached = Math.min(1, Math.max(0, share)) * (points.length - 1);
+  const reached = clamp(share) * (points.length - 1);
   const index = Math.min(points.length - 2, Math.floor(reached));
   const [from, to] = [points[index]!, points[index + 1]!];
   const part = reached - index;
@@ -201,7 +180,7 @@ export const dryTuft = (ctx: Ctx, random: Random, x: number, y: number, size: nu
     ctx.globalAlpha = 0.75 * there;
     // Some of it is broken and hangs
     const tip: Point = [foot + lean * tall * 0.85, y - tall * (random() < 0.35 ? kink * 0.7 : 1)];
-    pen(ctx, curve([[foot, y], [foot + lean * tall * 0.25, y - tall * kink], tip], 5), tone, (t) => Math.max(0.004, size * 0.055) * (1 - t * 0.8));
+    pen(ctx, curve([[foot, y], [foot + lean * tall * 0.25, y - tall * kink], tip], { parts: 5 }), tone, (t) => Math.max(0.004, size * 0.055) * (1 - t * 0.8));
   }
   ctx.globalAlpha = 1;
 };

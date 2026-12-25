@@ -1,4 +1,5 @@
 import { tokens } from '@/design-system';
+import { during, easeOut, smooth, TAU } from '@/drawing/ease';
 import { openStage, prefersStill } from '@/drawing/stage';
 
 import { createCamera, type Point } from './camera';
@@ -21,7 +22,7 @@ import {
   WINDOWS,
 } from './plot';
 import { circle, line } from './shapes';
-import { during, inTurn, settle, shotAt, smooth, storyAt } from './timeline';
+import { inTurn, shotAt, storyAt } from './timeline';
 
 const { garden } = tokens.color;
 
@@ -32,8 +33,6 @@ const LEAN = { turn: 0.055, tilt: 0.022 };
 
 /** Px between the text and the garden beside it. */
 const TEXT_GAP = 24;
-
-const TAU = Math.PI * 2;
 
 type Options = {
   /** The tall element that is scrolled through while the picture stays in place. */
@@ -193,7 +192,7 @@ export const growGarden = (canvas: HTMLCanvasElement, { track, text, onStory }: 
     paving.forEach((slabs, area) => {
       const share = during(laid, area * 0.16, 0.52 + area * 0.16);
       slabs.forEach((slab, index) => {
-        const down = settle(inTurn(share, index, slabs.length, 0.3));
+        const down = easeOut(inTurn(share, index, slabs.length, 0.3));
         if (!down) return;
         const lift = (1 - down) * 1.4;
         fillShape(slab, (index * 7 + area) % 5 ? garden.stone : garden.stoneShade, Math.min(1, down * 1.6), lift);
@@ -425,7 +424,7 @@ export const growGarden = (canvas: HTMLCanvasElement, { track, text, onStory }: 
 
   /** Trees grow up during the works and keep growing in the years after. */
   const treeSize = (tree: GrownTree, index: number, now: number, years: number) => {
-    const grown = tree.isOld ? smooth(during(now, -0.24, -0.02)) : settle(inTurn(during(now, 0.57, 0.82), index, trees.length));
+    const grown = tree.isOld ? smooth(during(now, -0.24, -0.02)) : easeOut(inTurn(during(now, 0.57, 0.82), index, trees.length));
     return grown * (0.88 + 0.16 * years);
   };
 
@@ -495,7 +494,7 @@ export const growGarden = (canvas: HTMLCanvasElement, { track, text, onStory }: 
     ctx.beginPath();
     let stroke = 1;
     for (const { x, y, height: tall, head, kind, lean: bend, phase, start } of bed) {
-      const grown = settle(during(up, start * 0.6, start * 0.6 + 0.4));
+      const grown = easeOut(during(up, start * 0.6, start * 0.6 + 0.4));
       if (!grown) continue;
       const reach = tall * grown * (0.85 + 0.25 * bloom);
       const wind = isStill ? 0 : 0.05 * Math.sin(seconds * 1.1 - x * 0.35 + phase * 0.3);
@@ -549,7 +548,7 @@ export const growGarden = (canvas: HTMLCanvasElement, { track, text, onStory }: 
 
   const drawBench = (up: number) => {
     if (up <= 0) return;
-    const drop = (1 - settle(up)) * 1.5;
+    const drop = (1 - easeOut(up)) * 1.5;
     for (const [x, y] of [[8, -2.55], [5.2, -3.6]] as const) {
       face([[x - 0.95, y, drop], [x + 0.95, y, drop], [x + 0.95, y, 0.45 + drop], [x - 0.95, y, 0.45 + drop]], garden.roofShade, up, 0);
       face([[x - 1, y - 0.05, 0.45 + drop], [x + 1, y - 0.05, 0.45 + drop], [x + 1, y + 0.5, 0.45 + drop], [x - 1, y + 0.5, 0.45 + drop]], garden.wood, up, 0);
@@ -579,7 +578,7 @@ export const growGarden = (canvas: HTMLCanvasElement, { track, text, onStory }: 
 
   const drawLamps = (up: number, evening: number) => {
     lamps.forEach(([x, y], index) => {
-      const placed = settle(inTurn(up, index, lamps.length));
+      const placed = easeOut(inTurn(up, index, lamps.length));
       if (!placed) return;
       camera.at(x, y);
       const [footX, footY, scale] = [camera.x, camera.y, camera.scale];
@@ -644,7 +643,7 @@ export const growGarden = (canvas: HTMLCanvasElement, { track, text, onStory }: 
       ...shrubs.map((shrub, index) => ({
         depth: camera.depth(shrub.x, shrub.y),
         draw: () => {
-          const grown = settle(inTurn(during(now, 0.56, 0.76), index, shrubs.length));
+          const grown = easeOut(inTurn(during(now, 0.56, 0.76), index, shrubs.length));
           if (!grown) return;
           ctx.globalAlpha = Math.min(1, grown * 2);
           drawPuff(ctx, camera, leaves, shrub, grown, 0);

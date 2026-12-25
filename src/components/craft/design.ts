@@ -1,10 +1,12 @@
 import { tokens } from '@/design-system';
 import type { Point } from '@/drawing/brush';
+import { curve } from '@/drawing/curve';
+import { clamp, mix, smooth, TAU } from '@/drawing/ease';
 import { between, createRandom } from '@/drawing/random';
 
 import { house } from './house';
-import { curve, dryTuft, FINE, groundLine, haze, mix, pen, placeOn, roundish, TAU, upTo, wash } from './ink';
-import { clamp, type Frame, grow, type Scene, smooth, step } from './scene';
+import { dryTuft, FINE, groundLine, haze, pen, placeOn, roundish, upTo, wash } from './ink';
+import { type Frame, grow, type Scene, step } from './scene';
 
 const colors = tokens.color.craft;
 
@@ -36,7 +38,7 @@ const { limbs, tips } = (() => {
     const [tipX, tipY] = at(1);
     if (depth < DEPTH && farOut(tipX, tipY) > 0.99) return;
     const end = thick * (depth ? 0.7 : 0.4);
-    grown.push({ points: curve([[x, y], at(0.5), at(1)], 6), thick, end, from, long });
+    grown.push({ points: curve([[x, y], at(0.5), at(1)], { parts: 6 }), thick, end, from, long });
     if (depth < 4) ends.push([tipX, tipY]);
     if (!depth) return;
     const count = depth === DEPTH ? 4 : random() < 0.3 ? 3 : 2;
@@ -122,7 +124,7 @@ const LEAVES = (() => {
 })();
 
 /** What stands there before anyone has thought about it: a thin young tree at a stake. */
-const SAPLING = curve([[0.02, GROUND], [0.03, 0.46], [0.012, 0.3], [0.035, 0.14]], 6);
+const SAPLING = curve([[0.02, GROUND], [0.03, 0.46], [0.012, 0.3], [0.035, 0.14]], { parts: 6 });
 const drawSapling = (ctx: CanvasRenderingContext2D, there: number) => {
   if (!there) return;
   const random = createRandom(3);
@@ -161,7 +163,7 @@ const drawBorder = (ctx: CanvasRenderingContext2D, done: number) => {
       const lean = between(random, -1, 1);
       const tall = high * between(random, 0.6, 1) * drawn;
       const tip: Point = [x + lean * tall * 0.6, GROUND - tall];
-      const blade = curve([[x + lean * 0.012, GROUND], [x + lean * tall * 0.2, GROUND - tall * 0.6], tip], 5);
+      const blade = curve([[x + lean * 0.012, GROUND], [x + lean * tall * 0.2, GROUND - tall * 0.6], tip], { parts: 5 });
       ctx.globalAlpha = 0.45 * (1 - real);
       pen(ctx, blade, colors.ink, () => FINE * 0.55);
       ctx.globalAlpha = 0.75 * real;

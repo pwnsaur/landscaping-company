@@ -1,11 +1,16 @@
+import { curve } from '@/drawing/curve';
+
 import type { Point } from './camera';
-import { circle, curve, line, roundedRect, slabsAlong, slabsAround } from './shapes';
+import { circle, line, roundedRect, slabsAlong, slabsAround } from './shapes';
 
 /**
  * The garden, in metres: a 34 × 24 m plot with the house at the back left. `[0, 0]` is the
  * middle, `y` runs away from the viewer. Everything the plan shows is built from this file.
  */
 export const PLOT = { left: -17, front: -12, right: 17, back: 12, thickness: 1.1 };
+
+/** Something with a soft edge all the way round. */
+const soft = (through: readonly Point[]) => curve(through, { isClosed: true, parts: 9 });
 
 export const plotOutline = roundedRect(PLOT.left, PLOT.front, PLOT.right, PLOT.back, 0.9);
 
@@ -44,7 +49,7 @@ export const contours = [0, 1, 2, 3, 4].map((index) =>
       [11, -10.4 + index * 4.7],
       [17, -8.2 + index * 4.3],
     ],
-    false
+    { parts: 9 }
   )
 );
 
@@ -62,8 +67,7 @@ export const walk = curve(
     [7.6, -6.4],
     [1.2, -5.2],
   ],
-  false,
-  16
+  { parts: 16 }
 );
 
 const terraceSlabs = Array.from({ length: 11 * 4 }, (_, index): Point[] => {
@@ -83,7 +87,7 @@ export const FIRE: Point = [8, -5.2];
 export const paving: Point[][][] = [
   terraceSlabs,
   slabsAlong(line([[-7.9, -11.9], [-7.9, 0]], false), 1.7, 0.82, 0.2),
-  slabsAlong(curve([[-1.6, 1.2], [0.8, -0.6], [2.6, -3.2], [5.2, -4.6]], false), 1.35, 0.72, 0.24),
+  slabsAlong(curve([[-1.6, 1.2], [0.8, -0.6], [2.6, -3.2], [5.2, -4.6]], { parts: 9 }), 1.35, 0.72, 0.24),
   slabsAround(FIRE, [
     [0.95, 1.6, 9],
     [1.68, 2.35, 14],
@@ -98,7 +102,7 @@ export const pavingOutlines: Point[][] = [
   circle(FIRE, 0.62, 20),
 ];
 
-export const pond = curve([
+export const pond = soft([
   [3.6, 4.2],
   [5.6, 2.7],
   [8.4, 2.9],
@@ -109,11 +113,11 @@ export const pond = curve([
 ]);
 
 export const beds: Point[][] = [
-  curve([[-16.2, -11.1], [-10.4, -11.3], [-9.7, -9.4], [-12.8, -8], [-14, -3.2], [-16.1, -1.8]]),
-  curve([[11.8, -10.8], [15.9, -11.1], [16.1, -1.6], [13.6, -0.9], [12.4, -3.6], [12.1, -7]]),
-  curve([[-1.4, 10.9], [9.6, 11.1], [10, 9], [5, 8.5], [0.4, 8.8]]),
-  curve([[-5.8, -11.3], [4.6, -11.3], [5.4, -9.9], [0.2, -8.9], [-5.8, -9.8]]),
-  curve([[-0.8, 2.2], [1, 2], [1.7, 4.2], [0.4, 6.4], [-1.9, 6.2], [-1.5, 4.4]]),
+  soft([[-16.2, -11.1], [-10.4, -11.3], [-9.7, -9.4], [-12.8, -8], [-14, -3.2], [-16.1, -1.8]]),
+  soft([[11.8, -10.8], [15.9, -11.1], [16.1, -1.6], [13.6, -0.9], [12.4, -3.6], [12.1, -7]]),
+  soft([[-1.4, 10.9], [9.6, 11.1], [10, 9], [5, 8.5], [0.4, 8.8]]),
+  soft([[-5.8, -11.3], [4.6, -11.3], [5.4, -9.9], [0.2, -8.9], [-5.8, -9.8]]),
+  soft([[-0.8, 2.2], [1, 2], [1.7, 4.2], [0.4, 6.4], [-1.9, 6.2], [-1.5, 4.4]]),
 ];
 
 export type TreeKind = 'oak' | 'birch' | 'apple';

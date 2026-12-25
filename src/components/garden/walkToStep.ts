@@ -1,4 +1,6 @@
-import { clamp01, smooth, STEP_RESTS } from './timeline';
+import { clamp, smooth } from '@/drawing/ease';
+
+import { STEP_RESTS } from './timeline';
 
 /** A step away takes a good second, all the way through the story about two and a half (ms, and ms per screen). */
 const SET_OFF = 700;
@@ -24,7 +26,7 @@ export const walkToStep = (track: HTMLElement, step: number) => {
   };
 
   const walk = (now: number) => {
-    const share = clamp01((now - since) / duration);
+    const share = clamp((now - since) / duration);
     window.scrollTo(0, from + way * smooth(share));
     if (share < 1) frame = window.requestAnimationFrame(walk);
     else stop();

@@ -1,8 +1,11 @@
+import { curve } from '@/drawing/curve';
+import { during } from '@/drawing/ease';
+
 import { createCamera } from '../camera';
 import { createFlowers } from '../foliage';
 import { beds, lamps, paving, PLOT, pond, shrubs, trees, walk } from '../plot';
-import { circle, curve, isInside, line, slabsAlong } from '../shapes';
-import { during, inTurn, shotAt, STEP_STARTS, storyAt } from '../timeline';
+import { circle, isInside, line, slabsAlong } from '../shapes';
+import { inTurn, shotAt, STEP_STARTS, storyAt } from '../timeline';
 
 describe('garden timeline', () => {
   it('counts the story in steps', () => {
@@ -86,7 +89,7 @@ describe('garden shapes', () => {
     const corners = [[0, 0], [2, 0], [2, 2]] as const;
     expect(line(corners).at(-1)).toEqual([0, 0]);
     expect(line(corners, false).at(-1)).toEqual([2, 2]);
-    expect(curve(corners, false)[0]).toEqual([0, 0]);
+    expect(curve(corners)[0]).toEqual([0, 0]);
     expect(circle([0, 0], 1).at(-1)![0]).toBeCloseTo(1);
   });
 
