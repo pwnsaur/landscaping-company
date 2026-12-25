@@ -1,6 +1,6 @@
-import type { Point } from '@/drawing/brush';
-import { onCurve } from '@/drawing/curve';
+import { onCurve, type Point } from '@/drawing/curve';
 import { between, createRandom, type Random } from '@/drawing/random';
+
 
 /**
  * The branch at the top of the inner pages, grown from a seed: a bough that comes in from the

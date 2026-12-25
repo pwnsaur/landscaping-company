@@ -160,6 +160,7 @@ const loadedThumbnailSrc = (thumbnail: HTMLElement | null) => {
  * Closes on Esc, the close button, a tap outside the photo, pulling the photo away,
  * or the browser's Back button.
  */
+// eslint-disable-next-line max-lines-per-function -- opening, turning and closing share one photo and its state; taking them apart would only hide that
 const Lightbox = ({ images, startIndex, getThumbnail, onClosed }: Props) => {
   const t = useTranslations('projects');
   const [index, setIndex] = useState(startIndex);

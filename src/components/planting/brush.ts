@@ -1,11 +1,11 @@
 import { tokens } from '@/design-system';
+import type { Point } from '@/drawing/curve';
+import { TAU } from '@/drawing/ease';
 import { between, createRandom } from '@/drawing/random';
 
 const colors = tokens.color.planting;
 
-export type Point = readonly [number, number];
-
-/** The few strokes the garden drawings are made of. */
+/** The few strokes this scene is made of. */
 export const createBrush = (ctx: CanvasRenderingContext2D) => {
   const trace = (points: readonly Point[]) => {
     ctx.beginPath();
@@ -28,7 +28,7 @@ export const createBrush = (ctx: CanvasRenderingContext2D) => {
   const oval = (x: number, y: number, wide: number, high: number, color: string, turn = 0) => {
     ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.ellipse(x, y, wide, high, turn, 0, Math.PI * 2);
+    ctx.ellipse(x, y, wide, high, turn, 0, TAU);
     ctx.fill();
   };
 
@@ -61,3 +61,5 @@ export const createBrush = (ctx: CanvasRenderingContext2D) => {
 
   return { line, shape, oval, perennial };
 };
+
+export type Brush = ReturnType<typeof createBrush>;

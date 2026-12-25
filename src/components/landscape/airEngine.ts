@@ -1,5 +1,6 @@
 import { tokens } from '@/design-system';
 import { breezeAt } from '@/drawing/breeze';
+import { LEAF_FROM_FOOT } from '@/drawing/leafPath';
 import { between, createRandom } from '@/drawing/random';
 import { openStage, prefersStill } from '@/drawing/stage';
 
@@ -42,7 +43,6 @@ const SOFT_EDGE = 0.22;
 /** Out of sight on either side, in px, before a speck comes in on the other one. */
 const MARGIN = 40;
 /** The leaf of the branch (`Branch`), 35 units long. */
-const LEAF = 'M0 0C7-10 21-11 35 0C23 9 9 9 0 0Z';
 
 export const fillAir = (
   canvas: HTMLCanvasElement,
@@ -54,7 +54,7 @@ export const fillAir = (
   if (!ctx || !kind || prefersStill()) return;
 
   const random = createRandom(7);
-  const leaf = season === 'autumn' ? new Path2D(LEAF) : undefined;
+  const leaf = season === 'autumn' ? new Path2D(LEAF_FROM_FOOT) : undefined;
   let specks: Speck[] = [];
   let width = 0;
   let height = 0;
