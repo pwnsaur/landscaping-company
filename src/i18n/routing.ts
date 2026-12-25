@@ -17,7 +17,7 @@ export const routing = defineRouting({
 /** Also named in localeRules.mjs. */
 const LOCALE_COOKIE = 'NEXT_LOCALE';
 
-/** Pages opened without a language prefix lead to this language from now on, for a year. */
+/** Pages opened without a language prefix lead to this language from now on, for a year. Only for a language somebody picked. */
 export const rememberLocale = (locale: Locale) => {
   document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
 };
