@@ -54,6 +54,7 @@ const Branch = ({ season }: { season: Season }) => {
   useEffect(() => {
     if (lastPath.current === pathname) return;
     lastPath.current = pathname;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- a page change is what lets it fall, and only an effect sees one
     if (isReturningVisit()) setFall(undefined);
     else stir(1);
   }, [pathname]);

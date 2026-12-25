@@ -31,7 +31,7 @@ export const settlePath = (from: number, to: number, velocity = 0) => {
 };
 
 type Parts = { panel: HTMLElement; backdrop: HTMLElement };
-type Flight = { at: (ms: number) => number; animations: Animation[] };
+type Flight = { at: (ms: number) => number; animations: readonly [Animation, Animation] };
 
 const slide = (shown: number) => `translateX(${(shown - 1) * 100}%)`;
 
@@ -86,7 +86,7 @@ export const createDrawerMovement = (onTuckedAway: () => void) => {
     const animations = [
       parts.panel.animate({ transform: places.map(slide) }, timing),
       parts.backdrop.animate({ opacity: places }, timing),
-    ];
+    ] as const;
     const current = { at, animations };
     flight = current;
     animations[0].onfinish = () => {

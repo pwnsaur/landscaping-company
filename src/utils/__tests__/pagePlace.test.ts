@@ -11,9 +11,10 @@ const layOut = (heights: number[], scrollY: number, gap = 0) => {
   });
   let top = -scrollY;
   document.querySelectorAll('section').forEach((part, index) => {
-    const rect = { top, bottom: top + heights[index], height: heights[index] } as DOMRect;
+    const height = heights[index]!;
+    const rect = { top, bottom: top + height, height } as DOMRect;
     part.getBoundingClientRect = () => rect;
-    top += heights[index] + gap;
+    top += height + gap;
   });
 };
 

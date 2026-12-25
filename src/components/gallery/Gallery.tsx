@@ -58,7 +58,7 @@ const Gallery = ({ images, label }: Props) => {
 
   const warm = (index: number) => {
     const photo = photos[index];
-    if (photo && canWarmImages()) warmImage({ src: photo.src, preset: 'lightbox', decode: true });
+    if (photo && canWarmImages()) void warmImage({ src: photo.src, preset: 'lightbox', decode: true });
   };
 
   const getThumbnail = useCallback((index: number) => thumbnails.current[index] ?? null, []);

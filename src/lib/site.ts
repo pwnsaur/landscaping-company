@@ -2,6 +2,8 @@ import { getTranslations } from 'next-intl/server';
 
 import { LOCALE_TAGS, localizedPath, routing, type Locale } from '@/i18n/routing';
 
+import { readEnv } from './env';
+
 /** Site-wide identity used for metadata, structured data and the sitemap. */
 
 export const SITE_NAME = 'Brasika';
@@ -11,15 +13,11 @@ export const SITE_NAME = 'Brasika';
  * on Vercel it falls back to the project's production domain.
  */
 export const getSiteUrl = (): string => {
-  if (process.env.NEXT_PUBLIC_SITE_URL) {
-    return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, '');
-  }
+  const own = readEnv('NEXT_PUBLIC_SITE_URL');
+  if (own) return own.replace(/\/$/, '');
 
-  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
-    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
-  }
-
-  return 'http://localhost:4000';
+  const onVercel = readEnv('VERCEL_PROJECT_PRODUCTION_URL');
+  return onVercel ? `https://${onVercel}` : 'http://localhost:4000';
 };
 
 /**

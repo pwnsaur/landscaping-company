@@ -23,11 +23,11 @@ class ErrorBoundary extends React.Component<Props, State> {
     return { hasError: true };
   }
 
-  componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+  override componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error({ error, errorInfo });
   }
 
-  render() {
+  override render() {
     if (this.state.hasError) {
       return <ErrorFallback />;
     }

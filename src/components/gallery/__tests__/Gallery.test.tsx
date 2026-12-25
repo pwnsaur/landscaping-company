@@ -7,9 +7,12 @@ const asset = createMockAsset();
 const assets = [asset, { ...asset, sys: { ...asset.sys, id: '2' } }];
 
 describe('Gallery', () => {
-  test('matches the snapshot', () => {
-    const { asFragment } = render(<Gallery images={assets} label='Dārzs Ādažos' />);
-    expect(asFragment()).toMatchSnapshot();
+  test('every photo is a button that says it opens something', () => {
+    render(<Gallery images={assets} label='Dārzs Ādažos' />);
+    const buttons = screen.getAllByRole('button');
+    expect(buttons).toHaveLength(assets.length);
+    for (const button of buttons) expect(button).toHaveAttribute('aria-haspopup', 'dialog');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   test('alt text comes from the label, or the asset description when there is one', () => {

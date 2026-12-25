@@ -41,7 +41,7 @@ export const treelinePath = (line: Treeline) => {
     const whole = points.map(([toX, toY]) => [Math.round(toX), Math.round(toY)] as const);
     const steps = whole.flatMap(([toX, toY]) => [toX - pen[0], toY - pen[1]]);
     path += command + steps.join(' ').replaceAll(' -', '-');
-    pen = whole[whole.length - 1];
+    pen = whole.at(-1) ?? pen;
   };
 
   let x = 0;

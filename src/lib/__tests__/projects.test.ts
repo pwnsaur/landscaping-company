@@ -39,12 +39,12 @@ describe('getCategoryOptions', () => {
 
 describe('getNextProject', () => {
   it('goes through all projects and starts again after the last', () => {
-    expect(getNextProject(projects[0], projects)).toBe(projects[1]);
-    expect(getNextProject(projects[projects.length - 1], projects)).toBe(projects[0]);
+    expect(getNextProject(projects[0]!, projects)).toBe(projects[1]);
+    expect(getNextProject(projects.at(-1)!, projects)).toBe(projects[0]);
   });
 
   it('has nothing to offer when there is only one', () => {
-    expect(getNextProject(projects[0], [projects[0]])).toBeUndefined();
+    expect(getNextProject(projects[0]!, [projects[0]!])).toBeUndefined();
   });
 });
 

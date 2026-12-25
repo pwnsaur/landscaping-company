@@ -21,7 +21,7 @@ import type { TypeProject, TypeService, TypeTestimonial } from '@/types/contentf
 const fillSlots = async (slots: Slot[], locale: Locale) => {
   const sources = slots.map((slot) => slot.source);
   const results = locale === 'lv' ? sources : await translateTexts(sources, locale);
-  slots.forEach((slot, index) => slot.apply(typeset(results[index])));
+  slots.forEach((slot, index) => slot.apply(typeset(results[index] ?? slot.source)));
 };
 
 /** Fills in a deep copy of `entry`, collecting fields with `collect`. */

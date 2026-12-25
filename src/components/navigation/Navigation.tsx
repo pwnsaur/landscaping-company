@@ -59,6 +59,7 @@ const Navigation = () => {
   });
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- it is still open in the first frame of the next page, and slides away from there
     closeMenu();
   }, [pathname]);
 
@@ -71,6 +72,7 @@ const Navigation = () => {
 
   useEffect(() => {
     if (!isMobile && isOpen) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- the window has grown wider than the menu is for, and it should not be open when it is narrow again
       closeMenu();
     }
   }, [isMobile, isOpen]);

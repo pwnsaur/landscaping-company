@@ -5,6 +5,7 @@ import { after, NextRequest, NextResponse } from 'next/server';
 
 import { localizedPath, routing } from '@/i18n/routing';
 import { getContentfulClient } from '@/lib/contentfulClient';
+import { readEnv } from '@/lib/env';
 import { MAIN_PATHS } from '@/lib/mainPaths';
 
 type RevalidatePayload = {
@@ -47,9 +48,9 @@ const digest = (text: string) => createHash('sha256').update(text).digest();
 
 /** Only from the header: an address, with whatever is in it, is kept in logs. */
 const isAllowed = (request: NextRequest) => {
-  const expected = process.env.REVALIDATE_SECRET;
+  const expected = readEnv('REVALIDATE_SECRET');
   const given = request.headers.get('x-revalidate-secret');
-  return Boolean(expected && given) && timingSafeEqual(digest(given!), digest(expected!));
+  return expected !== undefined && given !== null && timingSafeEqual(digest(given), digest(expected));
 };
 
 export const runtime = 'nodejs';

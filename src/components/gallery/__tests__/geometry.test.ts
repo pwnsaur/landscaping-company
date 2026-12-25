@@ -13,8 +13,8 @@ const numbers = (value: string) =>
   [...value.matchAll(/(?<=[(,\s])-?[\d.]+(?:e-?\d+)?/g)].map((match) => Number(match[0]));
 
 const parse = (pose: { transform: string; clipPath: string }) => {
-  const [x, y, , scale] = numbers(pose.transform);
-  const [top, right, bottom, left, radius] = numbers(pose.clipPath);
+  const [x, y, , scale] = numbers(pose.transform) as [number, number, number, number];
+  const [top, right, bottom, left, radius] = numbers(pose.clipPath) as [number, number, number, number, number];
   return { x, y, scale, top, right, bottom, left, radius };
 };
 

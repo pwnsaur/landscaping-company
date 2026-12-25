@@ -65,7 +65,6 @@ const config = [
       '@typescript-eslint/no-non-null-assertion': 'off',
       '@typescript-eslint/no-empty-function': 'off',
       '@typescript-eslint/no-var-requires': 'off',
-      'react-hooks/set-state-in-effect': 'off',
       'react-hooks/immutability': 'off',
       'react/display-name': 'off',
       'no-restricted-syntax': ['error', ...designSystemRules],
@@ -91,6 +90,18 @@ const config = [
     },
   },
 ];
+
+/** Rules that have to know the types. */
+config.push({
+  files: ['src/**/*.{ts,tsx}'],
+  languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
+  rules: {
+    // A promise nobody waits for hides its error. `void` in front of it says that this is meant.
+    '@typescript-eslint/no-floating-promises': 'error',
+    // React handlers may be async: they catch what goes wrong themselves.
+    '@typescript-eslint/no-misused-promises': ['error', { checksVoidReturn: { attributes: false } }],
+  },
+});
 
 config.push({
   files: ['src/i18n/**'],

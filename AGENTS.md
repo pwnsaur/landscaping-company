@@ -26,12 +26,12 @@ Marketing site for a Latvian landscaping company. Next.js 16 App Router, React 1
 npm run dev        # dev server, http://localhost:4000 (taken by another folder? npx next dev -p 4002)
 npm run latest     # http://localhost:4040, passes on to the folder edited last; the owner looks at work here
 npm run latest:prod # builds the folder edited last and serves it on http://localhost:4001
-npm run check      # tsc + eslint + jest — run before every commit
+npm run check      # tsc + eslint + jest with coverage floors — run before every commit
 npm run start      # production build + server, http://localhost:4001
 npm run layout     # every page, width and language in a real browser: finds layout problems (after npm run latest:prod)
 npm run weigh      # build, then weigh every kind of page against its limit
 npm run iphone     # the site on the owner's real iPhone, with real touches; read .claude/skills/iphone/SKILL.md first
-npx jest -u        # update snapshots after intended visual changes
+npm run walk       # the ways through the site in a real browser, as GitHub does (a build on port 4055, REVIEW_OUT=<scratch folder>)
 ```
 
 If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volta wrapper is broken: prefix commands with `PATH="$HOME/.volta/bin:$PATH"` and call them via `command npm …`.
@@ -62,6 +62,7 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 | `src/components/page/` | Shared page parts: `PageIntro`, `Prose`, `Band` (dark section), `Mosaic`, `Photo` (every content photo), `PhotoMorph`, `Arrival` and `Words` (how a page's text appears), `Unfolding` (leaves of a list open once and stay), `AlsoLinks` (related pages in a short list), `EmptyState`, `ClosingCta`. |
 | `src/components/` | Feature components (navigation, cards, contact form, gallery, lightbox). |
 | `src/lib/contentfulData.ts` | CMS queries (wrapped in React `cache`). Content model: README "Content model". |
+| `src/lib/env.ts` | The only place that reads the environment. Every value may be missing. |
 | `src/lib/projects.ts`, `src/lib/siteSettings.ts` | Pure helpers for categories, related content and contact details. |
 | `src/lib/site.ts` | Site URL, `pageMetadata()` for every page's metadata, Contentful link-preview image helper. |
 | `src/lib/imagePresets.ts` | `sizes`/`quality` per image slot. Components and warm-up must use the same preset; widths end just below a `deviceSizes` entry of `next.config.mjs`. |
@@ -108,6 +109,8 @@ The site should feel **alive, like a garden**, and understated and elegant at th
 
 ## Verifying changes
 
+- Drawings: a change that should not show has to prove it. Build before and after, serve both and compare them pixel by pixel: `scripts/review/drawings.mjs` (it says how at its top). A new engine gets a test like the others (`src/drawing/__mocks__/testDrawings.ts`).
+- Tests say what a visitor gets (roles, names, where a link leads), never a snapshot of the markup.
 - Visual: open `http://localhost:4000/design-system` (dev only) for tokens/components, then the affected pages at desktop (1280px) and mobile (375px), in Latvian and at least one of `/en`, `/ru` (Russian runs longest).
 - Layout: after any change to it, run `npm run layout` against a production build (`--page services --lang ru` for a part, `--long` for much longer titles, `--url` for another port), and look at the pictures it leaves in `.layout/`: a script can't judge beauty. It must work at every width, so prefer layouts that adapt to the room they have (`auto-fit`, `cqi`, `fitWords`) to another breakpoint. Known and accepted: the covers of three projects are slightly soft on small phones; with `--long`, titles of five lines and more.
 - On the phone: what Chrome can't show (flicks and Back, Safari's gestures and bars, the keyboard) is tried on the owner's iPhone with the `iphone` skill, when they offer it. After a change to `pageReturn.ts`: `scripts/iphone/tries/back.mjs`.

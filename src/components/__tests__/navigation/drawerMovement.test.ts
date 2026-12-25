@@ -12,12 +12,12 @@ describe('the way the phone menu moves by itself', () => {
   });
 
   test('ends exactly at its place, soon, and never swings past it', () => {
-    for (const [from, to, velocity] of [[0, 1, 0], [0.9, 1, 30], [0.2, 0, -30], [0.5, 1, -1], [1, 0, 0]]) {
+    for (const [from, to, velocity] of [[0, 1, 0], [0.9, 1, 30], [0.2, 0, -30], [0.5, 1, -1], [1, 0, 0]] as const) {
       const { places, duration } = settlePath(from, to, velocity);
       expect(places[0]).toBeCloseTo(from);
       expect(places.at(-1)).toBe(to);
       expect(duration).toBeLessThan(450);
-      const steps = places.slice(1).map((place, index) => (place - places[index]) * Math.sign(to - from));
+      const steps = places.slice(1).map((place, index) => (place - places[index]!) * Math.sign(to - from));
       if (velocity * (to - from) >= 0) expect(Math.min(...steps)).toBeGreaterThanOrEqual(0);
     }
   });

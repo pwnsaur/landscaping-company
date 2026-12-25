@@ -1,5 +1,7 @@
 import { RECAPTCHA_ACTION } from '@/utils/recaptcha';
 
+import { readEnv } from './env';
+
 type GoogleAnswer = {
   success?: boolean;
   /** From 0 (a robot) to 1 (a person). */
@@ -25,7 +27,7 @@ const PATIENCE_MS = 5_000;
 export const askGoogle = async (token: string): Promise<GoogleAnswer> => {
   const response = await fetch(VERIFY_URL, {
     method: 'POST',
-    body: new URLSearchParams({ secret: process.env.GOOGLE_RECAPTCHA_SECRET_KEY ?? '', response: token }),
+    body: new URLSearchParams({ secret: readEnv('GOOGLE_RECAPTCHA_SECRET_KEY') ?? '', response: token }),
     cache: 'no-store',
     signal: AbortSignal.timeout(PATIENCE_MS),
   });

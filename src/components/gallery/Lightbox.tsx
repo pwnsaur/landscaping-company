@@ -228,14 +228,14 @@ const Lightbox = ({ images, startIndex, getThumbnail, onClosed }: Props) => {
     }
 
     animations.push(play(backdrop, [{ opacity: 0 }, { opacity: 1 }], MOTION.move));
-    play(chrome, [{ opacity: 0 }, { opacity: 1 }], {
+    void play(chrome, [{ opacity: 0 }, { opacity: 1 }], {
       ...MOTION.fade,
       delay: ms(tokens.motion.duration.fast),
       fill: 'backwards',
     });
 
     let cancelled = false;
-    Promise.all(animations).then(() => {
+    void Promise.all(animations).then(() => {
       if (!cancelled && phaseRef.current === 'opening') phaseRef.current = 'open';
     });
 
@@ -299,7 +299,7 @@ const Lightbox = ({ images, startIndex, getThumbnail, onClosed }: Props) => {
       );
     }
 
-    Promise.all([flight, ...fades]).then(() => onClosed(current));
+    void Promise.all([flight, ...fades]).then(() => onClosed(current));
   }, [getThumbnail, onClosed]);
 
   const goTo = useCallback(
@@ -417,7 +417,7 @@ const Lightbox = ({ images, startIndex, getThumbnail, onClosed }: Props) => {
         if (!element) return;
         const from = element.style[property] || rest;
         element.style[property] = '';
-        play(element, [{ [property]: from }, { [property]: rest }], MOTION.move);
+        void play(element, [{ [property]: from }, { [property]: rest }], MOTION.move);
       };
       settle(frame, 'transform', pose(0, 0, 1));
       settle(backdropRef.current, 'opacity', '1');

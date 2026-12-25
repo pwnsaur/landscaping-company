@@ -20,9 +20,19 @@ describe('Navigation component', () => {
     mockUseIsMobile.mockReturnValue(false);
   });
 
-  test('matches the snapshot', () => {
-    const { asFragment } = render(<Navigation />);
-    expect(asFragment()).toMatchSnapshot();
+  test('leads to every main page, in this order, and says which one is open', () => {
+    render(<Navigation />);
+    const links = within(screen.getByRole('list')).getAllByRole('link');
+
+    expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+      ['Sākums', '/'],
+      ['Pakalpojumi', '/services'],
+      ['Projekti', '/projects'],
+      ['Par mums', '/about'],
+      ['Kontakti', '/contacts'],
+    ]);
+    expect(links.filter((link) => link.hasAttribute('aria-current')).map((link) => link.textContent)).toEqual(['Sākums']);
+    expect(screen.getByRole('link', { name: 'Brasika' })).toHaveAttribute('href', '/');
   });
 
   test('renders mobile navigation when in mobile view', () => {

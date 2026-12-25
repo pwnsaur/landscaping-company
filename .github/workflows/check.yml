@@ -9,6 +9,10 @@ concurrency:
   group: check-${{ github.ref }}
   cancel-in-progress: true
 
+# Nothing here writes to the repository.
+permissions:
+  contents: read
+
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -23,19 +27,40 @@ jobs:
 
       - run: npm ci
 
-      # Type-check (TypeScript 7), lint (incl. design-system guardrails), tests.
+      # Type-check (TypeScript 7), lint (incl. design-system guardrails), tests and how much they cover.
       - run: npm run check
 
-      # Every page is built and weighed (scripts/weigh.mjs). The pages are made of what is in Contentful,
-      # so this needs its two values as repository secrets; without them it is left out, and says so.
-      # Pull requests from forks and from Dependabot never get secrets.
-      - name: Build and weigh the pages
+      # The pages are made of what is in Contentful, so building them needs its two values as repository
+      # secrets; without them the rest is left out, and says so. Pull requests from forks and from
+      # Dependabot never get secrets.
+      - name: Look for the Contentful secrets
+        id: content
         env:
           CONTENTFUL_SPACE_ID: ${{ secrets.CONTENTFUL_SPACE_ID }}
           CONTENTFUL_ACCESS_TOKEN: ${{ secrets.CONTENTFUL_ACCESS_TOKEN }}
         run: |
-          if [ -z "$CONTENTFUL_SPACE_ID" ] || [ -z "$CONTENTFUL_ACCESS_TOKEN" ]; then
-            echo "::notice::Not built and not weighed: the Contentful secrets are not set."
-            exit 0
+          if [ -n "$CONTENTFUL_SPACE_ID" ] && [ -n "$CONTENTFUL_ACCESS_TOKEN" ]; then
+            echo "is-there=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Not built, weighed or walked through: the Contentful secrets are not set."
           fi
-          npm run weigh
+
+      # Every page is built and weighed (scripts/weigh.mjs).
+      - name: Build and weigh the pages
+        if: steps.content.outputs.is-there
+        env:
+          CONTENTFUL_SPACE_ID: ${{ secrets.CONTENTFUL_SPACE_ID }}
+          CONTENTFUL_ACCESS_TOKEN: ${{ secrets.CONTENTFUL_ACCESS_TOKEN }}
+        run: npm run weigh
+
+      # The ways through the site in a real browser (scripts/review/flows.mjs). No mail is sent.
+      - name: Walk through the site
+        if: steps.content.outputs.is-there
+        env:
+          CONTENTFUL_SPACE_ID: ${{ secrets.CONTENTFUL_SPACE_ID }}
+          CONTENTFUL_ACCESS_TOKEN: ${{ secrets.CONTENTFUL_ACCESS_TOKEN }}
+          REVIEW_OUT: ${{ runner.temp }}/walk
+        run: |
+          npx next start -p 4055 > "$RUNNER_TEMP/server.log" 2>&1 &
+          curl --silent --output /dev/null --retry 30 --retry-delay 1 --retry-connrefused http://localhost:4055
+          npm run walk || { cat "$RUNNER_TEMP/server.log"; exit 1; }

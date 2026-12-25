@@ -67,11 +67,11 @@ describe('localizeProject', () => {
 
     const english = await localizeProject(project, 'en');
     const paragraph = (english.fields.content as { content: { content: { value: string; marks: unknown[] }[] }[] })
-      .content[0].content;
+      .content[0]!.content;
 
     expect(english.fields.title).toBe('DĀRZS');
     expect(paragraph.map((run) => run.value)).toEqual(['ĻOTI ', 'SKAISTS', ' DĀRZS.']);
-    expect(paragraph[1].marks).toEqual([{ type: MARKS.BOLD }]);
+    expect(paragraph[1]!.marks).toEqual([{ type: MARKS.BOLD }]);
     // The source entry is not modified.
     expect(project.fields.title).toBe('Dārzs');
   });
@@ -88,7 +88,7 @@ describe('localizeProject', () => {
     };
 
     const english = await localizeProject(project, 'en');
-    const runs = (english.fields.content as { content: { content: { value: string }[] }[] }).content[0]
+    const runs = (english.fields.content as { content: { content: { value: string }[] }[] }).content[0]!
       .content;
     expect(runs.map((run) => run.value)).toEqual(['Very beautiful garden.', '']);
   });
