@@ -61,6 +61,22 @@ describe('openStage', () => {
     expect(frames).toHaveLength(0);
   });
 
+  it('is a little less sharp where the canvas would grow too heavy', () => {
+    const { canvas, ctx } = createCanvas();
+    Object.defineProperty(canvas, 'clientWidth', { value: 2560 });
+    Object.defineProperty(canvas, 'clientHeight', { value: 1440 });
+    openStage(canvas, ctx, play());
+    expect(canvas.width * canvas.height).toBeLessThanOrEqual(8_000_000);
+    expect(canvas.width / 2560).toBeGreaterThan(1.4);
+    expect(canvas.width / canvas.height).toBeCloseTo(16 / 9, 2);
+  });
+
+  it('gives its memory back when it is closed', () => {
+    const { canvas, ctx } = createCanvas();
+    openStage(canvas, ctx, play()).close();
+    expect(canvas.width).toBe(0);
+  });
+
   it('runs only while it is on screen, and a long absence is a short step', () => {
     const { canvas, ctx } = createCanvas();
     const show = play();
@@ -77,13 +93,13 @@ describe('openStage', () => {
     expect(frames).toHaveLength(0);
   });
 
-  it('draws every other picture on a 120 Hz screen and loses no time', () => {
+  it.each([[60, 60], [90, 90], [100, 100], [120, 60], [144, 72]])('on a screen of %i Hz draws %i pictures a second, evenly, and loses no time', (hertz, pictures) => {
     const { canvas, ctx } = createCanvas();
     const show = play();
     openStage(canvas, ctx, show);
     setVisible(true);
-    for (let index = 0; index < 120; index += 1) nextFrame(1000 / 120);
-    expect(show.step).toHaveBeenCalledTimes(60);
+    for (let index = 0; index < hertz; index += 1) nextFrame(1000 / hertz);
+    expect(show.step).toHaveBeenCalledTimes(pictures);
     expect(show.step.mock.calls.reduce((sum, [ms]) => sum + ms, 0)).toBeCloseTo(1000);
   });
 

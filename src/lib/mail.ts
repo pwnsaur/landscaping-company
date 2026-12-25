@@ -3,7 +3,6 @@ import nodemailer from 'nodemailer';
 import { readEnv } from './env';
 
 /** The mailbox that contact form messages are sent from, as set in the environment. */
-
 export const resolveMailConfig = () => {
   const user = readEnv('EMAIL_ADDRESS');
   const pass = readEnv('EMAIL_PASSWORD');

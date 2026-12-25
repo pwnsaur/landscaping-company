@@ -1,6 +1,7 @@
 import { tokens } from '@/design-system';
 import { breezeAt } from '@/drawing/breeze';
 import { createBrush, type Point } from '@/drawing/brush';
+import { easeOut, TAU } from '@/drawing/ease';
 import { between, createRandom } from '@/drawing/random';
 import { openStage, prefersStill } from '@/drawing/stage';
 
@@ -9,14 +10,10 @@ import { createRobin, type Robin } from './robin';
 
 const colors = tokens.color.planting;
 
-const TAU = Math.PI * 2;
 /** Everything has grown by then. */
 const GROWN_MS = 3000;
 /** How near the pointer may come to the robin, in tree heights. */
 const SHY = 0.22;
-
-const clamp = (value: number) => Math.min(1, Math.max(0, value));
-const easeOut = (value: number) => 1 - (1 - clamp(value)) ** 3;
 
 type Leaf = { x: number; y: number; size: number; angle: number; tone: string; phase: number; opens: number };
 type Twig = { from: Point; bend: Point; to: Point; width: number };

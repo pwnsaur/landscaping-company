@@ -1,3 +1,4 @@
+import { clamp, easeOut } from '@/drawing/ease';
 import { between, pick, type Random } from '@/drawing/random';
 
 import type { Sprite, Sprites } from './sprites';
@@ -43,9 +44,6 @@ export type LayerColors = {
   /** Flower colours; leave out for a pure silhouette. */
   spire: string;
 };
-
-const clamp = (value: number) => Math.min(1, Math.max(0, value));
-const easeOut = (value: number) => 1 - (1 - value) ** 3;
 
 const makeLeaves = (random: Random, count: number, length: number, from = 0.12, to = 0.6): Leaf[] =>
   Array.from({ length: count }, (_, index) => ({
@@ -148,7 +146,7 @@ export const keepBelow = (plant: Plant, limit: number, scale: number, random: Ra
 
 /** How far the plant has grown, 0 to 1. */
 export const growthAt = (plant: Plant, elapsed: number) =>
-  easeOut(clamp((elapsed - plant.start) / plant.duration));
+  easeOut((elapsed - plant.start) / plant.duration);
 
 type Pose = { plant: Plant; bend: number; growth: number };
 
@@ -269,7 +267,7 @@ const drawHead = (ctx: CanvasRenderingContext2D, pose: Pose, scale: number) => {
   const { sprite } = plant;
   if (!sprite) return;
 
-  const open = easeOut(clamp((growth - 0.72) / 0.28));
+  const open = easeOut((growth - 0.72) / 0.28);
   if (open <= 0) return;
 
   const [x, y] = pointAt(pose, growth);

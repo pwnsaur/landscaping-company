@@ -18,31 +18,6 @@ export const line = (corners: readonly Point[], isClosed = true, step = 0.5): Po
   return points;
 };
 
-/** A soft curve through the given points (Catmull-Rom). */
-export const curve = (through: readonly Point[], isClosed = true, parts = 9): Point[] => {
-  const count = through.length;
-  const at = (index: number) =>
-    through[isClosed ? (index + count) % count : Math.min(count - 1, Math.max(0, index))]!;
-  const points: Point[] = [];
-
-  for (let index = 0; index < (isClosed ? count : count - 1); index += 1) {
-    const [a, b, c, d] = [at(index - 1), at(index), at(index + 1), at(index + 2)];
-    for (let part = 0; part < parts; part += 1) {
-      const t = part / parts;
-      const mix = (axis: 0 | 1) =>
-        0.5 *
-        (2 * b[axis] +
-          (c[axis] - a[axis]) * t +
-          (2 * a[axis] - 5 * b[axis] + 4 * c[axis] - d[axis]) * t * t +
-          (3 * b[axis] - a[axis] - 3 * c[axis] + d[axis]) * t * t * t);
-      points.push([mix(0), mix(1)]);
-    }
-  }
-
-  points.push(isClosed ? points[0]! : through[count - 1]!);
-  return points;
-};
-
 export const circle = ([x, y]: Point, radius: number, parts = 40): Point[] =>
   Array.from({ length: parts + 1 }, (_, index) => {
     const angle = (index / parts) * Math.PI * 2;
