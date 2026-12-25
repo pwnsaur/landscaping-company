@@ -131,6 +131,8 @@ Finished pull requests can be merged into `dev` without asking, once the GitHub 
 
 Codex reviews every pull request, usually within two minutes: comments, or a thumbs up on the pull request when it has none. Wait for one of the two before every merge, also when `dev` goes into `master`, and again after pushing a fix. When it answers that its usage limit is reached, don't wait: read the whole change once more yourself and merge (the owner, 25 December 2026). Before merging, read its inline comments and check each one against the code (some are wrong; test instead of guessing). Fix what is useful in the same pull request, and answer every comment: what was done and in which commit, or why not, with the evidence. Short and friendly.
 
+If Codex is out of quota (it says so on the pull request), don't wait for it: merge once the GitHub checks are green.
+
 ## Reviews
 
 A separate thread reviews the whole site from time to time (`docs/review.md`). It reports and doesn't fix. Its findings are numbered (`R2-07`) and listed in `docs/review-log.md`.
