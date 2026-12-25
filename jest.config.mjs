@@ -49,12 +49,16 @@ const config = {
 
 const jestConfig = createJestConfig(config);
 
+/** How Next's pattern for what Jest leaves alone begins. */
+const NEXT_PATTERN = '/node_modules/(?!.pnpm)(?!(';
+
 const withEsmPackages = async () => {
   const resolved = await jestConfig();
+  if (!resolved.transformIgnorePatterns.some((pattern) => pattern.startsWith(NEXT_PATTERN))) {
+    throw new Error('Next writes transformIgnorePatterns differently now: adapt NEXT_PATTERN in jest.config.mjs.');
+  }
   resolved.transformIgnorePatterns = resolved.transformIgnorePatterns.map((pattern) =>
-    pattern.startsWith('/node_modules/(?!.pnpm)(?!(')
-      ? pattern.replace('(?!(', `(?!(${ESM_PACKAGES.join('|')}|`)
-      : pattern
+    pattern.startsWith(NEXT_PATTERN) ? pattern.replace('(?!(', `(?!(${ESM_PACKAGES.join('|')}|`) : pattern
   );
   return resolved;
 };

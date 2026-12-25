@@ -148,9 +148,17 @@ describe('POST /api/send-mail', () => {
     expect(sendMail).not.toHaveBeenCalled();
   });
 
-  test('robots fill up their own small door and leave the other open', async () => {
+  test('marked messages from one visitor stop after three in an hour, and everybody else gets through', async () => {
     google({ score: 0.1 });
-    for (let count = 0; count < 5; count += 1) expect(await post()).toMatchObject({ status: 'sent' });
+    const same = { 'x-forwarded-for': '203.0.113.8' };
+    for (let count = 0; count < 3; count += 1) expect(await post({}, same)).toMatchObject({ status: 'sent' });
+    expect(await post({}, same)).toMatchObject({ httpStatus: 429, status: 'unavailable' });
+    expect(await post()).toMatchObject({ status: 'sent' });
+  });
+
+  test('marked messages are counted apart and leave room for the others', async () => {
+    google({ score: 0.1 });
+    for (let count = 0; count < 12; count += 1) expect(await post()).toMatchObject({ status: 'sent' });
     expect(await post()).toMatchObject({ httpStatus: 429, status: 'unavailable' });
 
     google({ score: 0.9 });

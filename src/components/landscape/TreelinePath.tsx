@@ -8,17 +8,17 @@ import { whenIdleAfterLoad } from '@/utils/whenIdle';
 import { type Treeline, treelinePath } from './treeline';
 
 
-
-const outlines = new Map<Treeline, string>();
+/** By their values: a line that comes from the server is a new object each time. */
+const outlines = new Map<string, string>();
 
 const outlineOf = (line: Treeline) => {
-  const outline = outlines.get(line) ?? treelinePath(line);
-  outlines.set(line, outline);
+  const key = JSON.stringify(line);
+  const outline = outlines.get(key) ?? treelinePath(line);
+  outlines.set(key, outline);
   return outline;
 };
 
 type TreelinePathProps = Omit<ComponentProps<'path'>, 'd'> & {
-  /** Defined outside the component: each one is drawn once. */
   line: Treeline;
 };
 

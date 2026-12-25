@@ -13,7 +13,7 @@ const useBodyScrollLock = (
   { reserveScrollbarGap = true }: UseBodyScrollLockOptions = {}
 ) => {
   useLayoutEffect(() => {
-    if (!locked || typeof window === 'undefined') {
+    if (!locked) {
       return;
     }
 
