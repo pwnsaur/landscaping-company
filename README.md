@@ -489,6 +489,7 @@ Required for on-demand ISR:
 - After the walk (R3, 25 December 2026):
   - Everything that can be pressed answers a finger as it answers a pointer: small links, pages in the footer, languages, the logo, the phone number and the e-mail address. The look comes at once and leaves slowly, so a short tap is seen too. The phone number, the e-mail address and the small crosses are as large as a thumb to press.
   - One look, one meaning: an outlined pill is a choice in a filter and nothing else. "Kontakti" in the top bar is a word like the other pages, and "Rakstīt vēlreiz" is an underlined one. Links to another site have a small arrow that points out.
+  - Contact form: Return in a field of one line goes on to the next field, as the key on the phone now says, and only the button sends. "Look at the marked fields" leaves together with the last mark.
 - After the first review (25 December 2026), nearly everything it found is put right:
   - Contact form: reCAPTCHA stays (the owner's choice), but it can no longer turn a person away or leave them waiting: a message Google isn't sure about arrives marked. Nothing is lost when scripts come late or never; long messages are kept whole.
   - Every unknown address shows the garden's 404 in the right language, at once. When a page breaks, the header and the footer stay.
