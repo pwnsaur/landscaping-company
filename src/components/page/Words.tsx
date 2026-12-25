@@ -1,9 +1,9 @@
 'use client';
 
 import { type CSSProperties, Fragment, useState } from 'react';
-import styled, { css, keyframes } from 'styled-components';
+import styled, { keyframes } from 'styled-components';
 
-import { arrive, color } from '@/design-system';
+import { arrive, color, followScroll } from '@/design-system';
 import { isReturningVisit } from '@/utils/pageReturn';
 
 type WordsProps = {
@@ -14,6 +14,9 @@ type WordsProps = {
    */
   effect: 'arrive' | 'light';
 };
+
+/** How long after the word before it a word sets off: near enough that both move together. */
+const NEXT_WORD_MS = 45;
 
 /** A line of text whose words appear in the order they are read. For the text inside a `Text`. */
 const Words = ({ children, effect }: WordsProps) => {
@@ -35,7 +38,7 @@ const Words = ({ children, effect }: WordsProps) => {
 
   return words.map((word, index) => (
     <Fragment key={index}>
-      <Word $arrives={!isSettled} style={{ animationDelay: `${60 + index * 70}ms` }}>
+      <Word $arrives={!isSettled} style={{ animationDelay: `${index * NEXT_WORD_MS}ms` }}>
         {word}
       </Word>{' '}
     </Fragment>
@@ -60,14 +63,9 @@ const Lit = styled.span`
 
 /** The first word lights up low on the screen, but clear of the thumb, the last before the text reaches the middle. */
 const LitWord = styled.span`
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      ${css`
-        animation: ${lightUp} linear both;
-      `}
-      animation-timeline: --statement;
-      animation-range: cover calc(20% + 24% * var(--word) / var(--words))
-        cover calc(28% + 24% * var(--word) / var(--words));
-    }
-  }
+  ${followScroll(
+    lightUp,
+    '--statement',
+    'cover calc(20% + 24% * var(--word) / var(--words)) cover calc(28% + 24% * var(--word) / var(--words))'
+  )}
 `;

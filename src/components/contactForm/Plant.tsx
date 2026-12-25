@@ -1,6 +1,7 @@
 import styled, { css, keyframes } from 'styled-components';
 
 import { color, motion, transition } from '@/design-system';
+import { LEAF_FROM_FOOT, LEAF_IN_LIGHT } from '@/drawing/leafPath';
 
 type PlantProps = {
   /** How many fields are filled in well, out of `STAGES`. */
@@ -87,8 +88,8 @@ const Plant = ({ stage, isInBloom = false, className }: PlantProps) => {
           transform={`translate(${onStem(at).join(' ')})scale(${side * scale} ${scale})rotate(${-lift})`}
         >
           <Leaf $isOpen={grown >= from} $tone={index % 3}>
-            <path d='M0 0C7-10 21-11 35 0C23 9 9 9 0 0Z' />
-            <path className='lit' d='M0 0C7-10 21-11 35 0C24-2 11-1 0 0Z' />
+            <path d={LEAF_FROM_FOOT} />
+            <path className='lit' d={LEAF_IN_LIGHT} />
           </Leaf>
         </g>
       ))}
@@ -123,7 +124,7 @@ const Stem = styled.path`
   stroke: ${color.scene.grassMid};
   stroke-width: 2;
   stroke-dasharray: 1 1;
-  ${transition('stroke-dashoffset', 'arrival', 'out')}
+  ${transition('stroke-dashoffset', 'growth', 'out')}
 `;
 
 const tones = [color.scene.grassMid, color.scene.grassMidLight, color.scene.grassFar];
@@ -132,7 +133,7 @@ const tones = [color.scene.grassMid, color.scene.grassMidLight, color.scene.gras
 const Leaf = styled.g<{ $isOpen: boolean; $tone: number }>`
   fill: ${({ $tone }) => tones[$tone]};
   scale: ${({ $isOpen }) => ($isOpen ? 1 : 0)};
-  ${transition('scale', 'arrival', 'out')}
+  ${transition('scale', 'growth', 'out')}
   ${({ $isOpen }) =>
     $isOpen &&
     css`
@@ -146,7 +147,7 @@ const Leaf = styled.g<{ $isOpen: boolean; $tone: number }>`
 
 const Bud = styled.g<{ $isOpen: boolean }>`
   scale: ${({ $isOpen }) => ($isOpen ? 1 : 0)};
-  ${transition('scale', 'arrival', 'out')}
+  ${transition('scale', 'growth', 'out')}
   ${({ $isOpen }) =>
     $isOpen &&
     css`
@@ -176,5 +177,5 @@ const Petal = styled.path`
   fill: ${color.scene.poppy};
   stroke: ${color.bg.canvas};
   stroke-width: 0.6;
-  animation: ${open} ${motion.duration.arrival} ${motion.easing.out} backwards;
+  animation: ${open} ${motion.duration.growth} ${motion.easing.out} backwards;
 `;

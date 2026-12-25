@@ -1,5 +1,7 @@
+import { wantsStill } from '@/design-system';
 import { breezeAt } from '@/drawing/breeze';
-import { openStage, prefersStill } from '@/drawing/stage';
+import { clamp } from '@/drawing/ease';
+import { openStage } from '@/drawing/stage';
 
 import { bed } from './bed';
 import { type Craft, REACH } from './crafts';
@@ -7,7 +9,7 @@ import { design } from './design';
 import { lawn } from './lawn';
 import { paving } from './paving';
 import { pruning } from './pruning';
-import { clamp, type Frame, type Scene } from './scene';
+import { type Frame, type Scene } from './scene';
 
 const SCENES: Record<Craft, Scene> = { design, paving, bed, lawn, pruning };
 
@@ -29,7 +31,7 @@ export const drawCraft = (
   const ctx = canvas.getContext('2d');
   if (!ctx) return () => {};
 
-  const isStill = prefersStill();
+  const isStill = wantsStill();
   const scene = SCENES[craft];
 
   let width = 0;

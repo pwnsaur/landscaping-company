@@ -37,6 +37,12 @@ const designSystemRules = [
     '/[0-9.]+m?s\\s+(ease|linear|cubic-bezier)/',
     'Raw duration/easing. Use the `transition()` mixin or `motion.duration.*` / `motion.easing.*`.'
   ),
+  raw('/animation-timeline:/', 'Use `followScroll(animation, timeline, range)` or `comingUp()` from @/design-system: they also ask whether motion is wanted.'),
+  raw('/prefers-reduced-motion/', 'Use `media.wantsMotion` (or `media.query.wantsMotion` together with other conditions) from @/design-system.'),
+  {
+    selector: 'Literal[value=/prefers-reduced-motion/]',
+    message: 'Use `wantsStill()` from @/design-system.',
+  },
 ];
 
 /** Links and navigation must keep the visitor's language, so they come from `@/i18n/navigation`. */
@@ -57,7 +63,7 @@ const localeAwareNavigation = {
 const config = [
   ...fixupConfigRules([...nextCoreWebVitals, ...nextTypeScript]),
   {
-    ignores: ['**/*.d.ts', 'eslint.config.mjs', '.next-served/**'],
+    ignores: ['**/*.d.ts', 'eslint.config.mjs', '.next-*/**'],
   },
   {
     rules: {
@@ -65,7 +71,6 @@ const config = [
       '@typescript-eslint/no-non-null-assertion': 'off',
       '@typescript-eslint/no-empty-function': 'off',
       '@typescript-eslint/no-var-requires': 'off',
-      'react-hooks/set-state-in-effect': 'off',
       'react-hooks/immutability': 'off',
       'react/display-name': 'off',
       'no-restricted-syntax': ['error', ...designSystemRules],
@@ -91,6 +96,25 @@ const config = [
     },
   },
 ];
+
+/** Rules that have to know the types. */
+config.push({
+  files: ['src/**/*.{ts,tsx}'],
+  languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
+  rules: {
+    // A promise nobody waits for hides its error. `void` in front of it says that this is meant.
+    '@typescript-eslint/no-floating-promises': 'error',
+    // React handlers may be async: they catch what goes wrong themselves.
+    '@typescript-eslint/no-misused-promises': ['error', { checksVoidReturn: { attributes: false } }],
+  },
+});
+
+/** A function nobody can hold in their head any more. The drawings had grown to 580 lines before this. */
+config.push({
+  files: ['src/**/*.{ts,tsx}'],
+  ignores: ['src/**/__tests__/**'],
+  rules: { 'max-lines-per-function': ['error', { max: 240, skipBlankLines: true, skipComments: true }] },
+});
 
 config.push({
   files: ['src/i18n/**'],

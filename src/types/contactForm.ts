@@ -13,8 +13,10 @@ export type ContactFormErrorCode = 'required' | 'tooShort' | 'tooLong' | 'invali
 export type ContactFormErrors = Partial<Record<ContactFormFieldName, ContactFormErrorCode>>;
 
 export type ContactFormPayload = ContactFormFields & {
+  /** From Google, for the server to check. Empty when Google could not be reached. */
   recaptcha: string;
-  website: string;
+  /** The hidden field: only a robot writes in it. */
+  trap: string;
   /** How long the form was open, measured in the browser (a spam signal). */
   fillTimeMs: number;
   /** Site language the visitor used, so the reply can be in the same language. */
@@ -28,7 +30,6 @@ export type ContactFormStatus =
   | 'sent'
   | 'invalid_request'
   | 'invalid_fields'
-  | 'security_failed'
   | 'unavailable';
 
 /** Mail failures, for server logs only (never shown to visitors). */

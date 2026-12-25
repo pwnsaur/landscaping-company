@@ -44,25 +44,29 @@ const cutBy = (clipPath: string, width: number): Sides & { corner: number } => {
   return { top, right, bottom, left, corner: parseFloat(corner) || 0 };
 };
 
+/** What a photo's frame cuts off: a cover clips itself, a card has round corners. */
+export const cropOf = (frame: Element, width: number) => {
+  const { clipPath, borderTopLeftRadius } = getComputedStyle(frame);
+  const { corner, ...cut } = cutBy(clipPath, width);
+  return { cut, corner: corner || parseFloat(borderTopLeftRadius) || 0 };
+};
+
 /** Width by height; 0 while nothing of the photo has arrived. */
 export const ratioOf = ({ naturalWidth, naturalHeight }: HTMLImageElement) => naturalWidth / (naturalHeight || 1);
 
 /**
- * The photo's frame clips itself (a cover) or has round corners (a card). On a page that has just
- * opened its file may still be on the way: `ratio` is what is known from the page before.
+ * On a page that has just opened the photo's file may still be on the way: `ratio` is what is known
+ * from the page before.
  */
 export const placeOf = (box: HTMLElement, ratio?: number): Place | undefined => {
   const image = box.querySelector('img');
   const shape = ratio ?? (image && ratioOf(image));
   if (!image?.parentElement || !shape) return undefined;
-  const { clipPath, borderTopLeftRadius } = getComputedStyle(image.parentElement);
   const bounds = box.getBoundingClientRect();
-  const { corner, ...cut } = cutBy(clipPath, bounds.width);
 
   return {
     box: bounds,
-    cut,
-    corner: corner || parseFloat(borderTopLeftRadius) || 0,
+    ...cropOf(image.parentElement, bounds.width),
     photo: wholePhoto(image.getBoundingClientRect(), shape),
   };
 };

@@ -299,8 +299,6 @@ export const tokens = {
       /** Something is missing or went wrong: earth, not alarm. The words say what it is. */
       error: palette.clay[500],
       errorText: palette.clay[600],
-      errorSurface: alpha(palette.clay[500], 0.07),
-      errorBorder: alpha(palette.clay[500], 0.32),
     },
     overlay: {
       /** Behind drawers and dialogs. */
@@ -349,153 +347,6 @@ export const tokens = {
       lateHillMid: palette.meadow.lateHillMid,
       lateHillNear: palette.meadow.lateHillNear,
       window: palette.meadow.lamp,
-    },
-    /** The day that passes behind the walk on the projects page. It ends in `scene.dawn`, the sky of `Horizon`. */
-    day: {
-      /** Late morning under the trees. */
-      shade: palette.meadow.shade,
-      /** Afternoon sun. */
-      sun: palette.meadow.afternoon,
-    },
-    /**
-     * The garden that grows out of a plan on the home page (`components/garden`). Read by a
-     * canvas like `scene`, so plain hex values only. It stands on `themes.inverse.bg.canvas`.
-     */
-    garden: {
-      /** Pencil lines of the plan, and its measurements. */
-      line: palette.sand[100],
-      measure: palette.clay[200],
-      /** The plot before anything grows on it, and the cut through the soil below. */
-      plot: palette.pine[700],
-      soil: palette.meadow.soil,
-      soilDeep: palette.meadow.soilDeep,
-      shadow: palette.pine[950],
-      lawn: palette.meadow.lawn,
-      lawnLight: palette.meadow.lawnLight,
-      stone: palette.sand[400],
-      stoneShade: palette.sand[500],
-      water: palette.meadow.water,
-      waterLight: palette.meadow.waterLight,
-      wall: palette.sand[200],
-      wallShade: palette.sand[400],
-      roof: palette.meadow.roof,
-      roofShade: palette.meadow.roofShade,
-      wood: palette.clay[500],
-      glass: palette.pine[900],
-      /** Windows, path lights and the fire in the evening. */
-      lamp: palette.meadow.lamp,
-      ember: palette.meadow.duskSun,
-      leafDeep: palette.meadow.leafDeep,
-      leaf: palette.meadow.grassMid,
-      leafLight: palette.meadow.grassFar,
-      leafPale: palette.meadow.hillMid,
-      petal: palette.meadow.cream,
-      heart: palette.meadow.ochre,
-      poppy: palette.meadow.terracotta,
-      lupin: palette.meadow.lupin,
-    },
-    /** The garden in the making on the About page (`components/planting`). Read by a canvas: plain hex. */
-    planting: {
-      bark: palette.meadow.bark,
-      leafDeep: palette.meadow.leafDeep,
-      leaf: palette.meadow.grassMid,
-      leafLight: palette.meadow.grassMidLight,
-      leafPale: palette.meadow.grassFar,
-      petal: palette.meadow.cream,
-      lupin: palette.meadow.lupin,
-      heart: palette.meadow.ochre,
-      soil: palette.meadow.soil,
-      soilLight: palette.meadow.bark,
-      soilDeep: palette.meadow.soilDeep,
-      /** Under things that stand on the grass. */
-      shade: palette.meadow.grassMidDark,
-      stake: palette.meadow.wood,
-      stakeLight: palette.sand[500],
-      tie: palette.meadow.creamShade,
-      handle: palette.meadow.roof,
-      handleLight: palette.meadow.ochre,
-      metal: palette.sand[500],
-      metalLight: palette.sand[400],
-      tray: palette.pine[700],
-      trayLight: palette.meadow.grassMid,
-      can: palette.meadow.waterLight,
-      canShade: palette.meadow.duskHillNear,
-      canLight: palette.meadow.hillMid,
-      bird: palette.meadow.wood,
-      birdDeep: palette.meadow.bark,
-      birdBelly: palette.meadow.cream,
-      birdBreast: palette.meadow.terracotta,
-    },
-    /** What is beautiful in each of our jobs, in ink and watercolour on the service pages (`components/craft`). Read by a canvas: plain hex. */
-    craft: {
-      /** The page itself, under a petal or a stone that must not be seen through. */
-      paper: palette.sand[100],
-      hill: palette.meadow.hillMid,
-      grassFar: palette.meadow.grassFar,
-      grassLight: palette.meadow.grassMidLight,
-      grass: palette.meadow.grassMid,
-      grassDeep: palette.meadow.leafDeep,
-      soil: palette.meadow.soil,
-      bark: palette.meadow.bark,
-      stonePale: palette.sand[300],
-      stoneLight: palette.sand[400],
-      stone: palette.sand[500],
-      stoneShade: palette.meadow.wood,
-      petal: palette.meadow.cream,
-      gold: palette.meadow.gold,
-      lupin: palette.meadow.lupin,
-      lupinLight: palette.meadow.frostShade,
-      blossom: palette.meadow.blossom,
-      terracotta: palette.meadow.terracotta,
-      water: palette.meadow.waterLight,
-      ink: palette.pine[700],
-    },
-    /**
-     * One tree through the year on the About page (`components/seasons`). Read by a canvas like
-     * `scene`, so plain hex values only. Leaves go from the shaded to the lit side of the crown.
-     */
-    seasons: {
-      bark: palette.meadow.bark,
-      snow: palette.white,
-      sun: palette.meadow.sun,
-      spring: {
-        sky: palette.meadow.hillFar,
-        hill: palette.meadow.hillMid,
-        ground: palette.meadow.grassFar,
-        shade: palette.meadow.grassFar,
-        leaf: palette.meadow.blossom,
-        lit: palette.meadow.blossomLight,
-        glint: palette.meadow.cream,
-        flower: palette.meadow.cream,
-        flowerAlt: palette.meadow.gold,
-      },
-      summer: {
-        sky: palette.meadow.dawn,
-        hill: palette.meadow.hillNear,
-        ground: palette.meadow.grassMid,
-        shade: palette.meadow.leafDeep,
-        leaf: palette.meadow.grassMid,
-        lit: palette.meadow.grassMidLight,
-        glint: palette.meadow.grassFar,
-        flower: palette.meadow.cream,
-        flowerAlt: palette.meadow.terracotta,
-      },
-      autumn: {
-        sky: palette.meadow.duskSky,
-        hill: palette.meadow.duskHillMid,
-        ground: palette.meadow.grassFar,
-        shade: palette.clay[600],
-        leaf: palette.meadow.terracotta,
-        lit: palette.meadow.ochre,
-        glint: palette.meadow.gold,
-        flower: palette.meadow.ochre,
-        flowerAlt: palette.meadow.terracotta,
-      },
-      winter: {
-        sky: palette.meadow.frost,
-        hill: palette.meadow.frostShade,
-        ground: palette.white,
-      },
     },
     /** The branch over the top of the inner pages (hidden for now), dressed for the season (`landscape/Branch`). */
     branch: {
@@ -596,8 +447,11 @@ export const tokens = {
     heroMeadow: 'clamp(8rem, 22svh, 15rem)',
     /** The same on phones, where the meadow stands under the text instead of beside it. */
     heroMeadowPhone: '17rem',
-    /** Below the closing text of a page: room for the evening hills and the footer's meadow. */
-    horizon: 'clamp(15rem, 27vw, 36rem)',
+    /**
+     * Below the closing text of a page: room for the evening hills and the footer's meadow. The hills
+     * grow with the width of the screen, so this does too, or the sun would stand behind the words.
+     */
+    horizon: 'max(15rem, 27vw)',
     navHeight: '4.5rem',
     containerNarrow: '42rem',
     containerContent: '62rem',
@@ -617,7 +471,6 @@ export const tokens = {
   shadow: {
     sm: `0 1px 2px ${shade(0.06)}, 0 2px 8px ${shade(0.05)}`,
     md: `0 2px 4px ${shade(0.04)}, 0 12px 32px ${shade(0.09)}`,
-    lg: `0 4px 10px ${shade(0.05)}, 0 24px 56px ${shade(0.15)}`,
     /** Green-tinted lift for primary actions on hover. */
     lift: `0 2px 4px ${alpha(palette.pine[700], 0.12)}, 0 10px 24px ${alpha(palette.pine[700], 0.18)}`,
     /** Edge shadow for the slide-in drawer. */
@@ -635,8 +488,10 @@ export const tokens = {
       portal: '680ms',
       /** Image zooms and other large, gentle movements. */
       slower: '700ms',
-      /** Words and leaves that arrive when a page opens. */
-      arrival: '1100ms',
+      /** Each word or part of a page's opening that arrives. */
+      arrival: '800ms',
+      /** Something that grows while somebody looks: the stem in the phone menu with the pages on it, the plant beside the form. */
+      growth: '1100ms',
     },
     easing: {
       standard: 'ease',
@@ -644,6 +499,11 @@ export const tokens = {
       out: 'cubic-bezier(0.16, 1, 0.3, 1)',
       /** Sets off gently and settles for a long time: something large that carries the eye along. */
       glide: 'cubic-bezier(0.4, 0, 0.1, 1)',
+      /**
+       * Sets off as gently as it settles: words that arrive. The eye takes a change that is at its
+       * fastest in the first frame for a flicker or a lag.
+       */
+      settle: 'cubic-bezier(0.3, 0, 0.2, 1)',
       /** Back and forth without end, like a branch in the wind. */
       sway: 'ease-in-out',
     },

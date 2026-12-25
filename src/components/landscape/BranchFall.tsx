@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import styled, { keyframes } from 'styled-components';
 
 import { color, motion } from '@/design-system';
+import { LEAF_FROM_FOOT } from '@/drawing/leafPath';
 import { between } from '@/drawing/random';
 
 import { BRANCH_SIZE, type Growth, type Season } from './growBranch';
@@ -78,7 +79,7 @@ const BranchFall = ({ fall: { season, pieces }, className }: { fall: Fall; class
             <g transform={`rotate(${angle})scale(${scale})`}>
               {season === 'winter' && <circle r='2.8' />}
               {season === 'spring' && <ellipse rx='5' ry='3.4' />}
-              {(season === 'summer' || season === 'autumn') && <path d='M0 0C7-10 21-11 35 0C23 9 9 9 0 0Z' />}
+              {(season === 'summer' || season === 'autumn') && <path d={LEAF_FROM_FOOT} />}
             </g>
           </Turning>
         </Sinking>

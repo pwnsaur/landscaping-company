@@ -1,11 +1,12 @@
-import { tokens } from '@/design-system';
+import { paint } from '@/design-system';
+import type { Point } from '@/drawing/curve';
 import { between, createRandom } from '@/drawing/random';
 
-import type { Camera, Point } from './camera';
+import type { Camera } from './camera';
 import { beds, shrubs, trees, type Tree } from './plot';
 import { isInside } from './shapes';
 
-const { garden } = tokens.color;
+const { garden } = paint;
 
 /** One round cloud of leaves. Trees and shrubs are built from a few of them, so they have real depth. */
 type Puff = { x: number; y: number; z: number; radius: number; leaves: LeafKind; phase: number };

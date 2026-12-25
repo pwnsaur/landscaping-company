@@ -8,8 +8,8 @@ export const launch = () => chromium.launch({ channel: 'chrome' });
 
 /**
  * The contact form without Google and without mail: reCAPTCHA is a stand-in that hands out a token,
- * and `/api/send-mail` is answered here. Nothing leaves the machine. `answer` is what the server
- * would say: `{ status: 200, body: { success: true, status: 'sent' } }`, a failure, or `'hang'`.
+ * and `/api/send-mail` is answered here. Nothing leaves the machine. `answer` is what the server would say:
+ * `{ status: 200, body: { success: true, status: 'sent' } }`, a failure, or `'hang'`.
  */
 export const standInForMail = async (page, answer = { status: 200, body: { success: true, status: 'sent' } }) => {
   const sent = [];

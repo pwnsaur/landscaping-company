@@ -1,9 +1,18 @@
 /** Sharper than 2x is invisible on soft shapes and costs a lot of pixels. */
 const MAX_PIXEL_RATIO = 2;
+/**
+ * What one canvas may hold, in pixels of four bytes: more than the largest laptop asks for. A canvas
+ * that fills a 5K screen would take 59 MB; it is drawn a little less sharp instead.
+ */
+const MAX_PIXELS = 8_000_000;
 /** A gap (the tab was in the background) must not make anything jump. */
 const MAX_STEP_MS = 100;
-/** Screens that show 120 or 144 pictures a second get every other one: slow swaying looks the same and costs half. */
-const MIN_FRAME_MS = 10;
+/**
+ * Screens that show 120 or 144 pictures a second get every other one: slow swaying looks the same and
+ * costs half. Between what they take for a picture (8.3 ms) and what one with 100 takes (10 ms): a limit
+ * that a screen just reaches would leave out some of its pictures and not others.
+ */
+const MIN_FRAME_MS = 9;
 
 export type StageSize = {
   /** In CSS pixels, which is also what the drawing is measured in. */
@@ -25,14 +34,11 @@ export type Play = {
   maxStepMs?: number;
 };
 
-/** The visitor asked their device for less motion. */
-export const prefersStill = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
 /**
  * What every drawing on the site stands on: keeps the canvas as large and as sharp as it needs to
  * be, and runs the clock only while the canvas is on screen. A drawing says what is where
  * (`onSize`), how it moves (`step`) and how it looks (`draw`). `redraw` is for a still picture
- * that has changed; `close` stops everything.
+ * that has changed; `close` stops everything and empties the canvas.
  */
 export const openStage = (
   canvas: HTMLCanvasElement,
@@ -45,9 +51,9 @@ export const openStage = (
   let last = 0;
 
   const fit = () => {
-    const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
     width = canvas.clientWidth;
     height = canvas.clientHeight;
+    const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO, Math.sqrt(MAX_PIXELS / (width * height || 1)));
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -99,6 +105,8 @@ export const openStage = (
       pause();
       visibility.disconnect();
       sizes.disconnect();
+      // Gives the memory back now. Safari would keep it until it next cleans up, and allows a page only so much.
+      canvas.width = 0;
     },
   };
 };

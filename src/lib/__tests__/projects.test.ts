@@ -39,12 +39,12 @@ describe('getCategoryOptions', () => {
 
 describe('getNextProject', () => {
   it('goes through all projects and starts again after the last', () => {
-    expect(getNextProject(projects[0], projects)).toBe(projects[1]);
-    expect(getNextProject(projects[projects.length - 1], projects)).toBe(projects[0]);
+    expect(getNextProject(projects[0]!, projects)).toBe(projects[1]);
+    expect(getNextProject(projects.at(-1)!, projects)).toBe(projects[0]);
   });
 
   it('has nothing to offer when there is only one', () => {
-    expect(getNextProject(projects[0], [projects[0]])).toBeUndefined();
+    expect(getNextProject(projects[0]!, [projects[0]!])).toBeUndefined();
   });
 });
 
@@ -70,5 +70,13 @@ describe('formatProjectDate', () => {
     expect(formatProjectDate('2023-03-01', 'year')).toBe('2023');
     expect(formatProjectDate(undefined)).toBeNull();
     expect(formatProjectDate('not a date')).toBeNull();
+  });
+
+  test('writes the month out in every language, as it was in Latvia', () => {
+    expect(formatProjectDate('2026-06-01')).toBe('2026.\u00a0gada\u00a0jūnijs');
+    expect(formatProjectDate('2026-06-01', 'month', 'en')).toBe('June\u00a02026');
+    expect(formatProjectDate('2026-06-01', 'month', 'ru')).toBe('июнь\u00a02026\u00a0г.');
+    // Still December by the clock of a server in another country.
+    expect(formatProjectDate('2025-12-31T23:30:00Z', 'year')).toBe('2026');
   });
 });

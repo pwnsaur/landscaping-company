@@ -1,9 +1,9 @@
-import { tokens } from '@/design-system';
-import type { Point } from '@/drawing/brush';
+import { paint } from '@/design-system';
+import type { Point } from '@/drawing/curve';
 
 import { FINE, haze, pen, wash } from './ink';
 
-const colors = tokens.color.craft;
+const colors = paint.craft;
 
 /**
  * A plain house, `size` wide, standing on `y`. It was there before us and stays as it is; only what is

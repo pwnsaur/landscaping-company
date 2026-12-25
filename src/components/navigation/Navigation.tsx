@@ -13,6 +13,7 @@ import useDrawerSwipe from '@/components/navigation/useDrawerSwipe';
 import {
   color,
   Container,
+  easyToHit,
   frosted,
   layout,
   media,
@@ -59,6 +60,7 @@ const Navigation = () => {
   });
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- it is still open in the first frame of the next page, and slides away from there
     closeMenu();
   }, [pathname]);
 
@@ -71,6 +73,7 @@ const Navigation = () => {
 
   useEffect(() => {
     if (!isMobile && isOpen) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- the window has grown wider than the menu is for, and it should not be open when it is narrow again
       closeMenu();
     }
   }, [isMobile, isOpen]);
@@ -193,6 +196,7 @@ const Languages = styled.div`
 `;
 
 const HomeLink = styled(Link)`
+  ${easyToHit}
   display: flex;
   align-items: center;
   border-radius: ${radius.sm};

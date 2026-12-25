@@ -1,4 +1,6 @@
+import { onCurve, type Point } from '@/drawing/curve';
 import { between, createRandom, type Random } from '@/drawing/random';
+
 
 /**
  * The branch at the top of the inner pages, grown from a seed: a bough that comes in from the
@@ -8,8 +10,6 @@ import { between, createRandom, type Random } from '@/drawing/random';
 export const BRANCH_SIZE = { width: 600, height: 230 } as const;
 
 export type Season = 'spring' | 'summer' | 'autumn' | 'winter';
-
-type Point = readonly [number, number];
 
 /** Something growing on a twig. It unfolds from `x`, `y`; `at` says when, from 0 (first) to 1. */
 export type Growth = {
@@ -65,15 +65,7 @@ const SEGMENTS = BOUGH.length - 3;
 const along = (t: number): Point => {
   const position = Math.min(SEGMENTS - 1e-6, Math.max(0, t * SEGMENTS));
   const index = Math.floor(position);
-  const u = position - index;
-  const [a, b, c, d] = BOUGH.slice(index, index + 4) as [Point, Point, Point, Point];
-  const mix = (axis: 0 | 1) =>
-    0.5 *
-    (2 * b[axis] +
-      (c[axis] - a[axis]) * u +
-      (2 * a[axis] - 5 * b[axis] + 4 * c[axis] - d[axis]) * u * u +
-      (3 * b[axis] - a[axis] - 3 * c[axis] + d[axis]) * u ** 3);
-  return [mix(0), mix(1)];
+  return onCurve(BOUGH.slice(index, index + 4) as [Point, Point, Point, Point], position - index);
 };
 
 const headingAt = (t: number) => {

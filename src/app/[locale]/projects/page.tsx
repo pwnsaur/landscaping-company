@@ -7,10 +7,10 @@ import EmptyState from '@/components/page/EmptyState';
 import PageIntro from '@/components/page/PageIntro';
 import ProjectFilter from '@/components/projects/ProjectFilter';
 import ProjectWalk from '@/components/projects/ProjectWalk';
-import { color, Container, Page, Stack, tokens } from '@/design-system';
-import { localizeCategory } from '@/i18n/categories';
+import { color, Container, Page, paint, Stack, tokens } from '@/design-system';
 import Texts from '@/i18n/Texts';
 import { besideBar, gradientOf, type Stop } from '@/lib/besideBar';
+import { localizeCategory } from '@/lib/categories';
 import { getProjects } from '@/lib/contentfulData';
 import { getCategoryOptions } from '@/lib/projects';
 import { pageMetadata } from '@/lib/site';
@@ -74,9 +74,9 @@ export default ProjectsPage;
 
 const LIGHT: Stop[] = [
   { at: 0, rem: 38, colour: 'transparent' },
-  { at: 0.36, colour: tokens.color.day.shade },
-  { at: 0.44, colour: tokens.color.day.shade },
-  { at: 0.68, colour: tokens.color.day.sun },
+  { at: 0.36, colour: paint.day.shade },
+  { at: 0.44, colour: paint.day.shade },
+  { at: 0.68, colour: paint.day.sun },
   { at: 1, rem: -32, colour: tokens.color.scene.dawn },
 ];
 

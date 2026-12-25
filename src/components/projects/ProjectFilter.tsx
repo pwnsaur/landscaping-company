@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import styled, { css } from 'styled-components';
 
@@ -16,9 +16,12 @@ import {
   Stack,
   TravellingLine,
   visuallyHidden,
+  wantsStill,
 } from '@/design-system';
 import type { CategoryOption } from '@/lib/projects';
 import useAddressParam, { setAddressParam } from '@/utils/hooks/useAddressParam';
+
+import { travel } from './filterMovement';
 
 const PARAM = 'kategorija';
 
@@ -51,7 +54,11 @@ const ProjectFilter = ({ categories, total, shownLabels, children }: ProjectFilt
   const [active, setActive] = useState(fromAddress);
   const [address, setAddress] = useState(fromAddress);
   const scopeRef = useRef<HTMLDivElement>(null);
+  const shelfRef = useRef<HTMLDivElement>(null);
   const optionsRef = useRef<HTMLDivElement>(null);
+  const fillRef = useRef<HTMLSpanElement>(null);
+  const chosenRef = useRef<HTMLElement>(null);
+  const glideRef = useRef<ViewTransition>(null);
 
   // The address changed (a link to a category, Back, "Projects" in the menu): follow it.
   if (address !== fromAddress) {
@@ -59,14 +66,17 @@ const ProjectFilter = ({ categories, total, shownLabels, children }: ProjectFilt
     setActive(fromAddress);
   }
 
-  // On phones the options are one swipeable row: keep the chosen one in sight, without moving the page.
-  useEffect(() => {
-    const row = optionsRef.current;
-    const option = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
-    if (!row || !option || row.scrollWidth <= row.clientWidth) return;
-    const offset = option.getBoundingClientRect().left - row.getBoundingClientRect().left;
-    row.scrollLeft += offset - (row.clientWidth - option.offsetWidth) / 2;
-  }, [active]);
+  // Before the browser paints: the fill and, on phones, the row are on their way in the first frame.
+  // A page that opens with a category simply has it chosen.
+  useLayoutEffect(() => {
+    if (isHydrating) return;
+    const [shelf, options, fill] = [shelfRef.current, optionsRef.current, fillRef.current];
+    const chosen = options?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!shelf || !options || !fill || !chosen) return;
+    const last = chosenRef.current;
+    chosenRef.current = chosen;
+    if (last !== chosen && (last || active !== null)) travel({ shelf, options, fill }, chosen, last);
+  }, [active, isHydrating]);
 
   if (categories.length < 2) return children;
 
@@ -76,42 +86,51 @@ const ProjectFilter = ({ categories, total, shownLabels, children }: ProjectFilt
     setAddressParam(PARAM, slug);
 
     const scope = scopeRef.current;
+    const shelf = shelfRef.current;
     const canGlide =
       scope &&
+      shelf &&
       'startViewTransition' in document &&
-      !window.matchMedia(media.query.reducedMotion).matches;
+      !wantsStill();
 
     if (!canGlide) {
       setActive(slug);
       return;
     }
 
-    // Each card gets its own transition name only while the filter changes.
-    scope.dataset.gliding = '';
-    const { finished } = document.startViewTransition(() => flushSync(() => setActive(slug)));
-    const settle = () => delete scope.dataset.gliding;
-    finished.then(settle, settle);
+    // Each card and the row of options get their own transition name only while the filter changes.
+    const parts = [scope, shelf];
+    parts.forEach((part) => (part.dataset.gliding = ''));
+    const glide = document.startViewTransition(() => flushSync(() => setActive(slug)));
+    glideRef.current = glide;
+    const settle = () => {
+      // Another one was picked meanwhile and needs the names now.
+      if (glideRef.current === glide) parts.forEach((part) => delete part.dataset.gliding);
+    };
+    glide.finished.then(settle, settle);
   };
 
   const shown = categories.find((category) => category.slug === active)?.count ?? total;
 
   return (
     <Stack gap='next'>
-      <Options ref={optionsRef} role='group' aria-label={t('filterLabel')}>
-        <FilterOption aria-pressed={active === null} onClick={() => select(null)}>
-          {t('filterAll')} <FilterCount>{total}</FilterCount>
-        </FilterOption>
-        {categories.map((category) => (
-          <FilterOption
-            key={category.slug}
-            aria-pressed={active === category.slug}
-            onClick={() => select(category.slug)}
-          >
-            {category.label} <FilterCount>{category.count}</FilterCount>
+      <Shelf ref={shelfRef}>
+        <Options ref={optionsRef} role='group' aria-label={t('filterLabel')}>
+          <FilterOption aria-pressed={active === null} onClick={() => select(null)}>
+            {t('filterAll')} <FilterCount>{total}</FilterCount>
           </FilterOption>
-        ))}
-        <TravellingLine isFilled />
-      </Options>
+          {categories.map((category) => (
+            <FilterOption
+              key={category.slug}
+              aria-pressed={active === category.slug}
+              onClick={() => select(category.slug)}
+            >
+              {category.label} <FilterCount>{category.count}</FilterCount>
+            </FilterOption>
+          ))}
+          <TravellingLine ref={fillRef} isFilled />
+        </Options>
+      </Shelf>
       <Status role='status'>{shownLabels[shown]}</Status>
       <Scope
         ref={scopeRef}
@@ -130,7 +149,29 @@ const ProjectFilter = ({ categories, total, shownLabels, children }: ProjectFilt
 
 export default ProjectFilter;
 
-/** Wraps on wide screens, into rows of even length instead of leaving one behind; on phones it becomes one swipeable row that runs to the screen edges. */
+/** On phones the options are one row that can be swiped and runs to the screen edges. */
+const Shelf = styled.div`
+  position: relative;
+
+  /* Live while the cards glide, like the header (GlobalStyles). */
+  &[data-gliding] {
+    view-transition-name: filter;
+  }
+
+  ${media.down('md')`
+    overflow-x: auto;
+    margin-inline: calc(-1 * ${layout.gutter});
+    padding-inline: ${layout.gutter};
+    scroll-padding-inline: ${layout.gutter};
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  `}
+`;
+
+/** Wraps on wide screens, into rows of even length instead of leaving one behind. */
 const Options = styled(Inline)`
   gap: ${space[2]};
   ${lineRow}
@@ -148,15 +189,7 @@ const Options = styled(Inline)`
 
   ${media.down('md')`
     flex-wrap: nowrap;
-    overflow-x: auto;
-    margin-inline: calc(-1 * ${layout.gutter});
-    padding-inline: ${layout.gutter};
-    scroll-padding-inline: ${layout.gutter};
-    scrollbar-width: none;
-
-    &::-webkit-scrollbar {
-      display: none;
-    }
+    width: max-content;
   `}
 `;
 

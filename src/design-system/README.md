@@ -22,12 +22,15 @@ A good door needs no "push" sign: a plate says push, a handle says pull (Don Nor
 
 | Looks like | Does | Made with |
 |---|---|---|
-| Green, filled | The one thing this part of the page suggests | `ButtonLink` / `Button` |
+| Green, filled | The one thing this part of the page suggests. There is no second kind of button | `ButtonLink` / `Button` |
 | Round peach plate with an arrow (the handle) | The whole card, row or chapter opens a page. Warms up under the pointer or finger | `onward` / `onwardShown` |
 | Outlined pill, one of them peach | A choice; the fill travels to the chosen one | `FilterOption`, `<TravellingLine isFilled />` |
-| Underlined words | A smaller link | `TextLink` |
+| Underlined words | A smaller link, or something small to do right here | `TextLink`, `TextButton`; `wordLink` among other words |
+| Underlined words with a small arrow pointing up and out | Another site, in a tab of its own | `TextLink arrow='out'`; `wordLinkOut` |
 | Deeper cream with a line under it | You can write here | `Field*` |
 | Plain dark text | Only for reading | `Text` |
+
+And every one of them answers, softly and at once: a pointer over it, and a finger on it. A phone has no pointer, so the finger's answer is the only one there. The `hover` mixin gives both.
 
 Before adding something, blur your eyes: the first thing you still see should be the most important one on that screen, and there should be only one. Don't give a look from this table to something that does anything else.
 
@@ -51,17 +54,18 @@ Examples to learn from: the branch (`landscape/Branch`) that lets go of a little
 1. **Say what a value is for.** Components use semantic roles (`color.text.muted`, `layout.section`), never palette values or raw numbers.
 2. **Context, not variants.** Dark sections apply `theme.inverse`, and everything inside adapts. No component has an "on dark" prop.
 3. **Fluid first.** Type and page rhythm scale smoothly between 360px and 1280px (`fluid(min, max)`), so breakpoints are only for real layout changes.
-4. **One way to do each thing.** Primitives take plain props (`gap='close'`, `variant='secondary'`). Hover lives in `hover`. Focus is global. Icons come from one set.
+4. **One way to do each thing.** Primitives take plain props (`gap='close'`, `size='sm'`). How a thing answers a pointer or a finger lives in `hover`. Focus is global. Icons come from one set.
 
 ## Files
 
 | File | Role |
 |---|---|
 | `tokens.ts` | **Source of truth.** `palette` (raw scales) → `tokens` (semantic roles) → `themes` (colour overrides for a region). Also `fluid()`. |
+| `paint.ts` | What the drawings are painted with, from the same `palette`. A canvas can't read CSS variables. |
 | `vars.ts` | Turns tokens into CSS custom properties and typed references (`color.text.muted` → `var(--color-text-muted)`). |
-| `mixins.ts` | `text.*`, `theme.*`, `hover`, `transition()`, `lineClamp()`, `icon()`, `leaf`, the motion mixins (`arrive`, `unveil`, `unfoldOnce`…), `lineStop` (the current word of a row with a `<TravellingLine />`), `yielding` (a photo gives a little when pressed; built into `MediaFrame`), `visuallyHidden`, `easyToHit` (a small link answers a finger beside it; built into `TextLink`), `clipToContainer`. |
+| `mixins.ts` | `text.*`, `theme.*`, `hover`, `transition()`, `lineClamp()`, `icon()`, `leaf`, the motion mixins (`arrive`, `unveil`, `unfoldOnce`…), `lineStop` (the current word of a row with a `<TravellingLine />`), `yielding` (a photo gives a little when pressed; built into `MediaFrame`), `visuallyHidden`, `easyToHit` (a small link answers a finger beside it; built into `TextLink`), `wordLink` and `wordLinkOut` (a link inside a sentence), `clipToContainer`. |
 | `fonts.ts` | The two typefaces: font files, the letters in each, size-matched stand-ins, and what to preload per language. |
-| `media.ts` | `media.down(bp)` / `media.up(bp)` / `media.canHover` blocks and raw `media.query.*` strings for `matchMedia`. |
+| `media.ts` | `media.down(bp)` / `media.up(bp)` / `media.canHover` / `media.wantsMotion` blocks, raw `media.query.*` strings, and `wantsStill()` for scripts: does the visitor want less motion? |
 | `icons.ts` | The icon paths (24×24, 1.75 stroke), shared by `<Icon>` and the `icon()` mixin, and `LEAF_PATH`, the Brasika leaf. |
 | `GlobalStyles.tsx` | One plain `<style>` that React keeps in the head (so it must stay flat CSS, without nesting). Declares the CSS variables on `:root`, reset, element defaults, the global focus ring, page and filter transitions (`::view-transition-*`). |
 | `components/` | Primitives (below). |
@@ -77,18 +81,16 @@ Tokens are CSS variables, so there is no ThemeProvider: they work in server and 
 | `color.border` | Lines | `subtle` (hairlines), `default` (controls), `strong` (hover, underlines), `control` (the line under a form field, 3:1 contrast) |
 | `color.action` | Interactive fills | `primary`, `primaryHover`, `onPrimary`, `handle`, `handleHover` (the plate under an arrow, the chosen filter), `ghostHover`, `selected` |
 | `color.accent` | Clay highlights | `default`, `soft` |
-| `color.day` | The light behind the walk on the projects page (`shade`, `sun`), ending in `scene.dawn` | |
 | `color.focus`, `color.feedback`, `color.overlay`, `color.gradient` | Focus ring, errors, scrims, `deep` brand band | |
-| `color.garden` | The garden that grows out of a plan on the home page | Plain hex values, like `scene` |
 | `color.branch` | The branch, one set per season (hidden for now) | |
-| `color.seasons` | The tree in four seasons on the About page | Plain hex values, like `scene` |
 | `color.scene` | The drawn landscapes only (sky, hills, grass, flowers; `dusk*` for the evening) | Plain hex values: the canvas reads them from `tokens`, not from CSS variables |
+| `paint` | One set for each drawing: `garden`, `planting`, `craft`, `seasons`, and `day` for the light behind the walk on the projects page | Plain hex values from `paint.ts`. There are no CSS variables of them: nothing but the drawings needs them |
 | `distance` | The room between things (see below) | `same`, `close`, `next`, `apart`, and `layout.section` as the last step |
 | `space[n]` | The inside of one element: padding, insets | 4px steps: `space[4]` = 1rem, `space[8]` = 2rem, up to `space[32]` |
 | `layout` | Page rhythm (fluid) | `gutter`, `pageTop`, `pageBottom`, `section`, `navHeight`, container widths, `cardMin`, `heroMeadow` and `horizon` (height of the drawn scenes) |
 | `radius` | Corners | `sm`, `md` (gallery), `lg` (media, panels), `pill` (buttons) |
-| `shadow` | Elevation (layered, one light source) | `sm`, `md`, `lg`, `lift` (primary hover), `drawer` |
-| `motion` | Timing | `duration.fast/base/slow/slower`, `duration.morph` (cards gliding to new places in a filtered list), `duration.portal` (one page dissolving into another around a photo), `duration.arrival` (a page's opening words), `easing.standard/emphasized/out`, `easing.glide` (something large that carries the eye along), `easing.sway` (back and forth), `reach` (how far up the screen things appear while scrolling, for `comingUp`) |
+| `shadow` | Elevation (layered, one light source) | `sm`, `md`, `lift` (primary hover), `drawer` |
+| `motion` | Timing | `duration.fast/base/slow/slower`, `duration.morph` (cards gliding to new places in a filtered list), `duration.portal` (one page dissolving into another around a photo), `duration.arrival` (a page's opening words), `duration.growth` (the stem in the phone menu, the plant beside the form), `easing.standard/emphasized/out`, `easing.settle` (words that arrive: no sudden start), `easing.glide` (something large that carries the eye along), `easing.sway` (back and forth), `reach` (how far up the screen things appear while scrolling, for `comingUp`) |
 | `z` | Stacking | `behind` (under the page's content), `raised` (local), `nav`, `overlay`, `skipLink` |
 | `breakpoints` | Layout changes only | `sm` 640, `md` 768, `lg` 1024, `xl` 1280 — via `media` |
 
@@ -160,11 +162,12 @@ All primitives take plain props (no `$` prefix); they never reach the DOM. Your 
 | Component | Props | Notes |
 |---|---|---|
 | `Text` | `variant`, `tone`, `as`, `align`, `measure` | All text. |
-| `ButtonLink` / `Button` | `variant` primary · secondary, `size` sm · md | One `primary` per view. Adapts to themes. |
-| `TextLink` | `arrow` forward · back · none | Quiet links next to a button, "see all", back links. |
-| `FilterOption` / `FilterCount` | `aria-pressed` | Outlined pill, filled when `aria-pressed`, with a small raised count. Group them in `<Inline role='group' aria-label=…>` with `lineRow` and `<TravellingLine isFilled />`. |
-| `Icon` | `name`, `label` | Inline SVG, `1em`, current colour. Names: `arrowRight`, `arrowLeft`, `arrowUp`, `chevronLeft`, `chevronRight`, `close`, `menu`. |
-| `IconButton` | `variant` outline · glass · ghost, `size` sm · md · lg | Holds an `<Icon>`. Always set `aria-label`. |
+| `ButtonLink` / `Button` | `size` sm · md | One per view. Adapts to themes. |
+| `TextLink` | `arrow` forward · back · out · none | Quiet links next to a button, "see all", back links. `out` opens another site in a tab of its own (say so for screen readers too, as on the contact page). |
+| `TextButton` | | The same look for something small that happens on this page. |
+| `FilterOption` / `FilterCount` | `aria-pressed` | Outlined pill, filled when `aria-pressed`, with a small raised count. Group them in `<Inline role='group' aria-label=…>` with `lineRow` and `<TravellingLine isFilled />`, and move the fill with `travel` (`components/projects/filterMovement`). |
+| `Icon` | `name`, `label` | Inline SVG, `1em`, current colour. Names: `arrowRight`, `arrowLeft`, `arrowUp`, `arrowOut`, `chevronLeft`, `chevronRight`, `close`, `menu`. |
+| `IconButton` | `variant` outline · glass · ghost, `size` sm · md · lg | Holds an `<Icon>`. Always set `aria-label`. `sm` looks small and is as large as a thumb to press. |
 | `Page` | `flush` | Route `<main>` with page padding; children are spaced by `layout.section`. |
 | `Container` | `size` narrow · content · wide | Max width + gutter. Every section starts with one. |
 | `Stack` | `gap`, `align` | Vertical flow. Default building block. |
@@ -178,6 +181,7 @@ All primitives take plain props (no `$` prefix); they never reach the DOM. Your 
 | `FieldControl`, `FieldLeaf` | — | Wrap the control in `FieldControl` and add `FieldLeaf` once it is filled in well: a small leaf unfolds in its corner (decoration, hidden from screen readers). |
 | `Reveal` | — | Content dawns as it comes up the screen (CSS scroll-driven, no JS, respects reduced motion). Not for what stands at the lower edge of a page's first screen: it would rest there half faded. |
 | `Portal` | — | Renders children at the end of `<body>`. **Every `position: fixed` overlay (dialog, drawer, floating button) must use it**: an ancestor with `transform`/animation (e.g. `Reveal`) would otherwise pin the overlay to that section instead of the screen. |
+| `ScreenEnds` | `top`, `bottom` | Last thing in everything that covers the whole screen (menu, photo viewer): the colours Safari on iPhones goes on with under the clock and behind its address bar. Without it the page shows there, or a grey from the middle of a fade. `architecture.test.ts` asks for it. |
 
 `gap` accepts a distance: `same`, `close`, `next`, `apart` or `section`. TypeScript refuses anything else.
 
@@ -187,10 +191,11 @@ All primitives take plain props (no `$` prefix); they never reach the DOM. Your 
 |---|---|
 | `text.role` | Full typographic style of a role on any element. |
 | `theme.inverse` | Dark-surface colours for an element and its contents. |
-| `` hover`…` `` | Hover styles only on devices that can hover (no sticky hover after a tap). For parent-hover selectors use `` media.canHover`…` ``. |
+| `` hover`…` `` | How a thing answers: a pointer over it (only on devices that have one, so nothing stays stuck after a tap) and a finger on it, almost at once and leaving slowly, so that a short tap is seen. For parent-hover selectors use `` media.canHover`…` `` and an `a:active &` beside it. |
 | `transition(props, duration?, easing?)` | Transition with motion tokens. `props` is a string or array. |
 | `lineClamp(n)` | Truncate to `n` lines. |
 | `frosted` | Frosted glass behind a translucent bar (`color.bg.glass`). `--over` (0 to 1) on the element says how much of it is there. |
+| `followScroll(keyframes, timeline, range?)` | Ties an animation to the scroll instead of to time: `scroll(root)`, `view()` or a named timeline. Asks by itself whether the browser can and whether the visitor wants motion. |
 | `comingUp(keyframes, reach)` | Ties an animation to an element's way up the screen, at one of the heights in `motion.reach` (`content`, `photo`, `stone`). Use it for everything that appears while scrolling instead of an `animation-range` of your own. |
 | `throughWindow` | A photo drifts a little inside its `MediaFrame` while it crosses the screen (CSS scroll-driven). Used by cards and service photos. |
 | `mist` / `mistCleared` | The thin mist over photos on the way to something else (`isSoft` on `Photo`). It clears under the pointer, the finger and keyboard focus; use `mistCleared` when something outside the photo's link should clear it too. |
@@ -201,7 +206,7 @@ All primitives take plain props (no `$` prefix); they never reach the DOM. Your 
 | `fitWords(role, room)` | Type of a role that gets smaller where the room left for the words is too narrow for the widest one, so words stay whole. `room` is in `cqi`; take off what stands beside the words (`ONWARD_ROOM` for the handle). Needs a size container and `--widest-word` (`widestWord` in `src/lib/wordWidth.ts`). Prefer it to `hyphens: auto` for titles. |
 | `drawnLine` / `drawnLineShown` | A clay line that draws itself under a single word or number (navigation, phone and e-mail). |
 | `titleLine` / `titleLineShown` | The same under a title that opens a page. It may take two lines, so it stays close to its own words, with gaps where letters reach below it. |
-| `leaf` | The Brasika leaf in a pseudo-element, growing from its stem. With `unfoldOnce` it unfolds when the visitor comes to it and stays open (the list stands in `Unfolding`, `components/page`), with `unfoldNow` right away. |
+| `leaf` | The Brasika leaf in a pseudo-element, growing from its stem. With `unfoldOnce` it unfolds when the visitor scrolls to it, never on a page that has only just opened, and stays open (the list stands in `Unfolding`, `components/page`), with `unfoldNow` right away. |
 | `icon(name)` | Icon as a CSS mask in a pseudo-element (`&::after { ${icon('arrowRight')} }`). |
 | `visuallyHidden` | Hide visually, keep for screen readers. |
 | `clipToContainer` | `clip-path` that shows a full-width element at the width of `Container`. |

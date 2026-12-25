@@ -1,3 +1,5 @@
+import { clamp, smooth } from '@/drawing/ease';
+
 /** What a scene gets to draw one frame: 0,0 is the middle, x reaches from -1 to 1, y points down (how far: `REACH`). */
 export type Frame = {
   ctx: CanvasRenderingContext2D;
@@ -21,8 +23,6 @@ export type Scene = {
   draw: (frame: Frame) => void;
 };
 
-export const clamp = (value: number) => Math.min(1, Math.max(0, value));
-export const smooth = (value: number) => clamp(value) ** 2 * (3 - 2 * clamp(value));
 /** How far one step of the drawing has come: it starts at `from` and takes `share` of the whole. */
 export const step = (done: number, from: number, share: number) => clamp((done - from) / share);
 /** As `step`, but it sets off and arrives gently, the way things grow. */

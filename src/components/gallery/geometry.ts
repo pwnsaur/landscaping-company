@@ -1,3 +1,5 @@
+import { clamp, type Point } from '@/utils/movement';
+
 /**
  * Pure geometry for the photo viewer. All values are CSS pixels.
  *
@@ -6,41 +8,20 @@
  * the origin at the frame's centre, so `x`/`y` are offsets from the stage centre.
  */
 
-export type Point = { x: number; y: number };
 export type Size = { width: number; height: number };
 export type Rect = Size & { left: number; top: number };
 export type ZoomState = { scale: number; x: number; y: number };
-/** Where a pointer was at a moment (ms). */
-export type Sample = Point & { t: number };
 
 export const IDENTITY: ZoomState = { scale: 1, x: 0, y: 0 };
 
 /** Clip that shows the whole frame (same shape as `thumbnailPose` clips, so they interpolate). */
 export const FULL_CLIP = 'inset(0px 0px 0px 0px round 0px)';
 
-export const clamp = (value: number, min: number, max: number) =>
-  Math.min(Math.max(value, min), max);
-
 /** Movement past a limit counts only partly, like iOS overscroll. */
 export const rubberBand = (value: number, min: number, max: number, factor = 0.3) => {
   if (value < min) return min + (value - min) * factor;
   if (value > max) return max + (value - max) * factor;
   return value;
-};
-
-/** Only the last moments of a drag decide whether it was a flick. */
-export const VELOCITY_WINDOW_MS = 100;
-
-/**
- * Speed (px per ms) at which a finger let go at time `now`. Movement older than the window
- * doesn't count: dragging, resting and then lifting is not a flick.
- */
-export const releaseVelocity = (samples: Sample[], now: number): Point => {
-  const recent = samples.filter((sample) => now - sample.t <= VELOCITY_WINDOW_MS);
-  const first = recent[0];
-  const last = recent[recent.length - 1];
-  const dt = first && last ? last.t - first.t : 0;
-  return dt > 0 ? { x: (last.x - first.x) / dt, y: (last.y - first.y) / dt } : { x: 0, y: 0 };
 };
 
 /** One transform syntax everywhere, so keyframes always interpolate component-wise. */

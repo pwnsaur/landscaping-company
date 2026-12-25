@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 
-const LIMIT_KB = { page: 60, script: 208 };
+const LIMIT_KB = { page: 55, script: 208 };
 
 const APP = '.next/server/app';
 const kb = (bytes) => bytes / 1024;

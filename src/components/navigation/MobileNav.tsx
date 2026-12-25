@@ -3,10 +3,22 @@ import { type MouseEvent, useEffect, useLayoutEffect, useRef, useState } from 'r
 import styled from 'styled-components';
 
 import Logo from '@/components/brand/Logo';
-import ContactDetails from '@/components/ContactDetails';
 import type { DrawerMovement } from '@/components/navigation/drawerMovement';
 import NavItems from '@/components/navigation/NavItems';
-import { color, Icon, IconButton, Portal, shadow, space, z } from '@/design-system';
+import DirectLink from '@/components/page/DirectLink';
+import { useSiteSettings } from '@/components/SiteSettingsProvider';
+import {
+  color,
+  distance,
+  Icon,
+  IconButton,
+  Portal,
+  ScreenEnds,
+  shadow,
+  space,
+  z,
+} from '@/design-system';
+import { phoneHref } from '@/lib/siteSettings';
 import useFocusTrap from '@/utils/hooks/useFocusTrap';
 import { moveFocus } from '@/utils/moveFocus';
 
@@ -24,6 +36,7 @@ const MobileNav = ({ isVisible, ...drawer }: DrawerProps & { isVisible: boolean 
 
 const Drawer = ({ isOpen, movement, currentPath, onClose }: DrawerProps) => {
   const t = useTranslations('nav');
+  const { phone, email } = useSiteSettings();
   const backdropRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
@@ -75,7 +88,8 @@ const Drawer = ({ isOpen, movement, currentPath, onClose }: DrawerProps) => {
             </CloseButton>
           </PanelHeader>
           <DrawerContacts>
-            <ContactDetails fields={['phone', 'email']} />
+            {phone && <DirectLink href={phoneHref(phone)}>{phone}</DirectLink>}
+            {email && <DirectLink href={`mailto:${email}`}>{email}</DirectLink>}
           </DrawerContacts>
           <Pages>
             <NavItems currentPath={currentPath} isMobile arrives={slidesIn} onItemClick={onClose} />
@@ -85,6 +99,7 @@ const Drawer = ({ isOpen, movement, currentPath, onClose }: DrawerProps) => {
             <path className='near' d='M0 84C60 92 120 62 200 66S340 98 400 74V120H0Z' />
           </Hills>
         </Panel>
+        <ScreenEnds top={color.bg.canvas} bottom={LAND} />
       </Root>
     </Portal>
   );
@@ -142,6 +157,10 @@ const LOW_SCREEN = '@media (max-height: 30rem)';
 
 /** Up here, because the lower part belongs to the pages. */
 const DrawerContacts = styled.div`
+  display: grid;
+  justify-items: start;
+  gap: ${distance.close};
+
   &:empty {
     display: none;
   }
@@ -169,6 +188,13 @@ const CloseButton = styled(IconButton)`
   margin-right: calc(-1 * ${space[3]});
 `;
 
+/** How much of the hills is there: the evening sky of the menu shows through. */
+const FAR = '55%';
+const NEAR = '80%';
+
+/** What the foot of the hills looks like, so that they go on behind the address bar without a seam. */
+const LAND = `color-mix(in srgb, ${color.scene.hillNear} ${NEAR}, color-mix(in srgb, ${color.scene.hillMid} ${FAR}, ${color.scene.dawn}))`;
+
 /** The land the site stands in goes on in the menu. It covers the foot of the stem. */
 const Hills = styled.svg`
   position: relative;
@@ -181,12 +207,12 @@ const Hills = styled.svg`
 
   .far {
     fill: ${color.scene.hillMid};
-    opacity: 0.55;
+    opacity: ${FAR};
   }
 
   .near {
     fill: ${color.scene.hillNear};
-    opacity: 0.8;
+    opacity: ${NEAR};
   }
 `;
 

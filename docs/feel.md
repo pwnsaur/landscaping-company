@@ -88,7 +88,7 @@ Most mistakes are a good quality taken a step too far, or its cheaper cousin.
 
 **Time.** Slow enough to breathe with. Things grow, settle, open. Nothing repeats to be noticed, nothing hurries, nothing makes anyone wait.
 
-And it happens where one looks. A leaf that opens at the lower edge of the screen, under the thumb, has opened for nobody. Only small things may wait for that, though: where a photo, a tree or the meadow comes late, the page has a hole. And what has opened stays open, like a leaf.
+And it happens where one looks. A leaf that opens at the lower edge of the screen, under the thumb, has opened for nobody. Only small things may wait for that, though: where a photo, a tree or the meadow comes late, the page has a hole. And what has opened stays open, like a leaf. It opens for somebody: not by itself while the page loads, but when the visitor sets off.
 
 **Touch.** The place answers, softly and at once: a leaf, a give under the finger, a warmer tone. The visitor acts first.
 
@@ -128,12 +128,12 @@ Our own reading, from close to the feeling to far from it. Update it when a page
 
 | | Has | Lacks | Direction |
 |---|---|---|---|
-| Home, opening and plot | All five | Little | Protect it. Change it only to take away or to deepen |
+| Home, opening and plot | All five. A step's name can be pressed: the page walks there while the garden changes | Little | Protect it. Change it only to take away or to deepen |
 | Home, below the plot | Wonder, trust: mist, a path of flat stones to walk, no two alike, then straight into dusk | A secret to find; the photos' moods differ, though a thin mist now holds them together | The owner: "this is what alive feels like". Let it settle |
 | Projects | Longing: room between the photos, now one, now two, while a day passes behind all of them, from morning cream through green shade and afternoon sun straight into the sunset. The photos lie in a thin mist that clears when you come closer, and the one you choose takes you along into its garden | Some photos are cool and grey beside the lush ones | Warmer photos where the mood drops |
 | End of every page | Dusk, the gentle yes, and a secret: the evening moves on with the visitor, from sunset to lit windows in the hills. Nobody is told | Little | Let it settle |
 | Footer | The gate again, seen from inside: the name, one line, two ways to reach us | Little | Keep it this short |
-| Contacts | Relief, trust, the gentle yes: a missing field is told kindly, and a filled one keeps its name under the line, like a label beside a plant | "What happens next" is still a list | Fine as it is |
+| Contacts | Relief, trust, the gentle yes: a missing field is told kindly, and a filled one keeps its name under the line, like a label beside a plant. No small print about robots under the button | "What happens next" is still a list | Fine as it is |
 | About | Wonder, trust: a garden in the making, and one tree, standing in the page without a frame, that lives through the year beside the season's jobs | Little about the people themselves | Let it settle |
 | Services | Trust; the stem leads on, on phones along the edge with the chapters leaning away from it | Depth | Let it settle |
 | One service | Relief, trust: an ordinary place, drawn in ink and watercolour, that turns into what we make of it while one looks (mud into a path, a bare strip into flowers), then only what a visitor needs, and at the end the other services as small photos | Little | Let it settle |

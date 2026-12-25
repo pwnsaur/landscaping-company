@@ -3,7 +3,7 @@ import * as rootParams from 'next/root-params';
 import { hasLocale } from 'next-intl';
 import { getRequestConfig } from 'next-intl/server';
 
-import { typesetMessages } from '@/lib/typeset';
+import { typesetMessages } from '@/i18n/typeset';
 
 import { routing } from './routing';
 

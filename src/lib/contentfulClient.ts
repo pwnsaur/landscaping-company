@@ -1,24 +1,22 @@
 import { createClient } from 'contentful';
 
+import { readEnv } from './env';
+
 let cachedClient: ReturnType<typeof createClient> | null = null;
 
 export const getContentfulClient = () => {
   if (cachedClient) return cachedClient;
 
-  const { CONTENTFUL_SPACE_ID, CONTENTFUL_ACCESS_TOKEN } = process.env;
-  const missingVars = [
-    !CONTENTFUL_SPACE_ID ? 'CONTENTFUL_SPACE_ID' : null,
-    !CONTENTFUL_ACCESS_TOKEN ? 'CONTENTFUL_ACCESS_TOKEN' : null,
-  ].filter(Boolean);
-
-  if (missingVars.length) {
-    throw new Error(`Missing Contentful env vars: ${missingVars.join(', ')}`);
+  const space = readEnv('CONTENTFUL_SPACE_ID');
+  const accessToken = readEnv('CONTENTFUL_ACCESS_TOKEN');
+  if (!space || !accessToken) {
+    throw new Error('Contentful needs CONTENTFUL_SPACE_ID and CONTENTFUL_ACCESS_TOKEN');
   }
 
   cachedClient = createClient({
-    space: CONTENTFUL_SPACE_ID,
+    space,
     environment: 'master',
-    accessToken: CONTENTFUL_ACCESS_TOKEN,
+    accessToken,
     proxy: false,
   });
 

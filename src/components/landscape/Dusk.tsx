@@ -3,7 +3,7 @@
 import { type CSSProperties, useEffect, useState } from 'react';
 import styled, { keyframes } from 'styled-components';
 
-import { color, layout } from '@/design-system';
+import { color, followScroll, layout } from '@/design-system';
 import { usePathname } from '@/i18n/navigation';
 import { besideBar } from '@/lib/besideBar';
 import { hourOn, noteHour } from '@/utils/evening';
@@ -149,10 +149,11 @@ export default Dusk;
 
 /**
  * From where the sun hangs when the scene comes into view, down to its place behind the hills. No
- * higher, or it would pass behind the closing words.
+ * higher, or it would pass behind the closing words. On screens wider than Full HD the whole drawing
+ * is larger and the words are not, so there it begins lower.
  */
 const sunset = keyframes`
-  from { transform: translateY(-3.5rem); }
+  from { transform: translateY(calc(-1 * clamp(0.75rem, 3.5rem - (100vw - 120rem) * 0.04, 3.5rem))); }
 `;
 
 const Scene = styled.div`
@@ -170,13 +171,7 @@ const Scene = styled.div`
 
 /** Part of the drawing, so it meets the hills at the same place on every screen. */
 const Sun = styled.g`
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      animation: ${sunset} linear both;
-      animation-timeline: --dusk;
-      animation-range: entry-crossing 48% entry-crossing calc(100% + 2rem);
-    }
-  }
+  ${followScroll(sunset, '--dusk', 'entry-crossing 48% entry-crossing calc(100% + 2rem)')}
 `;
 
 const comeOn = keyframes`
@@ -185,13 +180,7 @@ const comeOn = keyframes`
 
 /** Comes on while the visitor is looking. The footer below is high enough for that on every screen. */
 const Light = styled.g`
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      animation: ${comeOn} linear both;
-      animation-timeline: --dusk;
-      animation-range: entry-crossing 86% entry-crossing calc(100% + 2rem);
-    }
-  }
+  ${followScroll(comeOn, '--dusk', 'entry-crossing 86% entry-crossing calc(100% + 2rem)')}
 `;
 
 const Hills = styled.svg`

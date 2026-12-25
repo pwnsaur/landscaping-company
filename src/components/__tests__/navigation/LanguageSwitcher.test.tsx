@@ -40,6 +40,13 @@ describe('LanguageSwitcher', () => {
     expect(document.cookie).toContain('NEXT_LOCALE=lv');
   });
 
+  test('takes no link that was followed for a choice', () => {
+    document.cookie = 'NEXT_LOCALE=; path=/; max-age=0';
+    window.history.replaceState(null, '', '/lv/projects');
+    render(<LanguageSwitcher />);
+    expect(document.cookie).not.toContain('NEXT_LOCALE');
+  });
+
   test('leaves this page alone when the other language opens in a tab of its own', () => {
     const { unmount } = render(<LanguageSwitcher />);
     const english = screen.getByRole('link', { name: 'EN, English' });

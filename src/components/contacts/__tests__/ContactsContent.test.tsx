@@ -1,35 +1,21 @@
 import ContactsContent from '@/components/contacts/ContactsContent';
 import { render, screen } from '@/utils/test-utils';
 
-jest.mock('../../contactForm/ContactForm', () => {
-  return function MockContactForm({ recaptchaKey }: { recaptchaKey: string }) {
-    return (
-      <div data-testid='contact-form' data-key={recaptchaKey}>
-        contact form
-      </div>
-    );
-  };
+test('leads with the ways to reach us, then the form', () => {
+  render(<ContactsContent phone='+371 20 000 000' email='sveiki@example.com' />);
+
+  const phone = screen.getByRole('link', { name: '+371 20 000 000' });
+  const send = screen.getByRole('button', { name: 'Sūtīt' });
+  expect(phone).toHaveAttribute('href', 'tel:+37120000000');
+  expect(phone.compareDocumentPosition(send)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
 });
 
-describe('ContactsContent', () => {
-  beforeEach(() => {
-    jest.clearAllMocks();
-  });
+test('says that Google protects the form, whenever it does', () => {
+  const { rerender } = render(<ContactsContent recaptchaKey='key' />);
+  expect(screen.getByRole('link', { name: 'privātuma politika (atveras jaunā cilnē)' })).toHaveAttribute('href', 'https://policies.google.com/privacy');
+  expect(screen.getByRole('link', { name: 'lietošanas noteikumi (atveras jaunā cilnē)' })).toBeInTheDocument();
 
-  test('renders the contact form when a reCAPTCHA key is provided', () => {
-    render(<ContactsContent recaptchaKey='public-site-key' />);
-
-    expect(screen.getByTestId('contact-form')).toHaveAttribute(
-      'data-key',
-      'public-site-key'
-    );
-    expect(screen.queryByText(/Forma šobrīd nav pieejama/i)).not.toBeInTheDocument();
-  });
-
-  test('renders the missing key state when no reCAPTCHA key is provided', () => {
-    render(<ContactsContent />);
-
-    expect(screen.getByText(/Forma šobrīd nav pieejama/i)).toBeInTheDocument();
-    expect(screen.queryByTestId('contact-form')).not.toBeInTheDocument();
-  });
+  rerender(<ContactsContent />);
+  expect(screen.queryByText(/reCAPTCHA/)).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Sūtīt' })).toBeInTheDocument();
 });

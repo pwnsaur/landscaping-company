@@ -1,4 +1,5 @@
 import type { Locale } from '@/i18n/routing';
+import { typeset } from '@/i18n/typeset';
 import type { SiteSettings } from '@/lib/siteSettings';
 import { translateTexts } from '@/lib/translation/deepl';
 import {
@@ -9,7 +10,6 @@ import {
   type Slot,
   testimonialSlots,
 } from '@/lib/translation/units';
-import { typeset } from '@/lib/typeset';
 import type { TypeProject, TypeService, TypeTestimonial } from '@/types/contentfulTypes';
 
 /**
@@ -21,7 +21,7 @@ import type { TypeProject, TypeService, TypeTestimonial } from '@/types/contentf
 const fillSlots = async (slots: Slot[], locale: Locale) => {
   const sources = slots.map((slot) => slot.source);
   const results = locale === 'lv' ? sources : await translateTexts(sources, locale);
-  slots.forEach((slot, index) => slot.apply(typeset(results[index])));
+  slots.forEach((slot, index) => slot.apply(typeset(results[index] ?? slot.source)));
 };
 
 /** Fills in a deep copy of `entry`, collecting fields with `collect`. */

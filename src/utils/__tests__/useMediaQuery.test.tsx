@@ -66,7 +66,7 @@ describe('useMediaQuery', () => {
   });
 
   test('updates when the media query match changes', () => {
-    const query = '(prefers-reduced-motion: reduce)';
+    const query = '(width < 48rem)';
     mediaQueryMatches.set(query, false);
 
     const { result } = renderHook(() => useMediaQuery(query));

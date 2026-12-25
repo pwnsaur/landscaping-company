@@ -1,9 +1,12 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
+
 import { revalidatePath } from 'next/cache';
 import { after, NextRequest, NextResponse } from 'next/server';
 
 import { localizedPath, routing } from '@/i18n/routing';
 import { getContentfulClient } from '@/lib/contentfulClient';
-import { MAIN_PATHS } from '@/lib/mainPaths';
+import { readEnv } from '@/lib/env';
+import { MAIN_PAGES } from '@/lib/mainPages';
 
 type RevalidatePayload = {
   /** Revalidate just this path instead of the whole site. */
@@ -31,7 +34,7 @@ const isContentfulAnswering = async () => {
  * pages are otherwise made while the first visitor waits.
  */
 const openMainPages = async (origin: string) => {
-  for (const path of MAIN_PATHS) {
+  for (const { path } of MAIN_PAGES) {
     await Promise.allSettled(
       routing.locales.map(async (locale) => {
         const response = await fetch(new URL(localizedPath(locale, path), origin), { cache: 'no-store' });
@@ -39,6 +42,15 @@ const openMainPages = async (origin: string) => {
       })
     );
   }
+};
+
+const digest = (text: string) => createHash('sha256').update(text).digest();
+
+/** Only from the header: an address, with whatever is in it, is kept in logs. */
+const isAllowed = (request: NextRequest) => {
+  const expected = readEnv('REVALIDATE_SECRET');
+  const given = request.headers.get('x-revalidate-secret');
+  return expected !== undefined && given !== null && timingSafeEqual(digest(given), digest(expected));
 };
 
 export const runtime = 'nodejs';
@@ -49,11 +61,7 @@ export const runtime = 'nodejs';
  * The site is small, so this stays cheap. Send `{ "path": "/projects" }` to target one page.
  */
 export const POST = async (request: NextRequest) => {
-  const secret =
-    request.nextUrl.searchParams.get('secret') ||
-    request.headers.get('x-revalidate-secret');
-
-  if (!process.env.REVALIDATE_SECRET || secret !== process.env.REVALIDATE_SECRET) {
+  if (!isAllowed(request)) {
     return NextResponse.json({ error: 'Invalid revalidation secret' }, { status: 401 });
   }
 

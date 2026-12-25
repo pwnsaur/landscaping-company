@@ -1,12 +1,13 @@
-import { tokens } from '@/design-system';
-import type { Point } from '@/drawing/brush';
+import { paint } from '@/design-system';
+import { curve, type Point } from '@/drawing/curve';
+import { clamp, mix, smooth, TAU } from '@/drawing/ease';
 import { between, createRandom } from '@/drawing/random';
 
 import { house } from './house';
-import { curve, dryTuft, FINE, groundLine, haze, mix, pen, roundish, TAU, upTo, wash } from './ink';
-import { clamp, type Frame, grow, type Scene, smooth, step } from './scene';
+import { dryTuft, FINE, groundLine, haze, pen, roundish, upTo, wash } from './ink';
+import { type Frame, grow, type Scene, step } from './scene';
 
-const colors = tokens.color.craft;
+const colors = paint.craft;
 
 const HORIZON = -0.36;
 /** Seen from the height of the eyes, everything on the ground is this flat. */
@@ -81,11 +82,11 @@ const GRASS = (() => {
 /** What people trod before there was a path: mud, along the same way, because that is where they walk. */
 const MUD = (() => {
   const random = createRandom(9);
-  const middle = curve([[-0.4, 0.8], ...STEPS.map(([x, y]): Point => [x, y]), [-0.02, HORIZON]], 8);
-  const half = curve([[0.4, 0], ...STEPS.map(([, , size]): Point => [size, 0]), [0.018, 0]], 8);
+  const middle = curve([[-0.4, 0.8], ...STEPS.map(([x, y]): Point => [x, y]), [-0.02, HORIZON]], { parts: 8 });
+  const half = curve([[0.4, 0], ...STEPS.map(([, , size]): Point => [size, 0]), [0.018, 0]], { parts: 8 });
   const uneven = middle.map(() => [between(random, 0.6, 0.95), between(random, 0.6, 0.95)] as const);
   const edge = (side: 0 | 1) =>
-    curve(middle.flatMap(([x, y], index): Point[] => (index % 3 ? [] : [[x + (side ? 1 : -1) * half[index]![0] * uneven[index]![side], y]])), 4);
+    curve(middle.flatMap(([x, y], index): Point[] => (index % 3 ? [] : [[x + (side ? 1 : -1) * half[index]![0] * uneven[index]![side], y]])), { parts: 4 });
   return {
     outline: [...edge(0), ...edge(1).reverse()],
     ruts: [-0.38, 0.32].map((side) => middle.map(([x, y], index): Point => [x + half[index]![0] * (side + 0.08 * Math.sin(index * 0.9)), y])),

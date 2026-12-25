@@ -1,11 +1,12 @@
-import { tokens } from '@/design-system';
-import type { Point } from '@/drawing/brush';
+import { paint } from '@/design-system';
+import { curve, type Point } from '@/drawing/curve';
+import { clamp, mix, TAU } from '@/drawing/ease';
 import { between, createRandom } from '@/drawing/random';
 
-import { curve, dryTuft, FINE, groundLine, haze, leaf, mix, pen, placeOn, TAU, upTo, wash } from './ink';
-import { clamp, type Frame, grow, type Scene, step } from './scene';
+import { dryTuft, FINE, groundLine, haze, leaf, pen, placeOn, upTo, wash } from './ink';
+import { type Frame, grow, type Scene, step } from './scene';
 
-const colors = tokens.color.craft;
+const colors = paint.craft;
 
 const GROUND = 0.62;
 
@@ -86,7 +87,7 @@ const lace =
       const long = size * (1 - 0.1 * side * side) * between(random, 0.86, 1.02) * mix(0.35, 1, open);
       const [x, y] = [Math.cos(angle) * long, Math.sin(angle) * long * 0.8];
       ctx.globalAlpha = 0.5;
-      pen(ctx, curve([[0, 0], [x * 0.42, y * 0.62], [x, y]], 5), colors.grass, () => FINE * 0.6);
+      pen(ctx, curve([[0, 0], [x * 0.42, y * 0.62], [x, y]], { parts: 5 }), colors.grass, () => FINE * 0.6);
       for (let dot = 0; dot < 15; dot += 1) {
         const [turn, far] = [random() * TAU, Math.sqrt(random()) * size * 0.2 * open];
         const isShade = dot < 6;
@@ -183,7 +184,7 @@ const drawFence = (ctx: Ctx, strength: number) => {
     ctx.globalAlpha = seen * 0.5;
     pen(ctx, board, colors.ink, () => FINE * 0.6);
     ctx.globalAlpha = seen * 0.2;
-    pen(ctx, curve([[x + wide * 0.4, GROUND - 0.06], [x + wide * 0.46, 0.38], [x + wide * 0.38, top + 0.05]], 6), colors.ink, (t) => FINE * 0.6 * Math.sin(Math.PI * t));
+    pen(ctx, curve([[x + wide * 0.4, GROUND - 0.06], [x + wide * 0.46, 0.38], [x + wide * 0.38, top + 0.05]], { parts: 6 }), colors.ink, (t) => FINE * 0.6 * Math.sin(Math.PI * t));
     ctx.fillStyle = colors.ink;
     for (const y of [0.17, 0.49]) {
       ctx.globalAlpha = seen * 0.45;

@@ -49,23 +49,22 @@ test('nothing goes round in circles', () => {
 });
 
 test('each layer stands only on the ones below it', () => {
-  /** What each may use besides itself. Pages (`app`) may use everything. */
-  const below: Record<string, string[]> = {
-    components: ['design-system', 'drawing', 'i18n', 'lib', 'types', 'utils'],
-    drawing: ['design-system', 'utils'],
-    'design-system': ['i18n'],
-    i18n: ['lib', 'types'],
-    lib: ['i18n', 'types', 'utils'],
-    utils: ['design-system', 'i18n', 'lib', 'types'],
-    types: [],
+  /** From the top down. Each may use what comes after it, but for what is named here. Pages (`app`) may use everything. */
+  const layers = ['components', 'drawing', 'utils', 'design-system', 'lib', 'i18n', 'types'];
+  const notFor: Record<string, string[]> = {
+    // Drawings know nothing of the content, and the design system nothing of the site but its language.
+    drawing: ['lib', 'i18n'],
+    'design-system': ['lib'],
   };
+  const mayUse = (layer: string, other: string) =>
+    layers.indexOf(other) >= layers.indexOf(layer) && !notFor[layer]?.includes(other);
 
   const reachingUp = files.flatMap((file) => {
     const layer = file.split('/')[0]!;
-    if (!below[layer]) return [];
+    if (!layers.includes(layer)) return [];
     return uses
       .get(file)!
-      .filter((target) => ![layer, ...below[layer]!].includes(target.split('/')[0]!))
+      .filter((target) => !mayUse(layer, target.split('/')[0]!))
       .map((target) => `${file} uses ${target}`);
   });
 
@@ -86,6 +85,12 @@ test('what is held on screen leaves the strip behind the iPhone address bar alon
   // The header only ever touches the top.
   const held = files.filter((file) => /position: sticky/.test(code.get(file)!) && !file.endsWith('/Navigation.tsx'));
   expect(held.filter((file) => !code.get(file)!.includes('${heldInPlace}'))).toEqual([]);
+});
+
+test('what covers the screen says how it goes on behind the clock and the address bar of an iPhone', () => {
+  const covering = files.filter((file) => /position: fixed;\s+inset: 0;/.test(code.get(file)!));
+  expect(covering).not.toEqual([]);
+  expect(covering.filter((file) => !code.get(file)!.includes('<ScreenEnds'))).toEqual([]);
 });
 
 describe('texts sent to the browser', () => {

@@ -23,11 +23,11 @@ class ErrorBoundary extends React.Component<Props, State> {
     return { hasError: true };
   }
 
-  componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+  override componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error({ error, errorInfo });
   }
 
-  render() {
+  override render() {
     if (this.state.hasError) {
       return <ErrorFallback />;
     }
@@ -37,7 +37,7 @@ class ErrorBoundary extends React.Component<Props, State> {
 }
 
 /** Function component so it can use translations (class components can't use hooks). */
-const ErrorFallback = () => {
+export const ErrorFallback = () => {
   const t = useTranslations('error');
 
   return (
@@ -45,7 +45,7 @@ const ErrorFallback = () => {
       <Text variant='heading' as='h1' align='center'>
         {t('title')}
       </Text>
-      <Button type='button' variant='secondary' onClick={() => window.location.reload()}>
+      <Button type='button' onClick={() => window.location.reload()}>
         {t('retry')}
       </Button>
     </Fallback>

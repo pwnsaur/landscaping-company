@@ -4,7 +4,7 @@ import Image, { type ImageProps } from 'next/image';
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
 
-import { mist } from '@/design-system';
+import { mist, wantsStill } from '@/design-system';
 import { IMAGE_PRESETS, type ImagePreset } from '@/lib/imagePresets';
 import { isReturningVisit } from '@/utils/pageReturn';
 import { noteShown, shownFile } from '@/utils/shownPhotos';
@@ -66,7 +66,7 @@ const Photo = ({ src, preset, preload, eager = false, isSoft = false, alt, ...pr
   useEffect(() => {
     const image = imageRef.current;
     if (standIn || !image?.animate || image.complete) return;
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    if (wantsStill()) return;
     const since = performance.now();
     const focus = () => {
       const { top, bottom } = image.getBoundingClientRect();

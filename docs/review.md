@@ -9,29 +9,38 @@ This file says when a review runs, what it covers, how each thing is checked, ho
 ## What the reviewer does and doesn't do
 
 - **Reads everything, changes nothing on the site.** No edits to pages, components, texts, styles, Contentful or settings. The only files a review changes are this one, the log, and its own tools in `scripts/review/`.
-- **Read-only everywhere else too.** Nothing is published in Contentful, no form is sent that ends in real mail, nothing is posted or changed on the live site, Vercel or GitHub beyond the review's own pull request.
+- **Read-only everywhere else too.** Nothing is published in Contentful, no form is sent that ends in real mail, nothing is posted or changed on the live site, Vercel or GitHub beyond the review's own pull request and the answer to a second look.
 - **Leaves other work alone.** Its own worktree from `origin/dev`, its own port (not 4000, 4001 or 4040), and no hands on the phone or on servers other threads started unless the owner gives them.
 - **Is independent.** A sentence in the README ("axe reports no violations") is a claim to test, not a result. A claim that is no longer true is a finding.
 - **Knows what was decided.** A decision of the owner's is never reported as a defect. See "Decisions" below.
 
 ## When a review runs
 
-On the owner's word, in the review thread. There are three kinds:
+On the owner's word, in the review thread; a second look when a development thread asks for one. There are four kinds:
 
 | Kind | Covers | When |
 |---|---|---|
 | **Full** | Everything in "What to check", on the current `dev` | The first review; before `dev` goes into `master`; after a large redesign; when the last full one is more than a month or about 50 merged pull requests old; when asked |
 | **Follow-up** | What changed since the commit of the last review, every finding marked fixed, and the basics (below) | The default when the owner says only "review" |
 | **Focused** | One page, one area or one pull request, as deep as it goes | When asked |
+| **Second look** | One pull request that changes the drawings, the gestures or Back | Before it is merged, every time (`AGENTS.md`, "Pull requests") |
 
-**The basics** run in every kind, because they are cheap and tell at once when something broke: `npm run check`, a production build, `npm run weigh`, `npm audit --omit=dev`, `npm run translations`, and a walk through every kind of page on a phone width with the console open.
+**The basics** run in every kind but the second look, because they are cheap and tell at once when something broke: `npm run check`, a production build, `npm run weigh`, `npm audit --omit=dev`, `npm run translations`, and a walk through every kind of page on a phone width with the console open.
+
+**A second look** is short, because a finished change is waiting for it. Read the whole difference, build the branch and the `dev` it starts from, and try what changed the way a visitor meets it:
+
+- drawings: `drawings.mjs` between the two builds. A change that should not show differs in 0 pixels; one that should is looked at from its first moment to its last, on a phone width too
+- gestures and Back: `flows.mjs`, then by hand what a script doesn't do: slowly, fast, turned round halfway, let go in the middle, twice in a row. On the owner's iPhone when it is there, because Safari is where these went wrong
+- what stands on the changed code elsewhere, and `work.mjs` for what it costs
+
+Answer with one comment on the pull request: the commit that was looked at, what was tried, and either that it can be merged or what has to change first. No number, no line in the log, no report. After a fix, look only at the fix. Something wrong that was there before is a finding for the next review and holds nothing up.
 
 A follow-up finds its range in the log: `git log <commit of the last review>..origin/dev`. Read what changed, then check each changed thing from every side in "What to check" that it touches, and the pages around it. A change to something shared (design system, layout, `Photo`, texts) counts as a change to every page that uses it.
 
 ## Before it starts
 
 1. Fetch `origin/dev`, branch from it in a worktree of its own, and write down the commit. That commit is what the review covers, whatever is merged while it runs.
-2. Read, in this order: `AGENTS.md`, `docs/feel.md`, `src/design-system/README.md`, "Current status" in the README, this file, the log (open findings, what was declined), and the project's memory (the owner's decisions and tastes are there).
+2. Read, in this order: `AGENTS.md`, `docs/feel.md`, `src/design-system/README.md`, the README, this file, the log (open findings, what was declined), and the project's memory (the owner's decisions and tastes are there).
 3. Find out what other threads are working on right now. What they are already fixing is not a new finding.
 4. Run the basics. If one fails on a clean `dev`, that is the first finding.
 5. Build and serve the pinned commit on the review's own port. Everything that is looked at or measured is that build, not a dev server and not another thread's.
@@ -94,6 +103,8 @@ Fourteen sides. A full review goes through all of them; a follow-up through the 
 
 How: the commands above; `git log --stat` since the last review to see what moves most; `rg` for the shortcuts; read every file that takes input, talks to a network, touches history or scroll, or was changed since the last review; sample the rest by size.
 
+A review of the code alone (R2 was one) reads every file and adds what lint doesn't hold: the length of functions and their branches, promises nobody waits for and stricter TypeScript flags one at a time (ESLint and `tsc` with extra rules as a trial, nothing changed), coverage with every source file counted, the import graph by layer and by feature folder, helpers written more than once, names that script and styles share only by spelling. Then it measures what the reading raised (`work.mjs` below), because half of what looks costly in the code is not.
+
 ### 2. Bugs and edge cases
 
 - Logic read line by line where a mistake costs most: the contact form and its route, routing and languages, Back and Forward, gestures, the filter, the photo viewer, fetching and translating content, anything with dates.
@@ -121,7 +132,7 @@ How: read the routes and `next.config.mjs`; `curl -I` every kind of address; sea
 - `npm run weigh` within its limits, and how close.
 - On a phone profile (slow 4G, processor slowed 4×) and on a desktop: first text, largest picture or text, layout shift, time blocked by scripts, what a tap costs.
 - What is sent: page, script, styles, fonts, photos (right size and format for the slot), number of requests, anything fetched and never used.
-- While it runs: frames while scrolling and during each animation, long tasks, memory after many page changes, work done off screen.
+- While it runs: frames while scrolling and during each animation, long tasks, memory after many page changes, work done off screen, and the memory of the canvases (every one a page makes, also those never put on the page) on a phone, a tablet and a large screen.
 - Caching: what the server says about pages, photos, fonts and scripts.
 - What fetching ahead costs a visitor on mobile data.
 
@@ -199,6 +210,7 @@ How: the Contentful connector, reading only; compare with what the pages show.
 - Names in the menu say what is behind them. No dead ends. Nothing important only behind a secret.
 - What a careful visitor asks and doesn't find: where they work, what a job costs or how a price is made, how long it takes, who the people are.
 - Facts agree across pages: hours, the steps of the work, the number and names of the services, the area.
+- A thing shows what it does (R3 was a walk for only this). Everything that can be pressed wears one of the looks in "It shows how it works" (`src/design-system/README.md`) and nothing else does; it answers a finger, a pointer and the keyboard; things of one kind behave alike (a photo that opens beside one that doesn't is a finding); what looks like a list to press can be pressed. `signs.mjs` counts it, a real phone confirms it.
 
 How: walk it cold, on a phone, in each language, writing down every moment of doubt before reading any code.
 
@@ -237,7 +249,7 @@ Earlier choices that may no longer serve the site, in code, design, content or p
 What the owner chose on purpose is not a defect, however a reviewer would have chosen. Before reporting, look for the thing in:
 
 - `docs/feel.md`, "Tried and rejected" and "Where the pages stand"
-- the README, "Current status" ("left as it is", "the owner's decision")
+- the README ("left alone", "the owner's decision"), and what its status told until 25 December 2026: `git show 3969ecc:README.md`
 - the project's memory
 - the log, "Declined"
 
@@ -277,7 +289,7 @@ Three places, from short to long:
 
 1. **The thread.** A few lines for the owner: the state of the site in a sentence, the findings that matter most, what is good, and the link to the rest.
 2. **The report**, a private document attached in the thread: the summary, a table of numbers (check, build, weights, speed, axe, audit) beside those of the last review, findings in order of rank, what is good and should stay, decisions to look at again, what was not covered and why, things for the owner to try by hand, and a suggestion of how to group the fixes into threads.
-3. **The log** in the repo, [`review-log.md`](review-log.md): one row per review with its commit, and one line per finding with its state. It goes in by a pull request into `dev`, with the README's date and status.
+3. **The log** in the repo, [`review-log.md`](review-log.md): one row per review with its commit, and one line per finding with its state. It goes in by a pull request into `dev`, with the README's date.
 
 ## After a review
 
@@ -316,8 +328,13 @@ node scripts/review/vitals.mjs       # first text, largest picture, layout shift
 node scripts/review/a11y.mjs         # axe-core on every page and state (needs AXE=/path/to/axe.min.js, see the file)
 node scripts/review/contrast.mjs     # contrast of every text against the pixels behind it
 node scripts/review/flows.mjs        # the walk to a project and back, language, menu, the form in every state
+node scripts/review/drawings.mjs     # two builds side by side: every canvas at 156 moments and whole pages, pixel by pixel
 node scripts/review/conditions.mjs   # scripts off, no connection, motion off, forced colours, text spacing, keyboard, New Year
 node scripts/review/shots.mjs        # every page screen by screen, on sheets to look at (--device, --lang, --kind)
+node scripts/review/signs.mjs        # every link, button and field: the sign it carries, how large it is to press,
+                                     # whether it answers a finger, a pointer and the keyboard; what wears a sign and can't be pressed
+node scripts/review/work.mjs         # what a page does while it is open: frames and layout questions at rest, canvases and their memory,
+                                     # the ten seconds after a link press, what stays behind after many page changes, processor profiles
 ```
 
 `flows.mjs` and `a11y.mjs` never send mail: reCAPTCHA and `/api/send-mail` are stand-ins (`browser.mjs`).
@@ -332,3 +349,12 @@ Written down so the next review doesn't report them:
 - A full-page screenshot does not scroll, so everything that appears while scrolling is still hidden in it. Photograph screen by screen (`shots.mjs`).
 - "First heading below the header" is not the same heading after a change of language. Measure how far each thing that was on screen has moved.
 - Text that appears while scrolling is hidden again once the page is back at the top, so it has to be looked for at every step down the page. And text that is see-through on purpose (the counts in the project filter) must not be mistaken for text still on its way in. `contrast.mjs` does both.
+- A counter that keeps what it counts keeps it alive. A list of every canvas a page made held on to the pages those canvases stood on, and the site seemed to leak 1,900 elements with every round. `work.mjs` holds them weakly.
+- `jest --coverage` counts only the files some test loads: 80% where every file counted gives 46%. Ask with `--collectCoverageFrom='src/**/*.{ts,tsx}'`.
+- With the processor slowed down in Chrome, a sampling profile reports less script time, not more. Compare profiles only at the same speed.
+- A profile of script shows what the code asks for, not what painting a canvas costs. Half a millisecond of script per frame says nothing about a phone's graphics chip.
+- A click made in script on a link that has no page to open (a modified click, an e-mail address) can still load a page and end the measurement. Stop the link's own action first.
+- A function's name is gone in a production build. A profile's hot spot is found again by the text around its position in the chunk.
+- A line that is drawn while a thing comes up the screen is not there when the page stands at its top. Read how a thing looks while it is in view (`signs.mjs` walks down the page for that). And an underline is drawn in four ways on this site: as a text decoration, a background, a shadow and a border.
+- On an iPhone a finger that rests half a second on a link opens Safari's own preview of it, and the page behind stops answering. Hold a quarter of a second at most, and stop the link's own action first.
+- `main` can take the focus (`tabindex="-1"`), so "is it inside something with a tabindex" says yes for everything on the page.

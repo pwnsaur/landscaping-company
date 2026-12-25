@@ -3,8 +3,9 @@
 import { type CSSProperties, useEffect, useEffectEvent, useRef, useState } from 'react';
 import styled, { css, keyframes } from 'styled-components';
 
-import { color, layout, motion, z } from '@/design-system';
+import { color, layout, media, motion, wantsStill, z } from '@/design-system';
 import { onBlow } from '@/drawing/breeze';
+import { LEAF_FROM_FOOT, LEAF_IN_LIGHT } from '@/drawing/leafPath';
 import { usePathname } from '@/i18n/navigation';
 import { isReturningVisit } from '@/utils/pageReturn';
 
@@ -42,7 +43,7 @@ const Branch = ({ season }: { season: Season }) => {
   const isShown = pathname !== '/';
 
   const stir = useEffectEvent((strength: number) => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (wantsStill()) return;
     lastStir.current = performance.now();
     branchRef.current?.animate?.(
       { rotate: [0, -1.5, 0.7, -0.3, 0].map((angle) => `${angle * strength}deg`) },
@@ -54,6 +55,7 @@ const Branch = ({ season }: { season: Season }) => {
   useEffect(() => {
     if (lastPath.current === pathname) return;
     lastPath.current = pathname;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- a page change is what lets it fall, and only an effect sees one
     if (isReturningVisit()) setFall(undefined);
     else stir(1);
   }, [pathname]);
@@ -109,8 +111,8 @@ export const BranchPicture = ({ season }: { season: Season }) => {
     >
       <defs>
         <g id={`${season}-leaf`}>
-          <path d='M0 0C7-10 21-11 35 0C23 9 9 9 0 0Z' />
-          <path style={paint.lit} d='M0 0C7-10 21-11 35 0C24-2 11-1 0 0Z' />
+          <path d={LEAF_FROM_FOOT} />
+          <path style={paint.lit} d={LEAF_IN_LIGHT} />
         </g>
         <g id={`${season}-blossom`}>
           {[0, 72, 144, 216, 288].map((turn) => (
@@ -309,7 +311,7 @@ const Picture = styled.svg`
     fill: ${color.branch.heart};
   }
 
-  @media (prefers-reduced-motion: no-preference) {
+  ${media.wantsMotion`
     will-change: transform;
     animation: ${sway} 9s ${motion.easing.sway} infinite alternate;
 
@@ -324,5 +326,5 @@ const Picture = styled.svg`
     .on-bough {
       animation: ${appear} 900ms ${motion.easing.out} 900ms backwards;
     }
-  }
+  `}
 `;

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import styled, { keyframes } from 'styled-components';
 
-import { color, Icon, IconButton, layout, media, Portal, space, transition, z } from '@/design-system';
+import { color, followScroll, Icon, IconButton, layout, media, Portal, space, transition, z } from '@/design-system';
 import { moveFocus } from '@/utils/moveFocus';
 import { isRestoringPage } from '@/utils/pageReturn';
 import { scrollToTop } from '@/utils/scrollToTop';
@@ -121,12 +121,7 @@ const Ring = styled.svg`
   transform: rotate(-90deg);
   pointer-events: none;
 
-  @supports (animation-timeline: scroll()) {
-    @media (prefers-reduced-motion: no-preference) {
-      circle {
-        animation: ${fill} linear both;
-        animation-timeline: scroll(root block);
-      }
-    }
+  circle {
+    ${followScroll(fill, 'scroll(root block)')}
   }
 `;

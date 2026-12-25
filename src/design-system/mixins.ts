@@ -57,8 +57,10 @@ export const easyToHit = css`
 `;
 
 /**
- * Hover styles only on devices that can hover, so a tap on a phone doesn't
- * leave a control stuck in its hover state.
+ * How a thing answers the visitor: a pointer that comes over it, and a finger on it. Under a finger
+ * the look is there almost at once and leaves in its own time, so a short tap is seen as well and
+ * the page doesn't stand still until the next one opens. Never `:hover` by itself: a tap on a phone
+ * would leave a control stuck in it.
  *
  *   ${hover`background: ${color.action.ghostHover};`}
  */
@@ -67,6 +69,16 @@ export const hover = (...args: CssArgs) => css`
     &:hover:not(:disabled) {
       ${css(...args)}
     }
+  }
+
+  &:active:not(:disabled) {
+    &,
+    &::before,
+    &::after {
+      transition-duration: ${motion.duration.fast};
+    }
+
+    ${css(...args)}
   }
 `;
 
@@ -87,24 +99,34 @@ export const frosted = css`
   backdrop-filter: blur(calc(var(--over, 1) * 20px)) saturate(calc(1 + var(--over, 1) * 0.3));
 `;
 
+/** Only where an animation can follow the scroll, and where motion is wanted. */
+const whereScrollMoves = (...styles: Parameters<typeof css>) => css`
+  @supports (animation-timeline: view()) {
+    ${media.wantsMotion(...styles)}
+  }
+`;
+
+/**
+ * Ties an animation to the scroll instead of to time. `timeline`: `scroll(root)` for the whole page,
+ * `view()` for the way of the element itself across the screen, or a named one. CSS only: in browsers
+ * without it and with reduced motion the finished state is simply there.
+ */
+export const followScroll = (animation: ReturnType<typeof keyframes>, timeline: string, range = 'normal') =>
+  whereScrollMoves`
+    animation: ${animation} linear both;
+    animation-timeline: ${timeline};
+    animation-range: ${range};
+  `;
+
 /**
  * Ties an animation to the way of an element up the screen (`motion.reach`). Forwards on the way
- * down, back on the way up. CSS only: in browsers without it and with reduced motion the finished
- * state is simply there. What it hides has to come up that far on every screen, also at the end of
+ * down, back on the way up. What it hides has to come up that far on every screen, also at the end of
  * a page.
  */
 export const comingUp = (
   animation: ReturnType<typeof keyframes>,
   reach: keyof typeof tokens.motion.reach
-) => css`
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      animation: ${animation} linear both;
-      animation-timeline: view();
-      animation-range: entry ${motion.reach[reach].from} entry ${motion.reach[reach].to};
-    }
-  }
-`;
+) => followScroll(animation, 'view()', `entry ${motion.reach[reach].from} entry ${motion.reach[reach].to}`);
 
 const passBy = keyframes`
   from { translate: 0 -3.5%; }
@@ -116,13 +138,8 @@ const passBy = keyframes`
  * seen through a window. For an image inside `MediaFrame`. CSS only; leaves `transform` free.
  */
 export const throughWindow = css`
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      scale: 1.075;
-      animation: ${passBy} linear both;
-      animation-timeline: view();
-    }
-  }
+  ${whereScrollMoves`scale: 1.075;`}
+  ${followScroll(passBy, 'view()')}
 `;
 
 /** For whatever else brings the visitor closer to a photo than a link around it. */
@@ -173,16 +190,21 @@ export const mist = css`
 `;
 
 const appear = keyframes`
-  from { opacity: 0.3; translate: 0 0.75rem; }
+  from { opacity: 0.2; translate: 0 0.75rem; }
 `;
 
 /**
  * Plays once when a page opens: starts faint, not invisible, so words are readable (and counted
  * as painted) from the first frame. Leave it out on a page put back by the Back button
  * (`isReturningVisit`); `Arrival` does that for you.
+ *
+ * Several that arrive in turn should overlap: each sets off while the one before is still under way,
+ * so one soft wave goes through them. Further apart, or with a sudden start, it looks like a stutter.
  */
 export const arrive = css`
-  animation: ${appear} ${motion.duration.arrival} ${motion.easing.out} backwards;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: ${appear} ${motion.duration.arrival} ${motion.easing.settle} backwards;
+  }
 `;
 
 /**
@@ -264,8 +286,32 @@ export const icon = (name: IconName) => css`
     no-repeat;
 `;
 
-const arrowImage = (colour: string) =>
-  `url('data:image/svg+xml,${encodeURIComponent(iconSvg('arrowRight', colour))}')`;
+const iconImage = (name: IconName, colour: string) =>
+  `url('data:image/svg+xml,${encodeURIComponent(iconSvg(name, colour))}')`;
+
+/** A link among other words, as firm as they are: underlined, and it answers like every other link. */
+export const wordLink = css`
+  /* Between the lines of a sentence there is room for a finger; nothing moves. */
+  padding-block: ${space[2]};
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  ${transition(['color', 'text-decoration-color'])}
+
+  ${hover`
+    color: ${color.text.link};
+    text-decoration-color: ${color.accent.default};
+  `}
+`;
+
+/**
+ * Goes with `wordLink` on a link that opens another site: the small arrow that points out. It is a
+ * part of the last word, so it can't fall to a line of its own.
+ */
+export const wordLinkOut = css`
+  padding-right: 0.8em;
+  /* The empty edge of the icon hangs over, so a full stop stands close to it. */
+  background: ${iconImage('arrowOut', tokens.color.text.subtle)} calc(100% + 0.2em) 50% / 0.95em no-repeat;
+`;
 
 const ONWARD_SIZE = '2.5rem';
 
@@ -282,7 +328,7 @@ export const onward = css`
   width: ${ONWARD_SIZE};
   height: ${ONWARD_SIZE};
   border-radius: ${radius.pill};
-  background: ${arrowImage(tokens.color.text.link)} 50% 50% / 1.15rem no-repeat ${color.action.handle};
+  background: ${iconImage('arrowRight', tokens.color.text.link)} 50% 50% / 1.15rem no-repeat ${color.action.handle};
   ${transition(['background-color', 'background-position'], 'slow', 'out')}
 `;
 

@@ -42,6 +42,17 @@ test('refuses a wrong secret', async () => {
   expect(revalidatePath).not.toHaveBeenCalled();
 });
 
+test('takes the secret from the header only', async () => {
+  const request = new NextRequest('http://localhost/api/revalidate?secret=right', { method: 'POST' });
+  expect((await POST(request)).status).toBe(401);
+});
+
+test('refuses everything while no secret is set', async () => {
+  Reflect.deleteProperty(process.env, 'REVALIDATE_SECRET');
+  expect((await post('')).status).toBe(401);
+  expect((await post('undefined')).status).toBe(401);
+});
+
 test('refreshes the whole site, or one path', async () => {
   expect((await post('right')).status).toBe(200);
   expect(revalidatePath).toHaveBeenLastCalledWith('/', 'layout');

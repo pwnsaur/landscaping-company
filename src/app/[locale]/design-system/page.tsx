@@ -37,6 +37,7 @@ import {
   Stack,
   Surface,
   Text,
+  TextButton,
   TextLink,
   theme,
   themes,
@@ -119,9 +120,6 @@ const Actions = () => (
     </Stack>
     <Inline gap='close'>
       <ButtonLink href='#'>Primary</ButtonLink>
-      <ButtonLink href='#' variant='secondary'>
-        Secondary
-      </ButtonLink>
       <ButtonLink href='#' size='sm'>
         Small
       </ButtonLink>
@@ -142,6 +140,10 @@ const Actions = () => (
       <TextLink href='#' arrow='back'>
         Back link
       </TextLink>
+      <TextLink href='https://www.openstreetmap.org' arrow='out'>
+        Another site
+      </TextLink>
+      <TextButton>Something here</TextButton>
     </Inline>
     <Inline gap='same'>
       <IconButton type='button' aria-label='Outline'>
@@ -314,7 +316,7 @@ const DesignSystemPage = () => {
                     <Text variant='small'>radius.{key}</Text>
                   </Stack>
                 ))}
-                {(['sm', 'md', 'lg', 'lift'] as const).map((key) => (
+                {(['sm', 'md', 'lift'] as const).map((key) => (
                   <Stack key={key} gap='same' align='center'>
                     <Tile style={{ boxShadow: shadow[key], background: color.bg.surface }} />
                     <Text variant='small'>shadow.{key}</Text>
@@ -355,7 +357,7 @@ const DesignSystemPage = () => {
                     <FieldTextarea id='ds-message' placeholder='Message' />
                     <FieldMeta>
                       <FieldLabel htmlFor='ds-message'>Message</FieldLabel>
-                      <FieldHint>0/1500</FieldHint>
+                      <FieldHint>3810/4000</FieldHint>
                     </FieldMeta>
                   </Field>
                 </Stack>

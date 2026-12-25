@@ -32,19 +32,17 @@
   "contactDetails": {
     "phone": "Tālrunis",
     "email": "E-pasts",
-    "address": "Adrese",
-    "serviceArea": "Strādājam",
-    "hours": "Darba laiks"
+    "address": "Adrese"
   },
   "home": {
     "metaTitle": "Brasika | Ainavas, kas izskatās dabiski un kalpo ilgi",
     "metaDescription": "Ainavu darbu uzņēmums Brasika projektē, ierīko un kopj dārzus visā Latvijā. Dabiski, pēc skaidra plāna un ilgam mūžam.",
-    "heroEyebrow": "Brasika · ainavu darbi",
+    "heroEyebrow": "Brasika · ainavu darbi visā Latvijā",
     "heroTitle": "Kaut kur jūsu dārzs jau aug",
     "heroLead": "Mēs projektējam, ierīkojam un kopjam dārzus. Mierīgi, pēc skaidra plāna un tā, lai tie dzīvotu ilgi.",
     "approachEyebrow": "Pieeja",
     "approachTitle": "Vispirms ir tikai zeme un klusums",
-    "approachText": "Tad sākas darbs, un no pirmās apskates līdz pēdējam stādam to dara viena komanda. Jau sākumā jūs zināt darbu gaitu, termiņus un to, kas šeit būs. Plānojam, stādām, klājam segumus un veidojam mazo arhitektūru.",
+    "approachText": "Tad sākas darbs, un no pirmās apskates līdz pēdējam stādam to dara viena komanda. Jau sākumā jūs zināt darbu gaitu, termiņus un to, kas šeit būs. Plānojam, stādām, klājam segumus un būvējam terases un pergolas.",
     "visitName": "Apskate",
     "visitText": "Atbraucam un izstaigājam vietu kopā ar jums. Klausāmies jūsos un mazliet arī pašā vietā.",
     "planName": "Plāns",
@@ -57,11 +55,11 @@
     "projectsEyebrow": "Projekti",
     "projectsTitle": "Vietas, kur gribas palikt",
     "ctaTitle": "Pastāstiet par savu vietu",
-    "ctaText": "Pietiek ar dažiem vārdiem. Nākamo soli atradīsim kopā."
+    "ctaText": "Pietiek ar dažiem vārdiem, un pirmā apskate ir bez maksas."
   },
   "projects": {
-    "metaTitle": "Projekti",
-    "metaDescription": "Privātie dārzi, terases, segumi un apstādījumi, kas jau dzīvo savu dzīvi. Ieskatieties Brasika darbos.",
+    "metaTitle": "Dārzu un ainavu projekti Latvijā",
+    "metaDescription": "Privātie dārzi, terases, segumi un apstādījumi, kas jau dzīvo savu dzīvi. Ieskatieties Brasikas darbos.",
     "eyebrow": "Projekti",
     "title": "Dārzi, kas jau pamodušies",
     "lead": "No maziem pagalmiem līdz skolu un biroju teritorijām. Katrs izaudzis no savas vietas.",
@@ -73,12 +71,11 @@
     "shown": "{count, plural, one {Rādīts # projekts} other {Rādīti # projekti}}",
     "cardMeta": "Projekts",
     "notFound": "Projekts nav atrasts",
-    "fallbackDescription": "{title}: Brasika realizēts ainavu projekts.",
+    "fallbackDescription": "{title}: Brasikas realizēts ainavu projekts.",
     "gallery": "Galerija",
     "testimonial": "Klienta vārdiem",
     "quoted": "„{quote}”",
     "photoAlt": "{title}, foto {index} no {total}",
-    "photoAltUntitled": "Projekta foto {index} no {total}",
     "openPhoto": "Atvērt attēlu {index} no {total}",
     "photoPosition": "Foto {index} no {total}",
     "lightbox": "Projekta attēls",
@@ -97,7 +94,7 @@
     "publiskas-teritorijas": "Publiskās teritorijas"
   },
   "services": {
-    "metaTitle": "Pakalpojumi",
+    "metaTitle": "Dārzu projektēšana, ierīkošana un kopšana",
     "metaDescription": "Ainavu projektēšana, labiekārtošana, apstādījumi, zālieni un dārza kopšana. Viss ceļš no domas līdz dārzam.",
     "eyebrow": "Pakalpojumi",
     "title": "No domas līdz dārzam",
@@ -106,22 +103,22 @@
     "ctaTitle": "Vēl nezināt, ar ko sākt?",
     "ctaText": "Aprakstiet savu vietu, un ieteiksim pirmo soli. Tas bieži ir mazāks, nekā šķiet.",
     "notFound": "Pakalpojums nav atrasts",
-    "fallbackDescription": "{title}: Brasika ainavu pakalpojums.",
+    "fallbackDescription": "{title}: Brasikas ainavu pakalpojums.",
     "other": "Citi pakalpojumi",
     "completedWork": "Paveiktie darbi"
   },
   "about": {
-    "metaTitle": "Par mums",
+    "metaTitle": "Par mums: ainavu komanda, kas domā gadalaikos",
     "metaDescription": "Brasika ir ainavu komanda, kas domā gadalaikos. Plānojam, stādām un veidojam dārzus, kas ir skaisti arī pēc daudziem gadiem.",
     "eyebrow": "Par mums",
     "title": "Komanda, kas domā gadalaikos",
     "lead": "Dārzs nav gatavs dienā, kad aizbraucam. Tajā dienā tas sākas. Tāpēc veidojam to tā, lai tajā būtu labi jau tagad un vēl labāk pēc daudziem gadiem.",
     "whatTitle": "Ko mēs darām",
-    "whatText": "Plānojam teritorijas, stādām, klājam segumus un veidojam mazo arhitektūru. Visu dara viena komanda, un materiālus izvēlamies tādus, kas kalpo ilgi un noveco skaisti.",
+    "whatText": "Plānojam teritorijas, stādām, klājam segumus un būvējam terases un pergolas. Visu dara viena komanda, un materiālus izvēlamies tādus, kas kalpo ilgi un noveco skaisti.",
     "howTitle": "Kā mēs strādājam",
     "howText": "Vispirms vietu vērojam: kur krīt gaisma, kur paliek ūdens, kur gribas apsēsties. Tad sagatavojam risinājumu un darbu secību jūsu budžetam, un katru soli saskaņojam ar jums.",
     "ctaTitle": "Iepazīsimies klātienē",
-    "ctaText": "Atbrauksim, izstaigāsim vietu kopā ar jums un uzklausīsim, ko jūs tajā redzat."
+    "ctaText": "Atbrauksim, izstaigāsim vietu kopā ar jums un uzklausīsim, ko jūs tajā redzat. Pirmā apskate ir bez maksas."
   },
   "seasons": {
     "title": "Gads jūsu dārzā",
@@ -164,18 +161,18 @@
     }
   },
   "contacts": {
-    "metaTitle": "Kontakti",
-    "metaDescription": "Sazinieties ar Brasika ainavu komandu. Pastāstiet par savu dārzu vai teritoriju, un pirmo soli atradīsim kopā.",
+    "metaTitle": "Kontakti: ainavu darbi visā Latvijā",
+    "metaDescription": "Sazinieties ar Brasikas ainavu komandu. Pastāstiet par savu dārzu vai teritoriju, un pirmo soli atradīsim kopā. Pirmā apskate ir bez maksas.",
     "eyebrow": "Kontakti",
     "title": "Ar ko sāksim?",
     "lead": "Uzrakstiet dažus vārdus par vietu un to, ko tajā redzat, kad aizverat acis. Vai vienkārši piezvaniet.",
     "stepsTitle": "Kas notiks tālāk",
     "step1": "Izlasām jūsu ziņojumu un iztēlojamies vietu.",
-    "step2": "Sazināmies, atbraucam un izstaigājam vietu kopā ar jums.",
+    "step2": "Sazināmies, atbraucam un izstaigājam vietu kopā ar jums. Pirmā apskate ir bez maksas.",
     "step3": "Sagatavojam plānu un saskaņojam ar jums darbu secību un budžetu.",
+    "newTab": "(atveras jaunā cilnē)",
     "formTitle": "Nosūtiet ziņojumu",
-    "notice": "Formu no spama sargā reCAPTCHA, uz to attiecas Google <privacy>privātuma politika</privacy> un <terms>lietošanas noteikumi</terms>.",
-    "formUnavailable": "Forma šobrīd nav pieejama. Lūdzu, sazinieties ar mums pa tālruni vai e-pastu."
+    "notice": "Formu no spama sargā reCAPTCHA, uz to attiecas Google <privacy>privātuma politika</privacy> un <terms>lietošanas noteikumi</terms>."
   },
   "form": {
     "about": "Par: {title}",
@@ -188,7 +185,8 @@
     "submit": "Sūtīt",
     "sending": "Sūta…",
     "consent": "Nospiežot „Sūtīt”, jūs piekrītat datu izmantošanai, lai ar jums sazinātos par pieprasījumu.",
-    "honeypot": "Mājaslapa",
+    "trap": "Atstājiet šo lauku tukšu",
+    "notReady": "Forma neielādējas. Lūdzu, piezvaniet vai uzrakstiet mums e-pastu.",
     "errors": {
       "name": {
         "required": "Vēl pietrūkst vārda.",
@@ -211,10 +209,8 @@
     },
     "status": {
       "fixFields": "Lūdzu, ielūkojieties atzīmētajos laukos.",
-      "securityCheckFailed": "Neizdevās pabeigt drošības pārbaudi. Mēģiniet vēlreiz vai sazinieties ar mums pa tālruni vai e-pastu.",
       "invalid_request": "Pieprasījumu neizdevās apstrādāt. Mēģiniet vēlreiz.",
       "invalid_fields": "Lūdzu, pārbaudiet ievadīto informāciju.",
-      "security_failed": "Drošības pārbaude neizdevās. Mēģiniet vēlreiz vai sazinieties ar mums pa tālruni vai e-pastu.",
       "unavailable": "Ziņojumu šobrīd neizdevās nosūtīt. Mēģiniet vēlreiz pēc brīža vai sazinieties ar mums pa tālruni.",
       "timeout": "Pieprasījums aizņēma pārāk ilgu laiku. Mēģiniet vēlreiz vai sazinieties ar mums pa tālruni vai e-pastu.",
       "failed": "Ziņojumu neizdevās nosūtīt. Mēģiniet vēlreiz vai sazinieties ar mums pa tālruni vai e-pastu."

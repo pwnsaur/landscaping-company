@@ -14,7 +14,6 @@ import {
   leaf,
   media,
   Page,
-  radius,
   space,
   Split,
   Stack,
@@ -23,6 +22,8 @@ import {
   TextLink,
   unfoldOnce,
   visuallyHidden,
+  wordLink,
+  wordLinkOut,
 } from '@/design-system';
 import { mapHref, phoneHref } from '@/lib/siteSettings';
 
@@ -33,19 +34,18 @@ type ContactsContentProps = {
   /** Opening hours, told under the phone number. */
   hours?: string;
   address?: string;
+  /** Where we work, told under the address: that is only where the office is. */
+  serviceArea?: string;
   topics?: Record<string, string>;
 };
 
 const STEPS = ['step1', 'step2', 'step3'] as const;
 
 /** Contacts: a few words and how to reach us on the left, the form with its plant on the right, what happens next below. */
-const ContactsContent = ({ recaptchaKey, phone, email, hours, address, topics }: ContactsContentProps) => {
+const ContactsContent = ({ recaptchaKey, phone, email, hours, address, serviceArea, topics }: ContactsContentProps) => {
   const t = useTranslations('contacts');
   const label = useTranslations('contactDetails');
   const form = useTranslations('form');
-  const heading = (
-    <Heading variant='heading'>{t('formTitle')}</Heading>
-  );
 
   return (
     <Page>
@@ -96,10 +96,16 @@ const ContactsContent = ({ recaptchaKey, phone, email, hours, address, topics }:
                     <Way>
                       <Hidden>{label('address')}</Hidden>
                       <dd>
-                        <TextLink href={mapHref(address)} arrow='none' target='_blank' rel='noreferrer'>
+                        <TextLink href={mapHref(address)} arrow='out'>
                           {address}
+                          <NewTab>{t('newTab')}</NewTab>
                         </TextLink>
                       </dd>
+                      {serviceArea && (
+                        <Text as='dd' variant='small' tone='muted'>
+                          {serviceArea}
+                        </Text>
+                      )}
                     </Way>
                   )}
                 </Stack>
@@ -108,28 +114,32 @@ const ContactsContent = ({ recaptchaKey, phone, email, hours, address, topics }:
           </Stack>
 
           <Letter>
-            {recaptchaKey ? (
-              <ContactForm recaptchaKey={recaptchaKey} topics={topics} heading={heading} />
-            ) : (
-              <>
-                {heading}
-                <MissingKey>{t('formUnavailable')}</MissingKey>
-              </>
-            )}
+            <ContactForm
+              recaptchaKey={recaptchaKey}
+              topics={topics}
+              heading={<Heading variant='heading'>{t('formTitle')}</Heading>}
+            />
             <Notice variant='small' as='p'>
-              {form('consent')}{' '}
-              {t.rich('notice', {
-                privacy: (chunks) => (
-                  <a href='https://policies.google.com/privacy' target='_blank' rel='noreferrer'>
-                    {chunks}
-                  </a>
-                ),
-                terms: (chunks) => (
-                  <a href='https://policies.google.com/terms' target='_blank' rel='noreferrer'>
-                    {chunks}
-                  </a>
-                ),
-              })}
+              {form('consent')}
+              {recaptchaKey && (
+                <>
+                  {' '}
+                  {t.rich('notice', {
+                    privacy: (chunks) => (
+                      <Rules href='https://policies.google.com/privacy' target='_blank' rel='noreferrer'>
+                        {chunks}
+                        <NewTab>{t('newTab')}</NewTab>
+                      </Rules>
+                    ),
+                    terms: (chunks) => (
+                      <Rules href='https://policies.google.com/terms' target='_blank' rel='noreferrer'>
+                        {chunks}
+                        <NewTab>{t('newTab')}</NewTab>
+                      </Rules>
+                    ),
+                  })}
+                </>
+              )}
             </Notice>
           </Letter>
         </Split>
@@ -173,7 +183,7 @@ const Hidden = styled.dt`
   ${visuallyHidden}
 `;
 
-/** Starts below the branch, which hangs over this side of the page. */
+/** Beside the page's title, its own title stands on the same line; below it, a new part begins. */
 const Letter = styled.section`
   ${media.down('lg')`
     padding-top: ${space[6]};
@@ -196,21 +206,16 @@ const Notice = styled(Text)`
   ${media.down('md')`
     margin-top: ${space[8]};
   `}
-
-  a {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
 `;
 
-const MissingKey = styled.p`
-  margin-bottom: ${space[5]};
-  padding: ${space[3]} ${space[4]};
-  border: 1px solid ${color.feedback.errorBorder};
-  border-radius: ${radius.md};
-  background: ${color.feedback.errorSurface};
-  color: ${color.feedback.errorText};
-  overflow-wrap: anywhere;
+const Rules = styled.a`
+  ${wordLink}
+  ${wordLinkOut}
+`;
+
+/** What the arrow at the end of these links says, for those who can't see it. */
+const NewTab = styled.span`
+  ${visuallyHidden}
 `;
 
 /** Side by side, the last step would stand in the sun: this lifts them above it. */

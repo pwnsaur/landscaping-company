@@ -26,12 +26,12 @@ Marketing site for a Latvian landscaping company. Next.js 16 App Router, React 1
 npm run dev        # dev server, http://localhost:4000 (taken by another folder? npx next dev -p 4002)
 npm run latest     # http://localhost:4040, passes on to the folder edited last; the owner looks at work here
 npm run latest:prod # builds the folder edited last and serves it on http://localhost:4001
-npm run check      # tsc + eslint + jest — run before every commit
+npm run check      # tsc + eslint + jest with coverage floors — run before every commit
 npm run start      # production build + server, http://localhost:4001
 npm run layout     # every page, width and language in a real browser: finds layout problems (after npm run latest:prod)
 npm run weigh      # build, then weigh every kind of page against its limit
 npm run iphone     # the site on the owner's real iPhone, with real touches; read .claude/skills/iphone/SKILL.md first
-npx jest -u        # update snapshots after intended visual changes
+npm run walk       # the ways through the site in a real browser, as GitHub does (a build on port 4055, REVIEW_OUT=<scratch folder>)
 ```
 
 If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volta wrapper is broken: prefix commands with `PATH="$HOME/.volta/bin:$PATH"` and call them via `command npm …`.
@@ -49,32 +49,36 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 | `src/lib/translation/` | Translation of Contentful content for `en`/`ru`: which fields (`units.ts`), stored translations then DeepL (`deepl.ts`), applying them (`localizeContent.ts`). |
 | `src/components/brand/` | `Logo` wordmark and the leaf path. Favicon source: `src/app/icon.svg` (`npm run icons` rebuilds the PNG/ICO). |
 | `src/components/meadow/` | Canvas meadow (home hero, footer). Scenes in `scenes.ts`; colours from `tokens.color.scene`. |
-| `src/components/garden/` | Canvas garden on the home page (plot → plan → garden → evening while you scroll). Contents in metres: `plot.ts`; when things happen and where the camera is: `timeline.ts`; colours from `tokens.color.garden`. |
+| `src/components/garden/` | Canvas garden on the home page (plot → plan → garden → evening while you scroll). Contents in metres: `plot.ts`; when things happen (`WHEN`) and where the camera is: `timeline.ts`; a file for each part that is drawn (`ground.ts`, `plan.ts`, `house.ts`, `planting.ts`, `evening.ts`); colours from `paint.garden`. |
 | `src/components/landscape/` | Drawn landscapes: `Landscape` (morning, home hero), `Daybreak` (from a `Band`, the dark section on the home and About pages, to the light page), `Horizon` (evening, closes every page; `Dusk` draws it later on every new page, `src/utils/evening.ts`), forest edges (`treeline.ts`). |
 | `src/components/landscape/Branch.tsx` | Branch dressed for the month. Hidden for now (only on `/design-system`). Its shape: `growBranch.ts`; colours from `tokens.color.branch`. |
 | `src/components/landscape/Air.tsx` | Petals, lights or leaves in the evening sky that closes every page, by season; nothing in winter (`airEngine.ts`). |
 | `src/components/contactForm/` | The form, the plant that grows beside it (`Plant.tsx`) and what the message is about (`Topic.tsx`, `src/lib/contactTopic.ts`). |
-| `src/components/seasons/` | A year in the garden on the About page: one seeded tree (`tree.ts`), without a frame, stays in view and turns with the season whose jobs are being read (`engine.ts`, `src/lib/year.ts`), colours from `tokens.color.seasons`. |
-| `src/components/planting/` | The drawn scene at the top of the About page: a garden in the making and a robin (`engine.ts`, `robin.ts`), colours from `tokens.color.planting`. |
-| `src/components/craft/` | The quiet drawings beside the titles of the service pages, each from an ordinary place to what we make of it: `crafts.ts` says which service has which and how far it reaches, each scene has its own file (`scene.ts` explains the parts), pen lines, washes and leaves come from `ink.ts`, colours from `tokens.color.craft`. |
+| `src/components/seasons/` | A year in the garden on the About page: one seeded tree (`tree.ts`), without a frame, stays in view and turns with the season whose jobs are being read (`engine.ts`, `src/lib/year.ts`). `specs.ts` says what makes each season; land, branches, foliage and what is in the air have a file each. Colours from `paint.seasons`. |
+| `src/components/planting/` | The drawn scene at the top of the About page: a garden in the making and a robin (`engine.ts` places what `things.ts`, `sapling.ts` and `paintRobin.ts` draw), colours from `paint.planting`. |
+| `src/components/craft/` | The quiet drawings beside the titles of the service pages, each from an ordinary place to what we make of it: `crafts.ts` says which service has which and how far it reaches, each scene has its own file (`scene.ts` explains the parts), pen lines, washes and leaves come from `ink.ts`, colours from `paint.craft`. |
 | `src/components/home/` | Home page sections: hero, process, services along a stepping-stone path (`ServicePath`), projects. No client quotes here: they stand on the page of their own project. |
 | `src/components/services/`, `projects/`, `contacts/` | What those pages are made of: `ServiceChapters` with the `Vine` growing between them, `OtherServices` (small photos at the end of a service page), `ProjectWalk` (all projects; its rhythm is in `src/lib/walk.ts`, the day that passes behind it in the page itself), `ProjectMosaic` (a few, on other pages), `ProjectFilter`, `ProjectCover`, `ContactsContent`. |
-| `src/components/page/` | Shared page parts: `PageIntro`, `Prose`, `Band` (dark section), `Mosaic`, `Photo` (every content photo), `PhotoMorph`, `Arrival` and `Words` (how a page's text appears), `Unfolding` (leaves of a list open once and stay), `FactList`, `AlsoLinks` (related pages in a short list), `EmptyState`, `ClosingCta`. |
+| `src/components/page/` | Shared page parts: `PageIntro`, `Prose`, `Band` (dark section), `Mosaic`, `Photo` (every content photo), `PhotoMorph`, `Arrival` and `Words` (how a page's text appears), `Unfolding` (leaves of a list open once and stay), `AlsoLinks` (related pages in a short list), `EmptyState`, `ClosingCta`. |
 | `src/components/` | Feature components (navigation, cards, contact form, gallery, lightbox). |
 | `src/lib/contentfulData.ts` | CMS queries (wrapped in React `cache`). Content model: README "Content model". |
+| `src/lib/env.ts` | The only place that reads the environment. Every value may be missing. |
 | `src/lib/projects.ts`, `src/lib/siteSettings.ts` | Pure helpers for categories, related content and contact details. |
+| `src/lib/mainPages.ts` | The pages in the menu: header, footer, sitemap, warm-up and revalidation read them here. |
 | `src/lib/site.ts` | Site URL, `pageMetadata()` for every page's metadata, Contentful link-preview image helper. |
 | `src/lib/imagePresets.ts` | `sizes`/`quality` per image slot. Components and warm-up must use the same preset; widths end just below a `deviceSizes` entry of `next.config.mjs`. |
-| `src/i18n/localeRules.mjs` | Which address shows which language, as redirects and rewrites in `next.config.mjs`. There is no `proxy.ts`/middleware, on purpose: it would delay every page. |
+| `src/i18n/localeRules.mjs` | Which address shows which language, and the 404 (`[locale]/nowhere`) for those that don't exist, as redirects and rewrites in `next.config.mjs`. There is no `proxy.ts`/middleware, on purpose: it would delay every page. |
 | `src/design-system/fonts.ts` | The two typefaces, their files (`public/fonts/`) and which letters each file has. |
 | `src/components/SiteWarmup.tsx` | Fetches the other pages and their first photos once the browser is idle. |
-| `src/drawing/` | What every canvas stands on. `useDrawing` loads and starts it, `openStage` (`stage.ts`) sizes it and runs its clock: a drawing gives `onSize`, `step` and `draw` and never calls `requestAnimationFrame` itself. `breeze.ts` is the one wind on the site, made by scrolling and page changes (`Breeze`); new drawings read it with `breezeAt` instead of swaying on their own. `random.ts`: the same seed always grows the same plant. |
+| `src/drawing/` | What every canvas stands on. `useDrawing` loads and starts it, `openStage` (`stage.ts`) sizes it and runs its clock: a drawing gives `onSize`, `step` and `draw` and never calls `requestAnimationFrame` itself. `breeze.ts` is the one wind on the site, made by scrolling and page changes (`Breeze`); new drawings read it with `breezeAt` instead of swaying on their own. `random.ts`: the same seed always grows the same plant. `ease.ts` and `curve.ts`: how things set off and settle, and soft lines through points; use these instead of writing them again. |
 | `scripts/iphone/` | Trying the site on a real iPhone: the app with the finger (`app/`), what tries are written with (`phone.mjs`), tries worth keeping (`tries/`). How: the `iphone` skill in `.claude/skills/`. |
-| `src/utils/` | Validation, reCAPTCHA loader, image warm-up, photos already seen (`shownPhotos.ts`), the photo that stays on the screen while the page changes (`photoTravel.ts`, `photoPlace.ts`), pages put back by the Back button (`pageReturn.ts`), where on a page somebody is (`pagePlace.ts`), hooks. |
+| `src/utils/` | What moves under a finger and then by itself (`movement.ts`), image warm-up, photos already seen (`shownPhotos.ts`), the photo that stays on the screen while the page changes (`photoTravel.ts`, `photoPlace.ts`), pages put back by the Back button (`pageReturn.ts`), where on a page somebody is (`pagePlace.ts`), whether the page is walking by itself (`pageWalk.ts`), hooks. |
 
 ## Structure
 
-`app` → `components` → `drawing` → `design-system`, with `lib`, `i18n` and `utils` beside them. Each uses only what is below it, nothing goes round in circles, and `src/__tests__/architecture.test.ts` holds all of it. When it fails, move the code to the layer it belongs to; don't widen the rule.
+`app` → `components` → `drawing` → `utils` → `design-system` → `lib` → `i18n`. Each uses only what comes after it, nothing goes round in circles, and `src/__tests__/architecture.test.ts` holds all of it. When it fails, move the code to the layer it belongs to; don't widen the rule. `lib` is what the site knows (content, addresses, rules, texts): nothing in it needs a page, so the server can use all of it. `utils` is what happens in the browser: scrolling, focus, Back, photos on their way, sending the form.
+
+Names that script and styles share only by spelling (`--garden-held`, `data-portal`, view transitions) are held by `src/__tests__/names.test.ts`.
 
 ## The feel
 
@@ -91,7 +95,7 @@ The site should feel **alive, like a garden**, and understated and elegant at th
 3. Text goes through `<Text variant>`; buttons through `ButtonLink`/`Button`/`TextLink`; icons through `<Icon>`/`IconButton`; layout through `Page`, `Container`, `Stack`, `Inline`, `Grid`, `Split`.
    The room between two things says what they are to each other: `gap='same' | 'close' | 'next' | 'apart' | 'section'` (`distance.*` in CSS). `space[n]` is only for the inside of one element. See "Distances" in `src/design-system/README.md`.
 4. Dark sections use the `theme.inverse` mixin; components inside adapt on their own. Don't add "on dark" props or colours.
-5. Hover styles go through the `hover` mixin (or `media.canHover`); focus styling is global, don't add your own.
+5. How a thing answers a pointer and a finger goes through the `hover` mixin; with `media.canHover`, write the look for `:active` beside it, or a phone gets no answer at all. Focus styling is global, don't add your own.
 6. Need a value that doesn't exist? Add a semantic token in `src/design-system/tokens.ts` (with a comment saying what it's for), then use it. Don't inline it.
 7. Things look like what they do: the `onward` handle on everything that opens a page and on nothing else, cream to write on, no white and no bright red. See "It shows how it works" in `src/design-system/README.md`.
 8. Text content sits on the page; `Surface` (a boxed panel) is only for interactive groups like the form.
@@ -108,6 +112,8 @@ The site should feel **alive, like a garden**, and understated and elegant at th
 
 ## Verifying changes
 
+- Drawings: a change that should not show has to prove it. Build before and after, serve both and compare them pixel by pixel: `scripts/review/drawings.mjs` (it says how at its top). A new engine gets a test like the others (`src/drawing/__mocks__/testDrawings.ts`).
+- Tests say what a visitor gets (roles, names, where a link leads), never a snapshot of the markup.
 - Visual: open `http://localhost:4000/design-system` (dev only) for tokens/components, then the affected pages at desktop (1280px) and mobile (375px), in Latvian and at least one of `/en`, `/ru` (Russian runs longest).
 - Layout: after any change to it, run `npm run layout` against a production build (`--page services --lang ru` for a part, `--long` for much longer titles, `--url` for another port), and look at the pictures it leaves in `.layout/`: a script can't judge beauty. It must work at every width, so prefer layouts that adapt to the room they have (`auto-fit`, `cqi`, `fitWords`) to another breakpoint. Known and accepted: the covers of three projects are slightly soft on small phones; with `--long`, titles of five lines and more.
 - On the phone: what Chrome can't show (flicks and Back, Safari's gestures and bars, the keyboard) is tried on the owner's iPhone with the `iphone` skill, when they offer it. After a change to `pageReturn.ts`: `scripts/iphone/tries/back.mjs`.
@@ -129,7 +135,19 @@ The site should feel **alive, like a garden**, and understated and elegant at th
 
 Finished pull requests can be merged into `dev` without asking, once the GitHub checks pass and the Codex review is read and dealt with.
 
-Codex reviews every pull request, usually within two minutes: comments, or a thumbs up on the pull request when it has none. Wait for one of the two before every merge, also when `dev` goes into `master`, and again after pushing a fix. Before merging, read its inline comments and check each one against the code (some are wrong; test instead of guessing). Fix what is useful in the same pull request, and answer every comment: what was done and in which commit, or why not, with the evidence. Short and friendly.
+Codex reviews every pull request, usually within two minutes: comments, or a thumbs up on the pull request when it has none. Wait for one of the two before every merge, also when `dev` goes into `master`, and again after pushing a fix. When it answers that its usage limit is reached, don't wait: read the whole change once more yourself and merge (the owner, 25 December 2026). Before merging, read its inline comments and check each one against the code (some are wrong; test instead of guessing). Fix what is useful in the same pull request, and answer every comment: what was done and in which commit, or why not, with the evidence. Short and friendly.
+
+If Codex is out of quota (it says so on the pull request), don't wait for it: merge once the GitHub checks are green.
+
+**A second look for the hard parts** (the owner, 25 December 2026). A pull request that changes the drawings, the gestures or Back also waits for the review thread. Each of these was done two or three times over, because what goes wrong in them passes every check. They are:
+
+- the drawings: `src/drawing/` and the engines that stand on it (`garden/`, `meadow/`, `seasons/`, `planting/`, `craft/`, `landscape/`)
+- the gestures: `utils/movement.ts`, the top bar and the phone menu (`navigation/`), the photo viewer (`gallery/`), the filter's movement (`projects/filterMovement.ts`)
+- Back and the way into a project: `utils/pageReturn.ts`, `pagePlace.ts`, `photoTravel.ts`, `photoPlace.ts`, and "The portal" in `GlobalStyles`
+
+When the checks are green, ask for it through the project's coordinator: the pull request, what changed and what to try. The answer comes as a comment on the pull request; deal with it like a comment from Codex. A pull request that only touches their tests or comments doesn't need it.
+
+Every change sets the date in the README and the sections it touches. What changed and why is told in the pull request, not in the README.
 
 ## Reviews
 
@@ -153,7 +171,7 @@ A separate thread reviews the whole site from time to time (`docs/review.md`). I
 - Back and Forward must show a page exactly as it was left, from the first frame (`pageReturn.ts` also remembers the place, because the browser scrolls before a page that has to be fetched again is there): no `scroll-behavior: smooth` (use `scrollToTop`), every entrance skips itself when `isReturningVisit()`, content photos go through `Photo`. A page put back after a flick is held until the glide is over (`data-held`), and places are kept as what stood there, not only as pixels (`pagePlace.ts`). A new entry in the history for the same page must carry its `visit` (see `Lightbox`). Changing the language counts as the same page (`keepPage`).
 - The page reaches behind the camera of a phone held sideways (`viewport-fit=cover`). `layout.gutter` keeps clear of it; anything placed at an edge without it needs `env(safe-area-inset-*)`.
 - `GlobalStyles` is not a `createGlobalStyle`: changing the language replaces the root layout, and colours would be undefined for a moment. Keep it flat CSS.
-- The bar at the top is moved by the browser, not by a script (`components/navigation/barMovement.ts` explains how). Don't give it a `transform` of its own or put it in anything that clips or scrolls. Move the focus from code with `moveFocus` (`src/utils`), or iPhones draw a focus ring after a tap.
+- Under a finger the bar at the top is moved by the browser, not by a script; without one it keeps to the screen and slides by itself (`components/navigation/barMovement.ts` explains how). Try a change to it with both. Don't give it a `transform` of its own or put it in anything that clips or scrolls. A script that walks the page up over many frames says so with `beginWalk` and `endWalk` (`src/utils/pageWalk.ts`), or the bar takes it for a visitor who turned round. Move the focus from code with `moveFocus` (`src/utils`), or iPhones draw a focus ring after a tap.
 - `header` and `menu` are view transition names of the header and the phone menu (rules in `GlobalStyles`); don't reuse them.
 - `PhotoMorph` names (`project-<slug>`) may appear once per page. The way into a project and back is in `src/utils/photoTravel.ts` and `GlobalStyles` ("The portal"). React hides everything around a shared photo in a view transition unless `<html>` has a `view-transition-name` of its own in its `style`; without that the page around the photo is cut in one frame.
 - Photos on the way to something else are `isSoft` (the `mist` mixin); everything on a project's own page is clear, also the card of the next project (`isClear`).

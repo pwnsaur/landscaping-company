@@ -1,25 +1,26 @@
-import { tokens } from '@/design-system';
-import type { Point } from '@/drawing/brush';
+import { paint } from '@/design-system';
+import { curve, type Point } from '@/drawing/curve';
+import { mix, TAU } from '@/drawing/ease';
 import { between, createRandom } from '@/drawing/random';
 
-import { curve, FINE, haze, leaf, mix, pen, placeOn, TAU, upTo } from './ink';
+import { FINE, haze, leaf, pen, placeOn, upTo } from './ink';
 import { type Frame, grow, type Scene, step } from './scene';
 
-const colors = tokens.color.craft;
+const colors = paint.craft;
 
 /** The old wood. It comes in from the side of the words, like the line under the other drawings. */
-const BRANCH = curve([[-1.02, 0.5], [-0.7, 0.46], [-0.4, 0.33], [-0.12, 0.25], [0.16, 0.1]], 16);
+const BRANCH = curve([[-1.02, 0.5], [-0.7, 0.46], [-0.4, 0.33], [-0.12, 0.25], [0.16, 0.1]], { parts: 16 });
 /** What was too long and dry. */
-const OLD = curve([[0.16, 0.1], [0.34, 0.02], [0.5, 0.0], [0.7, -0.1], [0.86, -0.12]], 10);
+const OLD = curve([[0.16, 0.1], [0.34, 0.02], [0.5, 0.0], [0.7, -0.1], [0.86, -0.12]], { parts: 10 });
 /** What grows from the bud below the cut. */
-const SHOOT = curve([[0.085, 0.13], [0.16, -0.05], [0.165, -0.27], [0.21, -0.47], [0.31, -0.62]], 14);
+const SHOOT = curve([[0.085, 0.13], [0.16, -0.05], [0.165, -0.27], [0.21, -0.47], [0.31, -0.62]], { parts: 14 });
 
 /** Everything that has grown across it over the years, and when each piece goes. */
 const TANGLE = [
-  { points: curve([[-0.5, 0.375], [-0.36, 0.1], [-0.1, -0.05], [0.2, -0.36], [0.24, -0.6]], 10), thick: 0.02, from: 0, turn: -1 },
-  { points: curve([[0.02, 0.18], [-0.05, -0.1], [-0.28, -0.3], [-0.36, -0.55]], 10), thick: 0.018, from: 0.06, turn: 1 },
-  { points: curve([[-0.28, 0.3], [-0.05, 0.02], [0.3, -0.12], [0.62, -0.42]], 10), thick: 0.019, from: 0.12, turn: 1 },
-  { points: curve([[0.08, 0.15], [0.18, 0.3], [0.42, 0.34], [0.6, 0.48]], 10), thick: 0.016, from: 0.18, turn: 1 },
+  { points: curve([[-0.5, 0.375], [-0.36, 0.1], [-0.1, -0.05], [0.2, -0.36], [0.24, -0.6]], { parts: 10 }), thick: 0.02, from: 0, turn: -1 },
+  { points: curve([[0.02, 0.18], [-0.05, -0.1], [-0.28, -0.3], [-0.36, -0.55]], { parts: 10 }), thick: 0.018, from: 0.06, turn: 1 },
+  { points: curve([[-0.28, 0.3], [-0.05, 0.02], [0.3, -0.12], [0.62, -0.42]], { parts: 10 }), thick: 0.019, from: 0.12, turn: 1 },
+  { points: curve([[0.08, 0.15], [0.18, 0.3], [0.42, 0.34], [0.6, 0.48]], { parts: 10 }), thick: 0.016, from: 0.18, turn: 1 },
   { points: OLD, thick: 0.034, from: 0.25, turn: 1 },
 ];
 
@@ -184,7 +185,7 @@ const draw = ({ ctx, done, wind }: Frame) => {
     // Without light they stay small and pale.
     const well = grow(done, 0.26 + at * 0.1, 0.3);
     const place = placeOn(BRANCH, at);
-    const twig = curve(points.map(([x, y]): Point => [place.x + x, place.y + y]), 6);
+    const twig = curve(points.map(([x, y]): Point => [place.x + x, place.y + y]), { parts: 6 });
     ctx.globalAlpha = 0.7;
     pen(ctx, twig, colors.bark, (t) => mix(0.016, 0.008, t));
     ctx.globalAlpha = 1;
@@ -231,7 +232,7 @@ const draw = ({ ctx, done, wind }: Frame) => {
     if (open) {
       ctx.globalAlpha = 0.9 * step(open, 0, 0.2);
       const beside: Point = [tip.x - 0.1, tip.y - 0.035];
-      pen(ctx, curve([[tip.x - 0.03, tip.y + 0.06], [tip.x - 0.075, tip.y + 0.02], beside], 5), colors.grassLight, () => 0.006);
+      pen(ctx, curve([[tip.x - 0.03, tip.y + 0.06], [tip.x - 0.075, tip.y + 0.02], beside], { parts: 5 }), colors.grassLight, () => 0.006);
       blossom(ctx, beside[0], beside[1], 0.05 * open, -0.5, open * 0.28, 8);
       blossom(ctx, tip.x + 0.02, tip.y - 0.02, 0.135 * mix(0.4, 1, open), 0.45 + sway, open, 3);
     }
