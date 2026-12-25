@@ -149,10 +149,11 @@ export default Dusk;
 
 /**
  * From where the sun hangs when the scene comes into view, down to its place behind the hills. No
- * higher, or it would pass behind the closing words.
+ * higher, or it would pass behind the closing words. On screens wider than Full HD the whole drawing
+ * is larger and the words are not, so there it begins lower.
  */
 const sunset = keyframes`
-  from { transform: translateY(-3.5rem); }
+  from { transform: translateY(calc(-1 * clamp(0.75rem, 3.5rem - (100vw - 120rem) * 0.04, 3.5rem))); }
 `;
 
 const Scene = styled.div`

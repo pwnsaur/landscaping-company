@@ -596,8 +596,11 @@ export const tokens = {
     heroMeadow: 'clamp(8rem, 22svh, 15rem)',
     /** The same on phones, where the meadow stands under the text instead of beside it. */
     heroMeadowPhone: '17rem',
-    /** Below the closing text of a page: room for the evening hills and the footer's meadow. */
-    horizon: 'clamp(15rem, 27vw, 36rem)',
+    /**
+     * Below the closing text of a page: room for the evening hills and the footer's meadow. The hills
+     * grow with the width of the screen, so this does too, or the sun would stand behind the words.
+     */
+    horizon: 'max(15rem, 27vw)',
     navHeight: '4.5rem',
     containerNarrow: '42rem',
     containerContent: '62rem',
