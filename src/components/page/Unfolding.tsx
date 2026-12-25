@@ -13,14 +13,20 @@ const WAKE = 0.05;
 /** Leaves that begin together open one after another, as on a twig. */
 const APART_MS = 110;
 
+type UnfoldingProps = ComponentPropsWithoutRef<'div'> & {
+  /** What has to come up the screen: the points of a list, or the titles in it. */
+  points?: 'li' | 'h2' | 'h3';
+};
+
 /**
- * Around lists whose points have a leaf (`leaf` with `unfoldOnce`). Each unfolds once, when its
- * point has come up the screen, and stays open until the page is left, also on the way back up.
+ * Around lists whose points have a leaf (`leaf` with `unfoldOnce`), and around titles that open a
+ * page (`titleLine`, on phones). Each unfolds once, when its point has come up the screen, and stays
+ * open until the page is left, also on the way back up.
  * It answers the visitor: on a page that has just opened nothing unfolds before they scroll, however
  * high on the screen the list is. On a page put back by the Back button, with reduced motion and
  * without scripts all leaves are simply there.
  */
-const Unfolding = (props: ComponentPropsWithoutRef<'div'>) => {
+const Unfolding = ({ points = 'li', ...props }: UnfoldingProps) => {
   const [isOpen] = useState(isReturningVisit);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -68,7 +74,7 @@ const Unfolding = (props: ComponentPropsWithoutRef<'div'>) => {
       // Without an upper limit: whatever a jump down the page leaves behind has been reached too.
       { rootMargin: `1000000px 0px -${LINE * 100}% 0px` }
     );
-    for (const point of ref.current.querySelectorAll('li')) observer.observe(point);
+    for (const point of ref.current.querySelectorAll(points)) observer.observe(point);
 
     window.addEventListener('scroll', onScroll, { passive: true });
     if (document.readyState === 'complete') settle();
@@ -79,23 +85,23 @@ const Unfolding = (props: ComponentPropsWithoutRef<'div'>) => {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('load', settle);
     };
-  }, [isOpen]);
+  }, [isOpen, points]);
 
-  return <Lists {...props} ref={ref} $isOpen={isOpen} />;
+  return <Lists {...props} ref={ref} $points={points} $isOpen={isOpen} />;
 };
 
 export default Unfolding;
 
-const Lists = styled.div<{ $isOpen: boolean }>`
-  ${({ $isOpen }) =>
+const Lists = styled.div<{ $points: string; $isOpen: boolean }>`
+  ${({ $points, $isOpen }) =>
     !$isOpen &&
     `
     @media (scripting: enabled) and ${media.query.wantsMotion} {
-      li {
+      ${$points} {
         --unfolded: 0;
       }
 
-      li[data-unfolded] {
+      ${$points}[data-unfolded] {
         --unfolded: 1;
       }
     }

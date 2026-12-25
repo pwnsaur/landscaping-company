@@ -9,6 +9,8 @@ const query = {
   down: (bp: Breakpoint) => `(width < ${breakpoints[bp]})`,
   up: (bp: Breakpoint) => `(width >= ${breakpoints[bp]})`,
   canHover: '(hover: hover)',
+  /** A finger: whatever a pointer would find out by passing over it has to be there by itself. */
+  noHover: '(hover: none)',
   reducedMotion: '(prefers-reduced-motion: reduce)',
   /** To put together with others: `@media ${media.query.wantsMotion} and (scripting: enabled)`. */
   wantsMotion: '(prefers-reduced-motion: no-preference)',
@@ -38,6 +40,7 @@ export const media = {
   down: (bp: Breakpoint) => block(query.down(bp)),
   up: (bp: Breakpoint) => block(query.up(bp)),
   canHover: block(query.canHover),
+  noHover: block(query.noHover),
   wantsMotion: block(query.wantsMotion),
   query,
 };

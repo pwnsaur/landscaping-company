@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import styled from 'styled-components';
 
 import Photo from '@/components/page/Photo';
+import Unfolding from '@/components/page/Unfolding';
 import {
   color,
   distance,
@@ -23,21 +24,23 @@ export type OtherService = { slug: string; title: string; imageSrc?: string };
 
 /** The other services at the end of a service page: a small photo and a name each. Rows on phones, side by side on larger screens. */
 const OtherServices = ({ services }: { services: OtherService[] }) => (
-  <List style={{ '--widest-word': widestWord(services.map(({ title }) => title)) } as CSSProperties}>
-    {services.map(({ slug, title, imageSrc }) => (
-      <Item key={slug}>
-        <Way href={`/services/${slug}`}>
-          <Frame ratio='4 / 3'>
-            {imageSrc && <Picture src={imageSrc} alt='' preset='small' isSoft />}
-          </Frame>
-          <Name variant='subheading' as='h3' tone='link'>
-            <Label>{title}</Label>
-          </Name>
-          <Handle />
-        </Way>
-      </Item>
-    ))}
-  </List>
+  <Unfolding points='h3'>
+    <List style={{ '--widest-word': widestWord(services.map(({ title }) => title)) } as CSSProperties}>
+      {services.map(({ slug, title, imageSrc }) => (
+        <Item key={slug}>
+          <Way href={`/services/${slug}`}>
+            <Frame ratio='4 / 3'>
+              {imageSrc && <Picture src={imageSrc} alt='' preset='small' isSoft />}
+            </Frame>
+            <Name variant='subheading' as='h3' tone='link'>
+              <Label>{title}</Label>
+            </Name>
+            <Handle />
+          </Way>
+        </Item>
+      ))}
+    </List>
+  </Unfolding>
 );
 
 export default OtherServices;
