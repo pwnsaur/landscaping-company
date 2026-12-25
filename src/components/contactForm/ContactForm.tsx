@@ -11,12 +11,6 @@ import Plant from '@/components/contactForm/Plant';
 import Textarea from '@/components/contactForm/Textarea';
 import Topic from '@/components/contactForm/Topic';
 import { color, media, space, text, visuallyHidden } from '@/design-system';
-import { CONTACT_TOPIC_PARAM } from '@/lib/contactTopic';
-import type {
-  ContactFormErrorCode,
-  ContactFormErrors,
-  ContactFormFieldName,
-} from '@/types/contactForm';
 import {
   CONTACT_FORM_LIMITS,
   getContactFieldError,
@@ -24,7 +18,13 @@ import {
   isContactFormFieldName,
   normalizeContactFormFields,
   validateContactFormFields,
-} from '@/utils/contactFormValidation';
+} from '@/lib/contactFormValidation';
+import { CONTACT_TOPIC_PARAM } from '@/lib/contactTopic';
+import type {
+  ContactFormErrorCode,
+  ContactFormErrors,
+  ContactFormFieldName,
+} from '@/types/contactForm';
 import useAddressParam, { setAddressParam } from '@/utils/hooks/useAddressParam';
 import useContactForm from '@/utils/hooks/useContactForm';
 import { loadRecaptcha, recaptchaToken } from '@/utils/recaptcha';

@@ -64,6 +64,7 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 | `src/lib/contentfulData.ts` | CMS queries (wrapped in React `cache`). Content model: README "Content model". |
 | `src/lib/env.ts` | The only place that reads the environment. Every value may be missing. |
 | `src/lib/projects.ts`, `src/lib/siteSettings.ts` | Pure helpers for categories, related content and contact details. |
+| `src/lib/mainPages.ts` | The pages in the menu: header, footer, sitemap, warm-up and revalidation read them here. |
 | `src/lib/site.ts` | Site URL, `pageMetadata()` for every page's metadata, Contentful link-preview image helper. |
 | `src/lib/imagePresets.ts` | `sizes`/`quality` per image slot. Components and warm-up must use the same preset; widths end just below a `deviceSizes` entry of `next.config.mjs`. |
 | `src/i18n/localeRules.mjs` | Which address shows which language, and the 404 (`[locale]/nowhere`) for those that don't exist, as redirects and rewrites in `next.config.mjs`. There is no `proxy.ts`/middleware, on purpose: it would delay every page. |
@@ -71,11 +72,13 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 | `src/components/SiteWarmup.tsx` | Fetches the other pages and their first photos once the browser is idle. |
 | `src/drawing/` | What every canvas stands on. `useDrawing` loads and starts it, `openStage` (`stage.ts`) sizes it and runs its clock: a drawing gives `onSize`, `step` and `draw` and never calls `requestAnimationFrame` itself. `breeze.ts` is the one wind on the site, made by scrolling and page changes (`Breeze`); new drawings read it with `breezeAt` instead of swaying on their own. `random.ts`: the same seed always grows the same plant. `ease.ts` and `curve.ts`: how things set off and settle, and soft lines through points; use these instead of writing them again. |
 | `scripts/iphone/` | Trying the site on a real iPhone: the app with the finger (`app/`), what tries are written with (`phone.mjs`), tries worth keeping (`tries/`). How: the `iphone` skill in `.claude/skills/`. |
-| `src/utils/` | Validation, image warm-up, photos already seen (`shownPhotos.ts`), the photo that stays on the screen while the page changes (`photoTravel.ts`, `photoPlace.ts`), pages put back by the Back button (`pageReturn.ts`), where on a page somebody is (`pagePlace.ts`), hooks. |
+| `src/utils/` | What moves under a finger and then by itself (`movement.ts`), image warm-up, photos already seen (`shownPhotos.ts`), the photo that stays on the screen while the page changes (`photoTravel.ts`, `photoPlace.ts`), pages put back by the Back button (`pageReturn.ts`), where on a page somebody is (`pagePlace.ts`), hooks. |
 
 ## Structure
 
-`app` → `components` → `drawing` → `design-system`, with `lib`, `i18n` and `utils` beside them. Each uses only what is below it, nothing goes round in circles, and `src/__tests__/architecture.test.ts` holds all of it. When it fails, move the code to the layer it belongs to; don't widen the rule.
+`app` → `components` → `drawing` → `utils` → `design-system` → `lib` → `i18n`. Each uses only what comes after it, nothing goes round in circles, and `src/__tests__/architecture.test.ts` holds all of it. When it fails, move the code to the layer it belongs to; don't widen the rule. `lib` is what the site knows (content, addresses, rules, texts): nothing in it needs a page, so the server can use all of it. `utils` is what happens in the browser: scrolling, focus, Back, photos on their way, sending the form.
+
+Names that script and styles share only by spelling (`--garden-held`, `data-portal`, view transitions) are held by `src/__tests__/names.test.ts`.
 
 ## The feel
 

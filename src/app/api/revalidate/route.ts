@@ -6,7 +6,7 @@ import { after, NextRequest, NextResponse } from 'next/server';
 import { localizedPath, routing } from '@/i18n/routing';
 import { getContentfulClient } from '@/lib/contentfulClient';
 import { readEnv } from '@/lib/env';
-import { MAIN_PATHS } from '@/lib/mainPaths';
+import { MAIN_PAGES } from '@/lib/mainPages';
 
 type RevalidatePayload = {
   /** Revalidate just this path instead of the whole site. */
@@ -34,7 +34,7 @@ const isContentfulAnswering = async () => {
  * pages are otherwise made while the first visitor waits.
  */
 const openMainPages = async (origin: string) => {
-  for (const path of MAIN_PATHS) {
+  for (const { path } of MAIN_PAGES) {
     await Promise.allSettled(
       routing.locales.map(async (locale) => {
         const response = await fetch(new URL(localizedPath(locale, path), origin), { cache: 'no-store' });

@@ -4,7 +4,7 @@ import type { Asset } from 'contentful';
 import { useTranslations } from 'next-intl';
 import { createContext, type ReactNode, use, useCallback, useRef, useState } from 'react';
 
-import { getAssetDescription, getAssetImageData } from '@/utils/contentfulAsset';
+import { getAssetDescription, getAssetImageData } from '@/lib/contentfulAsset';
 import { canWarmImages, warmImage } from '@/utils/imageWarmup';
 import { moveFocus } from '@/utils/moveFocus';
 

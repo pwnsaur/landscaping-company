@@ -1,4 +1,4 @@
-import { typeset, typesetMessages } from '@/lib/typeset';
+import { typeset, typesetMessages } from '@/i18n/typeset';
 
 describe('typeset', () => {
   test.each(['-', '–', '—'])('makes "%s" between words short and ties it to the word before', (dash) => {

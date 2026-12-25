@@ -1,3 +1,5 @@
+import { RECAPTCHA_ACTION } from '@/lib/recaptchaAction';
+
 type Grecaptcha = {
   ready: (callback: () => void) => void;
   execute: (siteKey: string, options: { action: string }) => Promise<string>;
@@ -8,9 +10,6 @@ declare global {
     grecaptcha?: Grecaptcha;
   }
 }
-
-/** What the visitor is doing, in Google's words: the server expects the same. */
-export const RECAPTCHA_ACTION = 'contact_form_submit';
 
 /** Longer than Google needs, shorter than anyone waits: the rest is fetched while the form is filled in. */
 const PATIENCE_MS = 5_000;
