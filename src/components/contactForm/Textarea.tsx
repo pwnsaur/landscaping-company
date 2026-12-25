@@ -18,7 +18,8 @@ type TextareaProps = {
   /** Stands in the empty field, and under its line once something is written there. */
   label: string;
   value: string;
-  maxLength?: number;
+  /** How many characters fit. More can be written or pasted: cutting it off would lose words unseen. */
+  limit?: number;
   error?: string;
   /** Filled in well: a leaf grows on the line. */
   isDone?: boolean;
@@ -31,7 +32,7 @@ const Textarea = ({
   id,
   label,
   value,
-  maxLength,
+  limit,
   error,
   onChange,
   onBlur,
@@ -52,7 +53,6 @@ const Textarea = ({
           onChange={onChange}
           onBlur={onBlur}
           required={required}
-          maxLength={maxLength}
           aria-invalid={Boolean(error)}
           aria-describedby={errorId}
         />
@@ -61,7 +61,7 @@ const Textarea = ({
       <FieldMeta>
         <FieldLabel htmlFor={id}>{label}</FieldLabel>
         <FieldError id={errorId}>{error}</FieldError>
-        {maxLength && maxLength - charCount <= COUNT_FROM && <FieldHint>{`${charCount}/${maxLength}`}</FieldHint>}
+        {limit && limit - charCount <= COUNT_FROM && <FieldHint>{`${charCount}/${limit}`}</FieldHint>}
       </FieldMeta>
     </Field>
   );

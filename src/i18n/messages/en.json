@@ -32,14 +32,12 @@
   "contactDetails": {
     "phone": "Phone",
     "email": "Email",
-    "address": "Address",
-    "serviceArea": "Where we work",
-    "hours": "Hours"
+    "address": "Address"
   },
   "home": {
     "metaTitle": "Brasika | Landscapes that look natural and last for years",
     "metaDescription": "Brasika is a landscaping company in Latvia. We design, build and look after gardens that feel natural, follow a clear plan and last for years.",
-    "heroEyebrow": "Brasika · landscaping",
+    "heroEyebrow": "Brasika · landscaping across Latvia",
     "heroTitle": "Somewhere, your garden is already growing",
     "heroLead": "We design, build and look after gardens. Calmly, to a clear plan, and so that they live for a long time.",
     "approachEyebrow": "Our approach",
@@ -60,7 +58,7 @@
     "ctaText": "A few words are enough. We’ll find the next step together."
   },
   "projects": {
-    "metaTitle": "Projects",
+    "metaTitle": "Garden and landscaping projects in Latvia",
     "metaDescription": "Private gardens, terraces, paving and planting that already live a life of their own. Take a look at Brasika’s work.",
     "eyebrow": "Projects",
     "title": "Gardens already awake",
@@ -97,7 +95,7 @@
     "publiskas-teritorijas": "Public spaces"
   },
   "services": {
-    "metaTitle": "Services",
+    "metaTitle": "Garden design, landscaping and care in Latvia",
     "metaDescription": "Garden design, hard landscaping, planting, lawns and garden maintenance. The whole way from a thought to a garden.",
     "eyebrow": "Services",
     "title": "From a thought to a garden",
@@ -111,7 +109,7 @@
     "completedWork": "Completed work"
   },
   "about": {
-    "metaTitle": "About us",
+    "metaTitle": "About us: landscapers who think in seasons",
     "metaDescription": "Brasika is a landscaping team that thinks in seasons. We plan, plant and build gardens that are still beautiful many years on.",
     "eyebrow": "About us",
     "title": "A team that thinks in seasons",
@@ -164,7 +162,7 @@
     }
   },
   "contacts": {
-    "metaTitle": "Contact",
+    "metaTitle": "Contact: landscaping across Latvia",
     "metaDescription": "Get in touch with the Brasika landscaping team. Tell us about your garden or grounds, and we’ll find the first step together.",
     "eyebrow": "Contact",
     "title": "Where shall we start?",
@@ -173,9 +171,7 @@
     "step1": "We read your message and begin to picture the place.",
     "step2": "We get in touch, then come and walk the place with you.",
     "step3": "We draw up a plan and agree the order of works and the budget with you.",
-    "formTitle": "Send us a message",
-    "notice": "This form is protected from spam by reCAPTCHA, and Google’s <privacy>Privacy Policy</privacy> and <terms>Terms of Service</terms> apply.",
-    "formUnavailable": "The form isn’t available right now. Please contact us by phone or email."
+    "formTitle": "Send us a message"
   },
   "form": {
     "about": "About: {title}",
@@ -188,7 +184,8 @@
     "submit": "Send",
     "sending": "Sending…",
     "consent": "By pressing “Send”, you agree that we may use your details to contact you about your request.",
-    "honeypot": "Website",
+    "trap": "Leave this field empty",
+    "notReady": "The form isn’t loading. Please call or email us instead.",
     "errors": {
       "name": {
         "required": "Your name is still missing.",
@@ -197,11 +194,11 @@
       },
       "email": {
         "required": "Your email is still missing.",
-        "invalid": "There seems to be a slip in the email address."
+        "invalid": "There seems to be a mistake in the email address."
       },
       "phone": {
         "required": "Your phone number is still missing.",
-        "invalid": "There seems to be a slip in the phone number."
+        "invalid": "There seems to be a mistake in the phone number."
       },
       "message": {
         "required": "Your message is still missing.",
@@ -211,10 +208,8 @@
     },
     "status": {
       "fixFields": "Please take a look at the marked fields.",
-      "securityCheckFailed": "We couldn’t complete the security check. Please try again, or call or email us.",
       "invalid_request": "We couldn’t process the request. Please try again.",
       "invalid_fields": "Please check the information you entered.",
-      "security_failed": "The security check failed. Please try again, or call or email us.",
       "unavailable": "We couldn’t send your message right now. Please try again in a moment or call us.",
       "timeout": "The request took too long. Please try again, or call or email us.",
       "failed": "Your message couldn’t be sent. Please try again, or call or email us."

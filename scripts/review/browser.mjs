@@ -7,18 +7,11 @@ export const DESKTOP = { viewport: { width: 1280, height: 800 }, deviceScaleFact
 export const launch = () => chromium.launch({ channel: 'chrome' });
 
 /**
- * The contact form without Google and without mail: reCAPTCHA is a stand-in that hands out a token,
- * and `/api/send-mail` is answered here. Nothing leaves the machine. `answer` is what the server
+ * The contact form without mail: `/api/send-mail` is answered here. Nothing leaves the machine. `answer` is what the server
  * would say: `{ status: 200, body: { success: true, status: 'sent' } }`, a failure, or `'hang'`.
  */
 export const standInForMail = async (page, answer = { status: 200, body: { success: true, status: 'sent' } }) => {
   const sent = [];
-  await page.route('**/recaptcha/api.js*', (route) =>
-    route.fulfill({
-      contentType: 'text/javascript',
-      body: 'window.grecaptcha={ready:function(run){run()},execute:function(){return Promise.resolve("review-token")}};',
-    })
-  );
   await page.route('**/api/send-mail', async (route) => {
     sent.push(route.request().postDataJSON());
     if (answer === 'hang') return;

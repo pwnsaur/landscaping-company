@@ -6,7 +6,7 @@ import { render, screen } from '@/utils/test-utils';
 describe('Textarea component', () => {
   test('counts only when the end is near', () => {
     const textarea = (length: number) => (
-      <Textarea id='message' label='Ziņojums' value={'a'.repeat(length)} onChange={() => {}} maxLength={1500} />
+      <Textarea id='message' label='Ziņojums' value={'a'.repeat(length)} onChange={() => {}} limit={1500} />
     );
     const { rerender } = render(textarea(1299));
     expect(screen.queryByText('1299/1500')).not.toBeInTheDocument();
@@ -21,7 +21,7 @@ describe('Textarea component', () => {
         label='Ziņojums'
         value='Labdien'
         onChange={function (_event: ChangeEvent<HTMLTextAreaElement>): void {}}
-        maxLength={1500}
+        limit={1500}
         error='Lauks ir obligāts'
       />
     );

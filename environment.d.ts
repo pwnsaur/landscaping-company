@@ -5,9 +5,6 @@ declare global {
     interface ProcessEnv {
       CONTENTFUL_SPACE_ID: string;
       CONTENTFUL_ACCESS_TOKEN: string;
-      NEXT_PUBLIC_GOOGLE_RECAPTCHA_SITE_KEY: string;
-      GOOGLE_RECAPTCHA_SITE_KEY?: string;
-      GOOGLE_RECAPTCHA_SECRET_KEY: string;
       EMAIL_SERVICE: string;
       EMAIL_ADDRESS: string;
       EMAIL_PASSWORD: string;

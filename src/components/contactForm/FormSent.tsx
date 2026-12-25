@@ -17,7 +17,7 @@ const FormSent = ({ onSendAnother }: { onSendAnother: () => void }) => {
 
   return (
     <Panel gap='close'>
-      <Title ref={titleRef} variant='heading' as='h3' tabIndex={-1}>
+      <Title ref={titleRef} variant='heading' tabIndex={-1}>
         {t('sentTitle')}
       </Title>
       <Text tone='muted'>

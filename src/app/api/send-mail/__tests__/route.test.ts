@@ -8,17 +8,20 @@ jest.mock('nodemailer', () => ({ __esModule: true, default: { createTransport: j
 const sendMail = jest.fn();
 const originalEnv = process.env;
 
-const post = async (overrides: Record<string, unknown> = {}) => {
+let visitor = 0;
+/** Every message from another visitor, unless `headers` say otherwise. */
+const post = async (overrides: Record<string, unknown> = {}, headers: Record<string, string> = {}) => {
+  visitor += 1;
   const response = await POST(
     new Request('http://localhost/api/send-mail', {
       method: 'POST',
+      headers: { 'x-forwarded-for': `10.0.0.${visitor}, 10.1.1.1`, ...headers },
       body: JSON.stringify({
         name: 'Anna Bērziņa',
         email: 'anna@example.com',
         phone: '+371 20 000 000',
         message: 'Labdien!\nMums ir dārzs Ādažos.\n\nPaldies, <Anna>',
-        website: '',
-        recaptcha: 'token',
+        trap: '',
         fillTimeMs: 30_000,
         locale: 'ru',
         ...overrides,
@@ -31,7 +34,6 @@ const post = async (overrides: Record<string, unknown> = {}) => {
 beforeEach(() => {
   process.env = {
     ...originalEnv,
-    GOOGLE_RECAPTCHA_SECRET_KEY: 'secret',
     EMAIL_SERVICE: 'gmail',
     EMAIL_ADDRESS: 'owner@example.com',
     EMAIL_PASSWORD: 'app password',
@@ -40,14 +42,14 @@ beforeEach(() => {
   };
   sendMail.mockReset().mockResolvedValue({});
   jest.mocked(nodemailer.createTransport).mockReturnValue({ sendMail } as never);
-  global.fetch = jest.fn().mockResolvedValue({
-    ok: true,
-    json: async () => ({ success: true, score: 0.9, action: 'contact_form_submit' }),
-  });
   jest.spyOn(console, 'error').mockImplementation(() => {});
+  jest.spyOn(console, 'warn').mockImplementation(() => {});
+  // Hours apart, so that no test uses up the limit of the next one.
+  jest.useFakeTimers({ now: Date.now() + 2 * 60 * 60 * 1000 });
 });
 
 afterAll(() => {
+  jest.useRealTimers();
   process.env = originalEnv;
 });
 
@@ -77,13 +79,39 @@ describe('POST /api/send-mail', () => {
   });
 
   test.each([
-    ['a filled honeypot', { website: 'https://spam.example' }],
     ['an instant submit', { fillTimeMs: 200 }],
     ['no fill time', { fillTimeMs: undefined }],
-  ])('rejects %s before calling any service', async (_, overrides) => {
+  ])('rejects %s', async (_, overrides) => {
     expect(await post(overrides)).toMatchObject({ httpStatus: 400, status: 'invalid_request' });
-    expect(global.fetch).not.toHaveBeenCalled();
     expect(sendMail).not.toHaveBeenCalled();
+  });
+
+  test('a robot in the trap hears the same as when the mail server is down', async () => {
+    expect(await post({ trap: 'https://spam.example' })).toMatchObject({ success: false, status: 'unavailable' });
+    expect(sendMail).not.toHaveBeenCalled();
+  });
+
+  test('takes messages from our own pages only, and from browsers that do not say', async () => {
+    expect(await post({}, { 'sec-fetch-site': 'cross-site' })).toMatchObject({ httpStatus: 403 });
+    expect(sendMail).not.toHaveBeenCalled();
+    expect(await post({}, { 'sec-fetch-site': 'same-origin' })).toMatchObject({ status: 'sent' });
+    expect(await post()).toMatchObject({ status: 'sent' });
+  });
+
+  test('stops after five messages in an hour from one visitor, but not the others', async () => {
+    const same = { 'x-forwarded-for': '203.0.113.7' };
+    for (let count = 0; count < 5; count += 1) expect(await post({}, same)).toMatchObject({ status: 'sent' });
+    expect(await post({}, same)).toMatchObject({ httpStatus: 429, status: 'unavailable' });
+    expect(await post()).toMatchObject({ status: 'sent' });
+
+    jest.advanceTimersByTime(61 * 60 * 1000);
+    expect(await post({}, same)).toMatchObject({ status: 'sent' });
+  });
+
+  test('stops after twenty messages in an hour from everybody together', async () => {
+    for (let count = 0; count < 20; count += 1) await post();
+    expect(await post()).toMatchObject({ httpStatus: 429 });
+    expect(sendMail).toHaveBeenCalledTimes(20);
   });
 
   test.each(['null', '7', 'not json'])('rejects a body that is no object: %s', async (body) => {
@@ -98,15 +126,6 @@ describe('POST /api/send-mail', () => {
       status: 'invalid_fields',
       errors: { email: 'invalid', phone: 'invalid' },
     });
-    expect(sendMail).not.toHaveBeenCalled();
-  });
-
-  test('does not send when reCAPTCHA scores the visitor as a bot', async () => {
-    jest.mocked(global.fetch).mockResolvedValue({
-      ok: true,
-      json: async () => ({ success: true, score: 0.1, action: 'contact_form_submit' }),
-    } as Response);
-    expect(await post()).toMatchObject({ httpStatus: 400, status: 'security_failed' });
     expect(sendMail).not.toHaveBeenCalled();
   });
 

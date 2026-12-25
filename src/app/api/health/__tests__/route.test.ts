@@ -21,20 +21,15 @@ const freshRoute = async () => {
   return route!;
 };
 
-const google = (answer: unknown) =>
-  jest.spyOn(global, 'fetch').mockImplementation(async () => new Response(JSON.stringify(answer)));
-
 beforeEach(() => {
   process.env = {
     ...originalEnv,
-    GOOGLE_RECAPTCHA_SECRET_KEY: 'secret',
     EMAIL_SERVICE: 'gmail',
     EMAIL_ADDRESS: 'owner@example.com',
     EMAIL_PASSWORD: 'app password',
   };
   mockVerify.mockReset().mockResolvedValue(true);
   mockGetEntries.mockReset().mockResolvedValue({ items: [] });
-  google({ success: false, 'error-codes': ['invalid-input-response'] });
   jest.spyOn(console, 'error').mockImplementation(() => {});
 });
 
@@ -49,19 +44,18 @@ afterAll(() => {
 test('all is well', async () => {
   const response = await (await freshRoute()).GET();
   expect(response.status).toBe(200);
-  expect(await response.json()).toEqual({ mail: true, spamCheck: true, content: true });
+  expect(await response.json()).toEqual({ mail: true, content: true });
 });
 
 test.each([
   ['the mailbox refuses the password', 'mail', () => mockVerify.mockRejectedValue(new Error('EAUTH owner@example.com'))],
   ['the mail password is missing', 'mail', () => (process.env.EMAIL_PASSWORD = '')],
-  ['the reCAPTCHA secret is wrong', 'spamCheck', () => google({ 'error-codes': ['invalid-input-secret'] })],
   ['Contentful does not answer', 'content', () => mockGetEntries.mockRejectedValue(new Error('401'))],
 ])('names what is broken and nothing more: %s', async (_, name, breakIt) => {
   breakIt();
   const response = await (await freshRoute()).GET();
   expect(response.status).toBe(503);
-  expect(await response.json()).toEqual({ mail: true, spamCheck: true, content: true, [name]: false });
+  expect(await response.json()).toEqual({ mail: true, content: true, [name]: false });
 });
 
 test('signs in to the mailbox once a minute at most', async () => {

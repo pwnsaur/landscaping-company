@@ -14,7 +14,6 @@ import {
   leaf,
   media,
   Page,
-  radius,
   space,
   Split,
   Stack,
@@ -27,25 +26,23 @@ import {
 import { mapHref, phoneHref } from '@/lib/siteSettings';
 
 type ContactsContentProps = {
-  recaptchaKey?: string;
   phone?: string;
   email?: string;
   /** Opening hours, told under the phone number. */
   hours?: string;
   address?: string;
+  /** Where we work, told under the address: that is only where the office is. */
+  serviceArea?: string;
   topics?: Record<string, string>;
 };
 
 const STEPS = ['step1', 'step2', 'step3'] as const;
 
 /** Contacts: a few words and how to reach us on the left, the form with its plant on the right, what happens next below. */
-const ContactsContent = ({ recaptchaKey, phone, email, hours, address, topics }: ContactsContentProps) => {
+const ContactsContent = ({ phone, email, hours, address, serviceArea, topics }: ContactsContentProps) => {
   const t = useTranslations('contacts');
   const label = useTranslations('contactDetails');
   const form = useTranslations('form');
-  const heading = (
-    <Heading variant='heading'>{t('formTitle')}</Heading>
-  );
 
   return (
     <Page>
@@ -100,6 +97,11 @@ const ContactsContent = ({ recaptchaKey, phone, email, hours, address, topics }:
                           {address}
                         </TextLink>
                       </dd>
+                      {serviceArea && (
+                        <Text as='dd' variant='small' tone='muted'>
+                          {serviceArea}
+                        </Text>
+                      )}
                     </Way>
                   )}
                 </Stack>
@@ -108,28 +110,9 @@ const ContactsContent = ({ recaptchaKey, phone, email, hours, address, topics }:
           </Stack>
 
           <Letter>
-            {recaptchaKey ? (
-              <ContactForm recaptchaKey={recaptchaKey} topics={topics} heading={heading} />
-            ) : (
-              <>
-                {heading}
-                <MissingKey>{t('formUnavailable')}</MissingKey>
-              </>
-            )}
+            <ContactForm topics={topics} heading={<Heading variant='heading'>{t('formTitle')}</Heading>} />
             <Notice variant='small' as='p'>
-              {form('consent')}{' '}
-              {t.rich('notice', {
-                privacy: (chunks) => (
-                  <a href='https://policies.google.com/privacy' target='_blank' rel='noreferrer'>
-                    {chunks}
-                  </a>
-                ),
-                terms: (chunks) => (
-                  <a href='https://policies.google.com/terms' target='_blank' rel='noreferrer'>
-                    {chunks}
-                  </a>
-                ),
-              })}
+              {form('consent')}
             </Notice>
           </Letter>
         </Split>
@@ -173,7 +156,7 @@ const Hidden = styled.dt`
   ${visuallyHidden}
 `;
 
-/** Starts below the branch, which hangs over this side of the page. */
+/** Beside the page's title, its own title stands on the same line; below it, a new part begins. */
 const Letter = styled.section`
   ${media.down('lg')`
     padding-top: ${space[6]};
@@ -196,21 +179,6 @@ const Notice = styled(Text)`
   ${media.down('md')`
     margin-top: ${space[8]};
   `}
-
-  a {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-`;
-
-const MissingKey = styled.p`
-  margin-bottom: ${space[5]};
-  padding: ${space[3]} ${space[4]};
-  border: 1px solid ${color.feedback.errorBorder};
-  border-radius: ${radius.md};
-  background: ${color.feedback.errorSurface};
-  color: ${color.feedback.errorText};
-  overflow-wrap: anywhere;
 `;
 
 /** Side by side, the last step would stand in the sun: this lifts them above it. */
