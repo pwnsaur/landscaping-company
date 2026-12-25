@@ -201,6 +201,7 @@ How: the Contentful connector, reading only; compare with what the pages show.
 - Names in the menu say what is behind them. No dead ends. Nothing important only behind a secret.
 - What a careful visitor asks and doesn't find: where they work, what a job costs or how a price is made, how long it takes, who the people are.
 - Facts agree across pages: hours, the steps of the work, the number and names of the services, the area.
+- A thing shows what it does (R3 was a walk for only this). Everything that can be pressed wears one of the looks in "It shows how it works" (`src/design-system/README.md`) and nothing else does; it answers a finger, a pointer and the keyboard; things of one kind behave alike (a photo that opens beside one that doesn't is a finding); what looks like a list to press can be pressed. `signs.mjs` counts it, a real phone confirms it.
 
 How: walk it cold, on a phone, in each language, writing down every moment of doubt before reading any code.
 
@@ -320,6 +321,8 @@ node scripts/review/contrast.mjs     # contrast of every text against the pixels
 node scripts/review/flows.mjs        # the walk to a project and back, language, menu, the form in every state
 node scripts/review/conditions.mjs   # scripts off, no connection, motion off, forced colours, text spacing, keyboard, New Year
 node scripts/review/shots.mjs        # every page screen by screen, on sheets to look at (--device, --lang, --kind)
+node scripts/review/signs.mjs        # every link, button and field: the sign it carries, how large it is to press,
+                                     # whether it answers a finger, a pointer and the keyboard; what wears a sign and can't be pressed
 node scripts/review/work.mjs         # what a page does while it is open: frames and layout questions at rest, canvases and their memory,
                                      # the ten seconds after a link press, what stays behind after many page changes, processor profiles
 ```
@@ -342,3 +345,6 @@ Written down so the next review doesn't report them:
 - A profile of script shows what the code asks for, not what painting a canvas costs. Half a millisecond of script per frame says nothing about a phone's graphics chip.
 - A click made in script on a link that has no page to open (a modified click, an e-mail address) can still load a page and end the measurement. Stop the link's own action first.
 - A function's name is gone in a production build. A profile's hot spot is found again by the text around its position in the chunk.
+- A line that is drawn while a thing comes up the screen is not there when the page stands at its top. Read how a thing looks while it is in view (`signs.mjs` walks down the page for that). And an underline is drawn in four ways on this site: as a text decoration, a background, a shadow and a border.
+- On an iPhone a finger that rests half a second on a link opens Safari's own preview of it, and the page behind stops answering. Hold a quarter of a second at most, and stop the link's own action first.
+- `main` can take the focus (`tabindex="-1"`), so "is it inside something with a tabindex" says yes for everything on the page.
