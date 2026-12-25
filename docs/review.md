@@ -111,7 +111,7 @@ How: read the code, then try each case in the review's build with a script or by
 - Headers: content security policy, framing, referrer, permissions, transport security, caching of anything personal.
 - Secrets: none in the repo, its history, the browser's bundle, source maps, logs or error pages. Server-only values stay on the server.
 - Third parties: what loads from where and when, what it sets or sends, before the visitor did anything.
-- Privacy: what personal data is asked for, where it goes, how long it stays, whether the visitor is told (privacy notice, reCAPTCHA notice), cookies and storage.
+- Privacy: what personal data is asked for, where it goes, how long it stays, whether the visitor is told (privacy notice), cookies and storage.
 - The image optimiser, redirects and rewrites: nothing that serves or forwards what it shouldn't.
 
 How: read the routes and `next.config.mjs`; `curl -I` every kind of address; search the built files in `.next/static` for anything that belongs on the server; `npm audit`; call the routes with wrong, missing, oversized and hostile input, but only in ways that end before mail is sent.
@@ -320,7 +320,7 @@ node scripts/review/conditions.mjs   # scripts off, no connection, motion off, f
 node scripts/review/shots.mjs        # every page screen by screen, on sheets to look at (--device, --lang, --kind)
 ```
 
-`flows.mjs` and `a11y.mjs` never send mail: reCAPTCHA and `/api/send-mail` are stand-ins (`browser.mjs`).
+`flows.mjs` and `a11y.mjs` never send mail: `/api/send-mail` is a stand-in (`browser.mjs`).
 
 ### Ways the tools have lied
 

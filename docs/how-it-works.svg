@@ -130,13 +130,13 @@
 
   <g class="box"><rect class="step" x="40" y="822" width="290" height="112" rx="10"/>
     <text class="h3" x="56" y="850">Contact form</text>
-    <text x="56" y="874">Checks the fields and asks Google</text>
-    <text x="56" y="893">for a reCAPTCHA token.</text>
+    <text x="56" y="874">Checks the fields and keeps what</text>
+    <text x="56" y="893">was written if sending fails.</text>
     <text class="code" x="56" y="918">src/components/contactForm/</text></g>
   <g class="box"><rect class="step" x="355" y="822" width="290" height="112" rx="10"/>
     <text class="h3" x="371" y="850">Check again, then send</text>
-    <text x="371" y="874">Spam traps, the fields, and the</text>
-    <text x="371" y="893">token with Google.</text>
+    <text x="371" y="874">Traps for robots, the fields, how</text>
+    <text x="371" y="893">many came in the last hour.</text>
     <text class="code" x="371" y="918">src/app/api/send-mail/route.ts</text></g>
   <g class="box"><rect class="service" x="670" y="822" width="290" height="112" rx="10"/>
     <text class="h3" x="686" y="850">Owner's inbox</text>
