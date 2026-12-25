@@ -56,6 +56,8 @@ export {
   clipToContainer,
   heldInPlace,
   HELD_OVERHANG,
+  coversScreen,
+  BEYOND_SCREEN,
 } from './mixins';
 export { iconPaths, LEAF_PATH } from './icons';
 export type { IconName } from './icons';

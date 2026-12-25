@@ -430,6 +430,7 @@ Required for on-demand ISR:
 - Spacing and type with a meaning (23 December 2026): five distances between things, each about twice the last; a `voice` style for opening sentences and clients' words; one reading size, one small size and a lighter weight for links and labels.
 - Photos fetched ahead for the projects page are the ones it shows again (23 December 2026; they still followed its old layout).
 - The iPhone's address bar over the dark part of the landing page: the page keeps its light background there now, as on the other pages, so Safari has no dark colour to paint the bar with (23 December 2026; confirmed on an iPhone on 25 December).
+- The strip behind the iPhone's address bar while the phone menu is open (25 December 2026): sometimes the page showed there. Safari seems to pick a colour for it once, when the menu comes onto the page and is still tucked away. The menu now reaches past both ends of the screen (`coversScreen` in the design system), hills included. Checked in Chrome, where nothing moved; still to be confirmed on the iPhone.
 - The seasons on the About page say how and why each job is done (23 December 2026).
 - Contact details, dashes, flowers and logo (24 December 2026):
   - The real phone, address and opening hours are published in Contentful.

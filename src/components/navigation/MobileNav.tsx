@@ -7,7 +7,18 @@ import type { DrawerMovement } from '@/components/navigation/drawerMovement';
 import NavItems from '@/components/navigation/NavItems';
 import DirectLink from '@/components/page/DirectLink';
 import { useSiteSettings } from '@/components/SiteSettingsProvider';
-import { color, distance, Icon, IconButton, Portal, shadow, space, z } from '@/design-system';
+import {
+  BEYOND_SCREEN,
+  color,
+  coversScreen,
+  distance,
+  Icon,
+  IconButton,
+  Portal,
+  shadow,
+  space,
+  z,
+} from '@/design-system';
 import { phoneHref } from '@/lib/siteSettings';
 import useFocusTrap from '@/utils/hooks/useFocusTrap';
 import { moveFocus } from '@/utils/moveFocus';
@@ -85,8 +96,8 @@ const Drawer = ({ isOpen, movement, currentPath, onClose }: DrawerProps) => {
             <NavItems currentPath={currentPath} isMobile arrives={slidesIn} onItemClick={onClose} />
           </Pages>
           <Hills viewBox='0 0 400 120' preserveAspectRatio='none' aria-hidden='true' focusable='false'>
-            <path className='far' d='M0 46C70 18 130 22 200 42S330 66 400 34V120H0Z' />
-            <path className='near' d='M0 84C60 92 120 62 200 66S340 98 400 74V120H0Z' />
+            <path className='far' d='M0 46C70 18 130 22 200 42S330 66 400 34V600H0Z' />
+            <path className='near' d='M0 84C60 92 120 62 200 66S340 98 400 74V600H0Z' />
           </Hills>
         </Panel>
       </Root>
@@ -99,8 +110,7 @@ export default MobileNav;
 /** While the menu slides away, the page behind it can be touched again. */
 const Root = styled.div`
   view-transition-name: menu;
-  position: fixed;
-  inset: 0;
+  ${coversScreen}
   z-index: ${z.overlay};
   overflow: clip;
   pointer-events: none;
@@ -127,7 +137,8 @@ const Panel = styled.div`
   overflow: hidden auto;
   /* Clear of the camera on a phone held sideways. */
   --side: max(${space[6]}, env(safe-area-inset-left, 0px));
-  padding: ${space[4]} ${space[6]} 0 var(--side);
+  padding: calc(${BEYOND_SCREEN} + ${space[4]}) ${space[6]} ${BEYOND_SCREEN} var(--side);
+  scroll-padding-block: ${BEYOND_SCREEN};
   background: linear-gradient(${color.bg.canvas} 45%, ${color.scene.dawn});
   box-shadow: ${shadow.drawer};
   transform: translateX(-100%);
@@ -177,9 +188,10 @@ const CloseButton = styled(IconButton)`
   margin-right: calc(-1 * ${space[3]});
 `;
 
-/** The land the site stands in goes on in the menu. It covers the foot of the stem. */
+/** The land the site stands in goes on in the menu, down past the end of the screen. It covers the foot of the stem. */
 const Hills = styled.svg`
   position: relative;
+  overflow: visible;
   order: 1;
   flex: 0 1 6rem;
   min-height: 2rem;
