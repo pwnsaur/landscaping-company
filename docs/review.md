@@ -331,3 +331,4 @@ Written down so the next review doesn't report them:
 - The Mac's file system ignores upper and lower case, so `/EN` answers like `/en` on a local server. Vercel does not.
 - A full-page screenshot does not scroll, so everything that appears while scrolling is still hidden in it. Photograph screen by screen (`shots.mjs`).
 - "First heading below the header" is not the same heading after a change of language. Measure how far each thing that was on screen has moved.
+- Text that appears while scrolling is hidden again once the page is back at the top, so it has to be looked for at every step down the page. And text that is see-through on purpose (the counts in the project filter) must not be mistaken for text still on its way in. `contrast.mjs` does both.
