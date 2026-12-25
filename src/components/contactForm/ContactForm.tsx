@@ -4,13 +4,12 @@ import { useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, useState } from 'react';
 import styled, { keyframes } from 'styled-components';
 
-import Button from '@/components/contactForm/Button';
 import FormSent from '@/components/contactForm/FormSent';
 import Input from '@/components/contactForm/Input';
 import Plant from '@/components/contactForm/Plant';
 import Textarea from '@/components/contactForm/Textarea';
 import Topic from '@/components/contactForm/Topic';
-import { color, media, space, text, visuallyHidden } from '@/design-system';
+import { Button, color, media, space, text, visuallyHidden } from '@/design-system';
 import {
   CONTACT_FORM_LIMITS,
   getContactFieldError,
@@ -284,7 +283,7 @@ const ContactForm = ({ recaptchaKey, topics = {}, heading }: ContactFormProps) =
       {isHydrating && <NotReady>{t('notReady')}</NotReady>}
       <ProblemLine role='alert'>{problem && t(`status.${problem}`)}</ProblemLine>
       <ActionRow>
-        <Button type='submit' disabled={isHydrating || isSubmitting} isLoading={isSubmitting}>
+        <Button type='submit' disabled={isHydrating || isSubmitting} aria-busy={isSubmitting}>
           {isSubmitting ? t('sending') : t('submit')}
         </Button>
       </ActionRow>

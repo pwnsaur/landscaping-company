@@ -32,6 +32,14 @@ const look = () => {
   }
 };
 
+/** The press opens another page of this site, in this tab. */
+const opensPage = ({ target, button, metaKey, ctrlKey, shiftKey, altKey }: MouseEvent) => {
+  const link = target instanceof Element && target.closest<HTMLAnchorElement>('a[href]');
+  if (!link || button !== 0 || metaKey || ctrlKey || shiftKey || altKey) return false;
+  const isHere = link.origin === window.location.origin && (!link.target || link.target === '_self');
+  return isHere && !link.hasAttribute('download') && link.pathname !== window.location.pathname;
+};
+
 /** Longer than anyone waits for a page. */
 const WATCH_MS = 10_000;
 let watch = 0;
@@ -40,14 +48,17 @@ let watch = 0;
  * A link was pressed: the next page may take a moment, and the visitor may scroll on meanwhile. Once
  * React begins to take the page away it is too late to look, parts of it are gone already.
  */
-const watchPhotos = ({ target }: Event) => {
-  if (!(target instanceof Element) || !target.closest('a[href]')) return;
+const watchPhotos = (press: MouseEvent) => {
+  if (!opensPage(press)) return;
   isGoingBack = false;
   window.cancelAnimationFrame(watch);
   const until = performance.now() + WATCH_MS;
+  const { pathname } = window.location;
   const next = () => {
+    // The new page is there: whatever wanted to travel has set off.
+    if (window.location.pathname !== pathname || performance.now() > until) return;
     look();
-    if (performance.now() < until) watch = window.requestAnimationFrame(next);
+    watch = window.requestAnimationFrame(next);
   };
   next();
 };
@@ -186,8 +197,7 @@ const bringHome = ({ place, image }: Start, box: HTMLElement) => {
 };
 
 /** No animations in this browser (or in tests), or none wanted: pages simply change. */
-const isStill = () =>
-  !('animate' in Element.prototype) || wantsStill();
+const isStill = () => !('animate' in Element.prototype) || wantsStill();
 
 /**
  * Call in a layout effect with the element that carries a photo. Returns the clean-up. One that is

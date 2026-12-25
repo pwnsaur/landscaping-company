@@ -49,9 +49,10 @@ export const fillAir = (
   season: Season,
   { isFilled = false }: { isFilled?: boolean } = {}
 ): (() => void) | undefined => {
-  const ctx = canvas.getContext('2d');
   const kind = KINDS[season];
-  if (!ctx || !kind || wantsStill()) return;
+  if (!kind || wantsStill()) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
 
   const random = createRandom(7);
   const leaf = season === 'autumn' ? new Path2D(LEAF_FROM_FOOT) : undefined;
