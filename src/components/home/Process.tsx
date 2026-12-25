@@ -51,7 +51,9 @@ const Process = () => {
   useEffect(() => () => stopWalking.current?.(), []);
 
   const openStep = (index: number) => {
-    if (index !== active && trackRef.current) stopWalking.current = walkToStep(trackRef.current, index);
+    if (index === active || !trackRef.current) return;
+    stopWalking.current?.();
+    stopWalking.current = walkToStep(trackRef.current, index);
   };
 
   const followStory = useCallback((story: number) => {
