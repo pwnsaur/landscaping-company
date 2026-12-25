@@ -12,12 +12,12 @@ export type IconButtonProps = {
    * `ghost`: borderless round, for dense rows.
    */
   variant?: 'outline' | 'glass' | 'ghost';
-  /** `sm` 2rem · `md` 2.75rem (default) · `lg` 3.25rem (2.75rem on phones). */
+  /** `sm` 2rem to look at and 2.75rem to press · `md` 2.75rem (default) · `lg` 3.25rem (2.75rem on phones). */
   size?: 'sm' | 'md' | 'lg';
 };
 
 const dimensions = {
-  sm: { box: '2rem', glyph: '1rem' },
+  sm: { box: '2.75rem', glyph: '1rem' },
   md: { box: '2.75rem', glyph: '1.25rem' },
   lg: { box: '3.25rem', glyph: '1.5rem' },
 };
@@ -50,10 +50,17 @@ const variants = {
     border-radius: ${radius.pill};
 
     ${hover`
-      background: ${color.action.ghostHover};
+      background-color: ${color.action.ghostHover};
     `}
   `,
 };
+
+/** Small beside a line of text, and still as large as a thumb: what can't be seen of it takes no room. */
+const reachesFurther = css`
+  margin: -0.375rem;
+  padding: calc(0.375rem - 1px);
+  background-clip: content-box;
+`;
 
 /**
  * Square/round button that holds an `<Icon>`. Always give it an `aria-label`.
@@ -69,6 +76,7 @@ export const IconButton = styled.button.withConfig(styleProps('variant', 'size')
   width: ${({ size = 'md' }) => dimensions[size].box};
   height: ${({ size = 'md' }) => dimensions[size].box};
   padding: 0;
+  ${({ size }) => size === 'sm' && reachesFurther}
   font-size: ${({ size = 'md' }) => dimensions[size].glyph};
   color: ${color.text.strong};
   cursor: pointer;

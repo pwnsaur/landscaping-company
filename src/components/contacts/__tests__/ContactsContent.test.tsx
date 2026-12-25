@@ -12,8 +12,8 @@ test('leads with the ways to reach us, then the form', () => {
 
 test('says that Google protects the form, whenever it does', () => {
   const { rerender } = render(<ContactsContent recaptchaKey='key' />);
-  expect(screen.getByRole('link', { name: 'privātuma politika' })).toHaveAttribute('href', 'https://policies.google.com/privacy');
-  expect(screen.getByRole('link', { name: 'lietošanas noteikumi' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'privātuma politika (atveras jaunā cilnē)' })).toHaveAttribute('href', 'https://policies.google.com/privacy');
+  expect(screen.getByRole('link', { name: 'lietošanas noteikumi (atveras jaunā cilnē)' })).toBeInTheDocument();
 
   rerender(<ContactsContent />);
   expect(screen.queryByText(/reCAPTCHA/)).not.toBeInTheDocument();

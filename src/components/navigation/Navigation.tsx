@@ -13,6 +13,7 @@ import useDrawerSwipe from '@/components/navigation/useDrawerSwipe';
 import {
   color,
   Container,
+  easyToHit,
   frosted,
   layout,
   media,
@@ -195,6 +196,7 @@ const Languages = styled.div`
 `;
 
 const HomeLink = styled(Link)`
+  ${easyToHit}
   display: flex;
   align-items: center;
   border-radius: ${radius.sm};

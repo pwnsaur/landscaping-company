@@ -31,7 +31,7 @@ const COVERAGE_FLOORS = {
   'src/components/seasons/': { lines: 84, branches: 82, functions: 75 },
   'src/components/contactForm/': { lines: 92, branches: 86, functions: 85 },
   'src/components/navigation/': { lines: 90, branches: 80, functions: 88 },
-  'src/components/gallery/': { lines: 60, branches: 35, functions: 56 },
+  'src/components/gallery/': { lines: 84, branches: 68, functions: 76 },
   'src/lib/': { lines: 78, branches: 75, functions: 68 },
   'src/utils/': { lines: 70, branches: 54, functions: 72 },
   'src/app/api/': { lines: 90, branches: 80, functions: 90 },

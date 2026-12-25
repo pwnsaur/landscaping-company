@@ -1,47 +1,64 @@
 import Gallery from '@/components/gallery/Gallery';
+import PhotoViewer from '@/components/gallery/PhotoViewer';
+import ProjectCover from '@/components/projects/ProjectCover';
 import { fireEvent, render, screen, waitFor } from '@/utils/test-utils';
 
 import { createMockAsset } from '../../__mocks__/mockAsset';
 
 const asset = createMockAsset();
-const assets = [asset, { ...asset, sys: { ...asset.sys, id: '2' } }];
+const photo = (id: string, description?: string) =>
+  ({ ...asset, sys: { ...asset.sys, id }, fields: { ...asset.fields, description } }) as typeof asset;
 
-describe('Gallery', () => {
-  test('every photo is a button that says it opens something', () => {
-    render(<Gallery images={assets} label='Dārzs Ādažos' />);
-    const buttons = screen.getAllByRole('button');
-    expect(buttons).toHaveLength(assets.length);
-    for (const button of buttons) expect(button).toHaveAttribute('aria-haspopup', 'dialog');
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-  });
+const setup = (images = [photo('1'), photo('2')], cover = photo('cover')) =>
+  render(
+    <PhotoViewer cover={cover} images={images} label='Dārzs Ādažos'>
+      <ProjectCover morphName='project-darzs' />
+      <Gallery />
+    </PhotoViewer>
+  );
 
+const button = (name: string) => screen.getByRole('button', { name });
+
+describe('The photos of a project', () => {
   test('alt text comes from the label, or the asset description when there is one', () => {
-    const described = { ...asset, sys: { ...asset.sys, id: '3' }, fields: { ...asset.fields, description: 'Bruģēts celiņš' } } as typeof asset;
-    render(<Gallery images={[...assets, described]} label='Dārzs Ādažos' />);
+    setup([photo('1'), photo('2', 'Bruģēts celiņš')]);
 
-    expect(screen.getByAltText('Dārzs Ādažos, foto 1 no 3')).toBeInTheDocument();
+    expect(screen.getByAltText('Dārzs Ādažos, foto 2 no 3')).toBeInTheDocument();
     expect(screen.getByAltText('Bruģēts celiņš')).toBeInTheDocument();
     // The button's own name replaces what is inside it, so it says what the photo shows, too.
-    expect(screen.getByRole('button', { name: 'Atvērt attēlu 3 no 3: Bruģēts celiņš' })).toBeInTheDocument();
+    expect(button('Atvērt attēlu 3 no 3: Bruģēts celiņš')).toBeInTheDocument();
   });
 
-  test('a thumbnail opens the viewer at that photo and locks page scrolling', () => {
-    render(<Gallery images={assets} label='Dārzs' />);
-    fireEvent.click(screen.getByRole('button', { name: 'Atvērt attēlu 2 no 2' }));
+  test('a photo opens the viewer where it is and locks page scrolling', () => {
+    setup();
+    fireEvent.click(button('Atvērt attēlu 3 no 3'));
 
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByText('2 / 2')).toBeInTheDocument();
+    expect(screen.getByText('3 / 3')).toBeInTheDocument();
     expect(document.body.style.overflow).toBe('hidden');
   });
 
-  test('closing returns focus to the thumbnail of the photo shown last', async () => {
-    render(<Gallery images={assets} label='Dārzs' />);
-    fireEvent.click(screen.getByRole('button', { name: 'Atvērt attēlu 1 no 2' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Nākamais attēls' }));
+  test('the cover is the first photo in the viewer', () => {
+    setup();
+    fireEvent.click(button('Atvērt attēlu 1 no 3'));
+
+    expect(screen.getByText('1 / 3')).toBeInTheDocument();
+  });
+
+  test('a cover that is among the photos as well is shown once', () => {
+    setup([photo('1'), photo('cover')]);
+
+    expect(screen.getAllByRole('button', { name: /^Atvērt attēlu/ })).toHaveLength(2);
+  });
+
+  test('closing returns focus to the photo shown last', async () => {
+    setup();
+    fireEvent.click(button('Atvērt attēlu 1 no 3'));
+    fireEvent.click(button('Nākamais attēls'));
     fireEvent.keyDown(window, { key: 'Escape' });
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    expect(screen.getByRole('button', { name: 'Atvērt attēlu 2 no 2' })).toHaveFocus();
+    expect(button('Atvērt attēlu 2 no 3')).toHaveFocus();
     expect(document.body.style.overflow).toBe('');
   });
 });

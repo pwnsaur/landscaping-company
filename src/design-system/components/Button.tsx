@@ -7,38 +7,10 @@ import { color, radius, shadow, space } from '../vars';
 
 import { styleProps } from './styleProps';
 
-export type ButtonVariant = 'primary' | 'secondary';
 export type ButtonSize = 'sm' | 'md';
 
 export type ButtonProps = {
-  /** `primary`: filled, one per view. `secondary`: outlined. Both adapt to dark themes. */
-  variant?: ButtonVariant;
   size?: ButtonSize;
-};
-
-const variants: Record<ButtonVariant, ReturnType<typeof css>> = {
-  primary: css`
-    background: ${color.action.primary};
-    border-color: ${color.action.primary};
-    color: ${color.action.onPrimary};
-
-    ${hover`
-      background: ${color.action.primaryHover};
-      border-color: ${color.action.primaryHover};
-      box-shadow: ${shadow.lift};
-      transform: translateY(-1px);
-    `}
-  `,
-  secondary: css`
-    background: transparent;
-    border-color: ${color.border.default};
-    color: ${color.text.link};
-
-    ${hover`
-      background: ${color.action.ghostHover};
-      border-color: ${color.text.link};
-    `}
-  `,
 };
 
 const sizes: Record<ButtonSize, ReturnType<typeof css>> = {
@@ -52,20 +24,28 @@ const sizes: Record<ButtonSize, ReturnType<typeof css>> = {
   `,
 };
 
-/** Shared recipe for every button-shaped control. */
-export const buttonStyles = css<ButtonProps>`
+/** The filled button, for the one thing a part of the page suggests. An outline alone is a choice (`FilterOption`). */
+const buttonStyles = css<ButtonProps>`
   ${text.label}
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: ${space[2]};
-  border: 1px solid;
+  border: 1px solid ${color.action.primary};
   border-radius: ${radius.pill};
+  background: ${color.action.primary};
+  color: ${color.action.onPrimary};
   white-space: nowrap;
   cursor: pointer;
   ${transition(['background-color', 'border-color', 'color', 'box-shadow', 'transform', 'scale'])}
   ${({ size = 'md' }) => sizes[size]}
-  ${({ variant = 'primary' }) => variants[variant]}
+
+  ${hover`
+    background: ${color.action.primaryHover};
+    border-color: ${color.action.primaryHover};
+    box-shadow: ${shadow.lift};
+    transform: translateY(-1px);
+  `}
 
   &:active:not(:disabled) {
     transform: translateY(0);
@@ -82,11 +62,11 @@ export const buttonStyles = css<ButtonProps>`
   }
 `;
 
-const buttonProps = styleProps('variant', 'size');
+const buttonProps = styleProps('size');
 
 /**
  * Navigation that looks like a button: `<ButtonLink href='/contacts'>Sazināties</ButtonLink>`.
- * Props: `variant` (primary | secondary), `size` (sm | md).
+ * Props: `size` (sm | md).
  */
 export const ButtonLink = styled(Link).withConfig(buttonProps)<ButtonProps>`
   ${buttonStyles}
@@ -97,16 +77,38 @@ export const Button = styled.button.withConfig(buttonProps)<ButtonProps>`
   ${buttonStyles}
 `;
 
-export type TextLinkProps = {
-  /** Arrow after (`forward`, default) or before (`back`) the label. */
-  arrow?: 'forward' | 'back' | 'none';
+const OUTSIDE = { target: '_blank', rel: 'noreferrer' } as const;
+
+/** Where the arrow goes when somebody comes closer: a step on its way. */
+const ARROW_STEP = { forward: '0.25em 0', back: '-0.25em 0', out: '0.15em -0.15em', none: 'none' } as const;
+
+type Arrow = keyof typeof ARROW_STEP;
+
+const arrowMark: Record<Arrow, ReturnType<typeof css> | undefined> = {
+  forward: css`
+    &::after {
+      ${icon('arrowRight')}
+    }
+  `,
+  back: css`
+    text-decoration-color: transparent;
+
+    &::before {
+      ${icon('arrowLeft')}
+    }
+  `,
+  out: css`
+    &::after {
+      ${icon('arrowOut')}
+      /* Its drawing starts further in than that of the other arrows. */
+      margin-left: -0.25em;
+      color: ${color.text.subtle};
+    }
+  `,
+  none: undefined,
 };
 
-/**
- * Quiet, underlined link with a direction arrow. Use for secondary navigation
- * next to a button, "see all" links and back links.
- */
-export const TextLink = styled(Link).withConfig(styleProps('arrow'))<TextLinkProps>`
+const textLinkStyles = (arrow: Arrow) => css`
   ${text.label}
   display: inline-flex;
   align-items: center;
@@ -125,31 +127,38 @@ export const TextLink = styled(Link).withConfig(styleProps('arrow'))<TextLinkPro
     ${transition('translate', 'slow', 'out')}
   }
 
-  ${({ arrow = 'forward' }) =>
-    arrow === 'forward' &&
-    css`
-      &::after {
-        ${icon('arrowRight')}
-      }
-    `}
-
-  ${({ arrow }) =>
-    arrow === 'back' &&
-    css`
-      text-decoration-color: transparent;
-
-      &::before {
-        ${icon('arrowLeft')}
-      }
-    `}
+  ${arrowMark[arrow]}
 
   /* The arrow takes a step; nothing beside the link moves. */
-  ${({ arrow = 'forward' }) => hover`
+  ${hover`
     text-decoration-color: ${color.accent.default};
 
     &::before,
     &::after {
-      translate: ${arrow === 'back' ? '-0.25em' : '0.25em'} 0;
+      translate: ${ARROW_STEP[arrow]};
     }
   `}
+`;
+
+export type TextLinkProps = {
+  /**
+   * Arrow after (`forward`, default) or before (`back`) the label. `out` leads to another site and
+   * opens it in a tab of its own, so the sign and what happens can't drift apart.
+   */
+  arrow?: Arrow;
+};
+
+/**
+ * Quiet, underlined link with a direction arrow. Use for secondary navigation
+ * next to a button, "see all" links and back links.
+ */
+export const TextLink = styled(Link)
+  .withConfig(styleProps('arrow'))
+  .attrs<TextLinkProps>(({ arrow }) => (arrow === 'out' ? OUTSIDE : {}))`
+  ${({ arrow = 'forward' }) => textLinkStyles(arrow)}
+`;
+
+/** The same quiet words for something that happens on this page. No arrow: they lead nowhere. */
+export const TextButton = styled.button.attrs({ type: 'button' })`
+  ${textLinkStyles('none')}
 `;

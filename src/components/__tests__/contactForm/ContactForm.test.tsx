@@ -156,6 +156,44 @@ describe('ContactForm component', () => {
     expect(screen.getByLabelText('Vārds')).toHaveAttribute('aria-invalid', 'true');
   });
 
+  test('the line about marked fields leaves with the last mark', () => {
+    render(<ContactForm />);
+    fireEvent.click(screen.getByRole('button', { name: 'Sūtīt' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Lūdzu, ielūkojieties atzīmētajos laukos.');
+
+    fireEvent.change(screen.getByLabelText('Vārds'), { target: { value: 'Anna Kalniņa' } });
+    expect(screen.getByRole('alert')).not.toBeEmptyDOMElement();
+
+    fillForm();
+    expect(screen.queryByText('Lūdzu, ielūkojieties atzīmētajos laukos.')).not.toBeInTheDocument();
+  });
+
+  test('a field that the server marks is told like any other', async () => {
+    mockedSubmitEmail.mockResolvedValue({ isSuccessful: false, status: 'invalid_fields', errors: { phone: 'invalid' } });
+    render(<ContactForm />);
+
+    fillForm();
+    await submitForm();
+
+    expect(screen.getByLabelText('Tālrunis')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByRole('alert')).toHaveTextContent('Lūdzu, ielūkojieties atzīmētajos laukos.');
+  });
+
+  test('Return goes to the next field and never sends', () => {
+    render(<ContactForm />);
+    const fields = ['Vārds', 'E-pasts', 'Tālrunis', 'Ziņojums'].map((name) => screen.getByLabelText(name));
+
+    fields[0]!.focus();
+    for (const [index, field] of fields.slice(0, -1).entries()) {
+      // `false`: the browser is told not to send the form.
+      expect(fireEvent.keyDown(field, { key: 'Enter' })).toBe(false);
+      expect(fields[index + 1]).toHaveFocus();
+    }
+    // In the message it is a new line.
+    expect(fireEvent.keyDown(fields[3]!, { key: 'Enter' })).toBe(true);
+    expect(fields[3]).toHaveFocus();
+  });
+
   test('the plant grows with every good field, in any order, and flowers once the message is sent', async () => {
     mockedSubmitEmail.mockResolvedValue({ isSuccessful: true, status: 'sent' });
     const { container } = render(<ContactForm />);

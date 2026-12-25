@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 import styled from 'styled-components';
 
-import { Button, distance, media, space, Stack, Text } from '@/design-system';
+import { distance, media, space, Stack, Text, TextButton } from '@/design-system';
 
 /** Takes the form's place once the message is on its way, beside the plant that has come into flower. */
 const FormSent = ({ onSendAnother }: { onSendAnother: () => void }) => {
@@ -23,7 +23,7 @@ const FormSent = ({ onSendAnother }: { onSendAnother: () => void }) => {
       <Text tone='muted'>
         {t('sentText')}
       </Text>
-      <Again type='button' variant='secondary' onClick={onSendAnother}>
+      <Again onClick={onSendAnother}>
         {t('sendAnother')}
       </Again>
     </Panel>
@@ -62,6 +62,6 @@ const Title = styled(Text)`
   }
 `;
 
-const Again = styled(Button)`
+const Again = styled(TextButton)`
   margin-top: ${distance.close};
 `;

@@ -36,6 +36,8 @@ const TRAP = 'leave-empty';
 /** Password managers ask for these instead of `autocomplete`. */
 const NOT_FOR_FILLERS = { 'data-1p-ignore': '', 'data-bwignore': '', 'data-lpignore': 'true', 'data-form-type': 'other' };
 
+type Problem = 'fixFields' | Exclude<Awaited<ReturnType<typeof submitEmail>>['status'], 'sent'>;
+
 type ContactFormProps = {
   /** Without it Google isn't asked, and every message arrives marked for a second look. */
   recaptchaKey?: string;
@@ -49,9 +51,11 @@ const ContactForm = ({ recaptchaKey, topics = {}, heading }: ContactFormProps) =
   const t = useTranslations('form');
   const locale = useLocale();
   const [isSent, setIsSent] = useState(false);
-  /** What went wrong with the last attempt, shown above the button. */
-  const [problem, setProblem] = useState('');
+  /** What went wrong with the last attempt, told above the button. */
+  const [problem, setProblem] = useState<Problem>();
   const [formErrors, setFormErrors] = useState<ContactFormErrors>({});
+  // "Look at the marked fields" leaves with the last mark.
+  if (problem === 'fixFields' && !hasContactFormErrors(formErrors)) setProblem(undefined);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [trap, setTrap] = useState('');
   const { formData, handleChange, resetForm, fillTime } = useContactForm();
@@ -134,6 +138,14 @@ const ContactForm = ({ recaptchaKey, topics = {}, heading }: ContactFormProps) =
     }));
   };
 
+  /** Return in a field of one line goes on to the next field, as the phone's key says. Only the button sends. */
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLFormElement>) => {
+    if (e.key !== 'Enter' || e.nativeEvent.isComposing || !(e.target instanceof HTMLInputElement)) return;
+    e.preventDefault();
+    const next = FIELD_ORDER[FIELD_ORDER.findIndex((field) => field === (e.target as HTMLInputElement).id) + 1];
+    if (next) document.getElementById(next)?.focus();
+  };
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (isSubmitting) {
@@ -146,12 +158,12 @@ const ContactForm = ({ recaptchaKey, topics = {}, heading }: ContactFormProps) =
     setFormErrors(validationErrors);
 
     if (hasContactFormErrors(validationErrors)) {
-      setProblem(t('status.fixFields'));
+      setProblem('fixFields');
       focusFirstInvalidField(validationErrors);
       return;
     }
 
-    setProblem('');
+    setProblem(undefined);
     setIsSubmitting(true);
 
     try {
@@ -172,16 +184,15 @@ const ContactForm = ({ recaptchaKey, topics = {}, heading }: ContactFormProps) =
         return;
       }
 
-      if (result.errors) {
-        setFormErrors((prevState) => ({
-          ...prevState,
-          ...result.errors,
-        }));
+      if (result.errors && hasContactFormErrors(result.errors)) {
+        setFormErrors(result.errors);
+        setProblem('fixFields');
+        return;
       }
 
-      setProblem(t(`status.${result.status}`));
+      setProblem(result.status);
     } catch {
-      setProblem(t('status.failed'));
+      setProblem('failed');
     } finally {
       setIsSubmitting(false);
     }
@@ -197,6 +208,7 @@ const ContactForm = ({ recaptchaKey, topics = {}, heading }: ContactFormProps) =
     <Form
       method='post'
       onSubmit={handleSubmit}
+      onKeyDown={handleKeyDown}
       onFocus={warmUpRecaptcha}
       onPointerEnter={warmUpRecaptcha}
       noValidate
@@ -270,7 +282,7 @@ const ContactForm = ({ recaptchaKey, topics = {}, heading }: ContactFormProps) =
         required
       />
       {isHydrating && <NotReady>{t('notReady')}</NotReady>}
-      <Problem role='alert'>{problem}</Problem>
+      <ProblemLine role='alert'>{problem && t(`status.${problem}`)}</ProblemLine>
       <ActionRow>
         <Button type='submit' disabled={isHydrating || isSubmitting} isLoading={isSubmitting}>
           {isSubmitting ? t('sending') : t('submit')}
@@ -389,7 +401,7 @@ const NotReady = styled.p`
 `;
 
 /** Always in the page, so screen readers notice when the text arrives. */
-const Problem = styled.p`
+const ProblemLine = styled.p`
   ${text.label}
   color: ${color.feedback.errorText};
 

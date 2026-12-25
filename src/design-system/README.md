@@ -22,12 +22,15 @@ A good door needs no "push" sign: a plate says push, a handle says pull (Don Nor
 
 | Looks like | Does | Made with |
 |---|---|---|
-| Green, filled | The one thing this part of the page suggests | `ButtonLink` / `Button` |
+| Green, filled | The one thing this part of the page suggests. There is no second kind of button | `ButtonLink` / `Button` |
 | Round peach plate with an arrow (the handle) | The whole card, row or chapter opens a page. Warms up under the pointer or finger | `onward` / `onwardShown` |
 | Outlined pill, one of them peach | A choice; the fill travels to the chosen one | `FilterOption`, `<TravellingLine isFilled />` |
-| Underlined words | A smaller link | `TextLink` |
+| Underlined words | A smaller link, or something small to do right here | `TextLink`, `TextButton`; `wordLink` among other words |
+| Underlined words with a small arrow pointing up and out | Another site, in a tab of its own | `TextLink arrow='out'`; `wordLinkOut` |
 | Deeper cream with a line under it | You can write here | `Field*` |
 | Plain dark text | Only for reading | `Text` |
+
+And every one of them answers, softly and at once: a pointer over it, and a finger on it. A phone has no pointer, so the finger's answer is the only one there. The `hover` mixin gives both.
 
 Before adding something, blur your eyes: the first thing you still see should be the most important one on that screen, and there should be only one. Don't give a look from this table to something that does anything else.
 
@@ -51,7 +54,7 @@ Examples to learn from: the branch (`landscape/Branch`) that lets go of a little
 1. **Say what a value is for.** Components use semantic roles (`color.text.muted`, `layout.section`), never palette values or raw numbers.
 2. **Context, not variants.** Dark sections apply `theme.inverse`, and everything inside adapts. No component has an "on dark" prop.
 3. **Fluid first.** Type and page rhythm scale smoothly between 360px and 1280px (`fluid(min, max)`), so breakpoints are only for real layout changes.
-4. **One way to do each thing.** Primitives take plain props (`gap='close'`, `variant='secondary'`). Hover lives in `hover`. Focus is global. Icons come from one set.
+4. **One way to do each thing.** Primitives take plain props (`gap='close'`, `size='sm'`). How a thing answers a pointer or a finger lives in `hover`. Focus is global. Icons come from one set.
 
 ## Files
 
@@ -59,7 +62,7 @@ Examples to learn from: the branch (`landscape/Branch`) that lets go of a little
 |---|---|
 | `tokens.ts` | **Source of truth.** `palette` (raw scales) → `tokens` (semantic roles) → `themes` (colour overrides for a region). Also `fluid()`. |
 | `vars.ts` | Turns tokens into CSS custom properties and typed references (`color.text.muted` → `var(--color-text-muted)`). |
-| `mixins.ts` | `text.*`, `theme.*`, `hover`, `transition()`, `lineClamp()`, `icon()`, `leaf`, the motion mixins (`arrive`, `unveil`, `unfoldOnce`…), `lineStop` (the current word of a row with a `<TravellingLine />`), `yielding` (a photo gives a little when pressed; built into `MediaFrame`), `visuallyHidden`, `easyToHit` (a small link answers a finger beside it; built into `TextLink`), `clipToContainer`. |
+| `mixins.ts` | `text.*`, `theme.*`, `hover`, `transition()`, `lineClamp()`, `icon()`, `leaf`, the motion mixins (`arrive`, `unveil`, `unfoldOnce`…), `lineStop` (the current word of a row with a `<TravellingLine />`), `yielding` (a photo gives a little when pressed; built into `MediaFrame`), `visuallyHidden`, `easyToHit` (a small link answers a finger beside it; built into `TextLink`), `wordLink` and `wordLinkOut` (a link inside a sentence), `clipToContainer`. |
 | `fonts.ts` | The two typefaces: font files, the letters in each, size-matched stand-ins, and what to preload per language. |
 | `media.ts` | `media.down(bp)` / `media.up(bp)` / `media.canHover` blocks and raw `media.query.*` strings for `matchMedia`. |
 | `icons.ts` | The icon paths (24×24, 1.75 stroke), shared by `<Icon>` and the `icon()` mixin, and `LEAF_PATH`, the Brasika leaf. |
@@ -160,11 +163,12 @@ All primitives take plain props (no `$` prefix); they never reach the DOM. Your 
 | Component | Props | Notes |
 |---|---|---|
 | `Text` | `variant`, `tone`, `as`, `align`, `measure` | All text. |
-| `ButtonLink` / `Button` | `variant` primary · secondary, `size` sm · md | One `primary` per view. Adapts to themes. |
-| `TextLink` | `arrow` forward · back · none | Quiet links next to a button, "see all", back links. |
+| `ButtonLink` / `Button` | `size` sm · md | One per view. Adapts to themes. |
+| `TextLink` | `arrow` forward · back · out · none | Quiet links next to a button, "see all", back links. `out` opens another site in a tab of its own (say so for screen readers too, as on the contact page). |
+| `TextButton` | | The same look for something small that happens on this page. |
 | `FilterOption` / `FilterCount` | `aria-pressed` | Outlined pill, filled when `aria-pressed`, with a small raised count. Group them in `<Inline role='group' aria-label=…>` with `lineRow` and `<TravellingLine isFilled />`, and move the fill with `travel` (`components/projects/filterMovement`). |
-| `Icon` | `name`, `label` | Inline SVG, `1em`, current colour. Names: `arrowRight`, `arrowLeft`, `arrowUp`, `chevronLeft`, `chevronRight`, `close`, `menu`. |
-| `IconButton` | `variant` outline · glass · ghost, `size` sm · md · lg | Holds an `<Icon>`. Always set `aria-label`. |
+| `Icon` | `name`, `label` | Inline SVG, `1em`, current colour. Names: `arrowRight`, `arrowLeft`, `arrowUp`, `arrowOut`, `chevronLeft`, `chevronRight`, `close`, `menu`. |
+| `IconButton` | `variant` outline · glass · ghost, `size` sm · md · lg | Holds an `<Icon>`. Always set `aria-label`. `sm` looks small and is as large as a thumb to press. |
 | `Page` | `flush` | Route `<main>` with page padding; children are spaced by `layout.section`. |
 | `Container` | `size` narrow · content · wide | Max width + gutter. Every section starts with one. |
 | `Stack` | `gap`, `align` | Vertical flow. Default building block. |
@@ -188,7 +192,7 @@ All primitives take plain props (no `$` prefix); they never reach the DOM. Your 
 |---|---|
 | `text.role` | Full typographic style of a role on any element. |
 | `theme.inverse` | Dark-surface colours for an element and its contents. |
-| `` hover`…` `` | Hover styles only on devices that can hover (no sticky hover after a tap). For parent-hover selectors use `` media.canHover`…` ``. |
+| `` hover`…` `` | How a thing answers: a pointer over it (only on devices that have one, so nothing stays stuck after a tap) and a finger on it, almost at once and leaving slowly, so that a short tap is seen. For parent-hover selectors use `` media.canHover`…` `` and an `a:active &` beside it. |
 | `transition(props, duration?, easing?)` | Transition with motion tokens. `props` is a string or array. |
 | `lineClamp(n)` | Truncate to `n` lines. |
 | `frosted` | Frosted glass behind a translucent bar (`color.bg.glass`). `--over` (0 to 1) on the element says how much of it is there. |
