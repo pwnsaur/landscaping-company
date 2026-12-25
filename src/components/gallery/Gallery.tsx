@@ -11,6 +11,7 @@ import { MediaFrame, media, transition } from '@/design-system';
 import { mosaicSpans } from '@/lib/mosaic';
 import { getAssetDescription, getAssetImageData } from '@/utils/contentfulAsset';
 import { canWarmImages, warmImage } from '@/utils/imageWarmup';
+import { moveFocus } from '@/utils/moveFocus';
 
 import Lightbox, { type LightboxImage } from './Lightbox';
 
@@ -64,7 +65,7 @@ const Gallery = ({ images, label }: Props) => {
 
   const handleClosed = useCallback((index: number) => {
     setOpenAt(null);
-    thumbnails.current[index]?.focus({ preventScroll: true });
+    moveFocus(thumbnails.current[index]);
   }, []);
 
   return (

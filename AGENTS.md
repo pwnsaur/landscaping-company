@@ -42,7 +42,7 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 |---|---|
 | `docs/how-it-works.svg` | One-picture overview shown in the README. Edit it by hand when a step, service or path in it changes. |
 | `docs/feel.md` | **How the site should feel.** Everything visual and every word follows from it. |
-| `docs/review.md`, `docs/review-log.md` | The standing review: how the whole site is looked over from time to time, and what each review found. A fix for a finding changes its line in the log. |
+| `docs/review.md`, `docs/review-log.md`, `scripts/review/` | The standing review: how the whole site is looked over from time to time, what each review found, and the scripts it measures with (a fix can be checked with the same script that found it). A fix for a finding changes its line in the log. |
 | `src/design-system/` | **All visual decisions.** Tokens, primitives, mixins. Read its README before styling anything. |
 | `src/app/[locale]/` | Routes. Pages compose templates + design-system primitives. `api/`, `sitemap.ts`, `robots.ts` and icons stay at `src/app/`. |
 | `src/i18n/` | Locales and routing, locale-aware `Link`/router, message catalogues (`messages/{lv,en,ru}.json`), stored translations of CMS text (`content-translations.json`). |
@@ -153,6 +153,7 @@ A separate thread reviews the whole site from time to time (`docs/review.md`). I
 - Back and Forward must show a page exactly as it was left, from the first frame (`pageReturn.ts` also remembers the place, because the browser scrolls before a page that has to be fetched again is there): no `scroll-behavior: smooth` (use `scrollToTop`), every entrance skips itself when `isReturningVisit()`, content photos go through `Photo`. A page put back after a flick is held until the glide is over (`data-held`), and places are kept as what stood there, not only as pixels (`pagePlace.ts`). A new entry in the history for the same page must carry its `visit` (see `Lightbox`). Changing the language counts as the same page (`keepPage`).
 - The page reaches behind the camera of a phone held sideways (`viewport-fit=cover`). `layout.gutter` keeps clear of it; anything placed at an edge without it needs `env(safe-area-inset-*)`.
 - `GlobalStyles` is not a `createGlobalStyle`: changing the language replaces the root layout, and colours would be undefined for a moment. Keep it flat CSS.
+- The bar at the top is moved by the browser, not by a script (`components/navigation/barMovement.ts` explains how). Don't give it a `transform` of its own or put it in anything that clips or scrolls. Move the focus from code with `moveFocus` (`src/utils`), or iPhones draw a focus ring after a tap.
 - `header` and `menu` are view transition names of the header and the phone menu (rules in `GlobalStyles`); don't reuse them.
 - `PhotoMorph` names (`project-<slug>`) may appear once per page. The way into a project and back is in `src/utils/photoTravel.ts` and `GlobalStyles` ("The portal"). React hides everything around a shared photo in a view transition unless `<html>` has a `view-transition-name` of its own in its `style`; without that the page around the photo is cut in one frame.
 - Photos on the way to something else are `isSoft` (the `mist` mixin); everything on a project's own page is clear, also the card of the next project (`isClear`).

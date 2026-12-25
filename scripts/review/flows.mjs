@@ -1,0 +1,312 @@
+/**
+ * The ways through the site, start to end, on a phone: the walk to a project and back, a change of
+ * language in the middle of a page, the menu, and the contact form in every state it can get into.
+ * Mail never leaves: reCAPTCHA and `/api/send-mail` are stand-ins (`browser.mjs`).
+ *
+ * Prints one line per thing it looked at: `ok`, `LOOK` (not what was expected) or `note`.
+ *
+ *   REVIEW_OUT=/tmp/review node scripts/review/flows.mjs [--only form]
+ */
+import { parseArgs } from 'node:util';
+
+import { DESKTOP, launch, PHONE, standInForMail } from './browser.mjs';
+import { BASE, kinds, out } from './pages.mjs';
+
+const { values: options } = parseArgs({ options: { only: { type: 'string' } } });
+const lines = [];
+const say = (mark, what) => {
+  lines.push(`${mark.padEnd(5)} ${what}`);
+  console.log(`${mark.padEnd(5)} ${what}`);
+};
+const expect = (isRight, what, got = '') => say(isRight ? 'ok' : 'LOOK', isRight ? what : `${what}${got !== '' ? ` (got: ${got})` : ''}`);
+
+const browser = await launch();
+const pages = await kinds();
+const service = pages.find(({ kind }) => kind === 'service').path;
+
+const open = async (path, settings = {}) => {
+  const context = await browser.newContext({ ...PHONE, ...settings });
+  const page = await context.newPage();
+  const said = [];
+  page.on('console', (message) => message.type() === 'error' && !/_vercel|status of 404/.test(message.text()) && said.push(message.text().slice(0, 160)));
+  page.on('pageerror', (error) => said.push(`uncaught: ${error.message.slice(0, 160)}`));
+  await page.goto(BASE + path, { waitUntil: 'load' });
+  await page.waitForTimeout(600);
+  return { context, page, said };
+};
+const shot = (page, name) => page.screenshot({ path: out('flows', `${name}.png`) });
+const fillForm = async (page, values = {}) => {
+  const all = { name: 'Review', email: 'review@example.com', phone: '+371 20000000', message: 'A message that is never sent anywhere.', ...values };
+  for (const [id, value] of Object.entries(all)) await page.locator(`#${id}`).fill(value);
+};
+const problem = (page) => page.locator('form [role=alert]').innerText().catch(() => '');
+const send = (page) => page.locator('form button[type=submit]').click();
+
+const flows = {
+  walk: async () => {
+    const { context, page, said } = await open('/');
+    await page.locator('main a[href="/projects"]').first().click();
+    await page.waitForURL('**/projects');
+    expect(true, 'home to projects by the first button');
+    const options = page.locator('[role=group] button[aria-pressed]');
+    const total = await page.locator('[data-category]').count();
+    await options.nth(1).click();
+    await page.waitForTimeout(900);
+    const shown = await page.locator('[data-category]:visible').count();
+    expect(new URL(page.url()).searchParams.has('kategorija') && shown > 0 && shown < total, `filter narrows ${total} projects to ${shown} and is in the address`, page.url());
+    await page.evaluate(() => window.scrollTo(0, 300));
+    const before = await page.evaluate(() => scrollY);
+    const href = await page.locator('[data-category]:visible a').first().getAttribute('href');
+    await page.locator('[data-category]:visible a').first().click();
+    await page.waitForURL(`**${href}`);
+    await page.waitForTimeout(1200);
+    expect((await page.locator('h1').count()) === 1, 'project page opens with one h1');
+    const thumb = page.locator('main button:has(img)').first();
+    await thumb.scrollIntoViewIfNeeded();
+    await thumb.click();
+    await page.waitForTimeout(900);
+    expect(await page.locator('[role=dialog]').isVisible(), 'photo viewer opens as a dialog');
+    await page.keyboard.press('ArrowRight');
+    await page.waitForTimeout(500);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(900);
+    expect((await page.locator('[role=dialog]').count()) === 0, 'Escape closes the viewer');
+    expect(await page.evaluate(() => document.activeElement?.tagName === 'BUTTON' && !!document.activeElement.querySelector('img')), 'focus returns to a thumbnail');
+    await page.goBack();
+    await page.waitForTimeout(1200);
+    const after = await page.evaluate(() => scrollY);
+    const shownAgain = await page.locator('[data-category]:visible').count();
+    expect(new URL(page.url()).searchParams.has('kategorija') && shownAgain === shown, 'Back returns to the filtered list', `${page.url()} ${shownAgain}`);
+    expect(Math.abs(after - before) < 4, 'Back returns to the same place', `${before} then ${after}`);
+    await page.goBack();
+    await page.waitForTimeout(900);
+    expect(new URL(page.url()).pathname === '/', 'Back again returns home', page.url());
+    expect(said.length === 0, 'no errors in the console on the way', said.join(' | '));
+    await context.close();
+  },
+
+  language: async () => {
+    // What stood on the screen should still stand there in the other language.
+    const snapshot = () => [...document.querySelectorAll('main h1, main h2, main h3, main img, main p')].map((element) => Math.round(element.getBoundingClientRect().top));
+    for (const [device, settings] of [['phone', PHONE], ['desktop', DESKTOP]]) {
+      for (const path of ['/', '/services', '/projects', '/about']) {
+        for (const to of ['ru', 'en']) {
+          const { context, page } = await open(path, settings);
+          await page.evaluate(() => window.scrollTo(0, 2200));
+          await page.waitForTimeout(900);
+          const before = await page.evaluate(snapshot);
+          await page.locator(`a[hreflang=${to}]`).first().evaluate((link) => link.click());
+          await page.waitForURL(`**/${to}${path === '/' ? '' : path}`);
+          await page.waitForTimeout(2000);
+          const after = await page.evaluate(snapshot);
+          const { height } = page.viewportSize();
+          const shifts = before.map((top, index) => ({ top, shift: Math.abs(after[index] - top) })).filter(({ top }) => top > 0 && top < height).map(({ shift }) => shift).sort((a, b) => a - b);
+          const middle = shifts[Math.floor(shifts.length / 2)] ?? 0;
+          expect(middle <= 30, `${path} on a ${device}, to ${to}: what was on screen stays in place`, `moved ${middle} px`);
+          await context.close();
+        }
+      }
+    }
+
+    const { context, page, said } = await open('/services');
+    await page.locator('a[hreflang=ru]').click();
+    await page.waitForURL('**/ru/services');
+    await page.waitForTimeout(800);
+    const cookies = await context.cookies();
+    expect(cookies.some(({ name, value }) => name === 'NEXT_LOCALE' && value === 'ru'), 'the choice is remembered in a cookie');
+    const fresh = await context.newPage();
+    await fresh.goto(`${BASE}/`, { waitUntil: 'load' });
+    expect(new URL(fresh.url()).pathname === '/ru', 'a later visit to / leads to the chosen language', fresh.url());
+    const deep = await fresh.goto(`${BASE}/projects`, { waitUntil: 'load' });
+    say('note', `/projects with the cookie ru opens ${fresh.url()} (${deep.status()})`);
+    await fresh.locator('a[hreflang=lv]').click();
+    await fresh.waitForTimeout(1200);
+    expect(new URL(fresh.url()).pathname === '/projects', 'choosing Latvian again leads to the plain address', fresh.url());
+    expect(said.length === 0, 'no errors in the console', said.join(' | '));
+    await context.close();
+  },
+
+  menu: async () => {
+    const { context, page, said } = await open('/about');
+    const button = page.locator('header button').first();
+    await button.click();
+    await page.waitForTimeout(900);
+    const dialog = page.locator('[role=dialog]');
+    expect(await dialog.isVisible(), 'menu opens as a dialog');
+    expect(await page.evaluate(() => document.querySelector('[role=dialog]').contains(document.activeElement)), 'focus moves into the menu');
+    const stops = [];
+    for (let press = 0; press < 12; press += 1) {
+      await page.keyboard.press('Tab');
+      stops.push(await page.evaluate(() => (document.querySelector('[role=dialog]').contains(document.activeElement) ? 'in' : `out:${document.activeElement.tagName}`)));
+    }
+    expect(stops.every((stop) => stop === 'in'), 'Tab stays inside the open menu', stops.join(','));
+    await shot(page, 'menu-open');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(900);
+    expect((await dialog.count()) === 0, 'Escape closes the menu');
+    expect(await page.evaluate(() => document.activeElement?.closest('header') !== null), 'focus returns to the menu button', await page.evaluate(() => document.activeElement?.outerHTML.slice(0, 80)));
+    await button.click();
+    await page.waitForTimeout(700);
+    await page.locator('[role=dialog] a[href="/projects"]').click();
+    await page.waitForURL('**/projects');
+    await page.waitForTimeout(900);
+    expect((await dialog.count()) === 0, 'choosing a page closes the menu');
+    expect(said.length === 0, 'no errors in the console', said.join(' | '));
+    await context.close();
+  },
+
+  form: async () => {
+    // Empty, then each field wrong.
+    let { context, page, said } = await open('/contacts');
+    await standInForMail(page);
+    await send(page);
+    await page.waitForTimeout(400);
+    const invalid = await page.locator('[aria-invalid=true]').count();
+    expect(invalid === 4, 'sending it empty marks all four fields', invalid);
+    expect((await problem(page)).length > 0, 'and says so above the button', await problem(page));
+    expect(await page.evaluate(() => document.activeElement?.id === 'name'), 'focus goes to the first field that is wrong');
+    const described = await page.evaluate(() => [...document.querySelectorAll('[aria-invalid=true]')].map((field) => document.getElementById(field.getAttribute('aria-describedby') ?? '')?.textContent ?? '(none)'));
+    expect(described.every((text) => text && text !== '(none)'), 'each wrong field is tied to its message', described.join(' | '));
+    await shot(page, 'form-empty');
+    for (const [id, value, isRight] of [
+      ['email', 'a@b', false], ['email', 'a b@c.lv', false], ['email', 'vards.uzvards@inbox.lv', true],
+      ['phone', '12345', false], ['phone', '+371 20 000 000', true], ['phone', '8 (999) 123-45-67', true], ['phone', 'zvaniet vakarā', false],
+      ['name', 'A', false], ['name', 'Ķ', false], ['name', 'Anna-Marija Bērziņa', true],
+      ['message', 'Sveiki', false], ['message', 'Gribam sakārtot pagalmu.', true],
+    ]) {
+      await page.locator(`#${id}`).fill(value);
+      await page.locator(`#${id}`).blur();
+      await page.waitForTimeout(120);
+      const marked = (await page.locator(`#${id}`).getAttribute('aria-invalid')) === 'true';
+      expect(marked !== isRight, `${id} "${value}" is ${isRight ? 'accepted' : 'refused'}`);
+    }
+    await context.close();
+
+    // Sent.
+    ({ context, page, said } = await open(`/contacts?par=${service.split('/').pop()}`));
+    let sent = await standInForMail(page);
+    const topic = await page.locator('form').innerText();
+    await shot(page, 'form-topic');
+    await fillForm(page);
+    await page.waitForTimeout(1300);
+    await send(page);
+    await page.waitForTimeout(1200);
+    expect(sent.length === 1, 'one request is made', sent.length);
+    say('note', `what is sent: ${JSON.stringify({ ...sent[0], recaptcha: '…' })}`);
+    expect(Boolean(sent[0]?.topic), 'a message begun on a service page carries its topic', topic.slice(0, 60));
+    expect(await page.evaluate(() => document.activeElement?.tagName === 'H3' || document.activeElement?.tagName === 'H2'), 'focus moves to the thank-you', await page.evaluate(() => document.activeElement?.tagName));
+    await shot(page, 'form-sent');
+    expect(said.length === 0, 'no errors in the console', said.join(' | '));
+    await context.close();
+
+    // What the server can answer.
+    for (const [name, answer, wait] of [
+      ['server says unavailable (500)', { status: 500, body: { success: false, status: 'unavailable' } }, 800],
+      ['server refuses fields (422)', { status: 422, body: { success: false, status: 'invalid_fields', errors: { phone: 'invalid' } } }, 800],
+      ['server says security failed (400)', { status: 400, body: { success: false, status: 'security_failed' } }, 800],
+      ['server answers with something else (502 html)', { status: 502, body: 'Bad gateway' }, 800],
+      ['no connection', 'offline', 800],
+      ['server never answers', 'hang', 16_500],
+    ]) {
+      ({ context, page } = await open('/contacts'));
+      sent = await standInForMail(page, answer);
+      await fillForm(page);
+      await page.waitForTimeout(1300);
+      await send(page);
+      await page.waitForTimeout(wait);
+      const text = await problem(page);
+      const kept = await page.locator('#message').inputValue().catch(() => '');
+      const isBusy = await page.locator('form button[type=submit]').isDisabled().catch(() => true);
+      expect(text.length > 10 && kept.length > 10 && !isBusy, `${name}: told plainly, text kept, button free again`, `"${text}" kept=${kept.length} busy=${isBusy}`);
+      say('note', `  says: ${text}`);
+      await context.close();
+    }
+
+    // Twice.
+    ({ context, page } = await open('/contacts'));
+    sent = await standInForMail(page);
+    await fillForm(page);
+    await page.waitForTimeout(1300);
+    await page.locator('form button[type=submit]').dblclick();
+    await page.waitForTimeout(1200);
+    expect(sent.length === 1, 'a double press sends once', sent.length);
+    await context.close();
+
+    // A draft is kept while looking at other pages.
+    ({ context, page } = await open('/contacts'));
+    await page.locator('#name').fill('Anna');
+    await page.locator('#message').fill('Half a thought about the garden');
+    await page.locator('footer a[href="/about"]').click();
+    await page.waitForURL('**/about');
+    await page.locator('footer a[href="/contacts"]').click();
+    await page.waitForURL('**/contacts');
+    await page.waitForTimeout(600);
+    expect((await page.locator('#message').inputValue()) === 'Half a thought about the garden', 'a half-written message survives a look at another page');
+    await context.close();
+
+    // Things in the address that are not a topic.
+    for (const par of ['<script>alert(1)</script>', '__proto__', 'constructor', 'nav', '']) {
+      ({ context, page, said } = await open(`/contacts?par=${encodeURIComponent(par)}`));
+      const text = await page.locator('form').innerText();
+      expect(!/alert|function|\[object/.test(text) && said.length === 0, `?par=${par || '(empty)'} is ignored`, `${text.slice(0, 50)} ${said.join('|')}`);
+      await context.close();
+    }
+
+    // reCAPTCHA cannot be fetched at all.
+    ({ context, page } = await open('/contacts'));
+    await page.route('**/recaptcha/**', (route) => route.abort('blockedbyclient'));
+    await fillForm(page);
+    await page.waitForTimeout(1300);
+    await send(page);
+    await page.waitForTimeout(1500);
+    say('note', `reCAPTCHA blocked: "${await problem(page)}" busy=${await page.locator('form button[type=submit]').isDisabled()}`);
+    await context.close();
+
+    // reCAPTCHA's first file comes, the rest never does: it never says it is ready.
+    ({ context, page } = await open('/contacts'));
+    await page.route('**/recaptcha/api.js*', (route) => route.fulfill({ contentType: 'text/javascript', body: 'window.grecaptcha={ready:function(){},execute:function(){return new Promise(function(){})}};' }));
+    await fillForm(page);
+    await page.waitForTimeout(1300);
+    await send(page);
+    await page.waitForTimeout(25_000);
+    const stuck = await page.locator('form button[type=submit]').isDisabled();
+    expect(!stuck, 'when reCAPTCHA never gets ready the form gives up and says so', `still "${await page.locator('form button[type=submit]').innerText()}" after 25 s, message "${await problem(page)}"`);
+    await shot(page, 'form-recaptcha-never-ready');
+    await context.close();
+
+    // More than fits.
+    ({ context, page } = await open('/contacts'));
+    await page.locator('#message').focus();
+    await page.keyboard.insertText('x'.repeat(1400) + ' The end of a long message that matters. '.repeat(10));
+    const length = (await page.locator('#message').inputValue()).length;
+    const told = await page.locator('form [role=alert], form [id$=-error]').allInnerTexts();
+    expect(length > 1500 || told.some((text) => text.trim()), 'a pasted message longer than the limit is not cut without a word', `cut to ${length}, nothing said`);
+    await context.close();
+
+    // Scripts never ran: what does Send do?
+    ({ context, page } = await open('/contacts', { javaScriptEnabled: false }));
+    await fillForm(page);
+    const button = page.locator('form button[type=submit]');
+    if (await button.isDisabled()) {
+      expect(true, 'without scripts the button cannot be pressed');
+    } else {
+      await button.click();
+      await page.waitForTimeout(1200);
+      const address = decodeURIComponent(page.url()).replace(BASE, '');
+      expect(!/name=|email=|message=/.test(address), 'without scripts nothing the visitor wrote ends up in the address', address.slice(0, 90));
+    }
+    await context.close();
+  },
+};
+
+for (const [name, run] of Object.entries(flows)) {
+  if (options.only && options.only !== name) continue;
+  console.log(`\n== ${name}`);
+  try {
+    await run();
+  } catch (error) {
+    say('LOOK', `${name} stopped: ${error.message.split('\n')[0]}`);
+  }
+}
+
+await browser.close();

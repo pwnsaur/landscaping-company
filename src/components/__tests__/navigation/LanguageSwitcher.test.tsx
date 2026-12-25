@@ -40,6 +40,19 @@ describe('LanguageSwitcher', () => {
     expect(document.cookie).toContain('NEXT_LOCALE=lv');
   });
 
+  test('leaves this page alone when the other language opens in a tab of its own', () => {
+    const { unmount } = render(<LanguageSwitcher />);
+    const english = screen.getByRole('link', { name: 'EN, English' });
+    const look = english.className;
+    english.addEventListener('click', (event) => event.preventDefault());
+    fireEvent.click(english, { metaKey: true });
+    expect(english.className).toBe(look);
+
+    unmount();
+    render(<LanguageSwitcher />);
+    expect(document.body).toHaveFocus();
+  });
+
   test('puts the visitor back where they were once the page is there in the other language', async () => {
     const scrollTo = jest.spyOn(window, 'scrollTo').mockImplementation(() => {});
     Object.defineProperty(window, 'scrollY', { value: 640, configurable: true });
