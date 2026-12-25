@@ -284,6 +284,7 @@ A standing review thread looks over the whole site from time to time: code, bugs
 
 - [`docs/review.md`](docs/review.md) - the rules: when a review runs, what it checks and how, how findings are ranked and reported
 - [`docs/review-log.md`](docs/review-log.md) - every review with the commit it covered, and every finding with its state. A pull request that fixes a finding changes its line there
+- `scripts/review/` - the scripts a review measures with: search and sharing, console and network, speed, axe-core, contrast from pixels, the walks through the site, unusual conditions, pictures. Each says at its top how to run it; none of them sends mail
 
 ## Key implementation patterns
 
@@ -477,7 +478,7 @@ Required for on-demand ISR:
   - Found working, and left alone: menu swipes, the way into a project and back, the photo viewer, filters, the form with the keyboard, turning the phone, leaving Safari and coming back, reduced motion. Scrolling holds 60 frames a second on every kind of page.
 - The tool behind it is kept (25 December 2026): `npm run iphone` and a skill that tells every thread how to use it. Tried on the phone the same day: every part works, and it waits by itself while the phone is locked or doesn't trust the app yet.
 - Working on the site (24 December 2026): `master` is the live site, `dev` is staging, thread branches don't deploy. Unmerged work is looked at on the Mac: `localhost:4040` while it is being made, `npm run latest:prod` for a production build on `localhost:4001`.
-- A standing review (25 December 2026): one thread stays open as the project's reviewer. Its rules are in `docs/review.md`, its findings in `docs/review-log.md`. The first full review is under way.
+- A standing review (25 December 2026): one thread stays open as the project's reviewer. Its rules are in `docs/review.md`, its findings in `docs/review-log.md`. The first full review (R1, 25 December 2026) found nothing broken, one way a message can be lost, five things worth a thread and nineteen small ones; they are listed in the log, and the full report is in the review thread.
 - Monitoring: Vercel Analytics + Speed Insights wired in; GitHub Actions check on push, and a look at the live site every morning once it is in `master`.
 - GitHub and Vercel (25 December 2026): protected branches, security alerts, staging behind a login, Fluid compute, a daily check of the live site and its form. Back to a page with photos: scrolling at once no longer leaves the photo blank for half a second. Still to do by the owner before launch: a paid Vercel plan (the free one is for non-commercial sites), `REVALIDATE_SECRET` with the Contentful webhook, and saving the keys again as "Secret" in Vercel.
 - Brand: leaf wordmark logo (leaf leaning left), matching favicon and Apple touch icon (also used as the logo in structured data).
