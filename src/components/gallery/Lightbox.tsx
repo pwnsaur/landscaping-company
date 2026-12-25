@@ -33,6 +33,7 @@ import useBodyScrollLock from '@/utils/hooks/useBodyScrollLock';
 import useFocusTrap from '@/utils/hooks/useFocusTrap';
 import { moveFocus } from '@/utils/moveFocus';
 import { shownVisit } from '@/utils/pageReturn';
+import { cropOf } from '@/utils/photoPlace';
 
 import {
   FULL_CLIP,
@@ -58,8 +59,8 @@ type Props = {
   images: LightboxImage[];
   startIndex: number;
   /**
-   * The grid thumbnail of a photo (the clipped, rounded box with an `<img>` inside). The
-   * viewer grows out of it when opening and shrinks back into it when closing.
+   * The photo on the page (the clipped, rounded box with an `<img>` inside). The viewer grows
+   * out of it when opening and shrinks back into it when closing.
    */
   getThumbnail: (index: number) => HTMLElement | null;
   /** After the closing animation, with the photo that was shown last. */
@@ -114,18 +115,26 @@ const freeze = (element: HTMLElement | null) => {
 const thumbnailImage = (thumbnail: HTMLElement | null) =>
   thumbnail?.querySelector('img') ?? null;
 
-const isOnScreen = (rect: DOMRect) =>
-  rect.width > 0 && rect.bottom > 0 && rect.top < window.innerHeight;
+const isOnScreen = (element: HTMLElement) => {
+  const { width, top, bottom } = element.getBoundingClientRect();
+  return width > 0 && bottom > 0 && top < window.innerHeight;
+};
 
-/** Where a thumbnail's photo is: its image box (with hover scale), clip box and corners. */
+/** Where a thumbnail's photo is: its image box (with hover scale), what is seen of it, its corners. */
 const measureThumbnail = (thumbnail: HTMLElement) => {
   const image = thumbnailImage(thumbnail);
-  const visible = thumbnail.getBoundingClientRect();
+  const box = thumbnail.getBoundingClientRect();
+  const { cut, corner } = cropOf(thumbnail, box.width);
   return {
     image,
-    photo: image?.getBoundingClientRect() ?? visible,
-    visible,
-    radius: Number.parseFloat(getComputedStyle(thumbnail).borderTopLeftRadius) || 0,
+    photo: image?.getBoundingClientRect() ?? box,
+    visible: {
+      left: box.left + cut.left,
+      top: box.top + cut.top,
+      width: box.width - cut.left - cut.right,
+      height: box.height - cut.top - cut.bottom,
+    },
+    radius: corner,
   };
 };
 
@@ -213,8 +222,8 @@ const Lightbox = ({ images, startIndex, getThumbnail, onClosed }: Props) => {
     const animations: Promise<void>[] = [];
 
     if (frame && thumbnail && !reducedMotion()) {
-      const { image, photo, visible, radius } = measureThumbnail(thumbnail);
-      if (isOnScreen(visible)) {
+      if (isOnScreen(thumbnail)) {
+        const { image, photo, visible, radius } = measureThumbnail(thumbnail);
         const from = thumbnailPose(photo, visible, frame.getBoundingClientRect(), radius);
         hideThumbnail(image);
         animations.push(
@@ -271,32 +280,36 @@ const Lightbox = ({ images, startIndex, getThumbnail, onClosed }: Props) => {
       play(chrome, [{ opacity: fromOpacity(chrome) }, { opacity: 0 }], { ...MOTION.fade, fill: 'forwards' }),
     ];
 
-    let thumbnail = getThumbnail(current);
-    if (thumbnail && !isOnScreen(thumbnail.getBoundingClientRect())) {
-      // Bring the grid to the photo being closed, like a photo app does.
-      thumbnail.scrollIntoView?.({ block: 'center', behavior: 'instant' });
-    }
-    if (thumbnail && !isOnScreen(thumbnail.getBoundingClientRect())) thumbnail = null;
-
     const fromFrame = {
       transform: frame?.style.transform || pose(0, 0, 1),
       clipPath: frame?.style.clipPath || FULL_CLIP,
       opacity: frame?.style.opacity || '1',
     };
 
-    let flight: Promise<void>;
-    if (frame && thumbnail && zoomRef.current.scale <= 1.01) {
-      const { image, photo, visible, radius } = measureThumbnail(thumbnail);
-      const to = thumbnailPose(photo, visible, restingRect(frame), radius);
-      hideThumbnail(image);
-      flight = play(frame, [fromFrame, { ...to, opacity: 1 }], { ...MOTION.move, fill: 'forwards' });
-    } else {
+    const thumbnail = getThumbnail(current);
+    const flyHome = () => {
+      if (frame && thumbnail && isOnScreen(thumbnail) && zoomRef.current.scale <= 1.01) {
+        const { image, photo, visible, radius } = measureThumbnail(thumbnail);
+        const to = thumbnailPose(photo, visible, restingRect(frame), radius);
+        hideThumbnail(image);
+        return play(frame, [fromFrame, { ...to, opacity: 1 }], { ...MOTION.move, fill: 'forwards' });
+      }
       // Zoomed in, or the thumbnail is gone: fade out where it is.
-      flight = play(
+      return play(
         frame,
         [fromFrame, { transform: pose(0, 0, 0.96), clipPath: fromFrame.clipPath, opacity: 0 }],
         { ...MOTION.fade, fill: 'forwards' }
       );
+    };
+
+    let flight: Promise<void>;
+    if (thumbnail && !isOnScreen(thumbnail)) {
+      // Bring the page to the photo being closed, like a photo app does. The cover, which opens
+      // while the page scrolls, has the shape it gets there only in the next frame.
+      thumbnail.scrollIntoView?.({ block: 'center', behavior: 'instant' });
+      flight = new Promise((resolve) => { window.requestAnimationFrame(resolve); }).then(flyHome);
+    } else {
+      flight = flyHome();
     }
 
     Promise.all([flight, ...fades]).then(() => onClosed(current));

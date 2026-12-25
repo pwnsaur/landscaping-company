@@ -30,7 +30,7 @@ A thread that fixes a finding changes its state here in the same pull request.
 |---|---|---|---|---|
 | R3-01 | P2 | Feel | On a phone the small links give no answer to a finger: underlined links, pages in the footer, the languages, the logo, the phone number and the e-mail address (104 of 167 things). Tried on the iPhone: Safari counts them as pressed, and nothing looks different until the page changes 0.2 s later | fixed in #101 |
 | R3-02 | P2 | Clarity | The four steps beside the garden on the home page look like a list that opens where it is pressed (one open, three closed), and pressing a name does nothing | open |
-| R3-03 | P2 | Clarity | On a project's page the four photos open in the viewer and the large cover does not, and on a phone nothing tells them apart. The first press teaches that photos don't open | open |
+| R3-03 | P2 | Clarity | On a project's page the four photos open in the viewer and the large cover does not, and on a phone nothing tells them apart. The first press teaches that photos don't open | fixed in #103 |
 | R3-04 | P3 | Forms | After a missed field the line "look at the marked fields" stays above the button when every field is filled in well, until the next press on Send | fixed in #102 |
 | R3-05 | P3 | Forms | The Return key in a one-line field sends the form: three "still missing" lines for fields the visitor has not reached yet | fixed in #102 |
 | R3-06 | P3 | Clarity | The outlined pill has three jobs: a choice in the filter, "Kontakti" in the desktop top bar (a page) and "Rakstīt vēlreiz" (a button). The design system gives it one | fixed in #101 |
