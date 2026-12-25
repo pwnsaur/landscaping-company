@@ -7,7 +7,17 @@ import type { DrawerMovement } from '@/components/navigation/drawerMovement';
 import NavItems from '@/components/navigation/NavItems';
 import DirectLink from '@/components/page/DirectLink';
 import { useSiteSettings } from '@/components/SiteSettingsProvider';
-import { color, distance, Icon, IconButton, Portal, shadow, space, z } from '@/design-system';
+import {
+  color,
+  distance,
+  Icon,
+  IconButton,
+  Portal,
+  ScreenEnds,
+  shadow,
+  space,
+  z,
+} from '@/design-system';
 import { phoneHref } from '@/lib/siteSettings';
 import useFocusTrap from '@/utils/hooks/useFocusTrap';
 import { moveFocus } from '@/utils/moveFocus';
@@ -89,6 +99,7 @@ const Drawer = ({ isOpen, movement, currentPath, onClose }: DrawerProps) => {
             <path className='near' d='M0 84C60 92 120 62 200 66S340 98 400 74V120H0Z' />
           </Hills>
         </Panel>
+        <ScreenEnds top={color.bg.canvas} bottom={LAND} />
       </Root>
     </Portal>
   );
@@ -177,6 +188,13 @@ const CloseButton = styled(IconButton)`
   margin-right: calc(-1 * ${space[3]});
 `;
 
+/** How much of the hills is there: the evening sky of the menu shows through. */
+const FAR = '55%';
+const NEAR = '80%';
+
+/** What the foot of the hills looks like, so that they go on behind the address bar without a seam. */
+const LAND = `color-mix(in srgb, ${color.scene.hillNear} ${NEAR}, color-mix(in srgb, ${color.scene.hillMid} ${FAR}, ${color.scene.dawn}))`;
+
 /** The land the site stands in goes on in the menu. It covers the foot of the stem. */
 const Hills = styled.svg`
   position: relative;
@@ -189,12 +207,12 @@ const Hills = styled.svg`
 
   .far {
     fill: ${color.scene.hillMid};
-    opacity: 0.55;
+    opacity: ${FAR};
   }
 
   .near {
     fill: ${color.scene.hillNear};
-    opacity: 0.8;
+    opacity: ${NEAR};
   }
 `;
 

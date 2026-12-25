@@ -88,3 +88,4 @@ export {
 } from './components/Field';
 export { default as Reveal } from './components/Reveal';
 export { default as Portal } from './components/Portal';
+export { ScreenEnds } from './components/ScreenEnds';

@@ -19,6 +19,7 @@ import {
   layout,
   media,
   Portal,
+  ScreenEnds,
   space,
   text,
   theme,
@@ -539,6 +540,7 @@ const Lightbox = ({ images, startIndex, getThumbnail, onClosed }: Props) => {
         <Status aria-live='polite'>
           {t('photoPosition', { index: index + 1, total: images.length })}
         </Status>
+        <ScreenEnds top={color.overlay.stage} bottom={color.overlay.stage} />
       </Root>
     </Portal>
   );
