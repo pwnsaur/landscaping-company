@@ -65,6 +65,9 @@ const getAhead = async (): Promise<Ahead> => {
   };
 };
 
+const yearInLatvia = () =>
+  Number(new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: 'Europe/Riga' }).format(new Date()));
+
 type Props = {
   children: React.ReactNode;
   params: Promise<{ locale: string }>;
@@ -120,9 +123,10 @@ const RootLayout = async ({ children, params }: Props) => {
     preload(file, { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' });
   }
 
-  const [ahead, siteSettings, schemaCopy] = await Promise.all([
+  const [ahead, siteSettings, latvianSettings, schemaCopy] = await Promise.all([
     getAhead(),
     getSiteSettings(locale),
+    getSiteSettings('lv'),
     getSchemaCopy(locale),
   ]);
 
@@ -131,12 +135,12 @@ const RootLayout = async ({ children, params }: Props) => {
   return (
     <html lang={locale}>
       <body>
-        <JsonLd data={businessSchema(locale, schemaCopy, siteSettings)} />
+        <JsonLd data={businessSchema(locale, schemaCopy, siteSettings, latvianSettings.hours)} />
         <Texts>
           <Providers>
             <SiteSettingsProvider value={siteSettings}>
               <PhotoPreviewsProvider previews={previews}>
-                <AppShell>{children}</AppShell>
+                <AppShell year={yearInLatvia()}>{children}</AppShell>
               </PhotoPreviewsProvider>
             </SiteSettingsProvider>
             <SiteWarmup paths={ahead.paths} images={ahead.images} />

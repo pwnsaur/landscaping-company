@@ -8,7 +8,7 @@ jest.mock('next/navigation', () => ({
 describe('Layout component', () => {
   test('puts the page between header and footer, and the way past the menu first', () => {
     const { container } = render(
-      <Layout>
+      <Layout year={2027}>
         <main id='main'>Dārzs</main>
       </Layout>
     );
@@ -21,7 +21,7 @@ describe('Layout component', () => {
 
   test('the way past the menu leads to the page without adding a step to the history', () => {
     const { container } = render(
-      <Layout>
+      <Layout year={2027}>
         <main id='main' tabIndex={-1}>Dārzs</main>
       </Layout>
     );

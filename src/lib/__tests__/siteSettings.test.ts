@@ -43,6 +43,27 @@ describe('businessSchema', () => {
     });
   });
 
+  test.each([
+    ['Cēsu iela 10, Sigulda, LV-2150', { streetAddress: 'Cēsu iela 10', addressLocality: 'Sigulda', postalCode: 'LV-2150' }],
+    ['"Liepas", Siguldas pagasts, Siguldas novads', { streetAddress: '"Liepas"', addressLocality: 'Siguldas pagasts, Siguldas novads' }],
+    ['Sigulda', { streetAddress: 'Sigulda' }],
+  ])('takes the address apart: %s', (address, parts) => {
+    expect(businessSchema('lv', copy, { address }).address).toEqual({
+      '@type': 'PostalAddress',
+      addressCountry: 'LV',
+      ...parts,
+    });
+  });
+
+  test.each([
+    ['P.–Pk. 8:00–17:00', 'Mo-Fr 08:00-17:00'],
+    ['P-S 10:00-18:30', 'Mo-Sa 10:00-18:30'],
+    ['Pēc vienošanās', undefined],
+    ['', undefined],
+  ])('tells the hours only when it understands them: %s', (hours, told) => {
+    expect(businessSchema('en', copy, {}, hours).openingHours).toBe(told);
+  });
+
   test('uses the localized home page and copy', () => {
     const english = businessSchema('en', { ...copy, description: 'Landscaping', country: 'Latvia' });
     expect(english).toMatchObject({ description: 'Landscaping', url: expect.stringMatching(/\/en$/) });
