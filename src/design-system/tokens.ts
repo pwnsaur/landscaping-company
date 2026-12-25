@@ -635,8 +635,10 @@ export const tokens = {
       portal: '680ms',
       /** Image zooms and other large, gentle movements. */
       slower: '700ms',
-      /** Words and leaves that arrive when a page opens. */
-      arrival: '1100ms',
+      /** Each word or part of a page's opening that arrives. */
+      arrival: '800ms',
+      /** The stem in the phone menu growing up, with the pages on it. */
+      growth: '1100ms',
     },
     easing: {
       standard: 'ease',
@@ -644,6 +646,11 @@ export const tokens = {
       out: 'cubic-bezier(0.16, 1, 0.3, 1)',
       /** Sets off gently and settles for a long time: something large that carries the eye along. */
       glide: 'cubic-bezier(0.4, 0, 0.1, 1)',
+      /**
+       * Sets off as gently as it settles: words that arrive. The eye takes a change that is at its
+       * fastest in the first frame for a flicker or a lag.
+       */
+      settle: 'cubic-bezier(0.3, 0, 0.2, 1)',
       /** Back and forth without end, like a branch in the wind. */
       sway: 'ease-in-out',
     },

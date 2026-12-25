@@ -15,6 +15,9 @@ type WordsProps = {
   effect: 'arrive' | 'light';
 };
 
+/** How long after the word before it a word sets off: near enough that both move together. */
+const NEXT_WORD_MS = 45;
+
 /** A line of text whose words appear in the order they are read. For the text inside a `Text`. */
 const Words = ({ children, effect }: WordsProps) => {
   const [isSettled] = useState(isReturningVisit);
@@ -35,7 +38,7 @@ const Words = ({ children, effect }: WordsProps) => {
 
   return words.map((word, index) => (
     <Fragment key={index}>
-      <Word $arrives={!isSettled} style={{ animationDelay: `${60 + index * 70}ms` }}>
+      <Word $arrives={!isSettled} style={{ animationDelay: `${index * NEXT_WORD_MS}ms` }}>
         {word}
       </Word>{' '}
     </Fragment>

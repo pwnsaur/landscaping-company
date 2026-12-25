@@ -173,16 +173,21 @@ export const mist = css`
 `;
 
 const appear = keyframes`
-  from { opacity: 0.3; translate: 0 0.75rem; }
+  from { opacity: 0.2; translate: 0 0.75rem; }
 `;
 
 /**
  * Plays once when a page opens: starts faint, not invisible, so words are readable (and counted
  * as painted) from the first frame. Leave it out on a page put back by the Back button
  * (`isReturningVisit`); `Arrival` does that for you.
+ *
+ * Several that arrive in turn should overlap: each sets off while the one before is still under way,
+ * so one soft wave goes through them. Further apart, or with a sudden start, it looks like a stutter.
  */
 export const arrive = css`
-  animation: ${appear} ${motion.duration.arrival} ${motion.easing.out} backwards;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: ${appear} ${motion.duration.arrival} ${motion.easing.settle} backwards;
+  }
 `;
 
 /**
