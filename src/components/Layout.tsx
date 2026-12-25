@@ -12,6 +12,8 @@ import { color, radius, space, text, z } from '@/design-system';
 
 type Props = {
   children: React.ReactNode;
+  /** The year it is in Latvia, for the footer. */
+  year: number;
 };
 
 /**
@@ -26,7 +28,7 @@ const skipToContent = (event: MouseEvent) => {
   main.focus({ preventScroll: true });
 };
 
-const Layout = ({ children }: Props) => {
+const Layout = ({ children, year }: Props) => {
   const t = useTranslations('common');
 
   return (
@@ -37,7 +39,7 @@ const Layout = ({ children }: Props) => {
       <SkipLink href='#main' onClick={skipToContent}>{t('skipToContent')}</SkipLink>
       <Navigation />
       <Content>{children}</Content>
-      <Footer />
+      <Footer year={year} />
       <BackToTop />
     </Shell>
   );

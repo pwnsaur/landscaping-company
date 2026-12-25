@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, useState } from 'react';
-import styled from 'styled-components';
+import styled, { keyframes } from 'styled-components';
 
 import Button from '@/components/contactForm/Button';
 import FormSent from '@/components/contactForm/FormSent';
@@ -27,14 +27,18 @@ import {
 } from '@/utils/contactFormValidation';
 import useAddressParam, { setAddressParam } from '@/utils/hooks/useAddressParam';
 import useContactForm from '@/utils/hooks/useContactForm';
-import { executeRecaptcha, loadRecaptcha } from '@/utils/recaptcha';
+import { loadRecaptcha, recaptchaToken } from '@/utils/recaptcha';
 import { submitEmail } from '@/utils/submitEmail';
 
-const RECAPTCHA_ACTION = 'contact_form_submit';
 const FIELD_ORDER: ContactFormFieldName[] = ['name', 'email', 'phone', 'message'];
+/** The spam trap's name means nothing to anything that fills in forms for people. */
+const TRAP = 'leave-empty';
+/** Password managers ask for these instead of `autocomplete`. */
+const NOT_FOR_FILLERS = { 'data-1p-ignore': '', 'data-bwignore': '', 'data-lpignore': 'true', 'data-form-type': 'other' };
 
 type ContactFormProps = {
-  recaptchaKey: string;
+  /** Without it Google isn't asked, and every message arrives marked for a second look. */
+  recaptchaKey?: string;
   /** Titles of projects and services by slug, for messages that start on their pages (`?par=`). */
   topics?: Record<string, string>;
   /** Stands above the form and leaves with it once the message is sent. */
@@ -49,9 +53,10 @@ const ContactForm = ({ recaptchaKey, topics = {}, heading }: ContactFormProps) =
   const [problem, setProblem] = useState('');
   const [formErrors, setFormErrors] = useState<ContactFormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [website, setWebsite] = useState('');
+  const [trap, setTrap] = useState('');
   const { formData, handleChange, resetForm, fillTime } = useContactForm();
-  const { value: topicSlug } = useAddressParam(CONTACT_TOPIC_PARAM);
+  /** Until React has taken over the page, nothing here can send. */
+  const { isHydrating, value: topicSlug } = useAddressParam(CONTACT_TOPIC_PARAM);
   const [forgottenSlug, setForgottenSlug] = useState<string>();
   const topic =
     topicSlug && topicSlug !== forgottenSlug && Object.hasOwn(topics, topicSlug) ? topics[topicSlug] : undefined;
@@ -68,9 +73,8 @@ const ContactForm = ({ recaptchaKey, topics = {}, heading }: ContactFormProps) =
   };
 
   const warmUpRecaptcha = () => {
-    loadRecaptcha(recaptchaKey).catch(() => {
-      // Retried on submit; the submit path reports the failure.
-    });
+    // Tried again when the message is sent.
+    if (recaptchaKey) loadRecaptcha(recaptchaKey).catch(() => {});
   };
 
   const startAgain = () => {
@@ -151,20 +155,10 @@ const ContactForm = ({ recaptchaKey, topics = {}, heading }: ContactFormProps) =
     setIsSubmitting(true);
 
     try {
-      const recaptchaToken = await executeRecaptcha(
-        recaptchaKey,
-        RECAPTCHA_ACTION
-      ).catch(() => '');
-
-      if (!recaptchaToken) {
-        setProblem(t('status.securityCheckFailed'));
-        return;
-      }
-
       const result = await submitEmail({
         ...normalized,
-        recaptcha: recaptchaToken,
-        website,
+        recaptcha: recaptchaKey ? await recaptchaToken(recaptchaKey) : '',
+        trap,
         fillTimeMs: fillTime(),
         locale,
         topic,
@@ -173,7 +167,7 @@ const ContactForm = ({ recaptchaKey, topics = {}, heading }: ContactFormProps) =
       if (result.status === 'sent') {
         resetForm();
         setFormErrors({});
-        setWebsite('');
+        setTrap('');
         setIsSent(true);
         return;
       }
@@ -199,24 +193,27 @@ const ContactForm = ({ recaptchaKey, topics = {}, heading }: ContactFormProps) =
   const doneCount = FIELD_ORDER.filter(isDone).length;
 
   const form = (
+    // `post`, so that nothing anyone wrote could ever end up in the address.
     <Form
+      method='post'
       onSubmit={handleSubmit}
       onFocus={warmUpRecaptcha}
       onPointerEnter={warmUpRecaptcha}
       noValidate
     >
-      <HoneypotField aria-hidden='true'>
-        <label htmlFor='website'>{t('honeypot')}</label>
+      <Trap aria-hidden='true'>
+        <label htmlFor={TRAP}>{t('trap')}</label>
         <input
-          id='website'
-          name='website'
+          id={TRAP}
+          name={TRAP}
           type='text'
-          value={website}
-          onChange={(e) => setWebsite(e.target.value)}
+          value={trap}
+          onChange={(e) => setTrap(e.target.value)}
           autoComplete='off'
           tabIndex={-1}
+          {...NOT_FOR_FILLERS}
         />
-      </HoneypotField>
+      </Trap>
       {topic && <Topic title={topic} onForget={forgetTopic} />}
       <AllNeeded>{t('allNeeded')}</AllNeeded>
       <Row>
@@ -267,14 +264,15 @@ const ContactForm = ({ recaptchaKey, topics = {}, heading }: ContactFormProps) =
         onChange={handleFieldChange}
         onBlur={handleFieldBlur}
         value={formData.message}
-        maxLength={CONTACT_FORM_LIMITS.messageMax}
+        limit={CONTACT_FORM_LIMITS.messageMax}
         error={errorMessage('message', formErrors.message)}
         isDone={isDone('message')}
         required
       />
+      {isHydrating && <NotReady>{t('notReady')}</NotReady>}
       <Problem role='alert'>{problem}</Problem>
       <ActionRow>
-        <Button type='submit' disabled={isSubmitting} isLoading={isSubmitting}>
+        <Button type='submit' disabled={isHydrating || isSubmitting} isLoading={isSubmitting}>
           {isSubmitting ? t('sending') : t('submit')}
         </Button>
       </ActionRow>
@@ -359,9 +357,35 @@ const ActionRow = styled.div`
   `}
 `;
 
-/** Spam trap: invisible to people, filled in by naive bots. */
-const HoneypotField = styled.div`
+/** Invisible to people, filled in by naive bots. */
+const Trap = styled.div`
   ${visuallyHidden}
+`;
+
+const comeToLight = keyframes`
+  to {
+    max-height: 12rem;
+    margin-top: 0;
+    visibility: visible;
+  }
+`;
+
+/**
+ * Only in the server's HTML: React takes it away once the form works. When the scripts never come,
+ * it says so after ten seconds, and at once where scripts are turned off. Until then it takes no room.
+ */
+const NotReady = styled.p`
+  max-height: 0;
+  margin-top: calc(-1 * ${space[3]});
+  overflow: hidden;
+  visibility: hidden;
+  ${text.label}
+  color: ${color.feedback.errorText};
+  animation: ${comeToLight} 1ms 10s forwards;
+
+  @media (scripting: none) {
+    animation-delay: 0s;
+  }
 `;
 
 /** Always in the page, so screen readers notice when the text arrives. */

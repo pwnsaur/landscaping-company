@@ -192,7 +192,8 @@ const flows = {
     await send(page);
     await page.waitForTimeout(1200);
     expect(sent.length === 1, 'one request is made', sent.length);
-    say('note', `what is sent: ${JSON.stringify({ ...sent[0], recaptcha: '…' })}`);
+    say('note', `what is sent: ${JSON.stringify(sent[0])}`);
+    expect(sent[0]?.recaptcha === 'review-token', 'the message carries what Google gave the visitor', sent[0]?.recaptcha);
     expect(Boolean(sent[0]?.topic), 'a message begun on a service page carries its topic', topic.slice(0, 60));
     expect(await page.evaluate(() => document.activeElement?.tagName === 'H3' || document.activeElement?.tagName === 'H2'), 'focus moves to the thank-you', await page.evaluate(() => document.activeElement?.tagName));
     await shot(page, 'form-sent');
@@ -203,7 +204,7 @@ const flows = {
     for (const [name, answer, wait] of [
       ['server says unavailable (500)', { status: 500, body: { success: false, status: 'unavailable' } }, 800],
       ['server refuses fields (422)', { status: 422, body: { success: false, status: 'invalid_fields', errors: { phone: 'invalid' } } }, 800],
-      ['server says security failed (400)', { status: 400, body: { success: false, status: 'security_failed' } }, 800],
+      ['server refuses the request (400)', { status: 400, body: { success: false, status: 'invalid_request' } }, 800],
       ['server answers with something else (502 html)', { status: 502, body: 'Bad gateway' }, 800],
       ['no connection', 'offline', 800],
       ['server never answers', 'hang', 16_500],
@@ -219,6 +220,22 @@ const flows = {
       const isBusy = await page.locator('form button[type=submit]').isDisabled().catch(() => true);
       expect(text.length > 10 && kept.length > 10 && !isBusy, `${name}: told plainly, text kept, button free again`, `"${text}" kept=${kept.length} busy=${isBusy}`);
       say('note', `  says: ${text}`);
+      await context.close();
+    }
+
+    // Google blocked, and Google that begins and never gets ready: nobody is turned away for that.
+    for (const [name, answer] of [
+      ['blocked', (route) => route.abort('blockedbyclient')],
+      ['never ready', (route) => route.fulfill({ contentType: 'text/javascript', body: 'window.grecaptcha={ready:function(){},execute:function(){return new Promise(function(){})}};' })],
+    ]) {
+      ({ context, page } = await open('/contacts'));
+      sent = await standInForMail(page);
+      await page.route('**/recaptcha/**', answer);
+      await fillForm(page);
+      await page.waitForTimeout(1300);
+      await send(page);
+      await page.locator('form').waitFor({ state: 'detached', timeout: 9000 }).catch(() => {});
+      expect(sent.length === 1 && sent[0].recaptcha === '' && (await page.locator('form').count()) === 0, `reCAPTCHA ${name}: the message goes all the same`, `${sent.length} sent, says "${await problem(page)}"`);
       await context.close();
     }
 
@@ -252,50 +269,58 @@ const flows = {
       await context.close();
     }
 
-    // reCAPTCHA cannot be fetched at all.
-    ({ context, page } = await open('/contacts'));
-    await page.route('**/recaptcha/**', (route) => route.abort('blockedbyclient'));
-    await fillForm(page);
-    await page.waitForTimeout(1300);
-    await send(page);
-    await page.waitForTimeout(1500);
-    say('note', `reCAPTCHA blocked: "${await problem(page)}" busy=${await page.locator('form button[type=submit]').isDisabled()}`);
-    await context.close();
-
-    // reCAPTCHA's first file comes, the rest never does: it never says it is ready.
-    ({ context, page } = await open('/contacts'));
-    await page.route('**/recaptcha/api.js*', (route) => route.fulfill({ contentType: 'text/javascript', body: 'window.grecaptcha={ready:function(){},execute:function(){return new Promise(function(){})}};' }));
-    await fillForm(page);
-    await page.waitForTimeout(1300);
-    await send(page);
-    await page.waitForTimeout(25_000);
-    const stuck = await page.locator('form button[type=submit]').isDisabled();
-    expect(!stuck, 'when reCAPTCHA never gets ready the form gives up and says so', `still "${await page.locator('form button[type=submit]').innerText()}" after 25 s, message "${await problem(page)}"`);
-    await shot(page, 'form-recaptcha-never-ready');
-    await context.close();
-
     // More than fits.
     ({ context, page } = await open('/contacts'));
     await page.locator('#message').focus();
-    await page.keyboard.insertText('x'.repeat(1400) + ' The end of a long message that matters. '.repeat(10));
+    const long = 'A long message about a garden. '.repeat(200);
+    await page.keyboard.insertText(long);
+    await page.locator('#message').blur();
     const length = (await page.locator('#message').inputValue()).length;
     const told = await page.locator('form [role=alert], form [id$=-error]').allInnerTexts();
-    expect(length > 1500 || told.some((text) => text.trim()), 'a pasted message longer than the limit is not cut without a word', `cut to ${length}, nothing said`);
+    expect(length === long.length && told.some((text) => text.trim()), 'a pasted message longer than the limit is kept whole and the form says so', `${length} of ${long.length} kept, said: ${told.join(' ')}`);
     await context.close();
 
-    // Scripts never ran: what does Send do?
-    ({ context, page } = await open('/contacts', { javaScriptEnabled: false }));
-    await fillForm(page);
-    const button = page.locator('form button[type=submit]');
-    if (await button.isDisabled()) {
-      expect(true, 'without scripts the button cannot be pressed');
-    } else {
-      await button.click();
-      await page.waitForTimeout(1200);
-      const address = decodeURIComponent(page.url()).replace(BASE, '');
-      expect(!/name=|email=|message=/.test(address), 'without scripts nothing the visitor wrote ends up in the address', address.slice(0, 90));
+    // Scripts turned off, and scripts that never arrive.
+    for (const [name, settings, wait] of [['turned off', { javaScriptEnabled: false }, 300], ['lost on the way', {}, 11_000]]) {
+      const context = await browser.newContext({ ...PHONE, ...settings });
+      const page = await context.newPage();
+      await page.route('**/_next/static/**/*.js*', (route) => route.abort());
+      await page.goto(`${BASE}/contacts`, { waitUntil: 'load' });
+      await page.waitForTimeout(wait);
+      expect(await page.locator('form button[type=submit]').isDisabled(), `scripts ${name}: the button cannot be pressed`);
+      const told = await page.locator('form p').evaluateAll((all) => all.filter((text) => getComputedStyle(text).visibility === 'visible').map((text) => text.textContent));
+      expect(told.length > 1, `scripts ${name}: the form says how to reach Brasika`, told.join(' | '));
+      await page.locator('form').scrollIntoViewIfNeeded();
+      await shot(page, `form-scripts-${name.replaceAll(' ', '-')}`);
+      await context.close();
     }
-    await context.close();
+
+    // Written before the page's scripts were ready.
+    {
+      const context = await browser.newContext(PHONE);
+      const page = await context.newPage();
+      let letGo;
+      const ready = new Promise((resolve) => (letGo = resolve));
+      await page.route('**/_next/static/**/*.js*', async (route) => {
+        await ready;
+        await route.continue();
+      });
+      await page.goto(`${BASE}/contacts`, { waitUntil: 'commit' });
+      await page.locator('#name').fill('Anna');
+      await page.locator('#message').fill('Written early, before anything was ready.');
+      letGo();
+      await page.locator('form button[type=submit]:enabled').waitFor();
+      await page.locator('#email').fill('review@example.com');
+      const kept = await page.evaluate(() => [document.querySelector('#name').value, document.querySelector('#message').value]);
+      expect(kept[0] === 'Anna' && kept[1].startsWith('Written early'), 'what was written before the scripts were ready is kept', kept.join(' | '));
+      const sent = await standInForMail(page);
+      await page.locator('#phone').fill('+371 20000000');
+      await page.waitForTimeout(1300);
+      await send(page);
+      await page.waitForTimeout(800);
+      expect(sent[0]?.name === 'Anna', 'and it is sent', `${await problem(page)} ${JSON.stringify(sent[0])}`);
+      await context.close();
+    }
   },
 };
 

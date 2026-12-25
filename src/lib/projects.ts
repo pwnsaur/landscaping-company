@@ -77,10 +77,16 @@ export const formatProjectDate = (
   if (!date) return null;
   const parsed = new Date(date);
   if (Number.isNaN(parsed.getTime())) return null;
-  return style === 'year'
-    ? String(parsed.getFullYear())
-    : // One thing: a line never ends between the month and the year.
-      parsed
-        .toLocaleDateString(LOCALE_TAGS[locale].intl, { year: 'numeric', month: 'long' })
-        .replaceAll(' ', '\u00a0');
+  const inLatvia = (parts: Intl.DateTimeFormatOptions) =>
+    parsed.toLocaleDateString(LOCALE_TAGS[locale].intl, { ...parts, timeZone: 'Europe/Riga' });
+
+  if (style === 'year') return inLatvia({ year: 'numeric' }).replace(/\D/g, '');
+
+  return (
+    inLatvia({ year: 'numeric', month: 'long' })
+      // Latvian comes as "2026. g. jūnijs".
+      .replace(/ g\. /, ' gada ')
+      // One thing: a line never ends between the month and the year.
+      .replaceAll(' ', '\u00a0')
+  );
 };

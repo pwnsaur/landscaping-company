@@ -1,3 +1,5 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
+
 import { revalidatePath } from 'next/cache';
 import { after, NextRequest, NextResponse } from 'next/server';
 
@@ -41,6 +43,15 @@ const openMainPages = async (origin: string) => {
   }
 };
 
+const digest = (text: string) => createHash('sha256').update(text).digest();
+
+/** Only from the header: an address, with whatever is in it, is kept in logs. */
+const isAllowed = (request: NextRequest) => {
+  const expected = process.env.REVALIDATE_SECRET;
+  const given = request.headers.get('x-revalidate-secret');
+  return Boolean(expected && given) && timingSafeEqual(digest(given!), digest(expected!));
+};
+
 export const runtime = 'nodejs';
 
 /**
@@ -49,11 +60,7 @@ export const runtime = 'nodejs';
  * The site is small, so this stays cheap. Send `{ "path": "/projects" }` to target one page.
  */
 export const POST = async (request: NextRequest) => {
-  const secret =
-    request.nextUrl.searchParams.get('secret') ||
-    request.headers.get('x-revalidate-secret');
-
-  if (!process.env.REVALIDATE_SECRET || secret !== process.env.REVALIDATE_SECRET) {
+  if (!isAllowed(request)) {
     return NextResponse.json({ error: 'Invalid revalidation secret' }, { status: 401 });
   }
 

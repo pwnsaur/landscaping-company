@@ -6,11 +6,11 @@ import { fireEvent, render, screen, waitFor } from '@/utils/test-utils';
 
 import { submitEmail } from '../../../utils/submitEmail';
 
-const mockExecuteRecaptcha = jest.fn();
+const mockRecaptchaToken = jest.fn();
 
 jest.mock('../../../utils/recaptcha', () => ({
-  executeRecaptcha: (...args: unknown[]) => mockExecuteRecaptcha(...args),
-  loadRecaptcha: () => Promise.resolve(),
+  recaptchaToken: (...args: unknown[]) => mockRecaptchaToken(...args),
+  loadRecaptcha: () => Promise.reject(new Error('blocked')),
 }));
 
 jest.mock('../../../utils/submitEmail', () => ({
@@ -50,7 +50,7 @@ describe('ContactForm component', () => {
   beforeEach(() => {
     forgetDraft();
     jest.clearAllMocks();
-    mockExecuteRecaptcha.mockResolvedValue('recaptcha-token');
+    mockRecaptchaToken.mockResolvedValue('recaptcha-token');
   });
 
   afterEach(() => {
@@ -58,7 +58,7 @@ describe('ContactForm component', () => {
   });
 
   test('renders the core fields and submit action', () => {
-    render(<ContactForm recaptchaKey='test-site-key' />);
+    render(<ContactForm />);
 
     expect(screen.getByLabelText('Vārds')).toBeInTheDocument();
     expect(screen.getByLabelText('E-pasts')).toBeInTheDocument();
@@ -75,7 +75,7 @@ describe('ContactForm component', () => {
       status: 'failed',
     });
 
-    render(<ContactForm recaptchaKey='test-site-key' />);
+    render(<ContactForm />);
 
     fillForm();
     now = 6000;
@@ -98,7 +98,7 @@ describe('ContactForm component', () => {
       };
     });
 
-    render(<ContactForm recaptchaKey='test-site-key' />);
+    render(<ContactForm />);
 
     fillForm();
     now = 6000;
@@ -117,7 +117,7 @@ describe('ContactForm component', () => {
 
   test('a sent message replaces the form with a focused thank-you', async () => {
     mockedSubmitEmail.mockResolvedValue({ isSuccessful: true, status: 'sent' });
-    render(<ContactForm recaptchaKey='test-site-key' />);
+    render(<ContactForm />);
 
     fillForm();
     await submitForm();
@@ -131,11 +131,11 @@ describe('ContactForm component', () => {
     jest.spyOn(performance, 'now').mockImplementation(() => now);
     mockedSubmitEmail.mockResolvedValue({ isSuccessful: true, status: 'sent' });
 
-    const { unmount } = render(<ContactForm recaptchaKey='test-site-key' />);
+    const { unmount } = render(<ContactForm />);
     fillForm();
     unmount();
     now = 9000;
-    render(<ContactForm recaptchaKey='test-site-key' />);
+    render(<ContactForm />);
 
     expect(screen.getByLabelText('Vārds')).toHaveValue('Anna Kalniņa');
     await submitForm();
@@ -143,7 +143,7 @@ describe('ContactForm component', () => {
   });
 
   test('passing through an empty field is no error, sending it empty is', () => {
-    render(<ContactForm recaptchaKey='test-site-key' />);
+    render(<ContactForm />);
 
     fireEvent.blur(screen.getByLabelText('Vārds'));
     expect(screen.getByLabelText('Vārds')).toHaveAttribute('aria-invalid', 'false');
@@ -158,7 +158,7 @@ describe('ContactForm component', () => {
 
   test('the plant grows with every good field, in any order, and flowers once the message is sent', async () => {
     mockedSubmitEmail.mockResolvedValue({ isSuccessful: true, status: 'sent' });
-    const { container } = render(<ContactForm recaptchaKey='test-site-key' />);
+    const { container } = render(<ContactForm />);
     const stage = () => container.querySelector('[data-stage]')?.getAttribute('data-stage');
 
     expect(stage()).toBe('0');
@@ -179,7 +179,7 @@ describe('ContactForm component', () => {
     mockedSubmitEmail.mockResolvedValue({ isSuccessful: true, status: 'sent' });
     render(
       <SearchParamsContext value={new URLSearchParams({ par: slug })}>
-        <ContactForm recaptchaKey='test-site-key' topics={{ darzs: 'Dārzs Ādažos' }} />
+        <ContactForm topics={{ darzs: 'Dārzs Ādažos' }} />
       </SearchParamsContext>
     );
 
@@ -193,7 +193,7 @@ describe('ContactForm component', () => {
     mockedSubmitEmail.mockResolvedValue({ isSuccessful: true, status: 'sent' });
     render(
       <SearchParamsContext value={new URLSearchParams({ par: 'darzs' })}>
-        <ContactForm recaptchaKey='test-site-key' topics={{ darzs: 'Dārzs Ādažos' }} />
+        <ContactForm topics={{ darzs: 'Dārzs Ādažos' }} />
       </SearchParamsContext>
     );
 
@@ -204,9 +204,36 @@ describe('ContactForm component', () => {
     expect(mockedSubmitEmail.mock.calls[0][0].topic).toBeUndefined();
   });
 
+  test('a pasted message that is too long is kept whole, and the form says so', async () => {
+    render(<ContactForm />);
+    fillForm();
+    const long = 'Gribam dārzu. '.repeat(400).trim();
+    fireEvent.change(screen.getByLabelText('Ziņojums'), { target: { value: long } });
+    fireEvent.blur(screen.getByLabelText('Ziņojums'));
+
+    expect(screen.getByLabelText('Ziņojums')).toHaveValue(long);
+    expect(screen.getByLabelText('Ziņojums')).toBeInvalid();
+    expect(screen.getByText('Ziņojums ir pārāk garš.')).toBeInTheDocument();
+  });
+
+  test.each([
+    ['shows what Google gave the visitor', 'recaptcha-token'],
+    ['goes without it when Google is blocked', ''],
+  ])('the message %s', async (_, token) => {
+    mockRecaptchaToken.mockResolvedValue(token);
+    mockedSubmitEmail.mockResolvedValue({ isSuccessful: true, status: 'sent' });
+    render(<ContactForm recaptchaKey='test-site-key' />);
+
+    fillForm();
+    await submitForm();
+    expect(await screen.findByText('Paldies, ziņojums nosūtīts')).toBeInTheDocument();
+    expect(mockRecaptchaToken).toHaveBeenCalledWith('test-site-key');
+    expect(mockedSubmitEmail.mock.calls[0][0].recaptcha).toBe(token);
+  });
+
   test('a failed message says so next to the button and keeps the text', async () => {
     mockedSubmitEmail.mockResolvedValue({ isSuccessful: false, status: 'failed' });
-    render(<ContactForm recaptchaKey='test-site-key' />);
+    render(<ContactForm />);
 
     fillForm();
     await submitForm();

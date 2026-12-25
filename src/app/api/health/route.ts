@@ -2,13 +2,13 @@ import { NextResponse } from 'next/server';
 
 import { getContentfulClient } from '@/lib/contentfulClient';
 import { mailTransport, resolveMailConfig } from '@/lib/mail';
+import { askGoogle } from '@/lib/robotCheck';
 
 /**
  * Says whether what visitors depend on still works: signing in to the mailbox, the spam check and
  * Contentful. Nothing is sent. `.github/workflows/watch.yml` asks every day.
  */
 
-const RECAPTCHA_VERIFY_URL = 'https://www.google.com/recaptcha/api/siteverify';
 /** Anyone may ask, so an answer is given again for a while instead of signing in each time. */
 const KEEP_MS = 60_000;
 
@@ -21,18 +21,8 @@ const checks = {
     if (!config) throw new Error('Mail settings are missing');
     await mailTransport(config).verify();
   },
-  /** Google names a wrong secret even when the token is made up. */
   spamCheck: async () => {
-    const response = await fetch(RECAPTCHA_VERIFY_URL, {
-      method: 'POST',
-      body: new URLSearchParams({ secret: process.env.GOOGLE_RECAPTCHA_SECRET_KEY ?? '', response: 'health' }),
-      cache: 'no-store',
-      signal: AbortSignal.timeout(8_000),
-    });
-    const { 'error-codes': errors = [] } = (await response.json()) as { 'error-codes'?: string[] };
-    if (!response.ok || errors.some((code) => code.endsWith('-input-secret'))) {
-      throw new Error(`reCAPTCHA answered ${response.status} ${errors.join(', ')}`);
-    }
+    await askGoogle('health');
   },
   content: async () => {
     await getContentfulClient().getEntries({ limit: 1, include: 0 });

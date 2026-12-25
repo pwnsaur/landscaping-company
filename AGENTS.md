@@ -59,18 +59,18 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 | `src/components/craft/` | The quiet drawings beside the titles of the service pages, each from an ordinary place to what we make of it: `crafts.ts` says which service has which and how far it reaches, each scene has its own file (`scene.ts` explains the parts), pen lines, washes and leaves come from `ink.ts`, colours from `tokens.color.craft`. |
 | `src/components/home/` | Home page sections: hero, process, services along a stepping-stone path (`ServicePath`), projects. No client quotes here: they stand on the page of their own project. |
 | `src/components/services/`, `projects/`, `contacts/` | What those pages are made of: `ServiceChapters` with the `Vine` growing between them, `OtherServices` (small photos at the end of a service page), `ProjectWalk` (all projects; its rhythm is in `src/lib/walk.ts`, the day that passes behind it in the page itself), `ProjectMosaic` (a few, on other pages), `ProjectFilter`, `ProjectCover`, `ContactsContent`. |
-| `src/components/page/` | Shared page parts: `PageIntro`, `Prose`, `Band` (dark section), `Mosaic`, `Photo` (every content photo), `PhotoMorph`, `Arrival` and `Words` (how a page's text appears), `Unfolding` (leaves of a list open once and stay), `FactList`, `AlsoLinks` (related pages in a short list), `EmptyState`, `ClosingCta`. |
+| `src/components/page/` | Shared page parts: `PageIntro`, `Prose`, `Band` (dark section), `Mosaic`, `Photo` (every content photo), `PhotoMorph`, `Arrival` and `Words` (how a page's text appears), `Unfolding` (leaves of a list open once and stay), `AlsoLinks` (related pages in a short list), `EmptyState`, `ClosingCta`. |
 | `src/components/` | Feature components (navigation, cards, contact form, gallery, lightbox). |
 | `src/lib/contentfulData.ts` | CMS queries (wrapped in React `cache`). Content model: README "Content model". |
 | `src/lib/projects.ts`, `src/lib/siteSettings.ts` | Pure helpers for categories, related content and contact details. |
 | `src/lib/site.ts` | Site URL, `pageMetadata()` for every page's metadata, Contentful link-preview image helper. |
 | `src/lib/imagePresets.ts` | `sizes`/`quality` per image slot. Components and warm-up must use the same preset; widths end just below a `deviceSizes` entry of `next.config.mjs`. |
-| `src/i18n/localeRules.mjs` | Which address shows which language, as redirects and rewrites in `next.config.mjs`. There is no `proxy.ts`/middleware, on purpose: it would delay every page. |
+| `src/i18n/localeRules.mjs` | Which address shows which language, and the 404 (`[locale]/nowhere`) for those that don't exist, as redirects and rewrites in `next.config.mjs`. There is no `proxy.ts`/middleware, on purpose: it would delay every page. |
 | `src/design-system/fonts.ts` | The two typefaces, their files (`public/fonts/`) and which letters each file has. |
 | `src/components/SiteWarmup.tsx` | Fetches the other pages and their first photos once the browser is idle. |
 | `src/drawing/` | What every canvas stands on. `useDrawing` loads and starts it, `openStage` (`stage.ts`) sizes it and runs its clock: a drawing gives `onSize`, `step` and `draw` and never calls `requestAnimationFrame` itself. `breeze.ts` is the one wind on the site, made by scrolling and page changes (`Breeze`); new drawings read it with `breezeAt` instead of swaying on their own. `random.ts`: the same seed always grows the same plant. |
 | `scripts/iphone/` | Trying the site on a real iPhone: the app with the finger (`app/`), what tries are written with (`phone.mjs`), tries worth keeping (`tries/`). How: the `iphone` skill in `.claude/skills/`. |
-| `src/utils/` | Validation, reCAPTCHA loader, image warm-up, photos already seen (`shownPhotos.ts`), the photo that stays on the screen while the page changes (`photoTravel.ts`, `photoPlace.ts`), pages put back by the Back button (`pageReturn.ts`), where on a page somebody is (`pagePlace.ts`), hooks. |
+| `src/utils/` | Validation, image warm-up, photos already seen (`shownPhotos.ts`), the photo that stays on the screen while the page changes (`photoTravel.ts`, `photoPlace.ts`), pages put back by the Back button (`pageReturn.ts`), where on a page somebody is (`pagePlace.ts`), hooks. |
 
 ## Structure
 
@@ -129,7 +129,7 @@ The site should feel **alive, like a garden**, and understated and elegant at th
 
 Finished pull requests can be merged into `dev` without asking, once the GitHub checks pass and the Codex review is read and dealt with.
 
-Codex reviews every pull request, usually within two minutes: comments, or a thumbs up on the pull request when it has none. Wait for one of the two before every merge, also when `dev` goes into `master`, and again after pushing a fix. Before merging, read its inline comments and check each one against the code (some are wrong; test instead of guessing). Fix what is useful in the same pull request, and answer every comment: what was done and in which commit, or why not, with the evidence. Short and friendly.
+Codex reviews every pull request, usually within two minutes: comments, or a thumbs up on the pull request when it has none. Wait for one of the two before every merge, also when `dev` goes into `master`, and again after pushing a fix. When it answers that its usage limit is reached, don't wait: read the whole change once more yourself and merge (the owner, 25 December 2026). Before merging, read its inline comments and check each one against the code (some are wrong; test instead of guessing). Fix what is useful in the same pull request, and answer every comment: what was done and in which commit, or why not, with the evidence. Short and friendly.
 
 If Codex is out of quota (it says so on the pull request), don't wait for it: merge once the GitHub checks are green.
 

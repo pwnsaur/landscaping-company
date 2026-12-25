@@ -71,4 +71,12 @@ describe('formatProjectDate', () => {
     expect(formatProjectDate(undefined)).toBeNull();
     expect(formatProjectDate('not a date')).toBeNull();
   });
+
+  test('writes the month out in every language, as it was in Latvia', () => {
+    expect(formatProjectDate('2026-06-01')).toBe('2026.\u00a0gada\u00a0jūnijs');
+    expect(formatProjectDate('2026-06-01', 'month', 'en')).toBe('June\u00a02026');
+    expect(formatProjectDate('2026-06-01', 'month', 'ru')).toBe('июнь\u00a02026\u00a0г.');
+    // Still December by the clock of a server in another country.
+    expect(formatProjectDate('2025-12-31T23:30:00Z', 'year')).toBe('2026');
+  });
 });

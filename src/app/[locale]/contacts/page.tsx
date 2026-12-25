@@ -21,17 +21,18 @@ export const generateMetadata = async (): Promise<Metadata> => {
 
 const ContactsPage = async () => {
   const locale = await getLocale();
-  const [{ phone, email, hours, address }, projects, services] = await Promise.all([
+  const [{ phone, email, hours, address, serviceArea }, projects, services] = await Promise.all([
     getSiteSettings(locale),
     getProjects(locale),
     getServices(locale),
   ]);
   const topics = Object.fromEntries([...projects, ...services].map(({ fields }) => [fields.slug, fields.title]));
+
   const recaptchaKey = resolveRecaptchaSiteKey();
 
   if (!recaptchaKey) {
     console.warn(
-      '[contacts] No reCAPTCHA site key (NEXT_PUBLIC_GOOGLE_RECAPTCHA_SITE_KEY or GOOGLE_RECAPTCHA_SITE_KEY); the contact form is disabled.'
+      '[contacts] No reCAPTCHA site key (NEXT_PUBLIC_GOOGLE_RECAPTCHA_SITE_KEY or GOOGLE_RECAPTCHA_SITE_KEY); every message will arrive marked for a second look.'
     );
   }
 
@@ -43,6 +44,7 @@ const ContactsPage = async () => {
         email={email}
         hours={hours}
         address={address}
+        serviceArea={serviceArea}
         topics={topics}
       />
     </Texts>

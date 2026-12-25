@@ -32,8 +32,12 @@ const FOOTER_LINKS = [
   { href: '/contacts', label: 'contacts' },
 ] as const;
 
-const Footer = () => {
-  const currentYear = new Date().getFullYear();
+type FooterProps = {
+  /** Told by the server: on New Year's night the visitor's clock may be a year ahead of the page. */
+  year: number;
+};
+
+const Footer = ({ year }: FooterProps) => {
   const t = useTranslations('footer');
   const nav = useTranslations('nav');
   const { phone, email, serviceArea } = useSiteSettings();
@@ -80,7 +84,7 @@ const Footer = () => {
           </nav>
 
           <Text variant='small' tone='muted'>
-            {t('copyright', { year: currentYear })}
+            {t('copyright', { year })}
           </Text>
         </Columns>
       </Container>

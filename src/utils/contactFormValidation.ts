@@ -12,7 +12,7 @@ export const CONTACT_FORM_LIMITS = {
   phoneDigitsMin: 7,
   phoneDigitsMax: 15,
   messageMin: 10,
-  messageMax: 1500,
+  messageMax: 4000,
   topicMax: 120,
 } as const;
 

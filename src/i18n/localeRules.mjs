@@ -26,8 +26,7 @@ const keepChosen = (locale) => {
 
 /**
  * Latvian pages have one address. Except for someone who chose another language and now asks for
- * Latvian by name: without `/lv` they would be sent straight back (`LanguageSwitcher` then
- * remembers the new choice).
+ * Latvian by name: without `/lv` they would be sent straight back.
  */
 const plainLatvian = { missing: [chosen('en'), chosen('ru')], permanent: false };
 
@@ -42,4 +41,28 @@ export const localeRedirects = [
 export const localeRewrites = [
   { source: '/', destination: '/lv' },
   { source: UNPREFIXED, destination: '/lv/:path' },
+];
+
+/**
+ * Every address that doesn't exist shows the 404 in the visitor's language (`src/app/[locale]/nowhere`).
+ * Next.js looks for a file or a page first and comes here with what is left.
+ */
+export const nowhereRewrites = [{ source: '/:locale(lv|en|ru)/:path*', destination: '/:locale/nowhere' }];
+
+const FILE = '((?!api/|_next/|_vercel/).*\\..*)';
+
+/**
+ * The same for addresses that look like files, such as `/kontakti.html` from an older site: the rules
+ * above leave them alone. Asked before the pages, because `[locale]` would take one for a language.
+ *
+ * @type {import('next/dist/lib/load-custom-routes').Rewrite[]}
+ */
+export const missingFileRewrites = [
+  { source: `/:locale(en|ru)/:path${FILE}`, destination: '/:locale/nowhere' },
+  ...['en', 'ru'].map((locale) => ({
+    source: `/:path${FILE}`,
+    has: [chosen(locale)],
+    destination: `/${locale}/nowhere`,
+  })),
+  { source: `/:path${FILE}`, destination: '/lv/nowhere' },
 ];

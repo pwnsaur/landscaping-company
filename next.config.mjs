@@ -1,6 +1,6 @@
 import createNextIntlPlugin from 'next-intl/plugin';
 
-import { localeRedirects, localeRewrites } from './src/i18n/localeRules.mjs';
+import { localeRedirects, localeRewrites, missingFileRewrites, nowhereRewrites } from './src/i18n/localeRules.mjs';
 
 /** Reads src/i18n/request.ts (locale + messages per request). */
 const withNextIntl = createNextIntlPlugin({
@@ -32,7 +32,11 @@ const nextConfig = {
     },
   ],
   redirects: async () => localeRedirects,
-  rewrites: async () => ({ beforeFiles: localeRewrites }),
+  rewrites: async () => ({
+    beforeFiles: localeRewrites,
+    afterFiles: missingFileRewrites,
+    fallback: nowhereRewrites,
+  }),
   env: {
     GOOGLE_RECAPTCHA_SITE_KEY: process.env.GOOGLE_RECAPTCHA_SITE_KEY,
   },

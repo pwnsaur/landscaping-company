@@ -74,11 +74,12 @@ App Router pages live in `src/app/[locale]/`. Latvian has no prefix (`/projects`
 - `/projects/[slug]` - cover that opens to the full screen width, the story, gallery, client quote, the next project
 - `/about` - a drawn garden in the making, how we work, the jobs of each season beside a tree that lives through the year
 - `/contacts` - phone and e-mail in large type, a form with a plant that grows as it is filled in and flowers once the message is sent, what happens next
-- `[...rest]` + `not-found.tsx` - translated 404 inside the normal layout, with a meadow the visitor can plant
+- `nowhere` + `not-found.tsx` - the 404 in each language, inside the normal layout, with a meadow the visitor can plant. Made once and stored like every page: rules in `src/i18n/localeRules.mjs` send every address that doesn't exist there, also ones that look like files (`/kontakti.html`)
+- `error.tsx` - what stands between the header and the footer when a page breaks while it is drawn
 
 API routes:
 
-- `/api/send-mail` - sends contact form mail (with reCAPTCHA server-side verification)
+- `/api/send-mail` - checks for robots and sends contact form mail
 - `/api/revalidate` - secure on-demand revalidation endpoint
 - `/api/health` - says whether signing in to the mailbox, the spam check and Contentful work (200, or 503 with `false` beside what is broken); sends nothing, and signs in once a minute at most
 
@@ -140,7 +141,7 @@ Space `d0htnyx1pfqm`, environment `master`, one locale (`en-US`; the copy itself
 
 Auth:
 
-- secret is validated from query `?secret=...` or `x-revalidate-secret` header
+- the secret comes in the `x-revalidate-secret` header, and only there: addresses are kept in logs. In Contentful: Settings > Webhooks > the webhook > Headers > Add secret header
 
 ## Languages (i18n)
 
@@ -156,8 +157,8 @@ Pieces:
 - `src/i18n/routing.ts` - locales, URL prefix rule (`as-needed`), `LOCALE_TAGS` (BCP 47 / Open Graph codes) and `localizedPath()`
 - `src/i18n/navigation.ts` - locale-aware `Link`, `useRouter`, `usePathname`, `redirect`. ESLint forbids `next/link` and the `next/navigation` hooks elsewhere; `ButtonLink`/`TextLink` already use this `Link`
 - `src/i18n/request.ts` - loads the message catalogue for the request's locale (`next/root-params`)
-- `src/i18n/localeRules.mjs` - redirects and rewrites (used by `next.config.mjs`) that lead `/…` to the Latvian pages and `/en/…`, `/ru/…` to theirs. Plain configuration instead of middleware: the CDN applies it, so no code runs before a page is sent. The browser's `Accept-Language` is ignored, so a first visit to `/` is always Latvian; the `NEXT_LOCALE` cookie (set when someone picks a language in the switcher or opens an `/en` or `/ru` page) is what redirects addresses without a prefix to `/en` or `/ru` later. Moving around inside the site always follows the language in the link
-- `src/components/navigation/LanguageSwitcher.tsx` - "LV EN RU" in the header (top right on every screen size); keeps the scroll position and the project filter, remembers the choice, and fetches the other language's page and letters as soon as the pointer reaches it. The line under the code sets off at once and goes on in the page that replaces this one
+- `src/i18n/localeRules.mjs` - redirects and rewrites (used by `next.config.mjs`) that lead `/…` to the Latvian pages and `/en/…`, `/ru/…` to theirs. Plain configuration instead of middleware: the CDN applies it, so no code runs before a page is sent. The browser's `Accept-Language` is ignored, so a first visit to `/` is always Latvian; the `NEXT_LOCALE` cookie (set only when someone picks a language in the switcher, not when they follow a link to an `/en` or `/ru` page) is what redirects addresses without a prefix to `/en` or `/ru` later. Moving around inside the site always follows the language in the link
+- `src/components/navigation/LanguageSwitcher.tsx` - "LV EN RU" in the header (top right on every screen size); keeps what the visitor was looking at where it is, also when the letters of the other language arrive later, keeps the project filter, remembers the choice, and fetches the other language's page and letters as soon as the pointer reaches it. The line under the code sets off at once and goes on in the page that replaces this one
 - `src/lib/typeset.ts` - typographic fixes applied to all messages and Contentful text on the way out: a dash between words is a short `-` and never starts a line, Russian one-letter words stay with the next word
 - `src/i18n/content-translations.json` - English and Russian for every Contentful text, keyed by the exact Latvian text (one field, or one rich-text paragraph, heading or list item). Always wins over DeepL; edit an entry to fix a translation. Because keys are the Latvian text, editing a text in Contentful never shows a stale translation: the new text is simply missing until added
 - `src/lib/translation/units.ts` - which fields are translated and how they split into units; shared with the script, so it has no runtime imports (Node runs it directly)
@@ -186,18 +187,20 @@ Client:
 - a half-written message is kept in memory (`useContactForm.ts`) while the visitor looks at other pages or changes the language; a reload forgets it, nothing is stored
 - "Get in touch" on a project or service page leads to `/contacts?par=<slug>` (`src/lib/contactTopic.ts`): the form says what the message is about, the visitor can take it off, and the email gets a "Par: …" line
 - an empty required field is an error only when the form is sent, not when the visitor passes through it
-- loads reCAPTCHA v3 on demand via `src/utils/recaptcha.ts` with `NEXT_PUBLIC_GOOGLE_RECAPTCHA_SITE_KEY`
+- asks Google (reCAPTCHA v3) whether a person is writing. Its script (~850 KB) is fetched when the visitor first touches the form (`src/utils/recaptcha.ts`), the floating badge is hidden and the notice Google asks for stands under the form. When Google is blocked, broken or silent for five seconds, the message goes without its word
+- until its scripts are there the form can't be sent; if they never come, a line above the button says so and points to the phone. What was typed before they came is kept
+- a long message is never cut: from 200 characters before the limit (4000) a counter shows, and too long a text is told in words
 - form submission is handled by `src/utils/submitEmail.ts` (plain async function, not a hook)
 - form now has shared client/server validation, inline field errors, submission timeout handling, and anti-spam honeypot + fill-time checks
 
 Server:
 
 - `src/app/api/send-mail/route.ts`; the mailbox itself is in `src/lib/mail.ts`
-- verifies reCAPTCHA token against Google (action + score threshold)
 - validates/sanitizes payload server-side before mail send; paragraphs in the message are kept, single-line fields can't carry line breaks into mail headers
-- spam signals: honeypot, reCAPTCHA, and how long the form was open (`fillTimeMs`, measured in the browser, so a wrong clock or a tab left open for hours never blocks a real person)
+- turned away as robots: requests from other sites, a field people never see (with a name no form filler knows), a form filled in within a second, more than 5 messages an hour from one connection or 20 from all together (`src/lib/rateLimit.ts`), and scripts that write to the route directly without Google's word. The time is measured in the browser (`fillTimeMs`), so a wrong clock or a tab left open for hours never blocks a real person
+- Google's score (`src/lib/robotCheck.ts`) never turns anyone away, because it is a guess: a private window, a VPN or a strict browser is enough for a low one. From 0.5 up the message arrives as usual. Below, or when Google couldn't be asked, it arrives with "Pārbaudīt:" at the start of the subject and the reason under the text, five an hour at most, counted apart from the others so that robots can't crowd people out. In Gmail a filter on that word can gather them
 - sends mail via Nodemailer with safe sender/reply-to handling
-- responds with a `status` code (`sent`, `invalid_fields`, `security_failed`, `unavailable`...) and per-field error codes; the form shows them in the visitor's language: errors above the button, and a thank-you (`FormSent.tsx`) in place of the form once the message is sent. Mail configuration problems are logged on the server, never shown to visitors
+- responds with a `status` code (`sent`, `invalid_fields`, `unavailable`...) and per-field error codes; the form shows them in the visitor's language: errors above the button, and a thank-you (`FormSent.tsx`) in place of the form once the message is sent. Mail configuration problems are logged on the server, never shown to visitors
 
 ## Styling system
 
@@ -212,7 +215,7 @@ All visual decisions live in `src/design-system/` — see [src/design-system/REA
 - hover styles apply only on hover-capable devices (`hover` mixin); one global `:focus-visible` ring follows the theme
 - ESLint (`no-restricted-syntax` in `eslint.config.mjs`) rejects raw colours, font sizes/families, spacing, z-indexes and durations outside `src/design-system`
 - brand: `src/components/brand/Logo.tsx` is the wordmark (live text in the display serif, with a clay leaf leaning left as the dot of the "i"; follows themes). The favicon `src/app/icon.svg` is the same "i" and leaf on a pine tile; `npm run icons` regenerates `src/app/apple-icon.png` and `public/favicon.ico` from it
-- shared page parts live in `src/components/page/` (`PageIntro`, `Prose`, `Band`, `Mosaic`, `PhotoMorph`, `FactList`, `AlsoLinks`, `EmptyState`, `ClosingCta`); pages compose them directly, there are no page templates
+- shared page parts live in `src/components/page/` (`PageIntro`, `Prose`, `Band`, `Mosaic`, `PhotoMorph`, `AlsoLinks`, `EmptyState`, `ClosingCta`); pages compose them directly, there are no page templates
 - agent/contributor guide: `AGENTS.md` (imported by `CLAUDE.md`)
 
 ## Performance
@@ -244,10 +247,9 @@ What makes it so:
 - every image slot uses a shared preset from `src/lib/imagePresets.ts` (`sizes` + `quality`); warm-up and components must use the same preset so the warmed request is byte-identical and served from cache
 - messages are compiled during the build (next-intl `precompile`), so the browser gets no message parser, and every page sends only the texts its client components read (`src/i18n/Texts.tsx`): 3–4 KB less per page
 - after a publish in Contentful the webhook opens the main pages itself, so no visitor waits for them to be made again (about a second before)
-- `npm run weigh` builds the site, weighs every kind of page as it is sent and fails when one is over its limit (60 KB for a page, 208 KB for its script). December 2026: 35–56 KB and 192–201 KB
+- `npm run weigh` builds the site, weighs every kind of page as it is sent and fails when one is over its limit (55 KB for a page, 208 KB for its script). GitHub does the same before every merge. 25 December 2026: 30–50 KB and 194–205 KB. The forest edges used to be a sixth of the home page; written as steps from point to point instead of places, the same drawing takes 10 KB less (`treeline.ts`)
 - weighed and left alone: styles finished during the build instead of styled-components. It takes about 30 ms of a slow phone's time in all, and the styles it repeats in the HTML compress to almost nothing, so a rewrite of 73 files would not be felt
 - little to do at start-up: forest edges are taken from the server's HTML instead of being drawn again (`useIsFromServer`), counts such as "3 projekti" are written on the server (loading the browser's plural rules took 45 ms on a slow phone)
-- reCAPTCHA (~850 KB of Google scripts) loads on demand when the visitor first interacts with the contact form (`src/utils/recaptcha.ts`); the floating badge is hidden and the required Google notice is shown in the form intro
 - `.claude/launch.json` has a `brasika-prod` preview config for measuring the production build
 
 ## SEO
@@ -274,7 +276,7 @@ What makes it so:
 ## Monitoring and CI
 
 - Vercel Web Analytics and Speed Insights (cookieless) are mounted in the root layout; enable both in the Vercel project dashboard
-- GitHub Actions (`.github/workflows/check.yml`) runs `npm run check` on pushes to `dev`/`master` and on pull requests
+- GitHub Actions (`.github/workflows/check.yml`) runs `npm run check` on pushes to `dev`/`master` and on pull requests, then builds and weighs the pages (`npm run weigh`). The build needs the repository secrets `CONTENTFUL_SPACE_ID` and `CONTENTFUL_ACCESS_TOKEN`; until they are there that step is left out and says so
 - `.github/workflows/watch.yml` looks at the live site every morning: the main pages, and `/api/health` for the contact form and Contentful. GitHub e-mails the owner when it fails. It runs from `master` only; to run it now: Actions > Watch > Run workflow. Vercel's free plan keeps logs for one hour, so without it a broken form would go unnoticed
 - GitHub warns about leaked keys (and refuses to take them in a push) and about packages with known security holes
 
@@ -323,8 +325,7 @@ A standing review thread looks over the whole site from time to time: code, bugs
 - Beside the page: a scrollbar that takes room of its own (Windows, a Mac with a mouse) has the colour of the section beside it, at half the height of the screen (`components/BesideBar.tsx`). A section with a background of its own tells its colours with `besideBar` (`src/lib/besideBar.ts`)
 - `useBodyScrollLock` runs before paint and measures the scrollbar before hiding it, so locking never shifts the page sideways
 - Photo viewer (`src/components/gallery/`): `Gallery` (mosaic) opens `Lightbox`. The photo grows out of its thumbnail and shrinks back into it (Web Animations on transform + clip-path; geometry in `geometry.ts`, unit-tested), shows the thumbnail's already-loaded file at once and fades in the full-size one (`lightbox` image preset) when it arrives; thumbnails download that file on hover/focus/press, and the two photos on each side stay mounted so they are ready. `useLightboxGestures` handles swipe (follows the finger, flick or 18 %), pull up/down to close, double-tap / click / pinch / trackpad-pinch zoom up to the photo's natural size, pan while zoomed, and two-finger trackpad swipes. Only transform and opacity animate; there is no backdrop blur. A history entry makes the phone Back button close it
-- Contact form loads reCAPTCHA on first interaction; its action row reflows on small screens
-- Contact details reach client components through `SiteSettingsProvider` (`useSiteSettings()`), filled once in the root layout; `ContactDetails` renders only the fields that exist
+- Contact details reach client components through `SiteSettingsProvider` (`useSiteSettings()`), filled once in the root layout; what is empty in Contentful isn't shown
 - Project filter: cards are server-rendered with `data-category`; `ProjectFilter` hides non-matching ones with CSS and mirrors the choice in `?kategorija=`, so the page stays static. Each card knows its place in the whole walk (`src/lib/walk.ts`) and in its own category's short one, and cards glide between them (`document.startViewTransition`)
 - The root layout sets `revalidate = 900`, so pages without their own data (about, contacts) still pick up contact details
 - Phone menu swipe (`components/navigation/useDrawerSwipe.ts`, `drawerMovement.ts`): the drawer follows the finger and, let go, goes on at the finger's speed on a spring that never swings past its place. It can be caught and turned round on the way, and the menu button uses the same movement. The spring is handed to the browser as a finished animation of transform and opacity, so a busy page doesn't make it stutter. A swipe starts anywhere on the page or on the menu itself, since phones keep the screen edge for their own back gesture; form fields, the photo viewer and rows that scroll sideways keep their own gestures. `touch-action: pan-y` leaves vertical scrolling to the browser. It listens to touch events, not pointer events: Safari on iPhones takes the pointer away as soon as a sideways swipe is slightly slanted, and there the page is also told not to scroll along once a swipe has begun
@@ -356,7 +357,7 @@ Current suite:
   - A keyboard that enters the bar no longer scrolls the page up.
 - The words a page opens with (25 December 2026) arrive in one soft wave. Each word used to be at its fastest in its first frame, after waiting half grey for its turn, which looked like a stutter. Now it sets off as gently as it settles, close behind the word before it, and all of it takes no longer than before. With reduced motion the words are simply there. The phone menu keeps its own pace.
 - Things that appear while scrolling (25 December 2026): the stones of the path appear higher up, clear of the thumb. The leaves of lists unfold a little higher than before, once, and stay open on the way back up; never before the visitor scrolls, also where a large screen shows the list from the start. Cards, photos, the tree of the year, the sunset and the lights in the windows come only a little later than they used to, and the meadow above the footer grows at the first glimpse: a first try had moved all of them too far up, and the page looked empty. On screens wider than Full HD the evening scene has room to grow with the screen, so the sun no longer stands behind the closing words.
-- 329 tests: the structure of the code (`src/__tests__/architecture.test.ts`: no circles, layers only use the ones below, every canvas on the shared stage, every page names the texts it sends), component snapshots (navigation, footer, cards, form, gallery; each part once, the layout itself only by the order of its parts), mosaic layout (no row is ever left unfinished), the rhythm of the projects walk, the way a photo takes into its page and back, the length of the vine, the time of the year and the robin on the About page, photo viewer (navigation, closing, Back button, focus return, zoom and open/close geometry), contact form behaviour (thank-you in place, errors by the button, the kept draft, what the message is about, the growing plant), typographic fixes, validation, the mail API route (paragraphs, spam checks, error codes), the revalidation and health routes, contacts page, swiping the menu and the way it moves by itself, the back-to-top button, media-query hook, message catalogues in sync across languages, stored content translations complete, translation order (stored → DeepL → Latvian), rich-text formatting kept, meadow growth and scene colours, forest outline, services along the path, the garden's timeline, camera and plot, the four steps of the process section, pages put back by the Back button (also after a flick or a turned phone), changing the language in place, photos, words, the branch in its four seasons, leaves in form fields, global styles as plain CSS, language rules (which address leads where, with and without a chosen language), letters covered by the small font files, photo previews
+- 365 tests: the structure of the code (`src/__tests__/architecture.test.ts`: no circles, layers only use the ones below, every canvas on the shared stage, every page names the texts it sends), component snapshots (navigation, footer, cards, form, gallery; each part once, the layout itself only by the order of its parts), mosaic layout (no row is ever left unfinished), the rhythm of the projects walk, the way a photo takes into its page and back, the length of the vine, the time of the year and the robin on the About page, photo viewer (navigation, closing, Back button, focus return, zoom and open/close geometry), contact form behaviour (thank-you in place, errors by the button, the kept draft, what the message is about, the growing plant), typographic fixes, validation, the mail API route (paragraphs, spam checks, nobody turned away for a low score, error codes), the revalidation and health routes, contacts page, swiping the menu and the way it moves by itself, the back-to-top button, media-query hook, message catalogues in sync across languages, stored content translations complete, translation order (stored → DeepL → Latvian), rich-text formatting kept, meadow growth and scene colours, forest outline, services along the path, the garden's timeline, camera and plot, the four steps of the process section, pages put back by the Back button (also after a flick or a turned phone), changing the language in place, photos, words, the branch in its four seasons, leaves in form fields, global styles as plain CSS, language rules (which address leads where, with and without a chosen language), letters covered by the small font files, photo previews
 - `npm run check` runs type-check + lint + tests; CI runs the same on every push
 
 ## Environment variables
@@ -376,7 +377,7 @@ Required for contact mail:
 - `EMAIL_TO`, `EMAIL_FROM`
 - for Gmail/Google Workspace, `EMAIL_PASSWORD` must be an App Password (16 chars)
 
-Required for reCAPTCHA:
+Required for reCAPTCHA (without them the form works, but every message arrives marked as unsure):
 
 - `GOOGLE_RECAPTCHA_SECRET_KEY` (server-side secret)
 - `NEXT_PUBLIC_GOOGLE_RECAPTCHA_SITE_KEY` (client-side key)
@@ -402,17 +403,17 @@ Required for on-demand ISR:
 - `master` and `dev` are protected on GitHub: changes only through a pull request with a green `check`, no force pushes, no deleting, merge commits only. Merged branches are deleted by themselves.
 - Only the live site is open to everybody. Staging and the addresses of single deployments ask for the owner's Vercel login; to show staging to somebody else, make a shareable link in Vercel.
 - Functions run on Fluid compute (`vercel.json`), with 30 seconds for the contact form.
-- A build fails when Contentful is unreachable or its keys are missing, so the previous deployment stays live. The GitHub check doesn't build, so it needs no keys.
+- A build fails when Contentful is unreachable or its keys are missing, so the previous deployment stays live. The GitHub check builds too, once it has the Contentful keys (see Monitoring and CI).
 - `next.config.mjs` sends security headers with every response (no MIME sniffing, no framing by other sites, short referrer, no camera/microphone/location).
 - For production quality, keep Contentful credentials valid in deployment env so pages render full content at build/ISR time.
 
 ## Current status (high level)
 
-- Next.js 16.5 App Router, React 19.3, TypeScript 7, Node 26 LTS; all dependencies current.
+- Next.js 16.5 App Router, React 19.3, TypeScript 7, Node 26 LTS; dependencies as of December 2026 (`npm outdated` tells what is newer).
 - Every route is statically prerendered in all three languages with ISR; webhook revalidation is available.
-- "Editorial calm" visual direction implemented on a token-based design system (`src/design-system/`): semantic tokens, themes, fluid type, one prop convention, SVG icons, ESLint guardrails and a dev-only `/design-system` reference page.
+- "Editorial calm" visual direction implemented on a token-based design system (`src/design-system/`): semantic tokens, themes, fluid type, one prop convention, SVG icons, ESLint guardrails and a `/design-system` reference page for development (on the live site it is a 404).
 - Typography: Source Serif 4 (headings, one static weight) and Nunito (text). Both draw Latvian and Cyrillic correctly; Newsreader was replaced because it misplaces Latvian macrons and has no Cyrillic.
-- Performance: prerendered pages with no code in front of them, fonts cut to the site's letters, blurred previews inside the page, other pages and their photos fetched while the browser is idle, on-demand reCAPTCHA. Numbers under Performance.
+- Performance: prerendered pages with no code in front of them, fonts cut to the site's letters, blurred previews inside the page, other pages and their photos fetched while the browser is idle. Numbers under Performance.
 - SEO: per-page metadata and link previews, sitemap, robots, JSON-LD for the business and detail pages.
 - Languages: Latvian (default, no URL prefix), English (`/en`) and Russian (`/ru`) with a switcher top right. Interface text lives in message catalogues; all current Contentful content has stored English and Russian translations; DeepL (optional) covers new text until it is added.
 - Accessibility: skip link, focus-trapped dialogs, keyboard-operable gallery, labels in the page's language.
@@ -480,6 +481,13 @@ Required for on-demand ISR:
 - The tool behind it is kept (25 December 2026): `npm run iphone` and a skill that tells every thread how to use it. Tried on the phone the same day: every part works, and it waits by itself while the phone is locked or doesn't trust the app yet.
 - Working on the site (24 December 2026): `master` is the live site, `dev` is staging, thread branches don't deploy. Unmerged work is looked at on the Mac: `localhost:4040` while it is being made, `npm run latest:prod` for a production build on `localhost:4001`.
 - A standing review (25 December 2026): one thread stays open as the project's reviewer. Its rules are in `docs/review.md`, its findings in `docs/review-log.md`. The first full review (R1, 25 December 2026) found nothing broken, one way a message can be lost, five things worth a thread and nineteen small ones; they are listed in the log, and the full report is in the review thread.
+- After the first review (25 December 2026), nearly everything it found is put right:
+  - Contact form: reCAPTCHA stays (the owner's choice), but it can no longer turn a person away or leave them waiting: a message Google isn't sure about arrives marked. Nothing is lost when scripts come late or never; long messages are kept whole.
+  - Every unknown address shows the garden's 404 in the right language, at once. When a page breaks, the header and the footer stay.
+  - Titles of the main pages say what Brasika does and where, the first screen says "visā Latvijā", and the contact page tells the area we work in. Search engines get the address in its parts, the opening hours and a picture.
+  - Changing the language keeps what one was looking at exactly in place, and only a pressed language is remembered.
+  - The year in the footer comes from the server, the phone menu shows phone and e-mail as the footer does, project dates read "2026. gada jūnijs", and pages weigh up to a sixth less.
+  - Open: the owner's words on whether a first visit is free, the unused photos, the mist over pale photos, the `placeholder` tag on the site settings, the Contentful secrets on GitHub.
 - Monitoring: Vercel Analytics + Speed Insights wired in; GitHub Actions check on push, and a look at the live site every morning once it is in `master`.
 - GitHub and Vercel (25 December 2026): protected branches, security alerts, staging behind a login, Fluid compute, a daily check of the live site and its form. Back to a page with photos: scrolling at once no longer leaves the photo blank for half a second. Still to do by the owner before launch: a paid Vercel plan (the free one is for non-commercial sites), `REVALIDATE_SECRET` with the Contentful webhook, and saving the keys again as "Secret" in Vercel.
 - Brand: leaf wordmark logo (leaf leaning left), matching favicon and Apple touch icon (also used as the logo in structured data).

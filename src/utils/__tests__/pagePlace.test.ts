@@ -1,7 +1,7 @@
 import { currentPlace, topOf } from '../pagePlace';
 
 /** A page of parts one below the other, on a screen 1000 high (the line of sight is at 400). */
-const layOut = (heights: number[], scrollY: number) => {
+const layOut = (heights: number[], scrollY: number, gap = 0) => {
   document.body.innerHTML = `<main>${heights.map(() => '<style></style><section></section>').join('')}</main>`;
   Object.defineProperty(window, 'innerHeight', { value: 1000, configurable: true });
   Object.defineProperty(window, 'scrollY', { value: scrollY, configurable: true });
@@ -13,7 +13,7 @@ const layOut = (heights: number[], scrollY: number) => {
   document.querySelectorAll('section').forEach((part, index) => {
     const rect = { top, bottom: top + heights[index], height: heights[index] } as DOMRect;
     part.getBoundingClientRect = () => rect;
-    top += heights[index];
+    top += heights[index] + gap;
   });
 };
 
@@ -36,6 +36,14 @@ describe('pagePlace', () => {
     // A turned phone: everything takes half the room. The middle of the second part is at 1500.
     layOut([1000, 1000, 1000], 0);
     expect(topOf(place)).toBe(1100);
+  });
+
+  test('between two parts it is as far from the nearer one', () => {
+    // The line of sight is at 2070, 30 above the second part.
+    layOut([2000, 2000, 2000], 1670, 100);
+    const place = currentPlace();
+    layOut([1000, 3000, 2500], 0, 100);
+    expect(topOf(place)).toBe(670);
   });
 
   test('the top stays the top', () => {

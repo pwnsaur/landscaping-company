@@ -186,7 +186,7 @@ const StyledLink = styled(Link)<{ $active: boolean; $mobile?: boolean; $isAction
   display: flex;
   align-items: center;
   white-space: nowrap;
-  color: ${({ $active, $isAction }) => ($active || $isAction ? color.text.link : color.text.strong)};
+  color: ${({ $active, $isAction, $mobile }) => ($active || ($isAction && !$mobile) ? color.text.link : color.text.strong)};
   ${({ $mobile, $isAction }) => ($mobile ? mobileLink : $isAction ? actionLink : desktopLink)}
 
   ${hover`

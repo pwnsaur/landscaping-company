@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 
 import { LOCALE_TAGS, routing } from '@/i18n/routing';
 import { mailTransport, resolveMailConfig } from '@/lib/mail';
+import { createRateLimit } from '@/lib/rateLimit';
+import { checkForRobot, type RobotCheck } from '@/lib/robotCheck';
 import type {
   ContactFormApiResponse,
   ContactFormFields,
@@ -16,12 +18,6 @@ import {
   validateContactFormFields,
 } from '@/utils/contactFormValidation';
 
-type RecaptchaVerifyResponse = {
-  success?: boolean;
-  score?: number;
-  action?: string;
-};
-
 type MailError = Error & {
   code?: string;
   responseCode?: number;
@@ -29,73 +25,34 @@ type MailError = Error & {
   command?: string;
 };
 
-const RECAPTCHA_VERIFY_URL = 'https://www.google.com/recaptcha/api/siteverify';
-const RECAPTCHA_ACTION = 'contact_form_submit';
-const RECAPTCHA_MIN_SCORE = 0.5;
 /** Faster than any person: only scripts fill four fields in this time. */
 const MIN_FORM_FILL_TIME_MS = 1200;
 
+const HOUR_MS = 60 * 60 * 1000;
+/** More than anybody writes to a landscaper in an hour, from one connection and from all together. */
+const mayWrite = createRateLimit({ max: 5, windowMs: HOUR_MS });
+/** The mailbox itself may send a few hundred a day; past that Gmail closes it for a while. */
+const mayReachInbox = createRateLimit({ max: 20, windowMs: HOUR_MS });
+/** Messages nobody vouches for have a small door of their own: robots can't crowd out the others. */
+const mayReachInboxUnsure = createRateLimit({ max: 5, windowMs: HOUR_MS });
+
 export const runtime = 'nodejs';
-/** The spam check may take 8 s and the mail server a few more. */
+/** The spam check may take 5 s and the mail server a few more. */
 export const maxDuration = 30;
 
 const jsonResponse = (payload: ContactFormApiResponse, status: number) => {
   return NextResponse.json(payload, { status });
 };
 
-const getClientIp = (request: Request) => {
-  const forwardedFor = request.headers.get('x-forwarded-for');
-  if (!forwardedFor) {
-    return undefined;
-  }
-
-  return forwardedFor.split(',')[0]?.trim();
+const tooMany = () => {
+  console.warn('[send-mail] Too many messages in an hour');
+  return jsonResponse({ success: false, status: 'unavailable' }, 429);
 };
 
-const verifyRecaptcha = async (recaptchaToken: string, clientIp?: string) => {
-  const secret = process.env.GOOGLE_RECAPTCHA_SECRET_KEY;
-
-  if (!secret) {
-    console.error('[send-mail] Missing GOOGLE_RECAPTCHA_SECRET_KEY');
-    return false;
-  }
-
-  const params = new URLSearchParams({
-    secret,
-    response: recaptchaToken,
-  });
-
-  if (clientIp) {
-    params.set('remoteip', clientIp);
-  }
-
-  try {
-    const recaptchaResponse = await fetch(RECAPTCHA_VERIFY_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
-      body: params,
-      cache: 'no-store',
-      // The form gives up after 15 s; answer before that.
-      signal: AbortSignal.timeout(8_000),
-    });
-
-    if (!recaptchaResponse.ok) {
-      return false;
-    }
-
-    const data = (await recaptchaResponse.json()) as RecaptchaVerifyResponse;
-
-    return (
-      Boolean(data.success) &&
-      (data.score ?? 0) >= RECAPTCHA_MIN_SCORE &&
-      data.action === RECAPTCHA_ACTION
-    );
-  } catch (error) {
-    console.error('[send-mail] Failed to verify recaptcha', error);
-    return false;
-  }
+/** Vercel writes this header itself, so a visitor can't choose it. */
+const getClientIp = (request: Request) => {
+  const forwardedFor = request.headers.get('x-forwarded-for');
+  return forwardedFor?.split(',')[0]?.trim() || 'unknown';
 };
 
 /** Classifies a mail failure for the server log. Visitors only ever see "unavailable". */
@@ -136,7 +93,14 @@ const languageName = (locale: unknown) => {
   return LOCALE_TAGS[known ?? routing.defaultLocale].label;
 };
 
-type EmailContent = ContactFormFields & { language: string; topic: string };
+/** Why a message is marked, in the words of the email. Nothing when Google took the writer for a person. */
+const asDoubt = ({ isPerson, score }: RobotCheck) => {
+  if (isPerson) return '';
+  const reason = score === undefined ? 'Google to nevarēja pārbaudīt' : `Google vērtējums: ${score} no 1`;
+  return `Varbūt to rakstīja robots (${reason}). Tā gadās arī īstiem cilvēkiem, tāpēc ziņojums ir atsūtīts.`;
+};
+
+type EmailContent = ContactFormFields & { language: string; topic: string; doubt: string };
 
 const asEmailHtml = ({
   name,
@@ -145,6 +109,7 @@ const asEmailHtml = ({
   message,
   language,
   topic,
+  doubt,
 }: EmailContent) => {
   const safeName = escapeHtml(name);
   const safeEmail = escapeHtml(email);
@@ -160,6 +125,7 @@ const asEmailHtml = ({
       ${topic && `<p><strong>Par:</strong> ${escapeHtml(topic)}</p>`}
       <p><strong>Ziņojums:</strong></p>
       <p>${safeMessage}</p>
+      ${doubt && `<hr/><p>${escapeHtml(doubt)}</p>`}
     </div>
   `;
 };
@@ -171,6 +137,7 @@ const asEmailText = ({
   message,
   language,
   topic,
+  doubt,
 }: EmailContent) => {
   return [
     `Vārds: ${name}`,
@@ -181,10 +148,20 @@ const asEmailText = ({
     '',
     'Ziņojums:',
     message,
+    ...(doubt ? ['', '--', doubt] : []),
   ].join('\n');
 };
 
 export const POST = async (request: Request) => {
+  // Browsers say where a request comes from: only our own pages have this form.
+  const cameFrom = request.headers.get('sec-fetch-site');
+  if (cameFrom && cameFrom !== 'same-origin') {
+    return jsonResponse(
+      { success: false, status: 'invalid_request' },
+      403
+    );
+  }
+
   // Not JSON at all, or JSON that isn't an object (`null`, a number): nothing the form sends.
   const payload = (await request.json().catch(() => null)) as Partial<ContactFormPayload> | null;
 
@@ -195,10 +172,12 @@ export const POST = async (request: Request) => {
     );
   }
 
-  if (typeof payload.website === 'string' && payload.website.trim() !== '') {
+  // The same answer as when the mail server is down: a robot learns nothing from it, and should a
+  // person ever end up here, they keep their text and are told to call.
+  if (typeof payload.trap === 'string' && payload.trap.trim() !== '') {
     return jsonResponse(
-      { success: false, status: 'invalid_request' },
-      400
+      { success: false, status: 'unavailable' },
+      503
     );
   }
 
@@ -223,23 +202,23 @@ export const POST = async (request: Request) => {
     );
   }
 
-  if (!payload.recaptcha || typeof payload.recaptcha !== 'string') {
+  if (!mayWrite(getClientIp(request))) {
+    return tooMany();
+  }
+
+  const check = await checkForRobot(payload.recaptcha, request.headers.get('host'));
+
+  // Neither Google nor a browser speaks for it: a script that writes here directly.
+  if (!check.isPerson && !cameFrom) {
     return jsonResponse(
-      { success: false, status: 'security_failed' },
-      400
+      { success: false, status: 'unavailable' },
+      503
     );
   }
 
-  const recaptchaIsValid = await verifyRecaptcha(
-    payload.recaptcha,
-    getClientIp(request)
-  );
-
-  if (!recaptchaIsValid) {
-    return jsonResponse(
-      { success: false, status: 'security_failed' },
-      400
-    );
+  // People score low too, so an unsure message arrives like any other, only marked.
+  if (!(check.isPerson ? mayReachInbox : mayReachInboxUnsure)('all')) {
+    return tooMany();
   }
 
   const mailConfig = resolveMailConfig();
@@ -251,14 +230,16 @@ export const POST = async (request: Request) => {
     );
   }
 
+  const doubt = asDoubt(check);
+
   try {
     await mailTransport(mailConfig).sendMail({
       from: `"Kontaktforma" <${mailConfig.from}>`,
       to: mailConfig.to,
       replyTo: normalizedFields.email,
-      subject: `Jauns pieprasījums no ${normalizedFields.name}`,
-      text: asEmailText({ ...normalizedFields, language, topic }),
-      html: asEmailHtml({ ...normalizedFields, language, topic }),
+      subject: `${check.isPerson ? 'Jauns' : 'Pārbaudīt: jauns'} pieprasījums no ${normalizedFields.name}`,
+      text: asEmailText({ ...normalizedFields, language, topic, doubt }),
+      html: asEmailHtml({ ...normalizedFields, language, topic, doubt }),
     });
 
     return jsonResponse(

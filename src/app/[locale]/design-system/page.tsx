@@ -355,7 +355,7 @@ const DesignSystemPage = () => {
                     <FieldTextarea id='ds-message' placeholder='Message' />
                     <FieldMeta>
                       <FieldLabel htmlFor='ds-message'>Message</FieldLabel>
-                      <FieldHint>0/1500</FieldHint>
+                      <FieldHint>3810/4000</FieldHint>
                     </FieldMeta>
                   </Field>
                 </Stack>

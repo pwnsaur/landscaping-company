@@ -3,7 +3,7 @@
 // eslint-disable-next-line no-restricted-imports -- The one link that leaves the visitor's language.
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
 
 import { color, drawnLine, hover, lineRow, lineStop, loadAllLetters, media, radius, space, text, tokens, TravellingLine } from '@/design-system';
@@ -13,12 +13,28 @@ import { moveFocus } from '@/utils/moveFocus';
 import { currentPlace, type Place, topOf } from '@/utils/pagePlace';
 import { holdStill, keepPage } from '@/utils/pageReturn';
 
+/** Found again by what stood there, also when the page happens to be as long in the other language. */
+const placeInWords = (): Place => ({ ...currentPlace(), height: undefined });
+
+/**
+ * The letters of the other language may still be on their way. Once they are there, lines break in
+ * other places, so the visitor is put back once more, unless they have gone on by themselves.
+ */
+const goBackTo = (place: Place) => {
+  window.scrollTo(0, topOf(place));
+  const { scrollY } = window;
+  document.fonts?.ready.then(() => {
+    if (Math.abs(window.scrollY - scrollY) < 2) window.scrollTo(0, topOf(place));
+  });
+};
+
 /** The press that changed the language. The whole page is replaced, this component included. */
 let press: { place: Place; from: Locale; at: number } | undefined;
 
 /**
  * "LV · EN · RU" in the header. Each link points to the same page in another language
- * and stores the choice, so an address without a language opens in that one next time.
+ * and stores the choice, so an address without a language opens in that one next time. Only a
+ * press counts as a choice: following somebody's link to an English page is none.
  * What the visitor was looking at stays where it is, however long the words are in the other
  * language, and so does the project filter (`?kategorija=`).
  */
@@ -40,11 +56,6 @@ const LanguageSwitcher = () => {
     loadAllLetters();
   };
 
-  // Someone who followed a link with a language in it keeps that language as well.
-  useEffect(() => {
-    if (window.location.pathname.split('/')[1] === locale) rememberLocale(locale);
-  }, [locale]);
-
   // `scroll={false}` keeps the position, except that Next jumps to the top when the address has
   // a query. That happens in a layout effect further up, so after this one. A microtask runs once
   // they are all done and before the page transition takes its picture of the new page.
@@ -58,7 +69,7 @@ const LanguageSwitcher = () => {
     // on a keyboard or a screen reader is still where they were.
     moveFocus(linkOf(locale));
     goOn(lineRef.current, linkOf(from), linkOf(locale), performance.now() - at);
-    queueMicrotask(() => window.scrollTo(0, topOf(place)));
+    queueMicrotask(() => goBackTo(place));
   }, [locale]);
 
   return (
@@ -88,7 +99,7 @@ const LanguageSwitcher = () => {
             rememberLocale(option);
             // In a tab of its own: this page stays in its language.
             if (option === locale || metaKey || ctrlKey || shiftKey || altKey) return;
-            press = { place: currentPlace(), from: locale, at: performance.now() };
+            press = { place: placeInWords(), from: locale, at: performance.now() };
             setChosen(option);
             keepPage();
           }}
