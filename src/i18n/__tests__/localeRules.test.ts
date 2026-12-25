@@ -5,7 +5,7 @@ import {
   unstable_getResponseFromNextConfig as respond,
 } from 'next/experimental/testing/server';
 
-import { localeRedirects, localeRewrites } from '@/i18n/localeRules.mjs';
+import { localeRedirects, localeRewrites, missingFileRewrites } from '@/i18n/localeRules.mjs';
 
 const nextConfig = {
   redirects: async () => localeRedirects,
@@ -51,6 +51,22 @@ describe('language rules', () => {
 
   test('but moving around the site always follows the link', async () => {
     expect(await open('/projects', { chosen: 'en', rsc: true })).toBe('/lv/projects');
+  });
+
+  test.each([
+    ['/kontakti.html', undefined, '/lv/nowhere'],
+    ['/old/index.php', undefined, '/lv/nowhere'],
+    ['/kontakti.html', 'ru', '/ru/nowhere'],
+    ['/en/contacts.html', 'ru', '/en/nowhere'],
+    ['/_next/static/a.js', undefined, undefined],
+    ['/api/a.json', undefined, undefined],
+  ])('no file %s (chosen: %s) shows the 404 of a language', async (path, chosen, page) => {
+    const response = await respond({
+      url: SITE + path,
+      nextConfig: { rewrites: async () => missingFileRewrites },
+      cookies: chosen ? { NEXT_LOCALE: chosen } : {},
+    });
+    expect(getRewrittenUrl(response)?.replace(SITE, '').replace(/\?.*/, '')).toBe(page);
   });
 
   test('Latvian has one address', async () => {

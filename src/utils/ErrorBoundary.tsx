@@ -37,7 +37,7 @@ class ErrorBoundary extends React.Component<Props, State> {
 }
 
 /** Function component so it can use translations (class components can't use hooks). */
-const ErrorFallback = () => {
+export const ErrorFallback = () => {
   const t = useTranslations('error');
 
   return (
