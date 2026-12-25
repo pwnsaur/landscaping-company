@@ -10,10 +10,13 @@ The full reports, with the evidence and the suggested fixes, are private documen
 |---|---|---|---|---|---|---|---|---|
 | R1 | 2026-12-25 | Full | `ac45745`; findings checked again on `fe2dc2b` | 0 | 1 | 7 | 19 | 6 |
 | R2 | 2026-12-25 | Focused: the code itself | `863c8d5`; everything run again on `d745817` | 0 | 0 | 4 | 12 | 4 |
+| R3 | 2026-12-25 | Focused: does each thing show what it does | `99fed50`; everything looked at again on `151c71c` | 0 | 0 | 3 | 5 | 0 |
 
 Of R1's findings, two P2 and one question were already settled by another thread before the report went out (R1-05, R1-06, R1-31). They stay in the list as closed, so nobody raises them again.
 
 R2 looked only at the code: how it is built, written and tested, and what it costs to run. It read every source file and measured a production build. It did not check whether R1's fixes closed their findings.
+
+R3 walked every kind of page on a phone width, on the owner's iPhone with real touches and on a desktop, and asked of every link, button and field: what tells a visitor that it can be pressed, and what answers when they do. It did not check R1's fixes either.
 
 The next follow-up starts from R1's commit, `ac45745`: pull requests 82 to 95 are still to be looked at as a visitor would, and the lines marked `fixed in` below are still to be checked and closed.
 
@@ -25,6 +28,14 @@ A thread that fixes a finding changes its state here in the same pull request.
 
 | Finding | Rank | Side | What | State |
 |---|---|---|---|---|
+| R3-01 | P2 | Feel | On a phone the small links give no answer to a finger: underlined links, pages in the footer, the languages, the logo, the phone number and the e-mail address (104 of 167 things). Tried on the iPhone: Safari counts them as pressed, and nothing looks different until the page changes 0.2 s later | open |
+| R3-02 | P2 | Clarity | The four steps beside the garden on the home page look like a list that opens where it is pressed (one open, three closed), and pressing a name does nothing | open |
+| R3-03 | P2 | Clarity | On a project's page the four photos open in the viewer and the large cover does not, and on a phone nothing tells them apart. The first press teaches that photos don't open | open |
+| R3-04 | P3 | Forms | After a missed field the line "look at the marked fields" stays above the button when every field is filled in well, until the next press on Send | open |
+| R3-05 | P3 | Forms | The Return key in a one-line field sends the form: three "still missing" lines for fields the visitor has not reached yet | open |
+| R3-06 | P3 | Clarity | The outlined pill has three jobs: a choice in the filter, "Kontakti" in the desktop top bar (a page) and "Rakstīt vēlreiz" (a button). The design system gives it one | open |
+| R3-07 | P3 | Clarity | The phone number and the e-mail address are 29 px high to press, the cross that drops a message's topic 32, the two links under the form 19; guides ask for about 44 | open |
+| R3-08 | P3 | Clarity | Three links open another site in a new tab without saying so: the address (Google Maps) and the two links under the form | open |
 | R2-01 | P2 | Tests | Tests run 46% of the code and the least where a slip is likeliest (drawings 0 to 26%, gestures of the photo viewer 27%). The coverage report says 80% because it leaves out files no test loads. Six snapshots are re-made in more than a quarter of all commits. Nothing in CI opens a browser | open |
 | R2-02 | P2 | Speed | The About page holds 125 MB of canvas on a laptop: twelve copies of the tree, each as large as its whole canvas. No canvas has an upper limit (the home page is 121 MB on a large screen) and none gives memory back when the page is left | open |
 | R2-03 | P2 | Code | The drawings have outgrown their shape: single functions of 583, 310, 248 and 197 lines, the garden's timings written inline in 35 places, and the same small helpers (clamp, smooth step, ease out, curves) written three to five times, not always alike | open |
