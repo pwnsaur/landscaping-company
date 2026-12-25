@@ -55,7 +55,7 @@
     "projectsEyebrow": "Projekti",
     "projectsTitle": "Vietas, kur gribas palikt",
     "ctaTitle": "Pastāstiet par savu vietu",
-    "ctaText": "Pietiek ar dažiem vārdiem. Nākamo soli atradīsim kopā."
+    "ctaText": "Pietiek ar dažiem vārdiem, un pirmā apskate ir bez maksas."
   },
   "projects": {
     "metaTitle": "Dārzu un ainavu projekti Latvijā",
@@ -119,7 +119,7 @@
     "howTitle": "Kā mēs strādājam",
     "howText": "Vispirms vietu vērojam: kur krīt gaisma, kur paliek ūdens, kur gribas apsēsties. Tad sagatavojam risinājumu un darbu secību jūsu budžetam, un katru soli saskaņojam ar jums.",
     "ctaTitle": "Iepazīsimies klātienē",
-    "ctaText": "Atbrauksim, izstaigāsim vietu kopā ar jums un uzklausīsim, ko jūs tajā redzat."
+    "ctaText": "Atbrauksim, izstaigāsim vietu kopā ar jums un uzklausīsim, ko jūs tajā redzat. Pirmā apskate ir bez maksas."
   },
   "seasons": {
     "title": "Gads jūsu dārzā",
@@ -163,13 +163,13 @@
   },
   "contacts": {
     "metaTitle": "Kontakti: ainavu darbi visā Latvijā",
-    "metaDescription": "Sazinieties ar Brasikas ainavu komandu. Pastāstiet par savu dārzu vai teritoriju, un pirmo soli atradīsim kopā.",
+    "metaDescription": "Sazinieties ar Brasikas ainavu komandu. Pastāstiet par savu dārzu vai teritoriju, un pirmo soli atradīsim kopā. Pirmā apskate ir bez maksas.",
     "eyebrow": "Kontakti",
     "title": "Ar ko sāksim?",
     "lead": "Uzrakstiet dažus vārdus par vietu un to, ko tajā redzat, kad aizverat acis. Vai vienkārši piezvaniet.",
     "stepsTitle": "Kas notiks tālāk",
     "step1": "Izlasām jūsu ziņojumu un iztēlojamies vietu.",
-    "step2": "Sazināmies, atbraucam un izstaigājam vietu kopā ar jums.",
+    "step2": "Sazināmies, atbraucam un izstaigājam vietu kopā ar jums. Pirmā apskate ir bez maksas.",
     "step3": "Sagatavojam plānu un saskaņojam ar jums darbu secību un budžetu.",
     "formTitle": "Nosūtiet ziņojumu",
     "notice": "Formu no spama sargā reCAPTCHA, uz to attiecas Google <privacy>privātuma politika</privacy> un <terms>lietošanas noteikumi</terms>."

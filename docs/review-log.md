@@ -42,7 +42,7 @@ A thread that fixes a finding changes its state here in the same pull request.
 | R1-18 | P3 | Feel | The phone menu labels the phone number and the e-mail and colours "Kontakti" like the current page | fixed in #93 |
 | R1-19 | P3 | Code | Two paddings and their comments still make room for the branch that was hidden | fixed in #93 |
 | R1-20 | P3 | Search | The business's structured data has the whole address in one field and no opening hours or picture | fixed in #93 |
-| R1-21 | P3 | Contentful | The site settings entry is tagged `placeholder` though it holds the real phone, address and hours. Waits for the owner's yes to a change in Contentful | open |
+| R1-21 | P3 | Contentful | The site settings entry is tagged `placeholder` though it holds the real phone, address and hours. The owner said yes (25 December 2026); taking a tag off can only be done in Contentful itself, the connector only adds them | open |
 | R1-22 | P3 | Security | The revalidation secret may travel in the address, where logs keep it | fixed in #93 |
 | R1-23 | P3 | Security | Held back: details are in the review thread | fixed in #93 |
 | R1-24 | P3 | Docs | README behind: page weights, "all dependencies current", `/design-system` as dev only | fixed in #93 |
@@ -51,10 +51,10 @@ A thread that fixes a finding changes its state here in the same pull request.
 | R1-27 | P3 | Texts | A few words: trade words in Latvian and Russian, the Russian site description, "a slip" in English errors | fixed in #93 |
 | R1-28 | Q | Privacy | reCAPTCHA: keep it, or use a check without cookies and without Google | declined |
 | R1-29 | Q | Languages | Should a language be remembered when somebody only followed a link, without choosing it? Only a pressed language is, now. | fixed in #93 |
-| R1-30 | Q | Clarity | Say where Brasika works near the top, and whether a first visit is free. The place is told since #93; whether a first visit is free is for the owner to say | open |
+| R1-30 | Q | Clarity | Say where Brasika works near the top, and whether a first visit is free. The place is told since #93. The first visit is free (the owner, 25 December 2026), and the ends of the home and About pages and the contact page say so | fixed in #95 |
 | R1-31 | Q | How the work is done | Should staging previews ask for a login? Answered while the review ran: they do now | closed (R1) |
-| R1-32 | Q | Feel | The mist over pale, overcast photos: one look on the phone | open |
-| R1-33 | Q | Contentful | 27 unused photos wait for the owner's yes to be deleted | open |
+| R1-32 | Q | Feel | The mist over pale, overcast photos: one look on the phone | declined |
+| R1-33 | Q | Contentful | 27 unused photos wait for the owner's yes to be deleted. Deleted on 25 December 2026; the 83 that are left are all in use | fixed in #95 |
 
 ## Declined
 
@@ -63,3 +63,4 @@ What the owner chose to leave as it is, so no review raises it again without som
 | Finding | Date | Why |
 |---|---|---|
 | R1-28 | 25 December 2026 | reCAPTCHA stays: the owner doesn't want the site live without protection from spam robots. What was wrong with it (R1-02, R1-03) is fixed instead. |
+| R1-32 | 25 December 2026 | The owner looked at the pale photos on the site and likes the mist as it is. |

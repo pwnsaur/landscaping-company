@@ -276,7 +276,7 @@ What makes it so:
 ## Monitoring and CI
 
 - Vercel Web Analytics and Speed Insights (cookieless) are mounted in the root layout; enable both in the Vercel project dashboard
-- GitHub Actions (`.github/workflows/check.yml`) runs `npm run check` on pushes to `dev`/`master` and on pull requests, then builds and weighs the pages (`npm run weigh`). The build needs the repository secrets `CONTENTFUL_SPACE_ID` and `CONTENTFUL_ACCESS_TOKEN`; until they are there that step is left out and says so
+- GitHub Actions (`.github/workflows/check.yml`) runs `npm run check` on pushes to `dev`/`master` and on pull requests, then builds and weighs the pages (`npm run weigh`). The build uses the repository secrets `CONTENTFUL_SPACE_ID` and `CONTENTFUL_ACCESS_TOKEN` (set on 25 December 2026); without them, as in pull requests from forks and Dependabot, that step is left out and says so
 - `.github/workflows/watch.yml` looks at the live site every morning: the main pages, and `/api/health` for the contact form and Contentful. GitHub e-mails the owner when it fails. It runs from `master` only; to run it now: Actions > Watch > Run workflow. Vercel's free plan keeps logs for one hour, so without it a broken form would go unnoticed
 - GitHub warns about leaked keys (and refuses to take them in a push) and about packages with known security holes
 
@@ -487,7 +487,9 @@ Required for on-demand ISR:
   - Titles of the main pages say what Brasika does and where, the first screen says "visā Latvijā", and the contact page tells the area we work in. Search engines get the address in its parts, the opening hours and a picture.
   - Changing the language keeps what one was looking at exactly in place, and only a pressed language is remembered.
   - The year in the footer comes from the server, the phone menu shows phone and e-mail as the footer does, project dates read "2026. gada jūnijs", and pages weigh up to a sixth less.
-  - Open: the owner's words on whether a first visit is free, the unused photos, the mist over pale photos, the `placeholder` tag on the site settings, the Contentful secrets on GitHub.
+  - The first visit is free, and the site says so where somebody is about to write: at the end of the home and About pages and on the contact page.
+  - The 27 photos nothing used are deleted from Contentful. GitHub has the Contentful secrets, so it builds and weighs the pages before every merge.
+  - Open: the `placeholder` tag on the site settings, which has to be taken off in Contentful itself.
 - Monitoring: Vercel Analytics + Speed Insights wired in; GitHub Actions check on push, and a look at the live site every morning once it is in `master`.
 - GitHub and Vercel (25 December 2026): protected branches, security alerts, staging behind a login, Fluid compute, a daily check of the live site and its form. Back to a page with photos: scrolling at once no longer leaves the photo blank for half a second. Still to do by the owner before launch: a paid Vercel plan (the free one is for non-commercial sites), `REVALIDATE_SECRET` with the Contentful webhook, and saving the keys again as "Secret" in Vercel.
 - Brand: leaf wordmark logo (leaf leaning left), matching favicon and Apple touch icon (also used as the logo in structured data).
