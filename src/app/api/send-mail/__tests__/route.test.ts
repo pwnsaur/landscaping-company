@@ -8,6 +8,12 @@ jest.mock('nodemailer', () => ({ __esModule: true, default: { createTransport: j
 const sendMail = jest.fn();
 const originalEnv = process.env;
 
+/** What Google thinks of the writer. */
+const google = (answer: Record<string, unknown> = {}) =>
+  jest.spyOn(global, 'fetch').mockImplementation(async () =>
+    Response.json({ success: true, score: 0.9, action: 'contact_form_submit', hostname: 'localhost', ...answer })
+  );
+
 let visitor = 0;
 /** Every message from another visitor, unless `headers` say otherwise. */
 const post = async (overrides: Record<string, unknown> = {}, headers: Record<string, string> = {}) => {
@@ -15,12 +21,18 @@ const post = async (overrides: Record<string, unknown> = {}, headers: Record<str
   const response = await POST(
     new Request('http://localhost/api/send-mail', {
       method: 'POST',
-      headers: { 'x-forwarded-for': `10.0.0.${visitor}, 10.1.1.1`, ...headers },
+      headers: {
+        host: 'localhost:4000',
+        'sec-fetch-site': 'same-origin',
+        'x-forwarded-for': `10.0.0.${visitor}, 10.1.1.1`,
+        ...headers,
+      },
       body: JSON.stringify({
         name: 'Anna Bērziņa',
         email: 'anna@example.com',
         phone: '+371 20 000 000',
         message: 'Labdien!\nMums ir dārzs Ādažos.\n\nPaldies, <Anna>',
+        recaptcha: 'token',
         trap: '',
         fillTimeMs: 30_000,
         locale: 'ru',
@@ -34,6 +46,7 @@ const post = async (overrides: Record<string, unknown> = {}, headers: Record<str
 beforeEach(() => {
   process.env = {
     ...originalEnv,
+    GOOGLE_RECAPTCHA_SECRET_KEY: 'secret',
     EMAIL_SERVICE: 'gmail',
     EMAIL_ADDRESS: 'owner@example.com',
     EMAIL_PASSWORD: 'app password',
@@ -42,6 +55,7 @@ beforeEach(() => {
   };
   sendMail.mockReset().mockResolvedValue({});
   jest.mocked(nodemailer.createTransport).mockReturnValue({ sendMail } as never);
+  google().mockClear();
   jest.spyOn(console, 'error').mockImplementation(() => {});
   jest.spyOn(console, 'warn').mockImplementation(() => {});
   // Hours apart, so that no test uses up the limit of the next one.
@@ -81,8 +95,9 @@ describe('POST /api/send-mail', () => {
   test.each([
     ['an instant submit', { fillTimeMs: 200 }],
     ['no fill time', { fillTimeMs: undefined }],
-  ])('rejects %s', async (_, overrides) => {
+  ])('rejects %s before calling any service', async (_, overrides) => {
     expect(await post(overrides)).toMatchObject({ httpStatus: 400, status: 'invalid_request' });
+    expect(global.fetch).not.toHaveBeenCalled();
     expect(sendMail).not.toHaveBeenCalled();
   });
 
@@ -95,6 +110,50 @@ describe('POST /api/send-mail', () => {
     expect(await post({}, { 'sec-fetch-site': 'cross-site' })).toMatchObject({ httpStatus: 403 });
     expect(sendMail).not.toHaveBeenCalled();
     expect(await post({}, { 'sec-fetch-site': 'same-origin' })).toMatchObject({ status: 'sent' });
+    expect(await post({}, { 'sec-fetch-site': '' })).toMatchObject({ status: 'sent' });
+  });
+
+  test('a message from a person arrives without a mark', async () => {
+    await post();
+    const mail = sendMail.mock.calls[0][0];
+    expect(mail.subject).toBe('Jauns pieprasījums no Anna Bērziņa');
+    expect(mail.text).not.toContain('robots');
+    expect(mail.html).not.toContain('robots');
+  });
+
+  test.each<[string, () => void, string]>([
+    ['scores the writer low', () => google({ score: 0.3 }), 'Google vērtējums: 0.3 no 1'],
+    ['does not know the token', () => google({ success: false, score: undefined }), 'Google to nevarēja pārbaudīt'],
+    ['gave the token to another site', () => google({ hostname: 'spam.example' }), 'Google to nevarēja pārbaudīt'],
+    ['gave the token for something else', () => google({ action: 'login' }), 'Google to nevarēja pārbaudīt'],
+    ['refuses our secret', () => google({ success: false, 'error-codes': ['invalid-input-secret'] }), 'Google to nevarēja pārbaudīt'],
+    ['does not answer', () => jest.spyOn(global, 'fetch').mockRejectedValue(new Error('timeout')), 'Google to nevarēja pārbaudīt'],
+  ])('nobody is turned away when Google %s: the message arrives marked', async (_, setGoogle, reason) => {
+    setGoogle();
+    expect(await post()).toMatchObject({ httpStatus: 200, status: 'sent' });
+    const mail = sendMail.mock.calls[0][0];
+    expect(mail.subject).toBe('Pārbaudīt: jauns pieprasījums no Anna Bērziņa');
+    expect(mail.text).toContain(reason);
+    expect(mail.html).toContain(reason);
+  });
+
+  test('a visitor whose browser blocks Google gets through too, without asking Google', async () => {
+    expect(await post({ recaptcha: '' })).toMatchObject({ status: 'sent' });
+    expect(global.fetch).not.toHaveBeenCalled();
+    expect(sendMail.mock.calls[0][0].subject).toMatch(/^Pārbaudīt:/);
+  });
+
+  test('a script that writes here directly, without Google and without a browser, does not', async () => {
+    expect(await post({ recaptcha: undefined }, { 'sec-fetch-site': '' })).toMatchObject({ httpStatus: 503, status: 'unavailable' });
+    expect(sendMail).not.toHaveBeenCalled();
+  });
+
+  test('robots fill up their own small door and leave the other open', async () => {
+    google({ score: 0.1 });
+    for (let count = 0; count < 5; count += 1) expect(await post()).toMatchObject({ status: 'sent' });
+    expect(await post()).toMatchObject({ httpStatus: 429, status: 'unavailable' });
+
+    google({ score: 0.9 });
     expect(await post()).toMatchObject({ status: 'sent' });
   });
 

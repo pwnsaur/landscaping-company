@@ -33,7 +33,7 @@ It stays understated and elegant. Something belongs if it is what a garden would
 - styled-components 6
 - Contentful delivery API
 - next-intl 4 (Latvian, English, Russian); CMS content translations stored in the repo, DeepL API for anything not stored yet
-- Nodemailer 10 for contact form delivery
+- Nodemailer 10 + reCAPTCHA v3 for contact form delivery
 - Jest + Testing Library + jest-styled-components
 
 ## Runtime and toolchain
@@ -79,9 +79,9 @@ App Router pages live in `src/app/[locale]/`. Latvian has no prefix (`/projects`
 
 API routes:
 
-- `/api/send-mail` - sends contact form mail
+- `/api/send-mail` - checks for robots and sends contact form mail
 - `/api/revalidate` - secure on-demand revalidation endpoint
-- `/api/health` - says whether signing in to the mailbox and Contentful work (200, or 503 with `false` beside what is broken); sends nothing, and signs in once a minute at most
+- `/api/health` - says whether signing in to the mailbox, the spam check and Contentful work (200, or 503 with `false` beside what is broken); sends nothing, and signs in once a minute at most
 
 ### Rendering strategy (current)
 
@@ -187,7 +187,7 @@ Client:
 - a half-written message is kept in memory (`useContactForm.ts`) while the visitor looks at other pages or changes the language; a reload forgets it, nothing is stored
 - "Get in touch" on a project or service page leads to `/contacts?par=<slug>` (`src/lib/contactTopic.ts`): the form says what the message is about, the visitor can take it off, and the email gets a "Par: …" line
 - an empty required field is an error only when the form is sent, not when the visitor passes through it
-- no script of another company runs here, so there is no cookie to ask about: reCAPTCHA was taken out on 25 December 2026. It could turn a real person away with no other way through, the form waited forever when Google didn't answer, and it weighed 850 KB
+- asks Google (reCAPTCHA v3) whether a person is writing. Its script (~850 KB) is fetched when the visitor first touches the form (`src/utils/recaptcha.ts`), the floating badge is hidden and the notice Google asks for stands under the form. When Google is blocked, broken or silent for five seconds, the message goes without its word
 - until its scripts are there the form can't be sent; if they never come, a line above the button says so and points to the phone. What was typed before they came is kept
 - a long message is never cut: from 200 characters before the limit (4000) a counter shows, and too long a text is told in words
 - form submission is handled by `src/utils/submitEmail.ts` (plain async function, not a hook)
@@ -197,7 +197,8 @@ Server:
 
 - `src/app/api/send-mail/route.ts`; the mailbox itself is in `src/lib/mail.ts`
 - validates/sanitizes payload server-side before mail send; paragraphs in the message are kept, single-line fields can't carry line breaks into mail headers
-- against robots: only requests from the site's own pages, a field people never see (with a name no form filler knows), a limit on how many messages are taken in an hour (`src/lib/rateLimit.ts`), and how long the form was open (`fillTimeMs`, measured in the browser, so a wrong clock or a tab left open for hours never blocks a real person)
+- turned away as robots: requests from other sites, a field people never see (with a name no form filler knows), a form filled in within a second, more than 5 messages an hour from one connection or 20 from all together (`src/lib/rateLimit.ts`), and scripts that write to the route directly without Google's word. The time is measured in the browser (`fillTimeMs`), so a wrong clock or a tab left open for hours never blocks a real person
+- Google's score (`src/lib/robotCheck.ts`) never turns anyone away, because it is a guess: a private window, a VPN or a strict browser is enough for a low one. From 0.5 up the message arrives as usual. Below, or when Google couldn't be asked, it arrives with "Pārbaudīt:" at the start of the subject and the reason under the text, five an hour at most, counted apart from the others so that robots can't crowd people out. In Gmail a filter on that word can gather them
 - sends mail via Nodemailer with safe sender/reply-to handling
 - responds with a `status` code (`sent`, `invalid_fields`, `unavailable`...) and per-field error codes; the form shows them in the visitor's language: errors above the button, and a thank-you (`FormSent.tsx`) in place of the form once the message is sent. Mail configuration problems are logged on the server, never shown to visitors
 
@@ -376,6 +377,12 @@ Required for contact mail:
 - `EMAIL_TO`, `EMAIL_FROM`
 - for Gmail/Google Workspace, `EMAIL_PASSWORD` must be an App Password (16 chars)
 
+Required for reCAPTCHA (without them the form works, but every message arrives marked as unsure):
+
+- `GOOGLE_RECAPTCHA_SECRET_KEY` (server-side secret)
+- `NEXT_PUBLIC_GOOGLE_RECAPTCHA_SITE_KEY` (client-side key)
+- `GOOGLE_RECAPTCHA_SITE_KEY` (legacy client fallback still supported)
+
 Recommended for SEO (canonical URLs, sitemap, link previews):
 
 - `NEXT_PUBLIC_SITE_URL` (e.g. `https://brasika.lv`); falls back to Vercel's production domain, then `http://localhost:4000`
@@ -475,7 +482,7 @@ Required for on-demand ISR:
 - Working on the site (24 December 2026): `master` is the live site, `dev` is staging, thread branches don't deploy. Unmerged work is looked at on the Mac: `localhost:4040` while it is being made, `npm run latest:prod` for a production build on `localhost:4001`.
 - A standing review (25 December 2026): one thread stays open as the project's reviewer. Its rules are in `docs/review.md`, its findings in `docs/review-log.md`. The first full review (R1, 25 December 2026) found nothing broken, one way a message can be lost, five things worth a thread and nineteen small ones; they are listed in the log, and the full report is in the review thread.
 - After the first review (25 December 2026), nearly everything it found is put right:
-  - Contact form: no reCAPTCHA any more, so nobody is turned away or left waiting; nothing is lost when scripts come late or never; long messages are kept whole.
+  - Contact form: reCAPTCHA stays (the owner's choice), but it can no longer turn a person away or leave them waiting: a message Google isn't sure about arrives marked. Nothing is lost when scripts come late or never; long messages are kept whole.
   - Every unknown address shows the garden's 404 in the right language, at once. When a page breaks, the header and the footer stay.
   - Titles of the main pages say what Brasika does and where, the first screen says "visā Latvijā", and the contact page tells the area we work in. Search engines get the address in its parts, the opening hours and a picture.
   - Changing the language keeps what one was looking at exactly in place, and only a pressed language is remembered.

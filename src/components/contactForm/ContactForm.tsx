@@ -27,6 +27,7 @@ import {
 } from '@/utils/contactFormValidation';
 import useAddressParam, { setAddressParam } from '@/utils/hooks/useAddressParam';
 import useContactForm from '@/utils/hooks/useContactForm';
+import { loadRecaptcha, recaptchaToken } from '@/utils/recaptcha';
 import { submitEmail } from '@/utils/submitEmail';
 
 const FIELD_ORDER: ContactFormFieldName[] = ['name', 'email', 'phone', 'message'];
@@ -36,13 +37,15 @@ const TRAP = 'leave-empty';
 const NOT_FOR_FILLERS = { 'data-1p-ignore': '', 'data-bwignore': '', 'data-lpignore': 'true', 'data-form-type': 'other' };
 
 type ContactFormProps = {
+  /** Without it Google isn't asked, and every message arrives marked for a second look. */
+  recaptchaKey?: string;
   /** Titles of projects and services by slug, for messages that start on their pages (`?par=`). */
   topics?: Record<string, string>;
   /** Stands above the form and leaves with it once the message is sent. */
   heading?: ReactNode;
 };
 
-const ContactForm = ({ topics = {}, heading }: ContactFormProps) => {
+const ContactForm = ({ recaptchaKey, topics = {}, heading }: ContactFormProps) => {
   const t = useTranslations('form');
   const locale = useLocale();
   const [isSent, setIsSent] = useState(false);
@@ -67,6 +70,11 @@ const ContactForm = ({ topics = {}, heading }: ContactFormProps) => {
     if (!code) return undefined;
     const min = field === 'name' ? CONTACT_FORM_LIMITS.nameMin : CONTACT_FORM_LIMITS.messageMin;
     return t(`errors.${field}.${code}` as Parameters<typeof t>[0], { min });
+  };
+
+  const warmUpRecaptcha = () => {
+    // Tried again when the message is sent.
+    if (recaptchaKey) loadRecaptcha(recaptchaKey).catch(() => {});
   };
 
   const startAgain = () => {
@@ -149,6 +157,7 @@ const ContactForm = ({ topics = {}, heading }: ContactFormProps) => {
     try {
       const result = await submitEmail({
         ...normalized,
+        recaptcha: recaptchaKey ? await recaptchaToken(recaptchaKey) : '',
         trap,
         fillTimeMs: fillTime(),
         locale,
@@ -185,7 +194,13 @@ const ContactForm = ({ topics = {}, heading }: ContactFormProps) => {
 
   const form = (
     // `post`, so that nothing anyone wrote could ever end up in the address.
-    <Form method='post' onSubmit={handleSubmit} noValidate>
+    <Form
+      method='post'
+      onSubmit={handleSubmit}
+      onFocus={warmUpRecaptcha}
+      onPointerEnter={warmUpRecaptcha}
+      noValidate
+    >
       <Trap aria-hidden='true'>
         <label htmlFor={TRAP}>{t('trap')}</label>
         <input

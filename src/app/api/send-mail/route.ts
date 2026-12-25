@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { LOCALE_TAGS, routing } from '@/i18n/routing';
 import { mailTransport, resolveMailConfig } from '@/lib/mail';
 import { createRateLimit } from '@/lib/rateLimit';
+import { checkForRobot, type RobotCheck } from '@/lib/robotCheck';
 import type {
   ContactFormApiResponse,
   ContactFormFields,
@@ -32,13 +33,20 @@ const HOUR_MS = 60 * 60 * 1000;
 const mayWrite = createRateLimit({ max: 5, windowMs: HOUR_MS });
 /** The mailbox itself may send a few hundred a day; past that Gmail closes it for a while. */
 const mayReachInbox = createRateLimit({ max: 20, windowMs: HOUR_MS });
+/** Messages nobody vouches for have a small door of their own: robots can't crowd out the others. */
+const mayReachInboxUnsure = createRateLimit({ max: 5, windowMs: HOUR_MS });
 
 export const runtime = 'nodejs';
-/** The mail server may take a while. */
+/** The spam check may take 5 s and the mail server a few more. */
 export const maxDuration = 30;
 
 const jsonResponse = (payload: ContactFormApiResponse, status: number) => {
   return NextResponse.json(payload, { status });
+};
+
+const tooMany = () => {
+  console.warn('[send-mail] Too many messages in an hour');
+  return jsonResponse({ success: false, status: 'unavailable' }, 429);
 };
 
 /** Vercel writes this header itself, so a visitor can't choose it. */
@@ -85,7 +93,14 @@ const languageName = (locale: unknown) => {
   return LOCALE_TAGS[known ?? routing.defaultLocale].label;
 };
 
-type EmailContent = ContactFormFields & { language: string; topic: string };
+/** Why a message is marked, in the words of the email. Nothing when Google took the writer for a person. */
+const asDoubt = ({ isPerson, score }: RobotCheck) => {
+  if (isPerson) return '';
+  const reason = score === undefined ? 'Google to nevarēja pārbaudīt' : `Google vērtējums: ${score} no 1`;
+  return `Varbūt to rakstīja robots (${reason}). Tā gadās arī īstiem cilvēkiem, tāpēc ziņojums ir atsūtīts.`;
+};
+
+type EmailContent = ContactFormFields & { language: string; topic: string; doubt: string };
 
 const asEmailHtml = ({
   name,
@@ -94,6 +109,7 @@ const asEmailHtml = ({
   message,
   language,
   topic,
+  doubt,
 }: EmailContent) => {
   const safeName = escapeHtml(name);
   const safeEmail = escapeHtml(email);
@@ -109,6 +125,7 @@ const asEmailHtml = ({
       ${topic && `<p><strong>Par:</strong> ${escapeHtml(topic)}</p>`}
       <p><strong>Ziņojums:</strong></p>
       <p>${safeMessage}</p>
+      ${doubt && `<hr/><p>${escapeHtml(doubt)}</p>`}
     </div>
   `;
 };
@@ -120,6 +137,7 @@ const asEmailText = ({
   message,
   language,
   topic,
+  doubt,
 }: EmailContent) => {
   return [
     `Vārds: ${name}`,
@@ -130,6 +148,7 @@ const asEmailText = ({
     '',
     'Ziņojums:',
     message,
+    ...(doubt ? ['', '--', doubt] : []),
   ].join('\n');
 };
 
@@ -183,12 +202,23 @@ export const POST = async (request: Request) => {
     );
   }
 
-  if (!mayWrite(getClientIp(request)) || !mayReachInbox('all')) {
-    console.warn('[send-mail] Too many messages in an hour');
+  if (!mayWrite(getClientIp(request))) {
+    return tooMany();
+  }
+
+  const check = await checkForRobot(payload.recaptcha, request.headers.get('host'));
+
+  // Neither Google nor a browser speaks for it: a script that writes here directly.
+  if (!check.isPerson && !cameFrom) {
     return jsonResponse(
       { success: false, status: 'unavailable' },
-      429
+      503
     );
+  }
+
+  // People score low too, so an unsure message arrives like any other, only marked.
+  if (!(check.isPerson ? mayReachInbox : mayReachInboxUnsure)('all')) {
+    return tooMany();
   }
 
   const mailConfig = resolveMailConfig();
@@ -200,14 +230,16 @@ export const POST = async (request: Request) => {
     );
   }
 
+  const doubt = asDoubt(check);
+
   try {
     await mailTransport(mailConfig).sendMail({
       from: `"Kontaktforma" <${mailConfig.from}>`,
       to: mailConfig.to,
       replyTo: normalizedFields.email,
-      subject: `Jauns pieprasījums no ${normalizedFields.name}`,
-      text: asEmailText({ ...normalizedFields, language, topic }),
-      html: asEmailHtml({ ...normalizedFields, language, topic }),
+      subject: `${check.isPerson ? 'Jauns' : 'Pārbaudīt: jauns'} pieprasījums no ${normalizedFields.name}`,
+      text: asEmailText({ ...normalizedFields, language, topic, doubt }),
+      html: asEmailHtml({ ...normalizedFields, language, topic, doubt }),
     });
 
     return jsonResponse(

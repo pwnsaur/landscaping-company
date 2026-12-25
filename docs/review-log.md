@@ -49,7 +49,7 @@ A thread that fixes a finding changes its state here in the same pull request.
 | R1-25 | P3 | Forms | To check: the spam trap is a field named "website", which some form fillers fill in | fixed in #93 |
 | R1-26 | P3 | Feel | When a page breaks while drawing, the header and footer go with it | fixed in #93 |
 | R1-27 | P3 | Texts | A few words: trade words in Latvian and Russian, the Russian site description, "a slip" in English errors | fixed in #93 |
-| R1-28 | Q | Privacy | reCAPTCHA: keep it, or use a check without cookies and without Google. Taken out, with nothing visible in its place. | fixed in #93 |
+| R1-28 | Q | Privacy | reCAPTCHA: keep it, or use a check without cookies and without Google | declined |
 | R1-29 | Q | Languages | Should a language be remembered when somebody only followed a link, without choosing it? Only a pressed language is, now. | fixed in #93 |
 | R1-30 | Q | Clarity | Say where Brasika works near the top, and whether a first visit is free. The place is told since #93; whether a first visit is free is for the owner to say | open |
 | R1-31 | Q | How the work is done | Should staging previews ask for a login? Answered while the review ran: they do now | closed (R1) |
@@ -62,3 +62,4 @@ What the owner chose to leave as it is, so no review raises it again without som
 
 | Finding | Date | Why |
 |---|---|---|
+| R1-28 | 25 December 2026 | reCAPTCHA stays: the owner doesn't want the site live without protection from spam robots. What was wrong with it (R1-02, R1-03) is fixed instead. |

@@ -26,6 +26,7 @@ import {
 import { mapHref, phoneHref } from '@/lib/siteSettings';
 
 type ContactsContentProps = {
+  recaptchaKey?: string;
   phone?: string;
   email?: string;
   /** Opening hours, told under the phone number. */
@@ -39,7 +40,7 @@ type ContactsContentProps = {
 const STEPS = ['step1', 'step2', 'step3'] as const;
 
 /** Contacts: a few words and how to reach us on the left, the form with its plant on the right, what happens next below. */
-const ContactsContent = ({ phone, email, hours, address, serviceArea, topics }: ContactsContentProps) => {
+const ContactsContent = ({ recaptchaKey, phone, email, hours, address, serviceArea, topics }: ContactsContentProps) => {
   const t = useTranslations('contacts');
   const label = useTranslations('contactDetails');
   const form = useTranslations('form');
@@ -110,9 +111,30 @@ const ContactsContent = ({ phone, email, hours, address, serviceArea, topics }: 
           </Stack>
 
           <Letter>
-            <ContactForm topics={topics} heading={<Heading variant='heading'>{t('formTitle')}</Heading>} />
+            <ContactForm
+              recaptchaKey={recaptchaKey}
+              topics={topics}
+              heading={<Heading variant='heading'>{t('formTitle')}</Heading>}
+            />
             <Notice variant='small' as='p'>
               {form('consent')}
+              {recaptchaKey && (
+                <>
+                  {' '}
+                  {t.rich('notice', {
+                    privacy: (chunks) => (
+                      <a href='https://policies.google.com/privacy' target='_blank' rel='noreferrer'>
+                        {chunks}
+                      </a>
+                    ),
+                    terms: (chunks) => (
+                      <a href='https://policies.google.com/terms' target='_blank' rel='noreferrer'>
+                        {chunks}
+                      </a>
+                    ),
+                  })}
+                </>
+              )}
             </Notice>
           </Letter>
         </Split>
@@ -179,6 +201,11 @@ const Notice = styled(Text)`
   ${media.down('md')`
     margin-top: ${space[8]};
   `}
+
+  a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
 `;
 
 /** Side by side, the last step would stand in the sun: this lifts them above it. */

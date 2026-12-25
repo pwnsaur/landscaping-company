@@ -6,6 +6,13 @@ import { fireEvent, render, screen, waitFor } from '@/utils/test-utils';
 
 import { submitEmail } from '../../../utils/submitEmail';
 
+const mockRecaptchaToken = jest.fn();
+
+jest.mock('../../../utils/recaptcha', () => ({
+  recaptchaToken: (...args: unknown[]) => mockRecaptchaToken(...args),
+  loadRecaptcha: () => Promise.reject(new Error('blocked')),
+}));
+
 jest.mock('../../../utils/submitEmail', () => ({
   submitEmail: jest.fn(),
 }));
@@ -43,6 +50,7 @@ describe('ContactForm component', () => {
   beforeEach(() => {
     forgetDraft();
     jest.clearAllMocks();
+    mockRecaptchaToken.mockResolvedValue('recaptcha-token');
   });
 
   afterEach(() => {
@@ -206,6 +214,21 @@ describe('ContactForm component', () => {
     expect(screen.getByLabelText('Ziņojums')).toHaveValue(long);
     expect(screen.getByLabelText('Ziņojums')).toBeInvalid();
     expect(screen.getByText('Ziņojums ir pārāk garš.')).toBeInTheDocument();
+  });
+
+  test.each([
+    ['shows what Google gave the visitor', 'recaptcha-token'],
+    ['goes without it when Google is blocked', ''],
+  ])('the message %s', async (_, token) => {
+    mockRecaptchaToken.mockResolvedValue(token);
+    mockedSubmitEmail.mockResolvedValue({ isSuccessful: true, status: 'sent' });
+    render(<ContactForm recaptchaKey='test-site-key' />);
+
+    fillForm();
+    await submitForm();
+    expect(await screen.findByText('Paldies, ziņojums nosūtīts')).toBeInTheDocument();
+    expect(mockRecaptchaToken).toHaveBeenCalledWith('test-site-key');
+    expect(mockedSubmitEmail.mock.calls[0][0].recaptcha).toBe(token);
   });
 
   test('a failed message says so next to the button and keeps the text', async () => {

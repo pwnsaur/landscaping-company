@@ -37,6 +37,9 @@ const nextConfig = {
     afterFiles: missingFileRewrites,
     fallback: nowhereRewrites,
   }),
+  env: {
+    GOOGLE_RECAPTCHA_SITE_KEY: process.env.GOOGLE_RECAPTCHA_SITE_KEY,
+  },
   experimental: {
     scrollRestoration: true,
     // Inline the (small) stylesheet into the HTML to save a render-blocking request.

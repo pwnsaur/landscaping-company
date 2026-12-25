@@ -9,3 +9,13 @@ test('leads with the ways to reach us, then the form', () => {
   expect(phone).toHaveAttribute('href', 'tel:+37120000000');
   expect(phone.compareDocumentPosition(send)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
 });
+
+test('says that Google protects the form, whenever it does', () => {
+  const { rerender } = render(<ContactsContent recaptchaKey='key' />);
+  expect(screen.getByRole('link', { name: 'privātuma politika' })).toHaveAttribute('href', 'https://policies.google.com/privacy');
+  expect(screen.getByRole('link', { name: 'lietošanas noteikumi' })).toBeInTheDocument();
+
+  rerender(<ContactsContent />);
+  expect(screen.queryByText(/reCAPTCHA/)).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Sūtīt' })).toBeInTheDocument();
+});

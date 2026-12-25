@@ -24,7 +24,7 @@ jobs:
               --output /dev/null --write-out "%{http_code} $path\n" "$SITE$path"
           done
 
-      # The mailbox and Contentful. An answer is kept for a minute, so wait longer than that.
+      # The mailbox, the spam check and Contentful. An answer is kept for a minute, so wait longer than that.
       - name: Contact form and content work
         if: always()
         run: |

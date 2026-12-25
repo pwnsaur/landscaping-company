@@ -2,10 +2,11 @@ import { NextResponse } from 'next/server';
 
 import { getContentfulClient } from '@/lib/contentfulClient';
 import { mailTransport, resolveMailConfig } from '@/lib/mail';
+import { askGoogle } from '@/lib/robotCheck';
 
 /**
- * Says whether what visitors depend on still works: signing in to the mailbox and Contentful.
- * Nothing is sent. `.github/workflows/watch.yml` asks every day.
+ * Says whether what visitors depend on still works: signing in to the mailbox, the spam check and
+ * Contentful. Nothing is sent. `.github/workflows/watch.yml` asks every day.
  */
 
 /** Anyone may ask, so an answer is given again for a while instead of signing in each time. */
@@ -19,6 +20,9 @@ const checks = {
     const config = resolveMailConfig();
     if (!config) throw new Error('Mail settings are missing');
     await mailTransport(config).verify();
+  },
+  spamCheck: async () => {
+    await askGoogle('health');
   },
   content: async () => {
     await getContentfulClient().getEntries({ limit: 1, include: 0 });

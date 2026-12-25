@@ -339,6 +339,11 @@ const styles = css`
     transition: none !important;
   }
 
+  /* Hidden per Google's guidance; the contact form shows the required notice. */
+  .grecaptcha-badge {
+    visibility: hidden;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

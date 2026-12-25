@@ -171,7 +171,8 @@
     "step1": "We read your message and begin to picture the place.",
     "step2": "We get in touch, then come and walk the place with you.",
     "step3": "We draw up a plan and agree the order of works and the budget with you.",
-    "formTitle": "Send us a message"
+    "formTitle": "Send us a message",
+    "notice": "This form is protected from spam by reCAPTCHA, and Google’s <privacy>Privacy Policy</privacy> and <terms>Terms of Service</terms> apply."
   },
   "form": {
     "about": "About: {title}",

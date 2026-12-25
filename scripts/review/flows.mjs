@@ -1,7 +1,7 @@
 /**
  * The ways through the site, start to end, on a phone: the walk to a project and back, a change of
  * language in the middle of a page, the menu, and the contact form in every state it can get into.
- * Mail never leaves: `/api/send-mail` is a stand-in (`browser.mjs`).
+ * Mail never leaves: reCAPTCHA and `/api/send-mail` are stand-ins (`browser.mjs`).
  *
  * Prints one line per thing it looked at: `ok`, `LOOK` (not what was expected) or `note`.
  *
@@ -193,6 +193,7 @@ const flows = {
     await page.waitForTimeout(1200);
     expect(sent.length === 1, 'one request is made', sent.length);
     say('note', `what is sent: ${JSON.stringify(sent[0])}`);
+    expect(sent[0]?.recaptcha === 'review-token', 'the message carries what Google gave the visitor', sent[0]?.recaptcha);
     expect(Boolean(sent[0]?.topic), 'a message begun on a service page carries its topic', topic.slice(0, 60));
     expect(await page.evaluate(() => document.activeElement?.tagName === 'H3' || document.activeElement?.tagName === 'H2'), 'focus moves to the thank-you', await page.evaluate(() => document.activeElement?.tagName));
     await shot(page, 'form-sent');
@@ -219,6 +220,22 @@ const flows = {
       const isBusy = await page.locator('form button[type=submit]').isDisabled().catch(() => true);
       expect(text.length > 10 && kept.length > 10 && !isBusy, `${name}: told plainly, text kept, button free again`, `"${text}" kept=${kept.length} busy=${isBusy}`);
       say('note', `  says: ${text}`);
+      await context.close();
+    }
+
+    // Google blocked, and Google that begins and never gets ready: nobody is turned away for that.
+    for (const [name, answer] of [
+      ['blocked', (route) => route.abort('blockedbyclient')],
+      ['never ready', (route) => route.fulfill({ contentType: 'text/javascript', body: 'window.grecaptcha={ready:function(){},execute:function(){return new Promise(function(){})}};' })],
+    ]) {
+      ({ context, page } = await open('/contacts'));
+      sent = await standInForMail(page);
+      await page.route('**/recaptcha/**', answer);
+      await fillForm(page);
+      await page.waitForTimeout(1300);
+      await send(page);
+      await page.locator('form').waitFor({ state: 'detached', timeout: 9000 }).catch(() => {});
+      expect(sent.length === 1 && sent[0].recaptcha === '' && (await page.locator('form').count()) === 0, `reCAPTCHA ${name}: the message goes all the same`, `${sent.length} sent, says "${await problem(page)}"`);
       await context.close();
     }
 

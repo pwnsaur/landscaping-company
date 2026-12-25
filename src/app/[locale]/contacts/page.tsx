@@ -4,6 +4,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import ContactsContent from '@/components/contacts/ContactsContent';
 import Texts from '@/i18n/Texts';
 import { getProjects, getServices, getSiteSettings } from '@/lib/contentfulData';
+import { resolveRecaptchaSiteKey } from '@/lib/recaptchaKey';
 import { pageMetadata } from '@/lib/site';
 
 export const generateMetadata = async (): Promise<Metadata> => {
@@ -27,9 +28,18 @@ const ContactsPage = async () => {
   ]);
   const topics = Object.fromEntries([...projects, ...services].map(({ fields }) => [fields.slug, fields.title]));
 
+  const recaptchaKey = resolveRecaptchaSiteKey();
+
+  if (!recaptchaKey) {
+    console.warn(
+      '[contacts] No reCAPTCHA site key (NEXT_PUBLIC_GOOGLE_RECAPTCHA_SITE_KEY or GOOGLE_RECAPTCHA_SITE_KEY); every message will arrive marked for a second look.'
+    );
+  }
+
   return (
     <Texts of={['form']}>
       <ContactsContent
+        recaptchaKey={recaptchaKey}
         phone={phone}
         email={email}
         hours={hours}
