@@ -1,11 +1,11 @@
-import { tokens } from '@/design-system';
+import { paint } from '@/design-system';
 
 import type { Brush } from './brush';
 import type { Robin } from './robin';
 
 
 
-const colors = tokens.color.planting;
+const colors = paint.planting;
 
 type RobinLook = {
   size: number;

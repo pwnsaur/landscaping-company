@@ -1,4 +1,4 @@
-import { tokens } from '@/design-system';
+import { paint } from '@/design-system';
 import { during, easeOut, smooth, TAU } from '@/drawing/ease';
 
 import { createFlowers, createLeaves, createShrubs, createTrees, drawPuff, type Flower, type GrownTree } from './foliage';
@@ -6,7 +6,7 @@ import { HOUSE, plotOutline } from './plot';
 import type { Sketch } from './sketch';
 import { inTurn, type Moment, shareOf, WHEN } from './timeline';
 
-const { garden } = tokens.color;
+const { garden } = paint;
 
 /** Everything that grows, and the shadows on the ground. */
 export const createPlanting = ({ ctx, camera, tracePath, fillShape }: Sketch) => {

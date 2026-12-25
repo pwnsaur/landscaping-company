@@ -1,6 +1,6 @@
-import styled, { css, keyframes } from 'styled-components';
+import styled, { keyframes } from 'styled-components';
 
-import { color, tokens } from '@/design-system';
+import { color, followScroll, tokens } from '@/design-system';
 import { besideBar } from '@/lib/besideBar';
 
 import { LANDSCAPE_HEIGHT, LANDSCAPE_WIDTH, type Treeline } from './treeline';
@@ -74,15 +74,7 @@ const Ridges = styled.svg`
 const Ridge = styled(TreelinePath)<{ $depth: number }>`
   --from: ${({ $depth }) => 24 + $depth * 26}px;
 
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      ${css`
-        animation: ${come} linear both;
-      `}
-      animation-timeline: --daybreak;
-      animation-range: entry 0% cover 70%;
-    }
-  }
+  ${followScroll(come, '--daybreak', 'entry 0% cover 70%')}
 `;
 
 /** Thickens until it is the page. */

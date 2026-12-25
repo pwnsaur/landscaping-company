@@ -124,7 +124,7 @@ const Stem = styled.path`
   stroke: ${color.scene.grassMid};
   stroke-width: 2;
   stroke-dasharray: 1 1;
-  ${transition('stroke-dashoffset', 'arrival', 'out')}
+  ${transition('stroke-dashoffset', 'growth', 'out')}
 `;
 
 const tones = [color.scene.grassMid, color.scene.grassMidLight, color.scene.grassFar];
@@ -133,7 +133,7 @@ const tones = [color.scene.grassMid, color.scene.grassMidLight, color.scene.gras
 const Leaf = styled.g<{ $isOpen: boolean; $tone: number }>`
   fill: ${({ $tone }) => tones[$tone]};
   scale: ${({ $isOpen }) => ($isOpen ? 1 : 0)};
-  ${transition('scale', 'arrival', 'out')}
+  ${transition('scale', 'growth', 'out')}
   ${({ $isOpen }) =>
     $isOpen &&
     css`
@@ -147,7 +147,7 @@ const Leaf = styled.g<{ $isOpen: boolean; $tone: number }>`
 
 const Bud = styled.g<{ $isOpen: boolean }>`
   scale: ${({ $isOpen }) => ($isOpen ? 1 : 0)};
-  ${transition('scale', 'arrival', 'out')}
+  ${transition('scale', 'growth', 'out')}
   ${({ $isOpen }) =>
     $isOpen &&
     css`
@@ -177,5 +177,5 @@ const Petal = styled.path`
   fill: ${color.scene.poppy};
   stroke: ${color.bg.canvas};
   stroke-width: 0.6;
-  animation: ${open} ${motion.duration.arrival} ${motion.easing.out} backwards;
+  animation: ${open} ${motion.duration.growth} ${motion.easing.out} backwards;
 `;

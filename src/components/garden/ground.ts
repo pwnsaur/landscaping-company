@@ -1,4 +1,4 @@
-import { tokens } from '@/design-system';
+import { paint } from '@/design-system';
 import type { Point } from '@/drawing/curve';
 import { during, easeOut, smooth } from '@/drawing/ease';
 
@@ -7,7 +7,7 @@ import { circle } from './shapes';
 import type { Sketch } from './sketch';
 import { inTurn, type Moment, shareOf, WHEN } from './timeline';
 
-const { garden } = tokens.color;
+const { garden } = paint;
 
 /** What lies flat: the plot itself, lawn, beds, paving and water. */
 export const createGround = ({ ctx, camera, tracePath, fillShape, pencil }: Sketch) => {

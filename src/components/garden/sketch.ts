@@ -1,9 +1,9 @@
-import { tokens } from '@/design-system';
+import { paint } from '@/design-system';
 import type { Point } from '@/drawing/curve';
 
 import type { Camera } from './camera';
 
-const { garden } = tokens.color;
+const { garden } = paint;
 
 export type Corner = readonly [x: number, y: number, z: number];
 

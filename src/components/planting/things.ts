@@ -1,9 +1,9 @@
-import { tokens } from '@/design-system';
+import { paint } from '@/design-system';
 import { between, createRandom } from '@/drawing/random';
 
 import type { Brush } from './brush';
 
-const colors = tokens.color.planting;
+const colors = paint.planting;
 
 /** What stands about while a garden is being made. Each is drawn around its own foot at 0,0, in heights of the tree. */
 export const createThings = (ctx: CanvasRenderingContext2D, { line, shape, oval, perennial }: Brush) => {

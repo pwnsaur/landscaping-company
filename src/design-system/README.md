@@ -61,10 +61,11 @@ Examples to learn from: the branch (`landscape/Branch`) that lets go of a little
 | File | Role |
 |---|---|
 | `tokens.ts` | **Source of truth.** `palette` (raw scales) → `tokens` (semantic roles) → `themes` (colour overrides for a region). Also `fluid()`. |
+| `paint.ts` | What the drawings are painted with, from the same `palette`. A canvas can't read CSS variables. |
 | `vars.ts` | Turns tokens into CSS custom properties and typed references (`color.text.muted` → `var(--color-text-muted)`). |
 | `mixins.ts` | `text.*`, `theme.*`, `hover`, `transition()`, `lineClamp()`, `icon()`, `leaf`, the motion mixins (`arrive`, `unveil`, `unfoldOnce`…), `lineStop` (the current word of a row with a `<TravellingLine />`), `yielding` (a photo gives a little when pressed; built into `MediaFrame`), `visuallyHidden`, `easyToHit` (a small link answers a finger beside it; built into `TextLink`), `wordLink` and `wordLinkOut` (a link inside a sentence), `clipToContainer`. |
 | `fonts.ts` | The two typefaces: font files, the letters in each, size-matched stand-ins, and what to preload per language. |
-| `media.ts` | `media.down(bp)` / `media.up(bp)` / `media.canHover` blocks and raw `media.query.*` strings for `matchMedia`. |
+| `media.ts` | `media.down(bp)` / `media.up(bp)` / `media.canHover` / `media.wantsMotion` blocks, raw `media.query.*` strings, and `wantsStill()` for scripts: does the visitor want less motion? |
 | `icons.ts` | The icon paths (24×24, 1.75 stroke), shared by `<Icon>` and the `icon()` mixin, and `LEAF_PATH`, the Brasika leaf. |
 | `GlobalStyles.tsx` | One plain `<style>` that React keeps in the head (so it must stay flat CSS, without nesting). Declares the CSS variables on `:root`, reset, element defaults, the global focus ring, page and filter transitions (`::view-transition-*`). |
 | `components/` | Primitives (below). |
@@ -80,18 +81,16 @@ Tokens are CSS variables, so there is no ThemeProvider: they work in server and 
 | `color.border` | Lines | `subtle` (hairlines), `default` (controls), `strong` (hover, underlines), `control` (the line under a form field, 3:1 contrast) |
 | `color.action` | Interactive fills | `primary`, `primaryHover`, `onPrimary`, `handle`, `handleHover` (the plate under an arrow, the chosen filter), `ghostHover`, `selected` |
 | `color.accent` | Clay highlights | `default`, `soft` |
-| `color.day` | The light behind the walk on the projects page (`shade`, `sun`), ending in `scene.dawn` | |
 | `color.focus`, `color.feedback`, `color.overlay`, `color.gradient` | Focus ring, errors, scrims, `deep` brand band | |
-| `color.garden` | The garden that grows out of a plan on the home page | Plain hex values, like `scene` |
 | `color.branch` | The branch, one set per season (hidden for now) | |
-| `color.seasons` | The tree in four seasons on the About page | Plain hex values, like `scene` |
 | `color.scene` | The drawn landscapes only (sky, hills, grass, flowers; `dusk*` for the evening) | Plain hex values: the canvas reads them from `tokens`, not from CSS variables |
+| `paint` | One set for each drawing: `garden`, `planting`, `craft`, `seasons`, and `day` for the light behind the walk on the projects page | Plain hex values from `paint.ts`. There are no CSS variables of them: nothing but the drawings needs them |
 | `distance` | The room between things (see below) | `same`, `close`, `next`, `apart`, and `layout.section` as the last step |
 | `space[n]` | The inside of one element: padding, insets | 4px steps: `space[4]` = 1rem, `space[8]` = 2rem, up to `space[32]` |
 | `layout` | Page rhythm (fluid) | `gutter`, `pageTop`, `pageBottom`, `section`, `navHeight`, container widths, `cardMin`, `heroMeadow` and `horizon` (height of the drawn scenes) |
 | `radius` | Corners | `sm`, `md` (gallery), `lg` (media, panels), `pill` (buttons) |
-| `shadow` | Elevation (layered, one light source) | `sm`, `md`, `lg`, `lift` (primary hover), `drawer` |
-| `motion` | Timing | `duration.fast/base/slow/slower`, `duration.morph` (cards gliding to new places in a filtered list), `duration.portal` (one page dissolving into another around a photo), `duration.arrival` (a page's opening words), `duration.growth` (the stem in the phone menu), `easing.standard/emphasized/out`, `easing.settle` (words that arrive: no sudden start), `easing.glide` (something large that carries the eye along), `easing.sway` (back and forth), `reach` (how far up the screen things appear while scrolling, for `comingUp`) |
+| `shadow` | Elevation (layered, one light source) | `sm`, `md`, `lift` (primary hover), `drawer` |
+| `motion` | Timing | `duration.fast/base/slow/slower`, `duration.morph` (cards gliding to new places in a filtered list), `duration.portal` (one page dissolving into another around a photo), `duration.arrival` (a page's opening words), `duration.growth` (the stem in the phone menu, the plant beside the form), `easing.standard/emphasized/out`, `easing.settle` (words that arrive: no sudden start), `easing.glide` (something large that carries the eye along), `easing.sway` (back and forth), `reach` (how far up the screen things appear while scrolling, for `comingUp`) |
 | `z` | Stacking | `behind` (under the page's content), `raised` (local), `nav`, `overlay`, `skipLink` |
 | `breakpoints` | Layout changes only | `sm` 640, `md` 768, `lg` 1024, `xl` 1280 — via `media` |
 
@@ -196,6 +195,7 @@ All primitives take plain props (no `$` prefix); they never reach the DOM. Your 
 | `transition(props, duration?, easing?)` | Transition with motion tokens. `props` is a string or array. |
 | `lineClamp(n)` | Truncate to `n` lines. |
 | `frosted` | Frosted glass behind a translucent bar (`color.bg.glass`). `--over` (0 to 1) on the element says how much of it is there. |
+| `followScroll(keyframes, timeline, range?)` | Ties an animation to the scroll instead of to time: `scroll(root)`, `view()` or a named timeline. Asks by itself whether the browser can and whether the visitor wants motion. |
 | `comingUp(keyframes, reach)` | Ties an animation to an element's way up the screen, at one of the heights in `motion.reach` (`content`, `photo`, `stone`). Use it for everything that appears while scrolling instead of an `animation-range` of your own. |
 | `throughWindow` | A photo drifts a little inside its `MediaFrame` while it crosses the screen (CSS scroll-driven). Used by cards and service photos. |
 | `mist` / `mistCleared` | The thin mist over photos on the way to something else (`isSoft` on `Photo`). It clears under the pointer, the finger and keyboard focus; use `mistCleared` when something outside the photo's link should clear it too. |

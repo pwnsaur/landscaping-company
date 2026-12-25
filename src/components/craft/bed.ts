@@ -1,4 +1,4 @@
-import { tokens } from '@/design-system';
+import { paint } from '@/design-system';
 import { curve, type Point } from '@/drawing/curve';
 import { clamp, mix, TAU } from '@/drawing/ease';
 import { between, createRandom } from '@/drawing/random';
@@ -6,7 +6,7 @@ import { between, createRandom } from '@/drawing/random';
 import { dryTuft, FINE, groundLine, haze, leaf, pen, placeOn, upTo, wash } from './ink';
 import { type Frame, grow, type Scene, step } from './scene';
 
-const colors = tokens.color.craft;
+const colors = paint.craft;
 
 const GROUND = 0.62;
 

@@ -8,7 +8,7 @@
  *   page stands there as it was left, and the photo travels home on a sheet above it. When the
  *   browser shows the way itself (a swipe on a phone), nothing is added.
  */
-import { media, tokens } from '@/design-system';
+import { tokens, wantsStill } from '@/design-system';
 
 import { isReturningVisit } from './pageReturn';
 import { isInView, type Place, placeOf, poseOnScreen, px, ratioOf, type Rect, wayBetween, wholePhoto } from './photoPlace';
@@ -187,7 +187,7 @@ const bringHome = ({ place, image }: Start, box: HTMLElement) => {
 
 /** No animations in this browser (or in tests), or none wanted: pages simply change. */
 const isStill = () =>
-  !('animate' in Element.prototype) || window.matchMedia(media.query.reducedMotion).matches;
+  !('animate' in Element.prototype) || wantsStill();
 
 /**
  * Call in a layout effect with the element that carries a photo. Returns the clean-up. One that is

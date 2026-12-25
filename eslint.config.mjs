@@ -37,6 +37,12 @@ const designSystemRules = [
     '/[0-9.]+m?s\\s+(ease|linear|cubic-bezier)/',
     'Raw duration/easing. Use the `transition()` mixin or `motion.duration.*` / `motion.easing.*`.'
   ),
+  raw('/animation-timeline:/', 'Use `followScroll(animation, timeline, range)` or `comingUp()` from @/design-system: they also ask whether motion is wanted.'),
+  raw('/prefers-reduced-motion/', 'Use `media.wantsMotion` (or `media.query.wantsMotion` together with other conditions) from @/design-system.'),
+  {
+    selector: 'Literal[value=/prefers-reduced-motion/]',
+    message: 'Use `wantsStill()` from @/design-system.',
+  },
 ];
 
 /** Links and navigation must keep the visitor's language, so they come from `@/i18n/navigation`. */

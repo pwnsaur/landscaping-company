@@ -10,7 +10,12 @@ const query = {
   up: (bp: Breakpoint) => `(width >= ${breakpoints[bp]})`,
   canHover: '(hover: hover)',
   reducedMotion: '(prefers-reduced-motion: reduce)',
+  /** To put together with others: `@media ${media.query.wantsMotion} and (scripting: enabled)`. */
+  wantsMotion: '(prefers-reduced-motion: no-preference)',
 };
+
+/** The visitor asked their device for less motion. For scripts, at the moment something would move. */
+export const wantsStill = () => !!window.matchMedia?.(query.reducedMotion).matches;
 
 const block =
   (condition: string) =>
@@ -33,5 +38,6 @@ export const media = {
   down: (bp: Breakpoint) => block(query.down(bp)),
   up: (bp: Breakpoint) => block(query.up(bp)),
   canHover: block(query.canHover),
+  wantsMotion: block(query.wantsMotion),
   query,
 };

@@ -1,11 +1,11 @@
-import { tokens } from '@/design-system';
+import { paint } from '@/design-system';
 import { during } from '@/drawing/ease';
 
 import { HOUSE, houseOutline, houseRidge, WINDOWS } from './plot';
 import type { Corner, Sketch } from './sketch';
 import { type Moment, shareOf, WHEN } from './timeline';
 
-const { garden } = tokens.color;
+const { garden } = paint;
 
 /** The house that was there before the garden. */
 export const createHouse = ({ ctx, camera, pencil, face }: Sketch) => {

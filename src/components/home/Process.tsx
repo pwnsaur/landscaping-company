@@ -120,7 +120,7 @@ export default Process;
 
 /** When the section is held in place. `--garden-held` tells the garden about it. */
 const held = (...args: Parameters<typeof css>) => css`
-  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) and (min-height: 32rem) {
+  @media ${media.query.wantsMotion} and (scripting: enabled) and (min-height: 32rem) {
     ${css(...args)}
   }
 `;

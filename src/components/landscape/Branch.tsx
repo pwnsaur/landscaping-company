@@ -3,7 +3,7 @@
 import { type CSSProperties, useEffect, useEffectEvent, useRef, useState } from 'react';
 import styled, { css, keyframes } from 'styled-components';
 
-import { color, layout, motion, z } from '@/design-system';
+import { color, layout, media, motion, wantsStill, z } from '@/design-system';
 import { onBlow } from '@/drawing/breeze';
 import { LEAF_FROM_FOOT, LEAF_IN_LIGHT } from '@/drawing/leafPath';
 import { usePathname } from '@/i18n/navigation';
@@ -43,7 +43,7 @@ const Branch = ({ season }: { season: Season }) => {
   const isShown = pathname !== '/';
 
   const stir = useEffectEvent((strength: number) => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (wantsStill()) return;
     lastStir.current = performance.now();
     branchRef.current?.animate?.(
       { rotate: [0, -1.5, 0.7, -0.3, 0].map((angle) => `${angle * strength}deg`) },
@@ -311,7 +311,7 @@ const Picture = styled.svg`
     fill: ${color.branch.heart};
   }
 
-  @media (prefers-reduced-motion: no-preference) {
+  ${media.wantsMotion`
     will-change: transform;
     animation: ${sway} 9s ${motion.easing.sway} infinite alternate;
 
@@ -326,5 +326,5 @@ const Picture = styled.svg`
     .on-bough {
       animation: ${appear} 900ms ${motion.easing.out} 900ms backwards;
     }
-  }
+  `}
 `;

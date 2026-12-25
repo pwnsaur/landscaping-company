@@ -26,6 +26,7 @@ import {
   tokens,
   transition,
   visuallyHidden,
+  wantsStill,
   z,
 } from '@/design-system';
 import { IMAGE_PRESETS } from '@/lib/imagePresets';
@@ -81,17 +82,13 @@ const MOTION = {
 /** Photos this far from the current one stay mounted, so neighbours are loaded and decoded. */
 const PRELOAD_DISTANCE = 2;
 
-const reducedMotion = () =>
-  typeof window !== 'undefined' &&
-  !!window.matchMedia?.(media.query.reducedMotion).matches;
-
 /** Web Animations, skipped (resolved at once) for reduced motion or where unsupported. */
 const play = (
   element: HTMLElement | null,
   keyframes: Keyframe[],
   timing: KeyframeAnimationOptions
 ): Promise<void> => {
-  if (!element || typeof element.animate !== 'function' || reducedMotion()) {
+  if (!element || typeof element.animate !== 'function' || wantsStill()) {
     return Promise.resolve();
   }
   return element.animate(keyframes, timing).finished.then(
@@ -222,7 +219,7 @@ const Lightbox = ({ images, startIndex, getThumbnail, onClosed }: Props) => {
     const thumbnail = getThumbnail(startIndex);
     const animations: Promise<void>[] = [];
 
-    if (frame && thumbnail && !reducedMotion()) {
+    if (frame && thumbnail && !wantsStill()) {
       if (isOnScreen(thumbnail)) {
         const { image, photo, visible, radius } = measureThumbnail(thumbnail);
         const from = thumbnailPose(photo, visible, frame.getBoundingClientRect(), radius);

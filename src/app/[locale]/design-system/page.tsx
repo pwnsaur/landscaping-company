@@ -316,7 +316,7 @@ const DesignSystemPage = () => {
                     <Text variant='small'>radius.{key}</Text>
                   </Stack>
                 ))}
-                {(['sm', 'md', 'lg', 'lift'] as const).map((key) => (
+                {(['sm', 'md', 'lift'] as const).map((key) => (
                   <Stack key={key} gap='same' align='center'>
                     <Tile style={{ boxShadow: shadow[key], background: color.bg.surface }} />
                     <Text variant='small'>shadow.{key}</Text>

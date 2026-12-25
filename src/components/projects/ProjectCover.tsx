@@ -1,11 +1,21 @@
 'use client';
 
-import styled, { css, keyframes } from 'styled-components';
+import styled, { keyframes } from 'styled-components';
 
 import { usePhotos } from '@/components/gallery/PhotoViewer';
 import Photo from '@/components/page/Photo';
 import PhotoMorph from '@/components/page/PhotoMorph';
-import { clipToContainer, color, layout, media, radius, space, transition, yielding } from '@/design-system';
+import {
+  clipToContainer,
+  color,
+  followScroll,
+  layout,
+  media,
+  radius,
+  space,
+  transition,
+  yielding,
+} from '@/design-system';
 
 /**
  * The project's main photo, the cover of the `PhotoViewer` around it. Starts as wide as the text and
@@ -34,15 +44,7 @@ const openRing = keyframes`
   to { inset: ${space[2]}; }
 `;
 
-const asThePageScrolls = (movement: typeof open) => css`
-  @supports (animation-timeline: scroll()) {
-    @media (prefers-reduced-motion: no-preference) {
-      animation: ${movement} linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 26rem;
-    }
-  }
-`;
+const asThePageScrolls = (movement: typeof open) => followScroll(movement, 'scroll(root)', '0 26rem');
 
 const CoverPhoto = styled(Photo)`
   ${transition('transform', 'slower', 'emphasized')}

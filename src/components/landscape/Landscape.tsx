@@ -1,7 +1,7 @@
 import styled, { css, keyframes } from 'styled-components';
 
 import Meadow from '@/components/meadow/Meadow';
-import { color, media, motion } from '@/design-system';
+import { color, followScroll, media, motion } from '@/design-system';
 
 import { LANDSCAPE_HEIGHT, LANDSCAPE_WIDTH, type Treeline } from './treeline';
 import TreelinePath from './TreelinePath';
@@ -81,15 +81,7 @@ const part = keyframes`
 const depth = (travel: string) => css`
   --travel: ${travel};
 
-  @supports (animation-timeline: scroll()) {
-    @media (prefers-reduced-motion: no-preference) {
-      animation-name: ${part};
-      animation-duration: auto;
-      animation-timing-function: linear;
-      animation-timeline: scroll(root);
-      animation-range: 0 100svh;
-    }
-  }
+  ${followScroll(part, 'scroll(root)', '0 100svh')}
 `;
 
 const Scene = styled.div`
@@ -174,9 +166,9 @@ const Mist = styled.div`
     radial-gradient(44% 26% at 70% 62%, ${color.scene.sun}, transparent);
   opacity: 0.6;
 
-  @media (prefers-reduced-motion: no-preference) {
+  ${media.wantsMotion`
     animation: ${drift} 26s ${motion.easing.standard} infinite alternate;
-  }
+  `}
 `;
 
 const Foreground = styled(Meadow)`

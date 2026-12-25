@@ -1,11 +1,11 @@
-import { tokens } from '@/design-system';
+import { paint } from '@/design-system';
 import type { Point } from '@/drawing/curve';
 import { easeOut, TAU } from '@/drawing/ease';
 import { between, createRandom } from '@/drawing/random';
 
 import type { Brush } from './brush';
 
-const colors = tokens.color.planting;
+const colors = paint.planting;
 
 type Leaf = { x: number; y: number; size: number; angle: number; tone: string; phase: number; opens: number };
 type Twig = { from: Point; bend: Point; to: Point; width: number };

@@ -99,24 +99,34 @@ export const frosted = css`
   backdrop-filter: blur(calc(var(--over, 1) * 20px)) saturate(calc(1 + var(--over, 1) * 0.3));
 `;
 
+/** Only where an animation can follow the scroll, and where motion is wanted. */
+const whereScrollMoves = (...styles: Parameters<typeof css>) => css`
+  @supports (animation-timeline: view()) {
+    ${media.wantsMotion(...styles)}
+  }
+`;
+
+/**
+ * Ties an animation to the scroll instead of to time. `timeline`: `scroll(root)` for the whole page,
+ * `view()` for the way of the element itself across the screen, or a named one. CSS only: in browsers
+ * without it and with reduced motion the finished state is simply there.
+ */
+export const followScroll = (animation: ReturnType<typeof keyframes>, timeline: string, range = 'normal') =>
+  whereScrollMoves`
+    animation: ${animation} linear both;
+    animation-timeline: ${timeline};
+    animation-range: ${range};
+  `;
+
 /**
  * Ties an animation to the way of an element up the screen (`motion.reach`). Forwards on the way
- * down, back on the way up. CSS only: in browsers without it and with reduced motion the finished
- * state is simply there. What it hides has to come up that far on every screen, also at the end of
+ * down, back on the way up. What it hides has to come up that far on every screen, also at the end of
  * a page.
  */
 export const comingUp = (
   animation: ReturnType<typeof keyframes>,
   reach: keyof typeof tokens.motion.reach
-) => css`
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      animation: ${animation} linear both;
-      animation-timeline: view();
-      animation-range: entry ${motion.reach[reach].from} entry ${motion.reach[reach].to};
-    }
-  }
-`;
+) => followScroll(animation, 'view()', `entry ${motion.reach[reach].from} entry ${motion.reach[reach].to}`);
 
 const passBy = keyframes`
   from { translate: 0 -3.5%; }
@@ -128,13 +138,8 @@ const passBy = keyframes`
  * seen through a window. For an image inside `MediaFrame`. CSS only; leaves `transform` free.
  */
 export const throughWindow = css`
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      scale: 1.075;
-      animation: ${passBy} linear both;
-      animation-timeline: view();
-    }
-  }
+  ${whereScrollMoves`scale: 1.075;`}
+  ${followScroll(passBy, 'view()')}
 `;
 
 /** For whatever else brings the visitor closer to a photo than a link around it. */

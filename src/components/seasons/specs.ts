@@ -1,9 +1,9 @@
-import { tokens } from '@/design-system';
+import { paint } from '@/design-system';
 
 export const SEASONS = ['spring', 'summer', 'autumn', 'winter'] as const;
 export type Season = (typeof SEASONS)[number];
 
-export const { seasons: colors } = tokens.color;
+export const { seasons: colors } = paint;
 
 /** What is in the air: petals, seeds, leaves or snow. Sizes in tree heights, speeds in tree heights a second. */
 type Drift = { count: number; size: readonly [number, number]; fall: readonly [number, number]; sideways: number };

@@ -1,5 +1,5 @@
 import { clamp } from '@/components/gallery/geometry';
-import { media } from '@/design-system';
+import { wantsStill } from '@/design-system';
 import { isRestoringPage } from '@/utils/pageReturn';
 
 /** How firmly the menu is drawn to its place (per second): most of the way in a sixth of a second, then softly. */
@@ -39,7 +39,7 @@ const slide = (shown: number) => `translateX(${(shown - 1) * 100}%)`;
 export const staysStill = (element: HTMLElement) =>
   typeof element.animate !== 'function' ||
   isRestoringPage() ||
-  !!window.matchMedia?.(media.query.reducedMotion).matches;
+  wantsStill();
 
 /**
  * Moves the phone menu, under a finger or by itself, and always knows where it is: 0 is tucked
