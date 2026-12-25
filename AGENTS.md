@@ -139,6 +139,16 @@ Codex reviews every pull request, usually within two minutes: comments, or a thu
 
 If Codex is out of quota (it says so on the pull request), don't wait for it: merge once the GitHub checks are green.
 
+**A second look for the hard parts** (the owner, 25 December 2026). A pull request that changes the drawings, the gestures or Back also waits for the review thread. Each of these was done two or three times over, because what goes wrong in them passes every check. They are:
+
+- the drawings: `src/drawing/` and the engines that stand on it (`garden/`, `meadow/`, `seasons/`, `planting/`, `craft/`, `landscape/`)
+- the gestures: `utils/movement.ts`, the top bar and the phone menu (`navigation/`), the photo viewer (`gallery/`), the filter's movement (`projects/filterMovement.ts`)
+- Back and the way into a project: `utils/pageReturn.ts`, `pagePlace.ts`, `photoTravel.ts`, `photoPlace.ts`, and "The portal" in `GlobalStyles`
+
+When the checks are green, ask for it through the project's coordinator: the pull request, what changed and what to try. The answer comes as a comment on the pull request; deal with it like a comment from Codex. A pull request that only touches their tests or comments doesn't need it.
+
+Every change sets the date in the README and the sections it touches. What changed and why is told in the pull request, not in the README.
+
 ## Reviews
 
 A separate thread reviews the whole site from time to time (`docs/review.md`). It reports and doesn't fix. Its findings are numbered (`R2-07`) and listed in `docs/review-log.md`.
