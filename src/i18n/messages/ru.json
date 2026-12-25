@@ -76,7 +76,6 @@
     "testimonial": "Слово клиенту",
     "quoted": "«{quote}»",
     "photoAlt": "{title}, фото {index} из {total}",
-    "photoAltUntitled": "Фото проекта {index} из {total}",
     "openPhoto": "Открыть фото {index} из {total}",
     "photoPosition": "Фото {index} из {total}",
     "lightbox": "Фото проекта",

@@ -5,6 +5,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import styled from 'styled-components';
 
 import Gallery from '@/components/gallery/Gallery';
+import PhotoViewer from '@/components/gallery/PhotoViewer';
 import AlsoLinks from '@/components/page/AlsoLinks';
 import ClosingCta from '@/components/page/ClosingCta';
 import PageIntro from '@/components/page/PageIntro';
@@ -140,82 +141,78 @@ const ProjectPage = async ({ params }: Props) => {
             ]),
           ]}
         />
-        <Page>
-          <Opening>
-            <Container>
-              <Stack gap='next'>
-                <div>
-                  <TextLink href='/projects' arrow='back'>
-                    {common('allProjects')}
-                  </TextLink>
-                </div>
-                <PageIntro title={title} lead={excerpt} />
-              </Stack>
-            </Container>
-            {coverImageData && (
-              <ProjectCover
-                src={coverImageData.src}
-                alt={getAssetDescription(coverImage) ?? title}
-                morphName={`project-${slug}`}
-              />
-            )}
-          </Opening>
-
-          <Container>
-            <Story ratio={[0.8, 2.2]}>
-              {facts && <Text tone='muted'>{facts}</Text>}
-              <Reveal>
-                <Stack gap='apart'>
-                  <Prose document={content as Document} />
-                  <AlsoLinks label={t('servicesHere')} links={services} />
-                </Stack>
-              </Reveal>
-            </Story>
-          </Container>
-
-          {projectImages.length > 0 && (
-            <Container as='section'>
-              <HiddenHeading>{t('gallery')}</HiddenHeading>
-              <PhotoPreviewsProvider previews={previews}>
-                <Gallery images={projectImages} label={title} />
-              </PhotoPreviewsProvider>
-            </Container>
-          )}
-
-          {testimonial && (
-            <Container as='section'>
-              <HiddenHeading>{t('testimonial')}</HiddenHeading>
-              <Reveal>
-                <TestimonialQuote
-                  quote={t('quoted', { quote: testimonial.fields.quote })}
-                  author={testimonial.fields.author}
-                  context={testimonial.fields.context}
-                />
-              </Reveal>
-            </Container>
-          )}
-
-          {next && (
-            <Container as='section'>
-              <Stack gap='apart'>
-                <Text variant='title'>{t('next')}</Text>
+        <PhotoViewer cover={getResolvedAssets([coverImage])[0]} images={projectImages} label={title}>
+          <Page>
+            <Opening>
+              <Container>
                 <Stack gap='next'>
-                  <ProjectCard project={next} size='xl' isClear />
                   <div>
-                    <TextLink href='/projects'>{common('allProjects')}</TextLink>
+                    <TextLink href='/projects' arrow='back'>
+                      {common('allProjects')}
+                    </TextLink>
                   </div>
+                  <PageIntro title={title} lead={excerpt} />
                 </Stack>
-              </Stack>
-            </Container>
-          )}
+              </Container>
+              <ProjectCover morphName={`project-${slug}`} />
+            </Opening>
 
-          <ClosingCta
-            title={t('ctaTitle')}
-            text={t('ctaText')}
-            href={contactsAbout(slug)}
-            label={common('contactUs')}
-          />
-        </Page>
+            <Container>
+              <Story ratio={[0.8, 2.2]}>
+                {facts && <Text tone='muted'>{facts}</Text>}
+                <Reveal>
+                  <Stack gap='apart'>
+                    <Prose document={content as Document} />
+                    <AlsoLinks label={t('servicesHere')} links={services} />
+                  </Stack>
+                </Reveal>
+              </Story>
+            </Container>
+
+            {projectImages.length > 0 && (
+              <Container as='section'>
+                <HiddenHeading>{t('gallery')}</HiddenHeading>
+                <PhotoPreviewsProvider previews={previews}>
+                  <Gallery />
+                </PhotoPreviewsProvider>
+              </Container>
+            )}
+
+            {testimonial && (
+              <Container as='section'>
+                <HiddenHeading>{t('testimonial')}</HiddenHeading>
+                <Reveal>
+                  <TestimonialQuote
+                    quote={t('quoted', { quote: testimonial.fields.quote })}
+                    author={testimonial.fields.author}
+                    context={testimonial.fields.context}
+                  />
+                </Reveal>
+              </Container>
+            )}
+
+            {next && (
+              <Container as='section'>
+                <Stack gap='apart'>
+                  <Text variant='title'>{t('next')}</Text>
+                  <Stack gap='next'>
+                    <ProjectCard project={next} size='xl' isClear />
+                    <div>
+                      <TextLink href='/projects'>{common('allProjects')}</TextLink>
+                    </div>
+                  </Stack>
+                </Stack>
+              </Container>
+            )}
+
+            <ClosingCta
+              title={t('ctaTitle')}
+              text={t('ctaText')}
+              href={contactsAbout(slug)}
+              label={common('contactUs')}
+            />
+          </Page>
+        </PhotoViewer>
       </>
     </Texts>
   );
