@@ -1,6 +1,6 @@
-import { categorySlug } from '@/lib/projects';
+import lv from '@/i18n/messages/lv.json';
 
-import lv from './messages/lv.json';
+import { categorySlug } from './projects';
 
 /** Message keys under `categories`: the category's URL slug, e.g. `segumi-un-celini`. */
 export type CategoryKey = keyof typeof lv.categories;

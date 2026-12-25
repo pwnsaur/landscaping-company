@@ -1,4 +1,5 @@
 import type { Locale } from '@/i18n/routing';
+import { typeset } from '@/i18n/typeset';
 import type { SiteSettings } from '@/lib/siteSettings';
 import { translateTexts } from '@/lib/translation/deepl';
 import {
@@ -9,7 +10,6 @@ import {
   type Slot,
   testimonialSlots,
 } from '@/lib/translation/units';
-import { typeset } from '@/lib/typeset';
 import type { TypeProject, TypeService, TypeTestimonial } from '@/types/contentfulTypes';
 
 /**

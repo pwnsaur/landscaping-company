@@ -23,14 +23,11 @@ import {
 } from '@/design-system';
 import { Link } from '@/i18n/navigation';
 import { besideBar } from '@/lib/besideBar';
+import { MAIN_PAGES } from '@/lib/mainPages';
 import { phoneHref } from '@/lib/siteSettings';
 
-const FOOTER_LINKS = [
-  { href: '/services', label: 'services' },
-  { href: '/projects', label: 'projects' },
-  { href: '/about', label: 'about' },
-  { href: '/contacts', label: 'contacts' },
-] as const;
+/** Home is the logo above. */
+const PAGES = MAIN_PAGES.filter(({ name }) => name !== 'home');
 
 type FooterProps = {
   /** Told by the server: on New Year's night the visitor's clock may be a year ahead of the page. */
@@ -75,9 +72,9 @@ const Footer = ({ year }: FooterProps) => {
 
           <nav aria-label={nav('footer')}>
             <Links>
-              {FOOTER_LINKS.map((link) => (
-                <li key={link.href}>
-                  <FooterLink href={link.href}>{nav(link.label)}</FooterLink>
+              {PAGES.map(({ path, name }) => (
+                <li key={path}>
+                  <FooterLink href={path}>{nav(name)}</FooterLink>
                 </li>
               ))}
             </Links>

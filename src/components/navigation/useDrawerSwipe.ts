@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-import { type Point, releaseVelocity, type Sample } from '@/components/gallery/geometry';
+import { type Point, releaseVelocity, type Sample } from '@/utils/movement';
 
 import type { DrawerMovement } from './drawerMovement';
 

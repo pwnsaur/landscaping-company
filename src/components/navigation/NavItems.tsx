@@ -19,6 +19,7 @@ import {
   TravellingLine,
 } from '@/design-system';
 import { Link } from '@/i18n/navigation';
+import { MAIN_PAGES } from '@/lib/mainPages';
 
 type NavItemsProps = {
   currentPath: string;
@@ -27,14 +28,6 @@ type NavItemsProps = {
   arrives?: boolean;
   onItemClick?: (event: MouseEvent<HTMLElement>) => void;
 };
-
-const links = [
-  { href: '/', label: 'home' },
-  { href: '/services', label: 'services' },
-  { href: '/projects', label: 'projects' },
-  { href: '/about', label: 'about' },
-  { href: '/contacts', label: 'contacts' },
-] as const;
 
 const isActivePath = (currentPath: string, href: string) => {
   if (href === '/') {
@@ -49,19 +42,19 @@ const NavItems = ({ currentPath, isMobile, arrives = false, onItemClick }: NavIt
 
   return (
     <List $mobile={isMobile} $grows={arrives}>
-      {links.map((link, index) => {
-        const isActive = isActivePath(currentPath, link.href);
+      {MAIN_PAGES.map(({ path, name }, index) => {
+        const isActive = isActivePath(currentPath, path);
 
         return (
-          <Item key={link.href} $arrives={arrives} style={arrives ? { animationDelay: `${(links.length - 1 - index) * 55}ms` } : undefined}>
+          <Item key={path} $arrives={arrives} style={arrives ? { animationDelay: `${(MAIN_PAGES.length - 1 - index) * 55}ms` } : undefined}>
             <StyledLink
-              href={link.href}
+              href={path}
               $active={isActive}
               $mobile={isMobile}
               onClick={onItemClick}
               aria-current={isActive ? 'page' : undefined}
             >
-              {t(link.label)}
+              {t(name)}
             </StyledLink>
           </Item>
         );
@@ -69,7 +62,7 @@ const NavItems = ({ currentPath, isMobile, arrives = false, onItemClick }: NavIt
       {!isMobile && (
         <TravellingLine
           as='li'
-          $isShown={links.some(({ href }) => isActivePath(currentPath, href))}
+          $isShown={MAIN_PAGES.some(({ path }) => isActivePath(currentPath, path))}
         />
       )}
     </List>

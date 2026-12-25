@@ -1,5 +1,4 @@
-import { clamp, releaseVelocity, type Sample } from '@/components/gallery/geometry';
-import { settlePath, staysStill } from '@/components/navigation/drawerMovement';
+import { clamp, releaseVelocity, type Sample, settlePath, staysStill } from '@/utils/movement';
 import { isRestoringPage, shownVisit } from '@/utils/pageReturn';
 
 /** So far up the page goes before the bar follows: reading a line again is no wish to go elsewhere. */

@@ -1,5 +1,5 @@
-import { staysStill } from '@/components/navigation/drawerMovement';
 import { tokens } from '@/design-system';
+import { staysStill } from '@/utils/movement';
 
 const { duration, easing } = tokens.motion;
 const TRAVEL_MS = Number.parseFloat(duration.slower);

@@ -26,12 +26,12 @@ import {
 } from '@/design-system';
 import { localizedPath } from '@/i18n/routing';
 import { contactsAbout } from '@/lib/contactTopic';
+import { getAssetImageData } from '@/lib/contentfulAsset';
 import { getProjects, getServiceBySlug, getServices } from '@/lib/contentfulData';
 import { getProjectsForService } from '@/lib/projects';
 import { getSchemaCopy } from '@/lib/schemaCopy';
 import { contentfulOgImage, pageMetadata } from '@/lib/site';
 import { breadcrumbSchema, serviceSchema } from '@/lib/structuredData';
-import { getAssetImageData } from '@/utils/contentfulAsset';
 
 type Props = {
   params: Promise<{

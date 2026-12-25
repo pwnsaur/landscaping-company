@@ -1,5 +1,5 @@
 import { pictureOnly } from '@/lib/photoPreviews';
-import { previewKey } from '@/utils/photoPreviews';
+import { previewKey } from '@/lib/previewKey';
 
 const chunk = (name: string, content: string) => {
   const size = Buffer.alloc(4);

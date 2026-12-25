@@ -1,4 +1,4 @@
-import { settlePath } from '@/components/navigation/drawerMovement';
+import { releaseVelocity, settlePath } from '@/utils/movement';
 
 const speedAt = (path: ReturnType<typeof settlePath>, ms: number) =>
   ((path.at(ms + 1) - path.at(ms)) / 1) * 1000;
@@ -24,5 +24,17 @@ describe('the way the phone menu moves by itself', () => {
 
   test('a fast flick arrives sooner', () => {
     expect(settlePath(0.3, 1, 8).at(80)).toBeGreaterThan(settlePath(0.3, 1).at(80));
+  });
+});
+
+describe('releaseVelocity', () => {
+  const drag = [0, 16, 32, 48].map((t) => ({ x: -t, y: 0, t }));
+
+  test('is the speed of the finger as it lets go', () => {
+    expect(releaseVelocity(drag, 50)).toEqual({ x: -1, y: 0 });
+  });
+
+  test('is zero after the finger rested, so a drag is not mistaken for a flick', () => {
+    expect(releaseVelocity(drag, 900)).toEqual({ x: 0, y: 0 });
   });
 });

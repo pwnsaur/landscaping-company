@@ -7,10 +7,10 @@ import PageIntro from '@/components/page/PageIntro';
 import ServiceChapters from '@/components/services/ServiceChapters';
 import { Container, Page } from '@/design-system';
 import Texts from '@/i18n/Texts';
+import { getAssetImageData } from '@/lib/contentfulAsset';
 import { getProjects, getServices } from '@/lib/contentfulData';
 import { getProjectsForService } from '@/lib/projects';
 import { pageMetadata } from '@/lib/site';
-import { getAssetImageData } from '@/utils/contentfulAsset';
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const locale = await getLocale();

@@ -15,15 +15,15 @@ import SiteWarmup from '@/components/SiteWarmup';
 import { fontFilesFor, tokens } from '@/design-system';
 import { LOCALE_TAGS, routing } from '@/i18n/routing';
 import Texts from '@/i18n/Texts';
+import { getAssetImageData } from '@/lib/contentfulAsset';
 import { getProjects, getServices, getSiteSettings } from '@/lib/contentfulData';
 import type { ImagePreset } from '@/lib/imagePresets';
-import { MAIN_PATHS } from '@/lib/mainPaths';
+import { MAIN_PAGES } from '@/lib/mainPages';
 import { getPhotoPreviews } from '@/lib/photoPreviews';
 import { getSchemaCopy } from '@/lib/schemaCopy';
 import { defaultOgImage, getSiteUrl, isLaunched, SITE_NAME } from '@/lib/site';
 import { businessSchema } from '@/lib/structuredData';
 import type { TypeProject, TypeService } from '@/types/contentfulTypes';
-import { getAssetImageData } from '@/utils/contentfulAsset';
 import type { WarmImage } from '@/utils/imageWarmup';
 
 /** What the first screens of the listing pages show: two rows of projects, two services. */
@@ -50,7 +50,7 @@ const getAhead = async (): Promise<Ahead> => {
 
   return {
     paths: [
-      ...MAIN_PATHS,
+      ...MAIN_PAGES.map(({ path }) => path),
       ...first.projects.map(({ fields }) => `/projects/${fields.slug}`),
       ...first.services.map(({ fields }) => `/services/${fields.slug}`),
     ],

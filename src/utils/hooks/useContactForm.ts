@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
+import { isContactFormFieldName } from '@/lib/contactFormValidation';
 import type { ContactFormFields } from '@/types/contactForm';
-import { isContactFormFieldName } from '@/utils/contactFormValidation';
 
 const blankForm: ContactFormFields = {
   name: '',

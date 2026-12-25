@@ -2,7 +2,7 @@
 
 import { createContext, type ReactNode, useContext, useMemo } from 'react';
 
-import { type PhotoPreviews, previewKey } from '@/utils/photoPreviews';
+import { type PhotoPreviews, previewKey } from '@/lib/previewKey';
 
 const PreviewsContext = createContext<PhotoPreviews>({});
 

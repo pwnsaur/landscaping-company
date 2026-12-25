@@ -27,10 +27,11 @@ import {
   TextLink,
   visuallyHidden,
 } from '@/design-system';
-import { localizeCategory } from '@/i18n/categories';
 import { localizedPath } from '@/i18n/routing';
 import Texts from '@/i18n/Texts';
+import { localizeCategory } from '@/lib/categories';
 import { contactsAbout } from '@/lib/contactTopic';
+import { getAssetDescription, getAssetImageData, getResolvedAssets } from '@/lib/contentfulAsset';
 import { getProjectBySlug, getProjects, getTestimonials } from '@/lib/contentfulData';
 import { getPhotoPreviews } from '@/lib/photoPreviews';
 import {
@@ -41,7 +42,6 @@ import {
 } from '@/lib/projects';
 import { contentfulOgImage, pageMetadata } from '@/lib/site';
 import { breadcrumbSchema, projectSchema } from '@/lib/structuredData';
-import { getAssetDescription, getAssetImageData, getResolvedAssets } from '@/utils/contentfulAsset';
 
 type Props = {
   params: Promise<{

@@ -4,7 +4,7 @@ import {
   hasContactFormErrors,
   normalizeContactFormFields,
   validateContactFormFields,
-} from '@/utils/contactFormValidation';
+} from '@/lib/contactFormValidation';
 
 describe('contactFormValidation', () => {
   test('normalizes whitespace and lowercases email', () => {
