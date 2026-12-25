@@ -55,7 +55,7 @@
     "projectsEyebrow": "Projects",
     "projectsTitle": "Places where you want to stay",
     "ctaTitle": "Tell us about your place",
-    "ctaText": "A few words are enough. We’ll find the next step together."
+    "ctaText": "A few words are enough, and the first visit is free."
   },
   "projects": {
     "metaTitle": "Garden and landscaping projects in Latvia",
@@ -119,7 +119,7 @@
     "howTitle": "How we work",
     "howText": "First we watch the place: where the light falls, where the water lingers, where you want to sit down. Then we prepare a solution and an order of works to fit your budget, and agree every step with you.",
     "ctaTitle": "Let’s meet in person",
-    "ctaText": "We’ll come over, walk the place with you and hear what you see in it."
+    "ctaText": "We’ll come over, walk the place with you and hear what you see in it. The first visit is free."
   },
   "seasons": {
     "title": "A year in your garden",
@@ -163,13 +163,13 @@
   },
   "contacts": {
     "metaTitle": "Contact: landscaping across Latvia",
-    "metaDescription": "Get in touch with the Brasika landscaping team. Tell us about your garden or grounds, and we’ll find the first step together.",
+    "metaDescription": "Get in touch with the Brasika landscaping team. Tell us about your garden or grounds, and we’ll find the first step together. The first visit is free.",
     "eyebrow": "Contact",
     "title": "Where shall we start?",
     "lead": "Write a few words about the place, and what you see there when you close your eyes. Or simply call us.",
     "stepsTitle": "What happens next",
     "step1": "We read your message and begin to picture the place.",
-    "step2": "We get in touch, then come and walk the place with you.",
+    "step2": "We get in touch, then come and walk the place with you. The first visit is free.",
     "step3": "We draw up a plan and agree the order of works and the budget with you.",
     "formTitle": "Send us a message",
     "notice": "This form is protected from spam by reCAPTCHA, and Google’s <privacy>Privacy Policy</privacy> and <terms>Terms of Service</terms> apply."
