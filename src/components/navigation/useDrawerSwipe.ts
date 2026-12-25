@@ -103,7 +103,9 @@ const useDrawerSwipe = ({ isEnabled, ...options }: DrawerSwipeOptions) => {
       // A second finger: zooming.
       if (event.touches.length > 1 || isZoomedIn()) return;
       const { movement } = latest.current;
-      const { identifier: id, clientX: x, clientY: y } = event.changedTouches[0];
+      const finger = event.changedTouches[0];
+      if (!finger) return;
+      const { identifier: id, clientX: x, clientY: y } = finger;
       if (!movement.isOut() && x < IOS_EDGE_PX && isIos()) return;
 
       const { target } = event;

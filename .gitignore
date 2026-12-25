@@ -8,7 +8,7 @@
 
 # next.js
 /.next/
-/.next-served/
+/.next-*/
 /out/
 /.swc/
 

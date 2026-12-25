@@ -2,6 +2,7 @@ import { unstable_cache } from 'next/cache';
 
 import STORED from '@/i18n/content-translations.json';
 import type { TranslatedLocale } from '@/i18n/routing';
+import { readEnv } from '@/lib/env';
 import { unitKey, unitXml } from '@/lib/translation/units';
 
 /**
@@ -33,7 +34,7 @@ const endpoint = (key: string) =>
     : 'https://api.deepl.com/v2/translate';
 
 const requestTranslations = async (texts: string[], locale: TranslatedLocale) => {
-  const key = process.env.DEEPL_API_KEY;
+  const key = readEnv('DEEPL_API_KEY');
   if (!key) throw new Error('DEEPL_API_KEY is not set');
 
   const results: string[] = [];
@@ -105,7 +106,7 @@ export const translateTexts = async (
 
   if (missing.length === 0) return stored as string[];
 
-  if (!process.env.DEEPL_API_KEY) {
+  if (!readEnv('DEEPL_API_KEY')) {
     warnOnce('Some Contentful text has no stored translation and DEEPL_API_KEY is not set.');
     return withStored((text) => text);
   }

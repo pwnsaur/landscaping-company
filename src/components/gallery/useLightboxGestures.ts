@@ -163,9 +163,12 @@ const useLightboxGestures = (stageRef: RefObject<HTMLElement | null>, controls: 
       if (gesture.kind === 'pan' || gesture.kind === 'pinch') settleZoom();
     };
 
+    /** Only while there are two. */
+    const twoFingers = () => [...pointers.values()] as [Point, Point];
+
     const startPinch = () => {
       abandon();
-      const [a, b] = [...pointers.values()];
+      const [a, b] = twoFingers();
       setGesture({
         kind: 'pinch',
         distance: Math.max(distance(a, b), 1),
@@ -206,7 +209,7 @@ const useLightboxGestures = (stageRef: RefObject<HTMLElement | null>, controls: 
 
       if (gesture.kind === 'pinch') {
         if (pointers.size < 2) return;
-        const [a, b] = [...pointers.values()];
+        const [a, b] = twoFingers();
         const { max } = c().zoomLevels();
         const scale = rubberBand((gesture.zoom.scale * distance(a, b)) / gesture.distance, 1, max, 0.35);
         const centre = fromCentre(midpoint(a, b));
@@ -256,9 +259,9 @@ const useLightboxGestures = (stageRef: RefObject<HTMLElement | null>, controls: 
       pointers.delete(event.pointerId);
 
       if (gesture.kind === 'pinch') {
-        if (pointers.size === 1) {
+        const [rest] = pointers.values();
+        if (rest && pointers.size === 1) {
           // Lifting one finger carries on as a pan with the other.
-          const [rest] = [...pointers.values()];
           setGesture({ kind: 'pan', start: rest, zoom: c().zoom() });
         } else if (pointers.size === 0) {
           settleZoom();

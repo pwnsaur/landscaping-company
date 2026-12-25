@@ -23,7 +23,7 @@ const placeInWords = (): Place => ({ ...currentPlace(), height: undefined });
 const goBackTo = (place: Place) => {
   window.scrollTo(0, topOf(place));
   const { scrollY } = window;
-  document.fonts?.ready.then(() => {
+  void document.fonts?.ready.then(() => {
     if (Math.abs(window.scrollY - scrollY) < 2) window.scrollTo(0, topOf(place));
   });
 };

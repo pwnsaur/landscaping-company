@@ -35,6 +35,7 @@ const useContactForm = () => {
   // nothing of those words and would empty the fields again the next time it draws them.
   useLayoutEffect(() => {
     const early = writtenAlready();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- only the fields themselves know what was written before React came
     if (Object.keys(early).length > 0) setFormData((current) => ({ ...current, ...early }));
   }, []);
 

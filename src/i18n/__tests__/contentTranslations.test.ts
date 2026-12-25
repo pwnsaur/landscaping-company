@@ -16,7 +16,7 @@ describe('content-translations.json', () => {
   test('translations keep the formatting markers of the source', () => {
     for (const [source, translations] of entries) {
       for (const text of [translations.en, translations.ru]) {
-        expect([source, runMarkers(text)]).toEqual([source, runMarkers(source)]);
+        expect([source, runMarkers(text ?? '')]).toEqual([source, runMarkers(source)]);
       }
     }
   });

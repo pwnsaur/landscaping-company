@@ -76,8 +76,8 @@ const documentSlots = (node: RichNode, slots: Slot[]) => {
   collectRuns(node, runs);
   if (!runs.some((run) => run.value?.trim())) return;
 
-  if (runs.length === 1) {
-    const [run] = runs;
+  const [run] = runs;
+  if (run && runs.length === 1) {
     slots.push({ source: toXml(run.value ?? ''), apply: (xml) => (run.value = fromXml(xml)) });
     return;
   }
@@ -86,7 +86,7 @@ const documentSlots = (node: RichNode, slots: Slot[]) => {
     source: runs.map((run, index) => `<t${index}>${toXml(run.value ?? '')}</t${index}>`).join(''),
     apply: (xml) => {
       const translated = new Map<number, string>();
-      for (const match of xml.matchAll(RUN)) translated.set(Number(match[1]), fromXml(match[2]));
+      for (const match of xml.matchAll(RUN)) translated.set(Number(match[1]), fromXml(match[2] ?? ''));
 
       if (translated.size === 0) {
         // The translation lost the run markers: keep the text, lose the formatting.

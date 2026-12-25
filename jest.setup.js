@@ -2,10 +2,7 @@ import '@testing-library/jest-dom';
 import 'jest-styled-components';
 import 'intersection-observer';
 
-import dotenv from 'dotenv';
 import { createElement } from 'react';
-
-dotenv.config({ path: '.env.local', quiet: true });
 
 jest.mock('next/image', () => {
   function MockNextImage({ alt, src, ...props }) {

@@ -84,8 +84,8 @@ describe('ContactForm component', () => {
     await submitForm();
 
     expect(mockedSubmitEmail).toHaveBeenCalledTimes(2);
-    expect(mockedSubmitEmail.mock.calls[0][0].fillTimeMs).toBe(5000);
-    expect(mockedSubmitEmail.mock.calls[1][0].fillTimeMs).toBe(8000);
+    expect(mockedSubmitEmail.mock.calls[0]![0].fillTimeMs).toBe(5000);
+    expect(mockedSubmitEmail.mock.calls[1]![0].fillTimeMs).toBe(8000);
   });
 
   test('restarts the fill time after a successful submit', async () => {
@@ -111,8 +111,8 @@ describe('ContactForm component', () => {
     await submitForm();
 
     expect(mockedSubmitEmail).toHaveBeenCalledTimes(2);
-    expect(mockedSubmitEmail.mock.calls[0][0].fillTimeMs).toBe(5000);
-    expect(mockedSubmitEmail.mock.calls[1][0].fillTimeMs).toBe(2000);
+    expect(mockedSubmitEmail.mock.calls[0]![0].fillTimeMs).toBe(5000);
+    expect(mockedSubmitEmail.mock.calls[1]![0].fillTimeMs).toBe(2000);
   });
 
   test('a sent message replaces the form with a focused thank-you', async () => {
@@ -139,7 +139,7 @@ describe('ContactForm component', () => {
 
     expect(screen.getByLabelText('Vārds')).toHaveValue('Anna Kalniņa');
     await submitForm();
-    expect(mockedSubmitEmail.mock.calls[0][0].fillTimeMs).toBe(8000);
+    expect(mockedSubmitEmail.mock.calls[0]![0].fillTimeMs).toBe(8000);
   });
 
   test('passing through an empty field is no error, sending it empty is', () => {
@@ -183,14 +183,14 @@ describe('ContactForm component', () => {
     render(<ContactForm />);
     const fields = ['Vārds', 'E-pasts', 'Tālrunis', 'Ziņojums'].map((name) => screen.getByLabelText(name));
 
-    fields[0].focus();
+    fields[0]!.focus();
     for (const [index, field] of fields.slice(0, -1).entries()) {
       // `false`: the browser is told not to send the form.
       expect(fireEvent.keyDown(field, { key: 'Enter' })).toBe(false);
       expect(fields[index + 1]).toHaveFocus();
     }
     // In the message it is a new line.
-    expect(fireEvent.keyDown(fields[3], { key: 'Enter' })).toBe(true);
+    expect(fireEvent.keyDown(fields[3]!, { key: 'Enter' })).toBe(true);
     expect(fields[3]).toHaveFocus();
   });
 
@@ -224,7 +224,7 @@ describe('ContactForm component', () => {
     expect(Boolean(screen.queryByText('Par: Dārzs Ādažos'))).toBe(Boolean(title));
     fillForm();
     await submitForm();
-    expect(mockedSubmitEmail.mock.calls[0][0].topic).toBe(title);
+    expect(mockedSubmitEmail.mock.calls[0]![0].topic).toBe(title);
   });
 
   test('the visitor can take off what the message is about', async () => {
@@ -239,7 +239,7 @@ describe('ContactForm component', () => {
     expect(screen.queryByText('Par: Dārzs Ādažos')).not.toBeInTheDocument();
     fillForm();
     await submitForm();
-    expect(mockedSubmitEmail.mock.calls[0][0].topic).toBeUndefined();
+    expect(mockedSubmitEmail.mock.calls[0]![0].topic).toBeUndefined();
   });
 
   test('a pasted message that is too long is kept whole, and the form says so', async () => {
@@ -266,7 +266,7 @@ describe('ContactForm component', () => {
     await submitForm();
     expect(await screen.findByText('Paldies, ziņojums nosūtīts')).toBeInTheDocument();
     expect(mockRecaptchaToken).toHaveBeenCalledWith('test-site-key');
-    expect(mockedSubmitEmail.mock.calls[0][0].recaptcha).toBe(token);
+    expect(mockedSubmitEmail.mock.calls[0]![0].recaptcha).toBe(token);
   });
 
   test('a failed message says so next to the button and keeps the text', async () => {

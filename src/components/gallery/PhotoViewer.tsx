@@ -87,7 +87,7 @@ const PhotoViewer = ({ cover, images, label, children }: PhotoViewerProps) => {
   const opens: Photos['opens'] = (photo) => {
     const index = photos.findIndex(({ id }) => id === photo.id);
     const warm = () => {
-      if (canWarmImages()) warmImage({ src: photo.src, preset: 'lightbox', decode: true });
+      if (canWarmImages()) void warmImage({ src: photo.src, preset: 'lightbox', decode: true });
     };
 
     return {

@@ -38,9 +38,10 @@ export const VELOCITY_WINDOW_MS = 100;
 export const releaseVelocity = (samples: Sample[], now: number): Point => {
   const recent = samples.filter((sample) => now - sample.t <= VELOCITY_WINDOW_MS);
   const first = recent[0];
-  const last = recent[recent.length - 1];
-  const dt = first && last ? last.t - first.t : 0;
-  return dt > 0 ? { x: (last.x - first.x) / dt, y: (last.y - first.y) / dt } : { x: 0, y: 0 };
+  const last = recent.at(-1);
+  if (!first || !last || last.t <= first.t) return { x: 0, y: 0 };
+  const dt = last.t - first.t;
+  return { x: (last.x - first.x) / dt, y: (last.y - first.y) / dt };
 };
 
 /** One transform syntax everywhere, so keyframes always interpolate component-wise. */

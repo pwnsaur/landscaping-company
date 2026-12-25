@@ -319,6 +319,7 @@ node scripts/review/vitals.mjs       # first text, largest picture, layout shift
 node scripts/review/a11y.mjs         # axe-core on every page and state (needs AXE=/path/to/axe.min.js, see the file)
 node scripts/review/contrast.mjs     # contrast of every text against the pixels behind it
 node scripts/review/flows.mjs        # the walk to a project and back, language, menu, the form in every state
+node scripts/review/drawings.mjs     # two builds side by side: every canvas at 156 moments and whole pages, pixel by pixel
 node scripts/review/conditions.mjs   # scripts off, no connection, motion off, forced colours, text spacing, keyboard, New Year
 node scripts/review/shots.mjs        # every page screen by screen, on sheets to look at (--device, --lang, --kind)
 node scripts/review/signs.mjs        # every link, button and field: the sign it carries, how large it is to press,

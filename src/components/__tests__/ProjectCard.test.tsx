@@ -7,14 +7,11 @@ import { render } from '@/utils/test-utils';
 const mockProject = createMockProject();
 
 describe('ProjectCard', () => {
-  test('renders correctly', () => {
-    const { getByText, asFragment } = render(
-      <ProjectCard project={mockProject} priority={false} />
-    );
+  test('is one link to the project, with its title as a heading', () => {
+    const { getAllByRole, getByRole } = render(<ProjectCard project={mockProject} />);
 
-    expect(getByText(mockProject.fields.title)).toBeInTheDocument();
-
-    expect(asFragment()).toMatchSnapshot();
+    expect(getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([`/projects/${mockProject.fields.slug}`]);
+    expect(getByRole('heading')).toHaveTextContent(mockProject.fields.title);
   });
 
   test('the link says the title once: the photo beside it adds no words of its own', () => {
