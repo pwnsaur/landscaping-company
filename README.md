@@ -495,7 +495,7 @@ Required for on-demand ISR:
   - One look, one meaning: an outlined pill is a choice in a filter and nothing else. "Kontakti" in the top bar is a word like the other pages, and "Rakstīt vēlreiz" is an underlined one. Links to another site have a small arrow that points out.
   - Contact form: Return in a field of one line goes on to the next field, as the key on the phone now says, and only the button sends. "Look at the marked fields" leaves together with the last mark.
   - Every photo on a project's page opens in the viewer, the large one at the top as well: it is the first of them, grows out of the shape it has at that moment and goes back into it.
-  - The four steps beside the garden do what they look like: pressing a name walks the page there, slowly enough to watch the garden change on the way, and the visitor can take over at any moment. On phones a closed step is as high as a thumb.
+  - The four steps beside the garden do what they look like: pressing a name walks the page there, slowly enough to watch the garden change on the way, and the visitor can take over at any moment. On phones a closed step is as high as a thumb. The bar at the top stays away on the walk back up: only the visitor's own turning round calls it.
 - After the first review (25 December 2026), nearly everything it found is put right:
   - Contact form: reCAPTCHA stays (the owner's choice), but it can no longer turn a person away or leave them waiting: a message Google isn't sure about arrives marked. Nothing is lost when scripts come late or never; long messages are kept whole.
   - Every unknown address shows the garden's 404 in the right language, at once. When a page breaks, the header and the footer stay.

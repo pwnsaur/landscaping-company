@@ -1,4 +1,5 @@
 import { createBarMovement } from '@/components/navigation/barMovement';
+import { beginWalk, endWalk } from '@/utils/pageWalk';
 
 const HEIGHT = 73;
 const PAGE = 8000;
@@ -125,6 +126,50 @@ describe('the way the bar at the top moves', () => {
     scrollBy(120);
     scrollBy(-120);
     expect(gone()).toBeGreaterThanOrEqual(HEIGHT);
+  });
+
+  test('stays away while the page walks up by itself, also when the browser says so late', () => {
+    scrollBy(3000);
+    rest();
+    beginWalk(1200);
+    // The page has moved, and nobody has said so yet.
+    Object.defineProperty(window, 'scrollY', { value: 2700, configurable: true });
+    expect(gone()).toBeGreaterThanOrEqual(HEIGHT);
+    scrollBy(-300);
+    window.dispatchEvent(new Event('scrollend'));
+    scrollBy(-1200);
+    expect(gone()).toBeGreaterThanOrEqual(HEIGHT);
+    endWalk();
+    rest();
+    expect(gone()).toBeGreaterThanOrEqual(HEIGHT);
+
+    // The visitor turns round: it comes as always.
+    scrollBy(-24);
+    expect(gone()).toBe(HEIGHT);
+    scrollBy(-30);
+    expect(gone()).toBe(HEIGHT - 30);
+  });
+
+  test('stays away when the visitor stops the walk, and stays there when it was there', () => {
+    scrollBy(3000);
+    rest();
+    beginWalk(1200);
+    scrollBy(-600);
+    touch('touchstart');
+    endWalk();
+    Object.defineProperty(window, 'scrollY', { value: 2350, configurable: true });
+    scrollTo(2348);
+    touch('touchend');
+    rest();
+    expect(gone()).toBeGreaterThanOrEqual(HEIGHT);
+
+    scrollBy(-300);
+    rest();
+    expect(gone()).toBe(0);
+    beginWalk(1200);
+    scrollBy(-800);
+    expect(gone()).toBe(0);
+    endWalk();
   });
 
   test('a new page begins with it, and the keyboard keeps it', () => {

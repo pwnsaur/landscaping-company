@@ -1,4 +1,5 @@
 import { clamp, smooth } from '@/drawing/ease';
+import { beginWalk, endWalk } from '@/utils/pageWalk';
 
 import { STEP_RESTS } from './timeline';
 
@@ -22,6 +23,7 @@ export const walkToStep = (track: HTMLElement, step: number) => {
 
   const stop = () => {
     window.cancelAnimationFrame(frame);
+    endWalk();
     for (const type of INTERRUPTIONS) window.removeEventListener(type, stop);
   };
 
@@ -33,6 +35,7 @@ export const walkToStep = (track: HTMLElement, step: number) => {
   };
 
   for (const type of INTERRUPTIONS) window.addEventListener(type, stop, { passive: true });
+  beginWalk(from + way);
   frame = window.requestAnimationFrame(walk);
   return stop;
 };

@@ -1,5 +1,6 @@
 import { clamp, releaseVelocity, type Sample, settlePath, staysStill } from '@/utils/movement';
 import { isRestoringPage, shownVisit } from '@/utils/pageReturn';
+import { onWalk, walkingTo } from '@/utils/pageWalk';
 
 /** So far up the page goes before the bar follows: reading a line again is no wish to go elsewhere. */
 const SLACK = 24;
@@ -47,8 +48,8 @@ export const createBarMovement = () => {
     const { scrollHeight } = document.documentElement;
     return clamp(window.scrollY, 0, Math.max(0, scrollHeight - window.innerHeight));
   };
-  /** The place just out of reach. */
-  const tucked = () => Math.max(0, top - height - SLACK);
+  /** The place just out of reach. While the page walks up by itself: out of reach all the way. */
+  const tucked = () => Math.max(0, Math.min(top, walkingTo() ?? top) - height - SLACK);
   /** How many px it has gone up from the top of the screen. */
   const gone = () => clamp(top - place, 0, height + SLACK);
   /** The share of it that can be seen. */
@@ -138,6 +139,16 @@ export const createBarMovement = () => {
     restSoon();
   };
 
+  /**
+   * The page sets off by itself. That is nobody turning round, so a bar that is away stays away. It has to
+   * know before the page moves: right after a tap an iPhone says nothing of scrolling for a while.
+   */
+  const handleWalk = () => {
+    if (isPinned || shown() > 0) return;
+    place = tucked();
+    write();
+  };
+
   const handleTouch = ({ type, touches, timeStamp }: TouchEvent) => {
     isTouched = touches.length > 0;
     if (type === 'touchstart' || isTouched) return;
@@ -170,12 +181,14 @@ export const createBarMovement = () => {
       window.addEventListener('scrollend', rest);
       window.addEventListener('resize', measure);
       touches.forEach((type) => window.addEventListener(type, handleTouch, { passive: true }));
+      const ignoreWalks = onWalk(handleWalk);
       return () => {
         window.clearTimeout(resting);
         window.removeEventListener('scroll', handleScroll);
         window.removeEventListener('scrollend', rest);
         window.removeEventListener('resize', measure);
         touches.forEach((type) => window.removeEventListener(type, handleTouch));
+        ignoreWalks();
         land();
         parts = null;
       };
