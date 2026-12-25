@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl';
 import { MouseEvent } from 'react';
 import styled, { css, keyframes } from 'styled-components';
 
-import { arrive, color, drawnLine, drawnLineShown, hover, leaf, lineRow, lineStop, motion, radius, space, text, transition, TravellingLine } from '@/design-system';
+import { color, drawnLine, drawnLineShown, hover, leaf, lineRow, lineStop, motion, radius, space, text, transition, TravellingLine } from '@/design-system';
 import { Link } from '@/i18n/navigation';
 
 type NavItemsProps = {
@@ -89,7 +89,7 @@ const stem = css<{ $grows: boolean }>`
     ${({ $grows }) =>
       $grows &&
       css`
-        animation: ${growUp} ${motion.duration.arrival} ${motion.easing.out} backwards;
+        animation: ${growUp} ${motion.duration.growth} ${motion.easing.out} backwards;
       `}
   }
 `;
@@ -110,9 +110,20 @@ const List = styled.ul<{ $mobile?: boolean; $grows: boolean }>`
         `}
 `;
 
+const openUp = keyframes`
+  from { opacity: 0.3; translate: 0 0.75rem; }
+`;
+
+/** Quicker off the mark than the words of a page (`arrive`): the menu slides in meanwhile, and a finger is waiting. */
 const Item = styled.li<{ $arrives: boolean }>`
   display: flex;
-  ${({ $arrives }) => $arrives && arrive}
+  ${({ $arrives }) =>
+    $arrives &&
+    css`
+      @media (prefers-reduced-motion: no-preference) {
+        animation: ${openUp} ${motion.duration.growth} ${motion.easing.out} backwards;
+      }
+    `}
 `;
 
 const desktopLink = css<{ $active: boolean }>`

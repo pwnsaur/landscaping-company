@@ -88,7 +88,7 @@ Tokens are CSS variables, so there is no ThemeProvider: they work in server and 
 | `layout` | Page rhythm (fluid) | `gutter`, `pageTop`, `pageBottom`, `section`, `navHeight`, container widths, `cardMin`, `heroMeadow` and `horizon` (height of the drawn scenes) |
 | `radius` | Corners | `sm`, `md` (gallery), `lg` (media, panels), `pill` (buttons) |
 | `shadow` | Elevation (layered, one light source) | `sm`, `md`, `lg`, `lift` (primary hover), `drawer` |
-| `motion` | Timing | `duration.fast/base/slow/slower`, `duration.morph` (cards gliding to new places in a filtered list), `duration.portal` (one page dissolving into another around a photo), `duration.arrival` (a page's opening words), `easing.standard/emphasized/out`, `easing.glide` (something large that carries the eye along), `easing.sway` (back and forth), `reach` (how far up the screen things appear while scrolling, for `comingUp`) |
+| `motion` | Timing | `duration.fast/base/slow/slower`, `duration.morph` (cards gliding to new places in a filtered list), `duration.portal` (one page dissolving into another around a photo), `duration.arrival` (a page's opening words), `duration.growth` (the stem in the phone menu), `easing.standard/emphasized/out`, `easing.settle` (words that arrive: no sudden start), `easing.glide` (something large that carries the eye along), `easing.sway` (back and forth), `reach` (how far up the screen things appear while scrolling, for `comingUp`) |
 | `z` | Stacking | `behind` (under the page's content), `raised` (local), `nav`, `overlay`, `skipLink` |
 | `breakpoints` | Layout changes only | `sm` 640, `md` 768, `lg` 1024, `xl` 1280 — via `media` |
 

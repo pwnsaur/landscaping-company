@@ -76,15 +76,15 @@ const Content = styled(Container)<{ $isSettled: boolean }>`
   }
 
   > :nth-child(2) {
-    animation-delay: 80ms;
+    animation-delay: 45ms;
   }
 
   > :nth-child(3) {
-    animation-delay: 220ms;
+    animation-delay: 160ms;
   }
 
   > :nth-child(4) {
-    animation-delay: 340ms;
+    animation-delay: 240ms;
   }
 `;
 
