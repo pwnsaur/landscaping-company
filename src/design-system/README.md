@@ -178,6 +178,7 @@ All primitives take plain props (no `$` prefix); they never reach the DOM. Your 
 | `FieldControl`, `FieldLeaf` | — | Wrap the control in `FieldControl` and add `FieldLeaf` once it is filled in well: a small leaf unfolds in its corner (decoration, hidden from screen readers). |
 | `Reveal` | — | Content dawns as it comes up the screen (CSS scroll-driven, no JS, respects reduced motion). Not for what stands at the lower edge of a page's first screen: it would rest there half faded. |
 | `Portal` | — | Renders children at the end of `<body>`. **Every `position: fixed` overlay (dialog, drawer, floating button) must use it**: an ancestor with `transform`/animation (e.g. `Reveal`) would otherwise pin the overlay to that section instead of the screen. |
+| `ScreenEnds` | `top`, `bottom` | Last thing in everything that covers the whole screen (menu, photo viewer): the colours Safari on iPhones goes on with under the clock and behind its address bar. Without it the page shows there, or a grey from the middle of a fade. `architecture.test.ts` asks for it. |
 
 `gap` accepts a distance: `same`, `close`, `next`, `apart` or `section`. TypeScript refuses anything else.
 

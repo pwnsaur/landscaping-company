@@ -56,8 +56,6 @@ export {
   clipToContainer,
   heldInPlace,
   HELD_OVERHANG,
-  coversScreen,
-  BEYOND_SCREEN,
 } from './mixins';
 export { iconPaths, LEAF_PATH } from './icons';
 export type { IconName } from './icons';
@@ -90,3 +88,4 @@ export {
 } from './components/Field';
 export { default as Reveal } from './components/Reveal';
 export { default as Portal } from './components/Portal';
+export { ScreenEnds } from './components/ScreenEnds';

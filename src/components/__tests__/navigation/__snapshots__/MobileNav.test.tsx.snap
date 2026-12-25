@@ -34,6 +34,15 @@ exports[`MobileNav component matches the snapshot 1`] = `
   box-shadow: none;
 }
 
+.c17 {
+  position: fixed;
+  inset-inline: 0;
+  height: var(--space-4);
+  padding-inline: 50%;
+  background-clip: content-box;
+  pointer-events: none;
+}
+
 .c4 {
   display: inline-block;
   font-family: var(--font-display);
@@ -166,7 +175,7 @@ exports[`MobileNav component matches the snapshot 1`] = `
 .c0 {
   view-transition-name: menu;
   position: fixed;
-  inset: calc(-1 * var(--space-32)) 0;
+  inset: 0;
   z-index: var(--z-overlay);
   overflow: clip;
   pointer-events: none;
@@ -191,8 +200,7 @@ exports[`MobileNav component matches the snapshot 1`] = `
   width: min(24rem,86vw);
   overflow: hidden auto;
   --side: max(var(--space-6),env(safe-area-inset-left,0px));
-  padding: calc(var(--space-32) + var(--space-4)) var(--space-6) var(--space-32) var(--side);
-  scroll-padding-block: var(--space-32);
+  padding: var(--space-4) var(--space-6) 0 var(--side);
   background: linear-gradient(var(--color-bg-canvas) 45%,var(--color-scene-dawn));
   box-shadow: var(--shadow-drawer);
   transform: translateX(-100%);
@@ -226,7 +234,6 @@ exports[`MobileNav component matches the snapshot 1`] = `
 
 .c16 {
   position: relative;
-  overflow: visible;
   order: 1;
   flex: 0 1 6rem;
   min-height: 2rem;
@@ -237,12 +244,12 @@ exports[`MobileNav component matches the snapshot 1`] = `
 
 .c16 .far {
   fill: var(--color-scene-hill-mid);
-  opacity: 0.55;
+  opacity: 55%;
 }
 
 .c16 .near {
   fill: var(--color-scene-hill-near);
-  opacity: 0.8;
+  opacity: 80%;
 }
 
 .c3 {
@@ -432,14 +439,22 @@ exports[`MobileNav component matches the snapshot 1`] = `
       >
         <path
           class="far"
-          d="M0 46C70 18 130 22 200 42S330 66 400 34V600H0Z"
+          d="M0 46C70 18 130 22 200 42S330 66 400 34V120H0Z"
         />
         <path
           class="near"
-          d="M0 84C60 92 120 62 200 66S340 98 400 74V600H0Z"
+          d="M0 84C60 92 120 62 200 66S340 98 400 74V120H0Z"
         />
       </svg>
     </div>
+    <div
+      class="c17"
+      style="top: 0px; background-color: var(--color-bg-canvas);"
+    />
+    <div
+      class="c17"
+      style="bottom: 0px; background-color: color-mix(in srgb, var(--color-scene-hill-near) 80%, color-mix(in srgb, var(--color-scene-hill-mid) 55%, var(--color-scene-dawn)));"
+    />
   </div>
 </body>
 `;

@@ -88,6 +88,12 @@ test('what is held on screen leaves the strip behind the iPhone address bar alon
   expect(held.filter((file) => !code.get(file)!.includes('${heldInPlace}'))).toEqual([]);
 });
 
+test('what covers the screen says how it goes on behind the clock and the address bar of an iPhone', () => {
+  const covering = files.filter((file) => /position: fixed;\s+inset: 0;/.test(code.get(file)!));
+  expect(covering).not.toEqual([]);
+  expect(covering.filter((file) => !code.get(file)!.includes('<ScreenEnds'))).toEqual([]);
+});
+
 describe('texts sent to the browser', () => {
   /** Namespaces read by client components, starting from a page or the layout. */
   const readInBrowser = (entry: string) => {

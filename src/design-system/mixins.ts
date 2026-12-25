@@ -412,19 +412,3 @@ export const heldInPlace = css`
 
 /** The inset at the sides that fills the width again, for an absolute child of what is `heldInPlace`. */
 export const HELD_OVERHANG = '-12.5%';
-
-/** How far what `coversScreen` reaches past the ends of the screen. Words and buttons in it keep clear of that. */
-export const BEYOND_SCREEN = space[32];
-
-/**
- * For what lies over the whole screen (`position: fixed`). On iPhones the page goes on under the clock
- * and behind Safari's address bar, but `inset: 0` ends before them. Safari then fills those strips with
- * a colour it finds at the edge of the element, and looks for it when the element comes onto the page:
- * a menu that is still on its way in has none there, and the page shows below it. What is clearly
- * higher than the screen Safari leaves alone (WebKit: `LocalFrameView::fixedContainerEdges`), so this
- * reaches past both ends and is really there, behind the bar too.
- */
-export const coversScreen = css`
-  position: fixed;
-  inset: calc(-1 * ${BEYOND_SCREEN}) 0;
-`;
