@@ -21,7 +21,8 @@ export const landAt = ({ seed, land, roll }: Treeline, x: number) =>
 
 /**
  * Outline of a low hill with a forest edge, as an SVG path: spruces, a few rounder
- * broadleaf trees, and clearings between them. Whole numbers keep the page small.
+ * broadleaf trees, and clearings between them. Whole numbers, each counted from the point before,
+ * keep the page small: a tree is `l3-8l2 7` instead of `L1203 412L1205 419`.
  */
 export const treelinePath = (line: Treeline) => {
   const { seed, trees, clearings } = line;
@@ -32,8 +33,17 @@ export const treelinePath = (line: Treeline) => {
   const forestAt = (x: number) =>
     0.5 + 0.5 * Math.sin(x * 0.0072 + seed * 1.7) + 0.3 * Math.sin(x * 0.019 + seed) - clearings;
 
-  const point = (x: number, y: number) => `${Math.round(x)} ${Math.round(y)}`;
   let path = `M0 ${LANDSCAPE_HEIGHT}V${Math.round(groundAt(0))}`;
+  let pen: readonly [x: number, y: number] = [0, Math.round(groundAt(0))];
+
+  /** Draws to the last of the points; the ones before it bend the line. */
+  const draw = (command: 'l' | 'q' | 't', ...points: Array<readonly [x: number, y: number]>) => {
+    const whole = points.map(([toX, toY]) => [Math.round(toX), Math.round(toY)] as const);
+    const steps = whole.flatMap(([toX, toY]) => [toX - pen[0], toY - pen[1]]);
+    path += command + steps.join(' ').replaceAll(' -', '-');
+    pen = whole[whole.length - 1];
+  };
+
   let x = 0;
 
   while (x < LANDSCAPE_WIDTH) {
@@ -41,7 +51,7 @@ export const treelinePath = (line: Treeline) => {
 
     if (density <= 0) {
       x += 26;
-      path += `L${point(x, groundAt(x))}`;
+      draw('l', [x, groundAt(x)]);
       continue;
     }
 
@@ -52,9 +62,14 @@ export const treelinePath = (line: Treeline) => {
     const foot = groundAt(x + width);
     const valley = foot - height * between(random, 0.42, 0.68) * density;
 
-    path += isBroadleaf
-      ? `Q${point(x + width * 0.1, foot - height * 0.84)} ${point(x + width * 0.5, foot - height * 0.84)}T${point(x + width, valley)}`
-      : `L${point(x + width / 2, foot - height)}L${point(x + width, valley)}`;
+    if (isBroadleaf) {
+      const crown = foot - height * 0.84;
+      draw('q', [x + width * 0.1, crown], [x + width * 0.5, crown]);
+      draw('t', [x + width, valley]);
+    } else {
+      draw('l', [x + width / 2, foot - height]);
+      draw('l', [x + width, valley]);
+    }
     x += width;
   }
 

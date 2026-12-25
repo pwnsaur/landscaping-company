@@ -25,3 +25,17 @@ jobs:
 
       # Type-check (TypeScript 7), lint (incl. design-system guardrails), tests.
       - run: npm run check
+
+      # Every page is built and weighed (scripts/weigh.mjs). The pages are made of what is in Contentful,
+      # so this needs its two values as repository secrets; without them it is left out, and says so.
+      # Pull requests from forks and from Dependabot never get secrets.
+      - name: Build and weigh the pages
+        env:
+          CONTENTFUL_SPACE_ID: ${{ secrets.CONTENTFUL_SPACE_ID }}
+          CONTENTFUL_ACCESS_TOKEN: ${{ secrets.CONTENTFUL_ACCESS_TOKEN }}
+        run: |
+          if [ -z "$CONTENTFUL_SPACE_ID" ] || [ -z "$CONTENTFUL_ACCESS_TOKEN" ]; then
+            echo "::notice::Not built and not weighed: the Contentful secrets are not set."
+            exit 0
+          fi
+          npm run weigh
