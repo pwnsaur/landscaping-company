@@ -1,6 +1,7 @@
+import { wantsStill } from '@/design-system';
 import { breezeAt } from '@/drawing/breeze';
 import { between, createRandom, type Random } from '@/drawing/random';
-import { openStage, prefersStill } from '@/drawing/stage';
+import { openStage } from '@/drawing/stage';
 
 import { type Planted, plantedIn, rememberPlanted } from './planted';
 import { createPlant, drawPlants, growthAt, keepBelow, type Plant, type PlantKind, type Pose, reachOf } from './plants';
@@ -103,7 +104,7 @@ export const growMeadow = (
   if (!ctx) return () => {};
 
   const scene: SceneSpec = SCENES[sceneName];
-  const isStill = prefersStill();
+  const isStill = wantsStill();
 
   let width = 0;
   let height = 0;

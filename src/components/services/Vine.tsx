@@ -1,9 +1,9 @@
 'use client';
 
 import { type CSSProperties, useLayoutEffect, useRef, useState } from 'react';
-import styled, { css, keyframes } from 'styled-components';
+import styled, { keyframes } from 'styled-components';
 
-import { color, LEAF_PATH } from '@/design-system';
+import { color, followScroll, LEAF_PATH } from '@/design-system';
 import { growVine, type VineStop } from '@/lib/vine';
 
 /** Where the vine stands beside the words on wide screens, in parts of the width. */
@@ -90,16 +90,6 @@ const open = keyframes`
   from { scale: 0; }
 `;
 
-const onScroll = (animation: ReturnType<typeof keyframes>, range: string) => css`
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      animation: ${animation} linear both;
-      animation-timeline: --vine;
-      animation-range: ${range};
-    }
-  }
-`;
-
 /** Takes no place among the chapters. */
 const Item = styled.li`
   position: absolute;
@@ -123,11 +113,11 @@ const Line = styled.path`
   fill: none;
   stroke: ${color.border.strong};
   stroke-dasharray: 1 2;
-  ${onScroll(grow, 'entry-crossing 0% entry-crossing 100%')}
+  ${followScroll(grow, '--vine', 'entry-crossing 0% entry-crossing 100%')}
 `;
 
 const Leaf = styled.path`
   fill: ${color.accent.default};
   transform-origin: 20.5px 20.5px;
-  ${onScroll(open, 'entry-crossing var(--reached) entry-crossing calc(var(--reached) + var(--unfolding))')}
+  ${followScroll(open, '--vine', 'entry-crossing var(--reached) entry-crossing calc(var(--reached) + var(--unfolding))')}
 `;

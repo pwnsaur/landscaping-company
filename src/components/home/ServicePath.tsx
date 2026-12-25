@@ -59,14 +59,14 @@ const windingPath = (services: number) => {
 
 const Stones = ({ places }: { places: StonePlace[] }) =>
   places.map(({ x, y, shape, grass }) => (
-    <Spot key={y} style={{ left: `${x}%`, top: `${y}%` }}>
-      <Stone $shape={shape} />
+    <span key={y} className='spot' style={{ left: `${x}%`, top: `${y}%` }}>
+      <span className={`stone shape-${shape}`} />
       {grass && (
-        <Tuft $side={grass} viewBox='0 0 24 20' focusable='false'>
+        <svg className='grass' style={{ [grass]: '-0.45rem' }} viewBox='0 0 24 20' focusable='false'>
           <path d='M9 20C8 14 5 9 1 6M12 20C12 12 12 6 14 1M15 20C16 14 19 10 23 9' />
-        </Tuft>
+        </svg>
       )}
-    </Spot>
+    </span>
   ));
 
 /**
@@ -137,9 +137,54 @@ const stonePicture = (outline: string) => {
   )}')`;
 };
 
-/** Knows what each stone looks like, so that it is said once and not for every stone. */
+const settle = keyframes`
+  from { opacity: 0; scale: 0.7; }
+`;
+
+const grow = keyframes`
+  from { scale: 1 0; }
+`;
+
+/**
+ * Says what the stones look like, once for all of them: a styled element drawn on the server brings
+ * its own style tag, and there are dozens of stones.
+ */
 const Path = styled.ul`
-  ${SHAPES.map(({ outline }, shape) => `--stone-${shape}: ${stonePicture(outline)};`)}
+  .spot {
+    position: absolute;
+    translate: -50% -50%;
+  }
+
+  .stone {
+    display: block;
+    aspect-ratio: 100 / 80;
+    background: center / contain no-repeat;
+    ${comingUp(settle, 'stone')}
+  }
+
+  ${SHAPES.map(
+    ({ size, turn, outline }, shape) => css`
+      .shape-${shape} {
+        width: ${size};
+        rotate: ${turn};
+        background-image: ${stonePicture(outline)};
+      }
+    `
+  )}
+
+  .grass {
+    position: absolute;
+    bottom: 0.2rem;
+    width: 1.3rem;
+    height: 1.1rem;
+    fill: none;
+    stroke: ${color.scene.grassFar};
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    transform-origin: bottom;
+    ${comingUp(grow, 'stone')}
+  }
+
   display: grid;
   gap: ${CROSSING};
 
@@ -172,50 +217,6 @@ const Place = styled.li<{ $side: Side; $row: number }>`
     grid-row: ${$row} / span 2;
     padding-bottom: ${space[16]};
   `}
-`;
-
-const settle = keyframes`
-  from { opacity: 0; scale: 0.7; }
-`;
-
-const Spot = styled.span`
-  position: absolute;
-  translate: -50% -50%;
-`;
-
-const Stone = styled.span<{ $shape: number }>`
-  display: block;
-  aspect-ratio: 100 / 80;
-
-  ${({ $shape }) => {
-    const { size, turn } = SHAPES[$shape]!;
-    return css`
-      width: ${size};
-      rotate: ${turn};
-      background: var(--stone-${$shape}) center / contain no-repeat;
-    `;
-  }}
-
-  ${comingUp(settle, 'stone')}
-`;
-
-const grow = keyframes`
-  from { scale: 1 0; }
-`;
-
-const Tuft = styled.svg<{ $side: 'left' | 'right' }>`
-  position: absolute;
-  ${({ $side }) => $side}: -0.45rem;
-  bottom: 0.2rem;
-  width: 1.3rem;
-  height: 1.1rem;
-  fill: none;
-  stroke: ${color.scene.grassFar};
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  transform-origin: bottom;
-
-  ${comingUp(grow, 'stone')}
 `;
 
 const Lane = styled.span`

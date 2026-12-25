@@ -1,8 +1,8 @@
-import { tokens } from '@/design-system';
+import { tokens, wantsStill } from '@/design-system';
 import { breezeAt } from '@/drawing/breeze';
 import { LEAF_FROM_FOOT } from '@/drawing/leafPath';
 import { between, createRandom } from '@/drawing/random';
-import { openStage, prefersStill } from '@/drawing/stage';
+import { openStage } from '@/drawing/stage';
 
 import type { Season } from './growBranch';
 
@@ -51,7 +51,7 @@ export const fillAir = (
 ): (() => void) | undefined => {
   const ctx = canvas.getContext('2d');
   const kind = KINDS[season];
-  if (!ctx || !kind || prefersStill()) return;
+  if (!ctx || !kind || wantsStill()) return;
 
   const random = createRandom(7);
   const leaf = season === 'autumn' ? new Path2D(LEAF_FROM_FOOT) : undefined;

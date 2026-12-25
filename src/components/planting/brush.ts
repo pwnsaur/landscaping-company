@@ -1,9 +1,9 @@
-import { tokens } from '@/design-system';
+import { paint } from '@/design-system';
 import type { Point } from '@/drawing/curve';
 import { TAU } from '@/drawing/ease';
 import { between, createRandom } from '@/drawing/random';
 
-const colors = tokens.color.planting;
+const colors = paint.planting;
 
 /** The few strokes this scene is made of. */
 export const createBrush = (ctx: CanvasRenderingContext2D) => {

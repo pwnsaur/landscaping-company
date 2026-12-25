@@ -7,6 +7,7 @@
  */
 export { tokens, palette, themes, breakpoints, fluid } from './tokens';
 export type { Breakpoint, SpaceStep, TextRole, ThemeName } from './tokens';
+export { paint } from './paint';
 export {
   vars,
   color,
@@ -20,7 +21,7 @@ export {
   font,
   fontWeight,
 } from './vars';
-export { media } from './media';
+export { media, wantsStill } from './media';
 export { fontFilesFor, loadAllLetters } from './fonts';
 export {
   text,
@@ -30,6 +31,7 @@ export {
   lineClamp,
   icon,
   frosted,
+  followScroll,
   comingUp,
   throughWindow,
   mist,

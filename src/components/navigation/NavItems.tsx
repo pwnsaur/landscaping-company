@@ -2,7 +2,22 @@ import { useTranslations } from 'next-intl';
 import { MouseEvent } from 'react';
 import styled, { css, keyframes } from 'styled-components';
 
-import { color, drawnLine, drawnLineShown, hover, leaf, lineRow, lineStop, motion, radius, space, text, transition, TravellingLine } from '@/design-system';
+import {
+  color,
+  drawnLine,
+  drawnLineShown,
+  hover,
+  leaf,
+  lineRow,
+  lineStop,
+  media,
+  motion,
+  radius,
+  space,
+  text,
+  transition,
+  TravellingLine,
+} from '@/design-system';
 import { Link } from '@/i18n/navigation';
 
 type NavItemsProps = {
@@ -115,9 +130,9 @@ const Item = styled.li<{ $arrives: boolean }>`
   ${({ $arrives }) =>
     $arrives &&
     css`
-      @media (prefers-reduced-motion: no-preference) {
+      ${media.wantsMotion`
         animation: ${openUp} ${motion.duration.growth} ${motion.easing.out} backwards;
-      }
+      `}
     `}
 `;
 

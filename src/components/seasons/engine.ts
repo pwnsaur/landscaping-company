@@ -1,6 +1,7 @@
+import { wantsStill } from '@/design-system';
 import { breezeAt } from '@/drawing/breeze';
 import { clamp, easeOut, smooth } from '@/drawing/ease';
-import { openStage, prefersStill } from '@/drawing/stage';
+import { openStage } from '@/drawing/stage';
 
 import { drawFlakes } from './air';
 import { drawBranches } from './branches';
@@ -32,7 +33,7 @@ export const drawYear = (
   if (!ctx) return () => {};
 
   const tree = getTree();
-  const isStill = prefersStill();
+  const isStill = wantsStill();
 
   let place: Place;
   let left = 0;

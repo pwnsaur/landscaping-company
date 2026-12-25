@@ -3,6 +3,7 @@
 import { type ComponentPropsWithoutRef, useEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
 
+import { media } from '@/design-system';
 import { isReturningVisit } from '@/utils/pageReturn';
 
 /** How far up the screen a point of a list has come when its leaf unfolds: above the thumb, below the middle. */
@@ -89,7 +90,7 @@ const Lists = styled.div<{ $isOpen: boolean }>`
   ${({ $isOpen }) =>
     !$isOpen &&
     `
-    @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    @media (scripting: enabled) and ${media.query.wantsMotion} {
       li {
         --unfolded: 0;
       }

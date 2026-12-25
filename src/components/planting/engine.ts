@@ -1,8 +1,8 @@
-import { tokens } from '@/design-system';
+import { paint, wantsStill } from '@/design-system';
 import { breezeAt } from '@/drawing/breeze';
 import type { Point } from '@/drawing/curve';
 import { easeOut } from '@/drawing/ease';
-import { openStage, prefersStill } from '@/drawing/stage';
+import { openStage } from '@/drawing/stage';
 
 import { createBrush } from './brush';
 import { groundAt } from './ground';
@@ -12,7 +12,7 @@ import { growSapling, paintSapling } from './sapling';
 import { createThings } from './things';
 
 
-const colors = tokens.color.planting;
+const colors = paint.planting;
 
 /** Everything has grown by then. */
 const GROWN_MS = 3000;
@@ -60,7 +60,7 @@ export const drawPlanting = (
   const brush = createBrush(ctx);
   const things = createThings(ctx, brush);
 
-  const isStill = prefersStill();
+  const isStill = wantsStill();
   const sapling = growSapling();
   const robin = createRobin({ isThere: isStill || isGrown });
 

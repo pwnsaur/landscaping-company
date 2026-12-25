@@ -1,4 +1,4 @@
-import { tokens } from '@/design-system';
+import { paint } from '@/design-system';
 import { curve, type Point } from '@/drawing/curve';
 import { clamp, mix, smooth, TAU } from '@/drawing/ease';
 import { between, createRandom } from '@/drawing/random';
@@ -7,7 +7,7 @@ import { house } from './house';
 import { dryTuft, FINE, groundLine, haze, pen, roundish, upTo, wash } from './ink';
 import { type Frame, grow, type Scene, step } from './scene';
 
-const colors = tokens.color.craft;
+const colors = paint.craft;
 
 const HORIZON = -0.36;
 /** Seen from the height of the eyes, everything on the ground is this flat. */

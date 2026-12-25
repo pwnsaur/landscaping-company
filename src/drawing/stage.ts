@@ -34,9 +34,6 @@ export type Play = {
   maxStepMs?: number;
 };
 
-/** The visitor asked their device for less motion. */
-export const prefersStill = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
 /**
  * What every drawing on the site stands on: keeps the canvas as large and as sharp as it needs to
  * be, and runs the clock only while the canvas is on screen. A drawing says what is where

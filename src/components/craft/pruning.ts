@@ -1,4 +1,4 @@
-import { tokens } from '@/design-system';
+import { paint } from '@/design-system';
 import { curve, type Point } from '@/drawing/curve';
 import { mix, TAU } from '@/drawing/ease';
 import { between, createRandom } from '@/drawing/random';
@@ -6,7 +6,7 @@ import { between, createRandom } from '@/drawing/random';
 import { FINE, haze, leaf, pen, placeOn, upTo } from './ink';
 import { type Frame, grow, type Scene, step } from './scene';
 
-const colors = tokens.color.craft;
+const colors = paint.craft;
 
 /** The old wood. It comes in from the side of the words, like the line under the other drawings. */
 const BRANCH = curve([[-1.02, 0.5], [-0.7, 0.46], [-0.4, 0.33], [-0.12, 0.25], [0.16, 0.1]], { parts: 16 });

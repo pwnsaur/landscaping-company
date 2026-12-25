@@ -1,10 +1,10 @@
-import { tokens } from '@/design-system';
+import { paint } from '@/design-system';
 import { curve, type Point } from '@/drawing/curve';
 import { clamp, mix, TAU } from '@/drawing/ease';
 import type { Random } from '@/drawing/random';
 import { between } from '@/drawing/random';
 
-const colors = tokens.color.craft;
+const colors = paint.craft;
 
 /** Strokes of a fine pen and washes of watercolour: what all the craft drawings are made of. */
 type Ctx = CanvasRenderingContext2D;

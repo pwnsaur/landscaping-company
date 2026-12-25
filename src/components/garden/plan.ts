@@ -1,4 +1,4 @@
-import { tokens } from '@/design-system';
+import { paint } from '@/design-system';
 import type { Point } from '@/drawing/curve';
 import { smooth, TAU } from '@/drawing/ease';
 
@@ -8,7 +8,7 @@ import { circle, line } from './shapes';
 import type { Sketch } from './sketch';
 import { inTurn, type Moment, shareOf, WHEN } from './timeline';
 
-const { garden } = tokens.color;
+const { garden } = paint;
 
 /** Every line of the plan, in the order it is drawn. */
 const plan = [

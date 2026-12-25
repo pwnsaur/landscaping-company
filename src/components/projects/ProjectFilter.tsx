@@ -16,6 +16,7 @@ import {
   Stack,
   TravellingLine,
   visuallyHidden,
+  wantsStill,
 } from '@/design-system';
 import type { CategoryOption } from '@/lib/projects';
 import useAddressParam, { setAddressParam } from '@/utils/hooks/useAddressParam';
@@ -90,7 +91,7 @@ const ProjectFilter = ({ categories, total, shownLabels, children }: ProjectFilt
       scope &&
       shelf &&
       'startViewTransition' in document &&
-      !window.matchMedia(media.query.reducedMotion).matches;
+      !wantsStill();
 
     if (!canGlide) {
       setActive(slug);

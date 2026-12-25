@@ -1,5 +1,6 @@
+import { wantsStill } from '@/design-system';
 import { during, smooth } from '@/drawing/ease';
-import { openStage, prefersStill } from '@/drawing/stage';
+import { openStage } from '@/drawing/stage';
 
 import { createCamera } from './camera';
 import { createEvening } from './evening';
@@ -36,7 +37,7 @@ export const growGarden = (canvas: HTMLCanvasElement, { track, text, onStory }: 
   const ctx = canvas.getContext('2d');
   if (!ctx) return () => {};
 
-  const isStill = prefersStill();
+  const isStill = wantsStill();
   const camera = createCamera();
   const sketch = createSketch(ctx, camera);
   const ground = createGround(sketch);

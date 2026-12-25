@@ -6,7 +6,20 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useLayoutEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
 
-import { color, drawnLine, hover, lineRow, lineStop, loadAllLetters, media, radius, space, text, tokens, TravellingLine } from '@/design-system';
+import {
+  color,
+  drawnLine,
+  hover,
+  lineRow,
+  lineStop,
+  loadAllLetters,
+  radius,
+  space,
+  text,
+  tokens,
+  TravellingLine,
+  wantsStill,
+} from '@/design-system';
 import { usePathname } from '@/i18n/navigation';
 import { type Locale, LOCALE_TAGS, localizedPath, rememberLocale, routing } from '@/i18n/routing';
 import { moveFocus } from '@/utils/moveFocus';
@@ -116,7 +129,7 @@ export default LanguageSwitcher;
 
 /** The line was on its way when the page was replaced: the new one goes on from there. */
 const goOn = (line: HTMLElement | null, from?: HTMLElement | null, to?: HTMLElement | null, after = 0) => {
-  if (!line?.animate || !from || !to || window.matchMedia(media.query.reducedMotion).matches) return;
+  if (!line?.animate || !from || !to || wantsStill()) return;
   const way = from.getBoundingClientRect().left - to.getBoundingClientRect().left;
   const { duration, easing } = tokens.motion;
   line.animate(
