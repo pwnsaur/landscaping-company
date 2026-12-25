@@ -228,6 +228,10 @@ const UNDER_WORDS = 'text-decoration-inset: 0 100%';
  * The same line under a title, which may take two lines: close to the words it belongs to, never
  * halfway to the next ones, and open where a letter reaches below it (j, p, ķ). `--drawn` is how much
  * of it is there. Where the browser can't draw its own underline by parts, ours runs behind the letters.
+ *
+ * A pointer finds it by passing over (`titleLineShown`). A finger can't, so on a phone the line is
+ * there by itself: a title with a line opens. Inside `Unfolding` (`components/page`) it draws itself
+ * once, when the visitor has come to the title, and stays.
  */
 export const titleLine = css`
   ${drawnLine}
@@ -240,6 +244,16 @@ export const titleLine = css`
     text-underline-offset: 0.14em;
     ${transition(['color', '--drawn'], 'slower', 'out')}
   }
+
+  ${media.noHover`
+    --drawn: calc(var(--unfolded, 1) * 100%);
+    background-position: 0 calc(100% - 0.175em);
+    background-size: var(--drawn) 1px;
+    text-decoration-inset: 0 calc(100% - var(--drawn));
+    transition-duration: ${motion.duration.growth};
+    transition-timing-function: ${motion.easing.settle};
+    transition-delay: var(--unfold-after, 0ms);
+  `}
 `;
 
 export const titleLineShown = css`

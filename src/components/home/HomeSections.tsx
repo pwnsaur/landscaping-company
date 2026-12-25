@@ -3,6 +3,7 @@ import styled, { css } from 'styled-components';
 
 import Daybreak from '@/components/landscape/Daybreak';
 import ClosingCta from '@/components/page/ClosingCta';
+import Unfolding from '@/components/page/Unfolding';
 import ProjectCard from '@/components/ProjectCard';
 import { Container, layout, media, Reveal, Stack, Text, TextLink } from '@/design-system';
 import { TypeProject } from '@/types/contentfulTypes';
@@ -50,7 +51,7 @@ const HomeSections = ({ services = [], featuredProjects }: HomeSectionsProps) =>
                   <Text variant='title'>{t('projectsTitle')}</Text>
                 </Stack>
               </Reveal>
-              <Walk>
+              <Walk points='h3'>
                 {featuredProjects.map((project, index) => (
                   <Stop key={project.sys.id} $stop={index}>
                     <ProjectCard project={project} size={index === 0 ? 'xl' : 'lg'} />
@@ -82,7 +83,7 @@ const Sections = styled(Stack)`
 `;
 
 /** Three places to stop at, each with room around it: one wide view, then one on either side of the way. */
-const Walk = styled.div`
+const Walk = styled(Unfolding)`
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   row-gap: ${layout.section};

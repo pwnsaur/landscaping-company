@@ -1,7 +1,7 @@
 # brasika site
 
 Living technical documentation for the Brasika web app.  
-Last updated: 2026-12-25  
+Last updated: 2026-12-26  
 Status: not launched yet. The live address is hidden from search engines until what is under [Before launch](#before-launch) is done.
 
 ## How it works
@@ -214,7 +214,7 @@ All visual decisions live in `src/design-system/` — see [src/design-system/REA
 - one `<Text variant>` component for all typography (12 roles, each with its own fluid size and reading measure), `ButtonLink`/`Button`/`TextLink`, `Icon` + `IconButton` (one SVG icon set), layout primitives (`Page`, `Container`, `Stack`, `Inline`, `Grid`, `Split`), `Surface`, `MediaFrame`, `Field*`, `Reveal`, `Portal`
 - primitives take plain props (`<Stack gap='close'>`, `<ButtonLink variant='secondary'>`); feature styled components keep `$transient` props
 - type and page rhythm are fluid via `fluid(min, max)` (rem + vw, interpolated 360 → 1280px, zoom-safe); four breakpoints (`sm` 640, `md` 768, `lg` 1024, `xl` 1280) written as non-overlapping range queries
-- hover styles apply only on hover-capable devices (`hover` mixin); one global `:focus-visible` ring follows the theme
+- hover styles apply only on hover-capable devices (`hover` mixin); on touch screens the line under a title that opens a page, which a pointer draws by passing over, is there by itself (`titleLine` mixin) and in short lists draws itself when the visitor comes to it (`page/Unfolding.tsx`); one global `:focus-visible` ring follows the theme
 - ESLint (`no-restricted-syntax` in `eslint.config.mjs`) rejects raw colours, font sizes/families, spacing, z-indexes and durations outside `src/design-system`
 - brand: `src/components/brand/Logo.tsx` is the wordmark (live text in the display serif, with a clay leaf leaning left as the dot of the "i"; follows themes). The favicon `src/app/icon.svg` is the same "i" and leaf on a pine tile; `npm run icons` regenerates `src/app/apple-icon.png` and `public/favicon.ico` from it
 - shared page parts live in `src/components/page/` (`PageIntro`, `Prose`, `Band`, `Mosaic`, `PhotoMorph`, `AlsoLinks`, `EmptyState`, `ClosingCta`); pages compose them directly, there are no page templates

@@ -112,3 +112,18 @@ test('on a page put back by the Back button nothing waits', () => {
   show();
   expect(margin).toBeUndefined();
 });
+
+test('around titles that open a page it waits for the title, not for the photo above it', () => {
+  const observe = jest.spyOn(global.IntersectionObserver.prototype, 'observe');
+  render(
+    <Unfolding points='h3'>
+      <ul>
+        <li>
+          photo
+          <h3>title</h3>
+        </li>
+      </ul>
+    </Unfolding>
+  );
+  expect(observe.mock.calls).toEqual([[screen.getByRole('heading')]]);
+});
