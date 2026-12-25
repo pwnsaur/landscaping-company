@@ -3,10 +3,12 @@ import { type MouseEvent, useEffect, useLayoutEffect, useRef, useState } from 'r
 import styled from 'styled-components';
 
 import Logo from '@/components/brand/Logo';
-import ContactDetails from '@/components/ContactDetails';
 import type { DrawerMovement } from '@/components/navigation/drawerMovement';
 import NavItems from '@/components/navigation/NavItems';
-import { color, Icon, IconButton, Portal, shadow, space, z } from '@/design-system';
+import DirectLink from '@/components/page/DirectLink';
+import { useSiteSettings } from '@/components/SiteSettingsProvider';
+import { color, distance, Icon, IconButton, Portal, shadow, space, z } from '@/design-system';
+import { phoneHref } from '@/lib/siteSettings';
 import useFocusTrap from '@/utils/hooks/useFocusTrap';
 import { moveFocus } from '@/utils/moveFocus';
 
@@ -24,6 +26,7 @@ const MobileNav = ({ isVisible, ...drawer }: DrawerProps & { isVisible: boolean 
 
 const Drawer = ({ isOpen, movement, currentPath, onClose }: DrawerProps) => {
   const t = useTranslations('nav');
+  const { phone, email } = useSiteSettings();
   const backdropRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
@@ -75,7 +78,8 @@ const Drawer = ({ isOpen, movement, currentPath, onClose }: DrawerProps) => {
             </CloseButton>
           </PanelHeader>
           <DrawerContacts>
-            <ContactDetails fields={['phone', 'email']} />
+            {phone && <DirectLink href={phoneHref(phone)}>{phone}</DirectLink>}
+            {email && <DirectLink href={`mailto:${email}`}>{email}</DirectLink>}
           </DrawerContacts>
           <Pages>
             <NavItems currentPath={currentPath} isMobile arrives={slidesIn} onItemClick={onClose} />
@@ -142,6 +146,10 @@ const LOW_SCREEN = '@media (max-height: 30rem)';
 
 /** Up here, because the lower part belongs to the pages. */
 const DrawerContacts = styled.div`
+  display: grid;
+  justify-items: start;
+  gap: ${distance.close};
+
   &:empty {
     display: none;
   }

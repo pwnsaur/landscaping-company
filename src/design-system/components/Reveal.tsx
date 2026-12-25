@@ -22,6 +22,11 @@ const rise = keyframes`
  */
 const Reveal = styled.div`
   ${comingUp(rise, 'content')}
+
+  /* Somebody on a keyboard is here already, however low on the screen it stands. */
+  &:focus-within {
+    animation: none;
+  }
 `;
 
 export default Reveal;

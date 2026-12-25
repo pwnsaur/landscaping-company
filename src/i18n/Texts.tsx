@@ -7,7 +7,7 @@ import type messages from './messages/lv.json';
 type Messages = typeof messages;
 
 /** What the frame around every page says in the browser: header, menu, footer. */
-export const FRAME_TEXTS = ['common', 'nav', 'footer', 'contactDetails', 'error'] as const satisfies readonly (keyof Messages)[];
+export const FRAME_TEXTS = ['common', 'nav', 'footer', 'error'] as const satisfies readonly (keyof Messages)[];
 
 type TextsProps = {
   /** The namespaces this page's client components read, besides those of the frame. */

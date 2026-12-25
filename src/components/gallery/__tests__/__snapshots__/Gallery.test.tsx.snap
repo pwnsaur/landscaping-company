@@ -2,7 +2,7 @@
 
 exports[`Gallery matches the snapshot 1`] = `
 <DocumentFragment>
-  .c2 {
+  .c3 {
   position: relative;
   overflow: clip;
   width: 100%;
@@ -11,13 +11,17 @@ exports[`Gallery matches the snapshot 1`] = `
   transition: scale var(--motion-duration-slow) var(--motion-easing-out);
 }
 
-a:active .c2,
-button.c2:active {
+a:active .c3,
+button.c3:active {
   scale: 0.985;
 }
 
-.c2 img {
+.c3 img {
   object-fit: cover;
+}
+
+.c1:focus-within {
+  animation: none;
 }
 
 .c0 {
@@ -27,16 +31,16 @@ button.c2:active {
   row-gap: clamp(var(--space-3), 2.6vw, var(--space-8));
 }
 
-.c1 {
+.c2 {
   --mosaic-ratio: var(--ratio);
   grid-column: span var(--span);
 }
 
-.c5 {
+.c6 {
   transition: transform var(--motion-duration-slower) var(--motion-easing-emphasized);
 }
 
-.c3 {
+.c4 {
   display: block;
   aspect-ratio: var(--mosaic-ratio);
   padding: 0;
@@ -57,20 +61,20 @@ button.c2:active {
 }
 
 @media (width < 1024px) {
-  .c1.c1 {
+  .c2.c2 {
     --mosaic-ratio: 3/2;
     grid-column: span var(--pair);
   }
 }
 
 @media (width < 640px) {
-  .c1.c1 {
+  .c2.c2 {
     grid-column: span 1;
   }
 }
 
 @media (hover: hover) {
-  .c3:hover .c4 {
+  .c4:hover .c5 {
     transform: scale(1.04);
   }
 }
@@ -91,36 +95,36 @@ button.c2:active {
     class="c0"
   >
     <div
-      class="c1"
+      class="c1 c2"
       style="--span: 7; --ratio: 1.5; --pair: 1;"
     >
       <button
         aria-haspopup="dialog"
         aria-label="Atvērt attēlu 1 no 2"
-        class="c2 c3"
+        class="c3 c4"
         type="button"
       >
         <img
           alt="Dārzs Ādažos, foto 1 no 2"
-          class="c4 c5"
+          class="c5 c6"
           sizes="(max-width: 640px) and (min-resolution: 2.5dppx) 69vw, (max-width: 639px) 104vw, (max-width: 1023px) 54vw, (max-width: 1280px) 64vw, 51.5rem"
           src="https://images.ctfassets.net/sandie-clarke-q13Zq1Jufks-unsplash.jpg"
         />
       </button>
     </div>
     <div
-      class="c1"
+      class="c1 c2"
       style="--span: 5; --ratio: 1.052; --pair: 1;"
     >
       <button
         aria-haspopup="dialog"
         aria-label="Atvērt attēlu 2 no 2"
-        class="c2 c3"
+        class="c3 c4"
         type="button"
       >
         <img
           alt="Dārzs Ādažos, foto 2 no 2"
-          class="c4 c5"
+          class="c5 c6"
           sizes="(max-width: 640px) and (min-resolution: 2.5dppx) 69vw, (max-width: 639px) 104vw, (max-width: 1023px) 54vw, (max-width: 1280px) 64vw, 51.5rem"
           src="https://images.ctfassets.net/sandie-clarke-q13Zq1Jufks-unsplash.jpg"
         />

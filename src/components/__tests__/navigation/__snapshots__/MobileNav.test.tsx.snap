@@ -163,45 +163,6 @@ exports[`MobileNav component matches the snapshot 1`] = `
   opacity: 1;
 }
 
-.c16 {
-  display: flex;
-  align-items: center;
-  white-space: nowrap;
-  color: var(--color-text-link);
-  font-family: var(--text-heading-family);
-  font-size: var(--text-heading-size);
-  line-height: var(--text-heading-line-height);
-  font-weight: var(--text-heading-weight);
-  letter-spacing: var(--text-heading-tracking);
-  position: relative;
-  width: 100%;
-  padding: var(--space-3) 0 var(--space-3) var(--space-12);
-  -webkit-touch-callout: none;
-  transition: color var(--motion-duration-base) var(--motion-easing-standard);
-}
-
-.c16::before {
-  content: '';
-  width: 1rem;
-  height: 1rem;
-  background: var(--color-accent-default);
-  mask: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M20.5%2020.5C21%2011%2014.5%203.5%203.5%203.5C3%2013.5%2010.5%2021%2020.5%2020.5Z%22%2F%3E%3C%2Fsvg%3E') center/contain no-repeat;
-  transform-origin: 85% 85%;
-  position: absolute;
-  top: calc(50% - 1.2rem);
-  left: 0;
-  width: 1.5rem;
-  height: 1.5rem;
-  scale: 0.4;
-  opacity: 0.5;
-  transition: scale var(--motion-duration-slow) var(--motion-easing-out),opacity var(--motion-duration-slow) var(--motion-easing-out);
-}
-
-.c16:active::before {
-  scale: 1;
-  opacity: 1;
-}
-
 .c0 {
   view-transition-name: menu;
   position: fixed;
@@ -243,6 +204,12 @@ exports[`MobileNav component matches the snapshot 1`] = `
   outline: none;
 }
 
+.c10 {
+  display: grid;
+  justify-items: start;
+  gap: var(--distance-close);
+}
+
 .c10:empty {
   display: none;
 }
@@ -256,7 +223,7 @@ exports[`MobileNav component matches the snapshot 1`] = `
   margin-right: calc(-1 * var(--space-3));
 }
 
-.c17 {
+.c16 {
   position: relative;
   order: 1;
   flex: 0 1 6rem;
@@ -266,12 +233,12 @@ exports[`MobileNav component matches the snapshot 1`] = `
   margin: 0 calc(-1 * var(--space-6)) 0 calc(-1 * var(--side));
 }
 
-.c17 .far {
+.c16 .far {
   fill: var(--color-scene-hill-mid);
   opacity: 0.55;
 }
 
-.c17 .near {
+.c16 .near {
   fill: var(--color-scene-hill-near);
   opacity: 0.8;
 }
@@ -304,12 +271,6 @@ exports[`MobileNav component matches the snapshot 1`] = `
 
 @media (hover:hover) {
   .c15:hover:not(:disabled) {
-    color: var(--color-text-link);
-  }
-}
-
-@media (hover:hover) {
-  .c16:hover:not(:disabled) {
     color: var(--color-text-link);
   }
 }
@@ -452,7 +413,7 @@ exports[`MobileNav component matches the snapshot 1`] = `
             class="c13"
           >
             <a
-              class="c16"
+              class="c15"
               href="/contacts"
             >
               Kontakti
@@ -462,7 +423,7 @@ exports[`MobileNav component matches the snapshot 1`] = `
       </nav>
       <svg
         aria-hidden="true"
-        class="c17"
+        class="c16"
         focusable="false"
         preserveAspectRatio="none"
         viewBox="0 0 400 120"
