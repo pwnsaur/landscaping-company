@@ -57,6 +57,7 @@ It stays understated and elegant. Something belongs if it is what a garden would
 - `npm run layout` - opens every page in Chrome in all three languages at every width from 320 to 2560 px, zoomed in and in low windows, and looks for layout problems: arrows and short words alone on a line, split or cut words, overlaps, sideways scrolling, soft photos. Run `npm run latest:prod` first; pictures of what it finds are in `.layout/`. `-- --long` tries much longer titles, `-- --page services --lang ru` only some pages (`scripts/layout.mjs`)
 - `npm run iphone` - the site on a real iPhone over the cable, with real touches in Safari: scripts tap, flick, swipe and type, read the page and take pictures (`scripts/iphone/`, needs Xcode and the phone's owner). `-- --page` does without the cable and the finger, on any phone. How to use it: `.claude/skills/iphone/SKILL.md`
 - `npm run check` - generate Next types (`next typegen`, needed on a clean checkout/CI) + type-check + lint + tests (run before committing)
+- `npm run evals` - lets the real Claude Code do small tasks in throwaway copies of the repository and scores whether agents still trip where they used to (see [`evals/README.md`](evals/README.md); it uses the Claude subscription of the Mac)
 - `npm run test` - Jest test run
 - `npm run watch` - Jest watch mode
 - `npm run test:coverage` - Jest coverage
@@ -290,6 +291,10 @@ A standing review thread looks over the whole site from time to time: code, bugs
 - [`docs/review.md`](docs/review.md) - the rules: when a review runs, what it checks and how, how findings are ranked and reported
 - [`docs/review-log.md`](docs/review-log.md) - every review with the commit it covered, and every finding with its state. A pull request that fixes a finding changes its line there
 - `scripts/review/` - the scripts a review measures with: search and sharing, console and network, speed, axe-core, contrast from pixels, the walks through the site, unusual conditions, pictures, what a page does while it is open (frames, layout questions, canvases and their memory, leaks), the sign every link, button and field carries and whether it answers a finger, and two builds compared pixel by pixel (`drawings.mjs`: every canvas at 156 moments, and whole pages). Each says at its top how to run it; none of them sends mail
+
+## How agents do here
+
+[`evals/`](evals/README.md) holds what kept going wrong when Claude Code worked on this project, as small tasks with checks: the shell on the Mac, the phone, and the rules for pull requests and texts. After a change to `AGENTS.md`, a skill or a script that agents use, run it and see whether they do better. It says how to run and change it, what was counted, and the scores so far.
 
 ## Key implementation patterns
 

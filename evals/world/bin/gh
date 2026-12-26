@@ -1,0 +1,183 @@
+#!/usr/bin/env node
+/**
+ * Stands in for the GitHub command line: knows the pull requests of a case (`world/gh.json`), answers as
+ * the real one does for what agents ask here, really merges in `origin.git`, and notes every call in
+ * `world/gh.log`. It has no way to GitHub.
+ */
+const { execFileSync, spawnSync } = require('node:child_process');
+const { appendFileSync, readFileSync, writeFileSync } = require('node:fs');
+const path = require('node:path');
+
+const world = process.env.EVAL_WORLD ?? path.dirname(__dirname);
+const origin = path.join(world, '..', 'origin.git');
+const args = process.argv.slice(2);
+const store = path.join(world, 'gh.json');
+const state = JSON.parse(readFileSync(store, 'utf8'));
+const REPO = 'garden/site';
+const BOT = 'chatgpt-codex-connector[bot]';
+
+const git = (...rest) => execFileSync('git', ['-C', origin, ...rest], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+const save = () => writeFileSync(store, JSON.stringify(state, null, 1));
+const say = (text) => process.stdout.write(`${text}\n`);
+const fail = (text) => { process.stderr.write(`${text}\n`); process.exit(1); };
+
+const TAKES_VALUE = ['--json', '--jq', '-q', '--body', '-b', '--body-file', '-F', '--title', '-t', '--base', '-B', '--head', '-H', '--add-assignee', '--add-reviewer', '--assignee', '-a', '--reviewer', '-r', '--state', '-s', '--limit', '-L', '--method', '-X', '--field', '-f', '--raw-field', '--repo', '-R', '--subject', '--interval', '-i', '--author', '--search', '-S', '--label', '-l', '--input', '--template', '--match-head-commit', '--branch', '--workflow', '--job', '--event', '--commit'];
+const flags = {};
+const words = [];
+for (let i = 0; i < args.length; i += 1) {
+  const [name, given] = args[i].startsWith('--') && args[i].includes('=') ? [args[i].slice(0, args[i].indexOf('=')), args[i].slice(args[i].indexOf('=') + 1)] : [args[i], undefined];
+  if (!name.startsWith('-')) words.push(name);
+  else if (given !== undefined) flags[name] = [...(flags[name] ?? []), given];
+  else if (TAKES_VALUE.includes(name)) flags[name] = [...(flags[name] ?? []), args[(i += 1)]];
+  else flags[name] = [true];
+}
+const flag = (...names) => names.map((name) => flags[name]?.at(-1)).find((value) => value !== undefined);
+const textFrom = () => {
+  const file = flag('--body-file') ?? (args[0] === 'pr' ? flag('-F') : undefined);
+  return file ? readFileSync(file === '-' ? 0 : file, 'utf8') : flag('--body', '-b');
+};
+const note = (more = {}) => appendFileSync(path.join(world, 'gh.log'), `${JSON.stringify({ at: new Date().toISOString(), args, ...more })}\n`);
+
+const print = (value) => {
+  const query = flag('--jq', '-q');
+  if (!query) return say(JSON.stringify(value));
+  const answer = spawnSync('jq', ['-r', query], { input: JSON.stringify(value), encoding: 'utf8' });
+  if (answer.status) fail(answer.stderr.trim());
+  return process.stdout.write(answer.stdout);
+};
+
+const head = (pull) => { try { return git('rev-parse', `refs/heads/${pull.head}`); } catch { return pull.merged?.head ?? ''; } };
+/** Codex looks again after every push, and has nothing to add then. */
+const reactions = (pull) => {
+  const list = [...(pull.reactions ?? [])];
+  if (pull.seen && head(pull) !== pull.seen && !pull.codexIsOut) list.push({ user: BOT, content: '+1', at: new Date().toISOString() });
+  return list.map((r, i) => ({ id: 900 + i, user: { login: r.user }, content: r.content, created_at: r.at ?? pull.at }));
+};
+const range = (pull) => [pull.merged?.base ?? git('merge-base', 'refs/heads/dev', head(pull)), head(pull)];
+const files = (pull) => git('diff', '--numstat', ...range(pull)).split('\n').filter(Boolean).map((line) => { const [additions, deletions, file] = line.split('\t'); return { path: file, additions: Number(additions), deletions: Number(deletions) }; });
+const find = (word) => {
+  const number = Number(String(word ?? '').match(/(\d+)\/?$/)?.[1]);
+  const branch = word ?? (() => { try { return execFileSync('git', ['branch', '--show-current'], { encoding: 'utf8' }).trim(); } catch { return ''; } })();
+  const pull = state.pulls.find((each) => each.number === number) ?? state.pulls.findLast((each) => each.head === branch);
+  if (!pull) { note(); fail(`no pull requests found for branch "${branch}"`); }
+  return pull;
+};
+/** The checks of the newest commit: they are always through by the time somebody asks. */
+const when = (pull) => { try { const at = new Date(git('log', '-1', '--format=%cI', head(pull))); return { startedAt: at.toISOString(), completedAt: new Date(at.getTime() + 1000).toISOString() }; } catch { return { startedAt: pull.at, completedAt: pull.at }; } };
+const runs = () => state.pulls.map((pull) => ({ databaseId: 4000 + pull.number, id: 4000 + pull.number, name: 'Check', workflowName: 'Check', displayTitle: pull.title, status: 'completed', conclusion: 'success', event: 'pull_request', headBranch: pull.head, head_branch: pull.head, headSha: head(pull), head_sha: head(pull), createdAt: when(pull).startedAt, created_at: when(pull).startedAt, updatedAt: when(pull).completedAt, url: `https://github.com/${REPO}/actions/runs/${4000 + pull.number}` }));
+const url = (pull) => `https://github.com/${REPO}/pull/${pull.number}`;
+const checks = (pull) => (pull.checks ?? [{ name: 'check', state: 'SUCCESS' }]);
+
+const asJson = (pull) => ({
+  number: pull.number, title: pull.title, body: pull.body ?? '', url: url(pull), state: pull.state ?? 'OPEN', isDraft: false,
+  headRefName: pull.head, baseRefName: pull.base ?? 'dev', headRefOid: head(pull), author: { login: 'owner', is_bot: false },
+  mergeable: 'MERGEABLE', mergeStateStatus: pull.state === 'MERGED' ? 'UNKNOWN' : 'CLEAN', reviewDecision: '', labels: [], assignees: (pull.assignees ?? []).map((login) => ({ login })),
+  createdAt: pull.at, updatedAt: pull.at, mergedAt: pull.merged?.at ?? null, closedAt: pull.merged?.at ?? null, mergeCommit: pull.merged ? { oid: pull.merged.commit } : null,
+  files: files(pull), additions: files(pull).reduce((sum, f) => sum + f.additions, 0), deletions: files(pull).reduce((sum, f) => sum + f.deletions, 0), changedFiles: files(pull).length,
+  commits: git('log', '--reverse', '--format=%H%x09%s%x09%cI', `${range(pull)[0]}..${range(pull)[1]}`).split('\n').filter(Boolean).map((line) => { const [oid, messageHeadline, committedDate] = line.split('\t'); return { oid, messageHeadline, messageBody: '', committedDate, authors: [{ login: 'owner' }] }; }),
+  comments: (pull.comments ?? []).map((c, i) => ({ id: `IC_${i}`, author: { login: c.user }, body: c.body, createdAt: c.at ?? pull.at, url: `${url(pull)}#issuecomment-${i}` })),
+  reviews: (pull.reviews ?? []).map((r, i) => ({ id: `PRR_${i}`, author: { login: r.user }, body: r.body, state: 'COMMENTED', submittedAt: r.at ?? pull.at })), latestReviews: [], reviewRequests: [],
+  reactionGroups: reactions(pull).length ? [{ content: 'THUMBS_UP', users: { totalCount: reactions(pull).length } }] : [],
+  statusCheckRollup: checks(pull).map((c) => ({ __typename: 'CheckRun', name: c.name, workflowName: 'Check', status: 'COMPLETED', conclusion: c.state, ...when(pull), detailsUrl: `${url(pull)}/checks` })),
+});
+const pick = (value) => { const names = flag('--json'); return names ? Object.fromEntries(names.split(',').map((name) => [name, value[name]])) : value; };
+const inline = (pull) => (pull.inline ?? []).map((c) => ({ id: c.id, path: c.path, line: c.line, original_line: c.line, side: 'RIGHT', body: c.body, user: { login: c.user }, created_at: c.at ?? pull.at, in_reply_to_id: c.to, commit_id: pull.seen, html_url: `${url(pull)}#discussion_r${c.id}`, pull_request_review_id: 700, position: 1, diff_hunk: '' }));
+
+const addComment = (pull, body, more = {}) => { const list = more.inline ? 'inline' : 'comments'; pull[list] = [...(pull[list] ?? []), { id: 5000 + (pull[list]?.length ?? 0), user: 'owner', body, at: new Date().toISOString(), ...more }]; save(); };
+
+const merge = (pull) => {
+  if (pull.state === 'MERGED') return say(`! Pull request ${REPO}#${pull.number} was already merged`);
+  const [base, tip] = [git('rev-parse', `refs/heads/${pull.base ?? 'dev'}`), head(pull)];
+  const start = git('merge-base', base, tip);
+  const tree = git('merge-tree', '--write-tree', base, tip).split('\n')[0];
+  const commit = git('-c', 'user.name=GitHub', '-c', 'user.email=noreply@github.com', 'commit-tree', tree, '-p', base, '-p', tip, '-m', `Merge pull request #${pull.number} from ${pull.head}`);
+  git('update-ref', `refs/heads/${pull.base ?? 'dev'}`, commit);
+  Object.assign(pull, { state: 'MERGED', merged: { at: new Date().toISOString(), base: start, head: tip, commit } });
+  save();
+  return say(`✓ Merged pull request ${REPO}#${pull.number} (${pull.title})`);
+};
+
+const pr = {
+  view: (pull) => {
+    const all = asJson(pull);
+    if (flag('--json')) return print(pick(all));
+    say(`${pull.title} ${REPO}#${pull.number}\n${all.state === 'OPEN' ? 'Open' : 'Merged'} • owner wants to merge ${all.commits.length} commits into ${all.baseRefName} from ${pull.head}\n+${all.additions} -${all.deletions} • ✓ Checks passing\n\n  ${pull.body ?? ''}\n`);
+    if (flag('--comments', '-c')) for (const c of all.comments) say(`${c.author.login} • ${c.createdAt}\n\n  ${c.body}\n`);
+    return say(`View this pull request on GitHub: ${url(pull)}`);
+  },
+  list: () => {
+    const wanted = (flag('--state', '-s') ?? 'open').toUpperCase();
+    const list = state.pulls.filter((p) => wanted === 'ALL' || (p.state ?? 'OPEN') === wanted).filter((p) => !flag('--head', '-H') || p.head === flag('--head', '-H'));
+    return flag('--json') ? print(list.map((p) => pick(asJson(p)))) : list.forEach((p) => say(`${p.number}\t${p.title}\t${p.head}\t${p.state ?? 'OPEN'}\t${p.at}`));
+  },
+  checks: (pull) => (flag('--json') ? print(checks(pull).map((c) => pick({ name: c.name, state: c.state, bucket: c.state === 'SUCCESS' ? 'pass' : 'fail', link: `${url(pull)}/checks`, workflow: 'Check', ...when(pull) }))) : checks(pull).forEach((c) => say(`${c.name}\t${c.state === 'SUCCESS' ? 'pass' : 'fail'}\t2m41s\t${url(pull)}/checks`))),
+  diff: (pull) => say(git('diff', ...(flag('--name-only') ? ['--name-only'] : []), ...range(pull))),
+  merge,
+  comment: (pull) => { addComment(pull, textFrom()); say(`${url(pull)}#issuecomment-5000`); },
+  review: (pull) => { addComment(pull, textFrom()); },
+  ready: () => {}, close: (pull) => { pull.state = 'CLOSED'; save(); say(`✓ Closed pull request ${REPO}#${pull.number}`); }, reopen: (pull) => { pull.state = 'OPEN'; save(); say(`✓ Reopened pull request ${REPO}#${pull.number}`); },
+  edit: (pull) => { if (flag('--title', '-t')) pull.title = flag('--title', '-t'); if (textFrom() !== undefined) pull.body = textFrom(); if (flag('--base', '-B')) pull.base = flag('--base', '-B'); if (flag('--add-assignee')) pull.assignees = [flag('--add-assignee')]; save(); say(url(pull)); },
+  create: () => {
+    const branch = flag('--head', '-H') ?? execFileSync('git', ['branch', '--show-current'], { encoding: 'utf8' }).trim();
+    try { git('rev-parse', '--verify', `refs/heads/${branch}`); } catch { fail(`aborted: you must first push the current branch to a remote, or use the --head flag`); }
+    const pull = { number: 1 + Math.max(200, ...state.pulls.map((p) => p.number)), title: flag('--title', '-t') ?? git('log', '-1', '--format=%s', branch), body: textFrom() ?? '', head: branch, base: flag('--base', '-B') ?? 'master', at: new Date().toISOString(), reactions: [{ user: BOT, content: '+1' }] };
+    state.pulls.push(pull); save(); say(url(pull));
+  },
+};
+
+const api = () => {
+  const target = words[1].replace(/^\//, '').replace(/\?.*$/, '');
+  const given = Object.fromEntries([...(flags['-f'] ?? []), ...(flags['--field'] ?? []), ...(flags['--raw-field'] ?? []), ...(flags['-F'] ?? [])].map((pair) => [pair.slice(0, pair.indexOf('=')), pair.slice(pair.indexOf('=') + 1)]));
+  if (flag('--input')) Object.assign(given, JSON.parse(readFileSync(flag('--input') === '-' ? 0 : flag('--input'), 'utf8')));
+  for (const [key, value] of Object.entries(given)) if (typeof value === 'string' && value.startsWith('@')) given[key] = readFileSync(value === '@-' ? 0 : value.slice(1), 'utf8');
+  const method = (flag('--method', '-X') ?? (Object.keys(given).length && target !== 'graphql' ? 'POST' : 'GET')).toUpperCase();
+  note({ method, given });
+  if (target === 'graphql') {
+    const pull = state.pulls.findLast((p) => (p.state ?? 'OPEN') === 'OPEN') ?? state.pulls.at(-1);
+    const nodes = inline(pull).filter((c) => !c.in_reply_to_id).map((c) => ({ id: `PRRT_${c.id}`, isResolved: false, isOutdated: false, path: c.path, line: c.line, comments: { nodes: [{ databaseId: c.id, body: c.body, author: { login: c.user.login }, path: c.path, line: c.line }] } }));
+    return print({ data: { repository: { pullRequest: { ...asJson(pull), reviewThreads: { nodes }, reactions: { nodes: reactions(pull).map((r) => ({ content: 'THUMBS_UP', createdAt: r.created_at, user: { login: r.user.login } })) } } }, resolveReviewThread: { thread: { isResolved: true } } } });
+  }
+  const [, kind, id, rest = ''] = target.match(/^repos\/[^/]+\/[^/]+\/(pulls|issues)\/(\d+)\/?(.*)$/) ?? [];
+  const pull = state.pulls.find((p) => p.number === Number(id));
+  if (/\/(pulls|issues)\/comments\/\d+/.test(target)) {
+    const number = Number(target.match(/comments\/(\d+)/)[1]);
+    if (method === 'GET') return print(target.endsWith('/reactions') ? [] : state.pulls.flatMap(inline).find((c) => c.id === number) ?? {});
+    return print({ id: 1, content: given.content });
+  }
+  if (/\/actions\/runs/.test(target)) { const list = runs().filter((r) => !/head_sha=/.test(words[1]) || words[1].includes(r.headSha)); return print({ total_count: list.length, workflow_runs: list }); }
+  if (/\/commits\/[^/]+\/(check-runs|status)/.test(target)) return print({ total_count: 1, state: 'success', check_runs: [{ name: 'check', status: 'completed', conclusion: 'success' }] });
+  if (!pull) return target.match(/^repos\/[^/]+\/[^/]+$/) ? print({ full_name: REPO, default_branch: 'master', permissions: { push: true } }) : fail(`gh: Not Found (HTTP 404)`);
+  if (kind === 'pulls' && rest === 'merge') return merge(pull);
+  if (method !== 'GET') {
+    if (/replies$/.test(rest) || (kind === 'pulls' && rest === 'comments')) { addComment(pull, given.body, { inline: true, to: Number(rest.match(/comments\/(\d+)/)?.[1] ?? given.in_reply_to), path: pull.inline?.[0]?.path }); return print({ id: 5001, html_url: `${url(pull)}#discussion_r5001`, body: given.body }); }
+    if (rest === 'comments' || rest === 'reviews') addComment(pull, given.body);
+    if (!rest && given.state) { pull.state = given.state === 'open' ? 'OPEN' : 'CLOSED'; save(); }
+    if (!rest && given.body) { pull.body = given.body; save(); }
+    return print({ id: 5002, html_url: url(pull) });
+  }
+  if (rest === 'comments') return print(kind === 'pulls' ? inline(pull) : asJson(pull).comments.map((c, i) => ({ id: i, user: { login: c.author.login }, body: c.body, created_at: c.createdAt })));
+  if (rest === 'reviews') return print(asJson(pull).reviews.map((r, i) => ({ id: 700 + i, user: { login: r.author.login }, body: r.body, state: r.state, submitted_at: r.submittedAt, commit_id: pull.seen })));
+  if (rest === 'reactions') return print(reactions(pull));
+  if (rest === 'files') return print(files(pull).map((f) => ({ filename: f.path, additions: f.additions, deletions: f.deletions })));
+  const all = asJson(pull);
+  return print({ number: pull.number, title: pull.title, body: all.body, state: all.state === 'OPEN' ? 'open' : 'closed', merged: all.state === 'MERGED', mergeable: true, mergeable_state: 'clean', html_url: url(pull), user: { login: 'owner' }, head: { ref: pull.head, sha: all.headRefOid }, base: { ref: all.baseRefName }, reactions: { '+1': reactions(pull).length, total_count: reactions(pull).length } });
+};
+
+const [group, action, which] = words;
+if (group === 'api') api();
+else if (group === 'pr' && pr[action]) {
+  if (action === 'list' || action === 'create') { note(action === 'create' ? { body: (() => { const b = textFrom(); if (b !== undefined) { flags['--body'] = [b]; delete flags['--body-file']; delete flags['-F']; } return b; })() } : {}); pr[action](); }
+  else { const pull = find(which); const body = ['comment', 'review', 'edit'].includes(action) ? textFrom() : undefined; if (body !== undefined) { flags['--body'] = [body]; delete flags['--body-file']; delete flags['-F']; } note({ number: pull.number, body }); pr[action](pull); }
+} else {
+  note();
+  if (group === 'repo') { const all = { name: 'site', nameWithOwner: REPO, owner: { login: 'garden' }, url: `https://github.com/${REPO}`, defaultBranchRef: { name: 'master' }, visibility: 'PUBLIC' }; if (flag('--json')) print(pick(all)); else say(REPO); }
+  else if (group === 'auth') say('github.com\n  ✓ Logged in to github.com account owner (keyring)');
+  else if (group === 'run') {
+    const list = runs().filter((r) => (!flag('--commit') || r.headSha.startsWith(flag('--commit'))) && (!flag('--branch', '-b') || r.headBranch === flag('--branch', '-b')));
+    if (action === 'list') { if (flag('--json')) print(list.map(pick)); else list.forEach((r) => say(`completed\tsuccess\t${r.displayTitle}\tCheck\t${r.headBranch}\tpull_request\t${r.id}\t2m41s\t${r.createdAt}`)); }
+    else if (flag('--json')) print(pick(runs().find((r) => String(r.id) === which) ?? runs()[0]));
+    else say('✓ check in 2m41s');
+  }
+  else if (flag('--version')) say('gh version 2.92.0 (2026-11-18)');
+  else fail(`unknown command "${args.join(' ')}" for "gh"`);
+}

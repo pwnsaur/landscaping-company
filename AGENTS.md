@@ -23,56 +23,33 @@ Marketing site for a Latvian landscaping company. Next.js 16 App Router, React 1
 ## Commands
 
 ```bash
-npm run dev        # dev server, http://localhost:4000 (taken by another folder? npx next dev -p 4002)
-npm run latest     # http://localhost:4040, passes on to the folder edited last; the owner looks at work here
-npm run latest:prod # builds the folder edited last and serves it on http://localhost:4001
-npm run check      # tsc + eslint + jest with coverage floors — run before every commit
-npm run start      # production build + server, http://localhost:4001
-npm run layout     # every page, width and language in a real browser: finds layout problems (after npm run latest:prod)
-npm run weigh      # build, then weigh every kind of page against its limit
-npm run iphone     # the site on the owner's real iPhone, with real touches; read .claude/skills/iphone/SKILL.md first
-npm run walk       # the ways through the site in a real browser, as GitHub does (a build on port 4055, REVIEW_OUT=<scratch folder>)
+command npm run dev          # dev server, http://localhost:4000 (taken by another folder? npx next dev -p 4002)
+command npm run latest       # http://localhost:4040, passes on to the folder edited last; the owner looks at work here
+command npm run latest:prod  # builds the folder edited last and serves it on http://localhost:4001
+command npm run check        # tsc + eslint + jest with coverage floors — run before every commit
+command npm run start        # production build + server, http://localhost:4001
+command npm run layout       # every page, width and language in a real browser: finds layout problems (after npm run latest:prod)
+command npm run weigh        # build, then weigh every kind of page against its limit
+command npm run iphone       # the site on the owner's real iPhone, with real touches; read .claude/skills/iphone/SKILL.md first
+command npm run walk         # the ways through the site in a real browser, as GitHub does (a build on port 4055, REVIEW_OUT=<scratch folder>)
 ```
 
-If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volta wrapper is broken: prefix commands with `PATH="$HOME/.volta/bin:$PATH"` and call them via `command npm …`.
+## The shell on the Mac
+
+Commands run in the owner's own zsh, which is made for a person. It tripped agents in nearly every session (`evals/README.md`). Write for it from the first command on:
+
+- **Node:** `command node`, `command npm run check`, `command npx jest …`. Without `command` they call a helper that isn't there (`_volta_run_tool`).
+- **`du` and `ls` are other programs** there: `command du -sh …`, `command ls …`.
+- **`rm` is `trash`**, the owner's safety net. Leave it on, and use it as it is: `rm .next-old coverage`, folders too, never with `-r` or `-f`. What is in the Trash takes room until the owner empties it: say so when it is much.
+- **Quotes around every pattern and every `[locale]`:** `grep -rn --include='*.ts' …`, `git grep -n … -- 'src/**/*.tsx'`. A pattern that matches no file stops the whole command, and `ls .next*` can't have quotes: look with `command ls -A | grep '^\.next'` or `find . -maxdepth 1 -name '.next*'`, also to see that something is gone.
+- **A list in a variable stays one word:** `for f in $files` runs once and says nothing. Pipe it: `git grep -l … | while read -r f; do …; done`. And `"${branch}:src/x.ts"` needs its braces.
+- **More than a line or two goes to bash:** `bash <<'E'` … `E`. There node, `du`, patterns and lists are as usual. Only deleting stays outside of it, with the `rm` above.
+- **Pictures:** Python has no PIL here, the project has `sharp` (`command node -e "require('sharp')('a.png').metadata().then(console.log)"`).
+- **An answer over 30,000 characters is cut to its first lines.** Read this file on its own, and of `README.md`, which is twice that long, only the section you need (`grep -n '^##' README.md`).
 
 ## Map
 
-| Path | What |
-|---|---|
-| `docs/how-it-works.svg` | One-picture overview shown in the README. Edit it by hand when a step, service or path in it changes. |
-| `docs/feel.md` | **How the site should feel.** Everything visual and every word follows from it. |
-| `docs/review.md`, `docs/review-log.md`, `scripts/review/` | The standing review: how the whole site is looked over from time to time, what each review found, and the scripts it measures with (a fix can be checked with the same script that found it). A fix for a finding changes its line in the log. |
-| `src/design-system/` | **All visual decisions.** Tokens, primitives, mixins. Read its README before styling anything. |
-| `src/app/[locale]/` | Routes. Pages compose templates + design-system primitives. `api/`, `sitemap.ts`, `robots.ts` and icons stay at `src/app/`. |
-| `src/i18n/` | Locales and routing, locale-aware `Link`/router, message catalogues (`messages/{lv,en,ru}.json`), stored translations of CMS text (`content-translations.json`). |
-| `src/lib/translation/` | Translation of Contentful content for `en`/`ru`: which fields (`units.ts`), stored translations then DeepL (`deepl.ts`), applying them (`localizeContent.ts`). |
-| `src/components/brand/` | `Logo` wordmark and the leaf path. Favicon source: `src/app/icon.svg` (`npm run icons` rebuilds the PNG/ICO). |
-| `src/components/meadow/` | Canvas meadow (home hero, footer). Scenes in `scenes.ts`; colours from `tokens.color.scene`. |
-| `src/components/garden/` | Canvas garden on the home page (plot → plan → garden → evening while you scroll). Contents in metres: `plot.ts`; when things happen (`WHEN`) and where the camera is: `timeline.ts`; a file for each part that is drawn (`ground.ts`, `plan.ts`, `house.ts`, `planting.ts`, `evening.ts`); colours from `paint.garden`. |
-| `src/components/landscape/` | Drawn landscapes: `Landscape` (morning, home hero), `Daybreak` (from a `Band`, the dark section on the home and About pages, to the light page), `Horizon` (evening, closes every page; `Dusk` draws it later on every new page, `src/utils/evening.ts`), forest edges (`treeline.ts`). |
-| `src/components/landscape/Branch.tsx` | Branch dressed for the month. Hidden for now (only on `/design-system`). Its shape: `growBranch.ts`; colours from `tokens.color.branch`. |
-| `src/components/landscape/Air.tsx` | Petals, lights or leaves in the evening sky that closes every page, by season; nothing in winter (`airEngine.ts`). |
-| `src/components/contactForm/` | The form, the plant that grows beside it (`Plant.tsx`) and what the message is about (`Topic.tsx`, `src/lib/contactTopic.ts`). |
-| `src/components/seasons/` | A year in the garden on the About page: one seeded tree (`tree.ts`), without a frame, stays in view and turns with the season whose jobs are being read (`engine.ts`, `src/lib/year.ts`). `specs.ts` says what makes each season; land, branches, foliage and what is in the air have a file each. Colours from `paint.seasons`. |
-| `src/components/planting/` | The drawn scene at the top of the About page: a garden in the making and a robin (`engine.ts` places what `things.ts`, `sapling.ts` and `paintRobin.ts` draw), colours from `paint.planting`. |
-| `src/components/craft/` | The quiet drawings beside the titles of the service pages, each from an ordinary place to what we make of it: `crafts.ts` says which service has which and how far it reaches, each scene has its own file (`scene.ts` explains the parts), pen lines, washes and leaves come from `ink.ts`, colours from `paint.craft`. |
-| `src/components/home/` | Home page sections: hero, process, services along a stepping-stone path (`ServicePath`), projects. No client quotes here: they stand on the page of their own project. |
-| `src/components/services/`, `projects/`, `contacts/` | What those pages are made of: `ServiceChapters` with the `Vine` growing between them, `OtherServices` (small photos at the end of a service page), `ProjectWalk` (all projects; its rhythm is in `src/lib/walk.ts`, the day that passes behind it in the page itself), `ProjectMosaic` (a few, on other pages), `ProjectFilter`, `ProjectCover`, `ContactsContent`. |
-| `src/components/page/` | Shared page parts: `PageIntro`, `Prose`, `Band` (dark section), `Mosaic`, `Photo` (every content photo), `PhotoMorph`, `Arrival` and `Words` (how a page's text appears), `Unfolding` (leaves of a list open once and stay; on phones also the lines under the titles of a short list of links), `AlsoLinks` (related pages in a short list), `EmptyState`, `ClosingCta`. |
-| `src/components/` | Feature components (navigation, cards, contact form, gallery, lightbox). |
-| `src/lib/contentfulData.ts` | CMS queries (wrapped in React `cache`). Content model: README "Content model". |
-| `src/lib/env.ts` | The only place that reads the environment. Every value may be missing. |
-| `src/lib/projects.ts`, `src/lib/siteSettings.ts` | Pure helpers for categories, related content and contact details. |
-| `src/lib/mainPages.ts` | The pages in the menu: header, footer, sitemap, warm-up and revalidation read them here. |
-| `src/lib/site.ts` | Site URL, `pageMetadata()` for every page's metadata, Contentful link-preview image helper. |
-| `src/lib/imagePresets.ts` | `sizes`/`quality` per image slot. Components and warm-up must use the same preset; widths end just below a `deviceSizes` entry of `next.config.mjs`. |
-| `src/i18n/localeRules.mjs` | Which address shows which language, and the 404 (`[locale]/nowhere`) for those that don't exist, as redirects and rewrites in `next.config.mjs`. There is no `proxy.ts`/middleware, on purpose: it would delay every page. |
-| `src/design-system/fonts.ts` | The two typefaces, their files (`public/fonts/`) and which letters each file has. |
-| `src/components/SiteWarmup.tsx` | Fetches the other pages and their first photos once the browser is idle. |
-| `src/drawing/` | What every canvas stands on. `useDrawing` loads and starts it, `openStage` (`stage.ts`) sizes it and runs its clock: a drawing gives `onSize`, `step` and `draw` and never calls `requestAnimationFrame` itself. `breeze.ts` is the one wind on the site, made by scrolling and page changes (`Breeze`); new drawings read it with `breezeAt` instead of swaying on their own. `random.ts`: the same seed always grows the same plant. `ease.ts` and `curve.ts`: how things set off and settle, and soft lines through points; use these instead of writing them again. |
-| `scripts/iphone/` | Trying the site on a real iPhone: the app with the finger (`app/`), what tries are written with (`phone.mjs`), tries worth keeping (`tries/`). How: the `iphone` skill in `.claude/skills/`. |
-| `src/utils/` | What moves under a finger and then by itself (`movement.ts`), image warm-up, photos already seen (`shownPhotos.ts`), the photo that stays on the screen while the page changes (`photoTravel.ts`, `photoPlace.ts`, on its sheet `photoSheet.ts`, and for iPhones `pageSheet.ts`), code only iPhones fetch (`iosPart.ts`), pages put back by the Back button (`pageReturn.ts`), where on a page somebody is (`pagePlace.ts`), whether the page is walking by itself (`pageWalk.ts`), hooks. |
+`docs/map.md` says what every folder and the important files are for: look there before searching, and change its line when something moves. The short form: routes in `src/app/[locale]/`, **all visual decisions** in `src/design-system/` (read its README before styling anything), components by feature in `src/components/`, what every canvas stands on in `src/drawing/`, the browser's side in `src/utils/`, content and rules in `src/lib/`, texts in `src/i18n/messages/`. **`docs/feel.md` says how the site should feel**: everything visual and every word follows from it.
 
 ## Structure
 

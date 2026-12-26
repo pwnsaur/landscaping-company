@@ -130,4 +130,10 @@ config.push({
   },
 });
 
+/** A case of the eval is one object, and its file is its name. */
+config.push({
+  files: ['evals/cases/**'],
+  rules: { 'import/no-anonymous-default-export': 'off' },
+});
+
 export default config;
