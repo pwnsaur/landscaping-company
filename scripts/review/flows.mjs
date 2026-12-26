@@ -1,10 +1,11 @@
 /**
  * The ways through the site, start to end, on a phone: the walk to a project and back, a change of
- * language in the middle of a page, the menu, and the contact form in every state it can get into.
+ * language in the middle of a page, the menu, addresses that don't exist, and the contact form in every
+ * state it can get into.
  * Mail never leaves: reCAPTCHA and `/api/send-mail` are stand-ins (`browser.mjs`).
  *
  * Prints one line per thing it looked at: `ok`, `LOOK` (not what was expected) or `note`, and exits
- * with 1 when there is something to look at. Four parts run at a time. One that finds something is
+ * with 1 when there is something to look at. Eight parts run at a time, four on GitHub. One that finds something is
  * tried again by itself, so that a busy computer isn't taken for a fault. GitHub runs it for every
  * pull request (`check.yml`).
  *
@@ -159,6 +160,20 @@ const flows = {
     expect(said.length === 0, 'no errors in the console', said.join(' | '));
     await context.close();
   }],
+
+  // Addresses that don't exist: the page is there before any script, and again when they have run.
+  missing: ['/this-page-does-not-exist', '/en/kontakti.html', '/ru/projects/no-such-project', '/services/no-such-service'].map((path) => async () => {
+    const context = await browser.newContext({ ...PHONE, javaScriptEnabled: false });
+    const page = await context.newPage();
+    const answer = await page.goto(BASE + path, { waitUntil: 'load' });
+    const title = (await page.locator('h1').allInnerTexts()).join(' ');
+    expect(answer.status() === 404 && title.length > 5, `${path}: a 404 that can be read without scripts`, `${answer.status()} "${title}"`);
+    expect((await page.locator('meta[name=robots][content*=noindex]').count()) > 0, `${path}: stays out of search results`);
+    await context.close();
+    const { context: other, page: whole, said } = await open(path);
+    expect((await whole.locator('h1').innerText()) === title && said.length === 0, `${path}: the same with scripts, and no errors in the console`, said.join(' | '));
+    await other.close();
+  }),
 
   form: [
     // Empty, then each field wrong.
@@ -356,9 +371,15 @@ const parts = Object.entries(flows)
   .filter(([name]) => !only || only.includes(name))
   .flatMap(([name, runs]) => runs.map((run) => ({ name, run, said: [] })));
 
-const waiting = [...parts];
+/**
+ * Nearly all of a part is waiting for the page, so many go side by side. GitHub's machines are small:
+ * with eight, two parts looked wrong there that were right on the second try.
+ */
+const SIDE_BY_SIDE = process.env.CI ? 4 : 8;
+/** The form's parts take the longest (one waits until it gives up), so they begin first. */
+const waiting = [...parts].sort((a, b) => Number(b.name === 'form') - Number(a.name === 'form'));
 await Promise.all(
-  Array.from({ length: 4 }, async () => {
+  Array.from({ length: SIDE_BY_SIDE }, async () => {
     for (let part = waiting.shift(); part; part = waiting.shift()) part.said = await tried(part.run);
   })
 );

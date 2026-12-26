@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import styled from 'styled-components';
 
@@ -45,6 +44,8 @@ import {
   vars,
 } from '@/design-system';
 import type { IconName, TextRole } from '@/design-system';
+
+import Missing from '../Missing';
 
 /**
  * Living reference for the design system: every token and component, rendered.
@@ -161,7 +162,7 @@ const Actions = () => (
 
 const DesignSystemPage = () => {
   if (process.env.NODE_ENV === 'production') {
-    notFound();
+    return <Missing />;
   }
 
   return (
