@@ -6,6 +6,15 @@ jest.mock('../../../utils/pageReturn');
 
 const photo = <Photo src='https://images.ctfassets.net/a/b/c/photo.jpg' alt='Dārzs' preset='card' />;
 
+/** The browser has loaded the photo into its card. */
+const load = (image: HTMLElement) => {
+  Object.defineProperties(image, {
+    currentSrc: { value: 'http://localhost/card.avif' },
+    naturalWidth: { value: 640 },
+  });
+  fireEvent.load(image);
+};
+
 describe('Photo', () => {
   test('leaves it to the browser when to load', () => {
     jest.mocked(isReturningVisit).mockReturnValue(false);
@@ -14,6 +23,11 @@ describe('Photo', () => {
   });
 
   test('is there in the first frame of a page put back by the Back button', () => {
+    jest.mocked(isReturningVisit).mockReturnValue(false);
+    const { unmount } = render(photo);
+    load(screen.getByAltText('Dārzs'));
+    unmount();
+
     jest.mocked(isReturningVisit).mockReturnValue(true);
     render(photo);
     const image = screen.getByAltText('Dārzs');
@@ -21,19 +35,22 @@ describe('Photo', () => {
     expect(image).toHaveAttribute('decoding', 'sync');
   });
 
+  test('is not fetched by the Back button when the visitor never came to it', () => {
+    jest.mocked(isReturningVisit).mockReturnValue(true);
+    render(<Photo src='https://images.ctfassets.net/a/b/c/further-down.jpg' alt='Terase' preset='card' />);
+    expect(screen.getByAltText('Terase')).not.toHaveAttribute('loading', 'eager');
+  });
+
   test('shows the file that was already on screen until its own arrives', () => {
     jest.mocked(isReturningVisit).mockReturnValue(false);
-    const { unmount } = render(photo);
-    const card = screen.getByAltText<HTMLImageElement>('Dārzs');
+    const other = <Photo src='https://images.ctfassets.net/a/b/c/other.jpg' alt='Dārzs' preset='card' />;
+    const { unmount } = render(other);
+    const card = screen.getByAltText('Dārzs');
     expect(card.style.backgroundImage).toBe('');
-    Object.defineProperties(card, {
-      currentSrc: { value: 'http://localhost/card.avif' },
-      naturalWidth: { value: 640 },
-    });
-    fireEvent.load(card);
+    load(card);
     unmount();
 
-    render(photo);
+    render(other);
     expect(screen.getByAltText('Dārzs').style.backgroundImage).toContain('http://localhost/card.avif');
   });
 

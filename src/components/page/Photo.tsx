@@ -7,7 +7,7 @@ import styled from 'styled-components';
 import { mist, wantsStill } from '@/design-system';
 import { IMAGE_PRESETS, type ImagePreset } from '@/lib/imagePresets';
 import { isReturningVisit } from '@/utils/pageReturn';
-import { noteShown, shownFile } from '@/utils/shownPhotos';
+import { noteShown, shownFile, wasShown } from '@/utils/shownPhotos';
 
 import { usePhotoPreview } from './PhotoPreviewsProvider';
 
@@ -45,7 +45,8 @@ const behind = (url: string): CSSProperties => ({
  *   arrives.
  */
 const Photo = ({ src, preset, preload, eager = false, isSoft = false, alt, ...props }: PhotoProps) => {
-  const [isReturning] = useState(isReturningVisit);
+  // Put back, and it was there before. The others wait for the visitor again, however long the list is.
+  const [isBack] = useState(() => isReturningVisit() && wasShown(src));
   const [standIn] = useState(() => shownFile(src));
   const preview = usePhotoPreview(src);
   const imageRef = useRef<HTMLImageElement>(null);
@@ -91,8 +92,8 @@ const Photo = ({ src, preset, preload, eager = false, isSoft = false, alt, ...pr
         quality={quality}
         preload={preload}
         {...(preload && { fetchPriority: 'high' })}
-        {...(!preload && (eager || isReturning) && { loading: 'eager' })}
-        {...(isReturning && { decoding: 'sync' })}
+        {...(!preload && (eager || isBack) && { loading: 'eager' })}
+        {...(isBack && { decoding: 'sync' })}
         style={placeholder ? behind(placeholder) : undefined}
       />
       {isSoft && (
