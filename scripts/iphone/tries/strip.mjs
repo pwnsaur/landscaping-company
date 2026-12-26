@@ -1,7 +1,7 @@
 /**
  * The strip behind Safari's address bar: the page has to go on there, in every moment. It used to turn
  * solid while something covered the screen or changed the page (`src/design-system/wholeScreen.ts`,
- * `src/utils/photoSheet.ts`). Only a film shows it, no script in the page can. Needs ffmpeg.
+ * `src/utils/pageSheet.ts`). Only a film shows it, no script in the page can. Needs ffmpeg.
  */
 import { execFileSync } from 'node:child_process';
 

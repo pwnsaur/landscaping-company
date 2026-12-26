@@ -1,17 +1,9 @@
-import { media, tokens, z } from '@/design-system';
-import { isIos } from '@/utils/isIos';
+import { tokens, z } from '@/design-system';
 
 const { duration, easing } = tokens.motion;
 /** As with `glide` and `root` in GlobalStyles, so it looks the same in every browser. */
 const GLIDE = { duration: Number.parseFloat(duration.morph), easing: easing.emphasized };
 const FADE = { duration: Number.parseFloat(duration.slow), easing: easing.standard };
-
-/**
- * On iPhones the browser shows its pictures of a page change only down to the address bar, and the
- * strip behind the bar turns solid meanwhile. So there the cards move themselves. Only on phones,
- * where all of them have the same shape and one that glides just has to grow or shrink a little.
- */
-export const glidesByItself = () => isIos() && window.matchMedia(media.query.down('md')).matches;
 
 type Look = { box: DOMRect; opacity: number };
 
@@ -40,7 +32,8 @@ let settle = () => {};
 /**
  * Shows other cards (`change`) and lets everything go to its new place: cards that stay glide there,
  * the others dissolve where they stood, new ones dawn in theirs, and so does the light behind them.
- * Chosen again on the way, all go on from where they are.
+ * Chosen again on the way, all go on from where they are. Only for phones, where all cards have the
+ * same shape: one that glides just has to grow or shrink a little. `ProjectFilter` says why they do.
  */
 export const glideCards = (scope: HTMLElement, change: () => void) => {
   const cards = [...scope.querySelectorAll<HTMLElement>('[data-category]')];

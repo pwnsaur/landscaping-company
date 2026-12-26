@@ -6,19 +6,24 @@
  *   `GlobalStyles` moves them, with the values worked out here.
  * - The same on an iPhone: Safari shows such pictures only down to its address bar, and the strip
  *   behind the bar turns solid meanwhile. There the pages themselves are moved, on a sheet
- *   (`openOnSheet`), and look the same.
+ *   (`pageSheet`), and look the same. Until that code is there the page simply changes.
  * - Back or Forward: the browser puts the page back at once and has no pictures of the other one. The
  *   page stands there as it was left, and the photo travels home on a sheet above it. When the
  *   browser shows the way itself (a swipe on a phone), nothing is added.
  */
 import { tokens, wantsStill } from '@/design-system';
 
+import { iosPart } from './iosPart';
 import { isIos } from './isIos';
 import { isReturningVisit } from './pageReturn';
 import { isInView, placeOf, px, ratioOf, wayBetween, wholePhoto } from './photoPlace';
-import { bringHome, openOnSheet, type Start } from './photoSheet';
+import { bringHome, type Start } from './photoSheet';
 
 const TRAVEL_MS = parseFloat(tokens.motion.duration.portal);
+
+/** Whether the browser's own pictures of the pages are no good here, and the pages move themselves. */
+export const movesPages = isIos;
+const pages = iosPart(() => import('./pageSheet'));
 
 /** Every photo on the page that may set off, with the name it shares with other pages. */
 const carriers = new Map<HTMLElement, string>();
@@ -29,16 +34,9 @@ let isGoingBack = false;
 
 const look = () => {
   starts = new Map();
-  const element = document.querySelector('footer');
-  const top = element?.getBoundingClientRect().top ?? Infinity;
-  const footer = element && top < window.innerHeight ? { element, top } : undefined;
-  const styles = [...document.querySelectorAll(':has(> main) > style')];
   for (const [box, name] of carriers) {
     const place = placeOf(box);
-    if (!place || !isInView(place)) continue;
-    const image = box.querySelector('img')!;
-    const mist = image.nextElementSibling;
-    starts.set(name, { box, place, image, footer, styles, mist: mist ? parseFloat(getComputedStyle(mist).opacity) : 0 });
+    if (place && isInView(place)) starts.set(name, { box, place, image: box.querySelector('img')! });
   }
 };
 
@@ -61,6 +59,7 @@ let watch = 0;
 const watchPhotos = (press: MouseEvent) => {
   if (!opensPage(press)) return;
   isGoingBack = false;
+  pages.load();
   window.cancelAnimationFrame(watch);
   const until = performance.now() + WATCH_MS;
   const { pathname } = window.location;
@@ -68,6 +67,7 @@ const watchPhotos = (press: MouseEvent) => {
     // The new page is there: whatever wanted to travel has set off.
     if (window.location.pathname !== pathname || performance.now() > until) return;
     look();
+    pages.get()?.seePage(starts.values());
     watch = window.requestAnimationFrame(next);
   };
   next();
@@ -148,27 +148,6 @@ const openPortal = ({ place, image }: Start, box: HTMLElement) => {
   });
 };
 
-/** Whether the browser's own pictures of the pages are no good here, and the pages move themselves. */
-export const movesPages = isIos;
-
-let opening: { start: Start; box?: HTMLElement }[] = [];
-
-/** Several photos may be on both pages. The first that can be seen on both is the one to follow. */
-const openPages = (start: Start, box?: HTMLElement) => {
-  opening.push({ start, box });
-  if (opening.length > 1) return;
-  // After Next.js has scrolled the new page to its place.
-  queueMicrotask(() => {
-    const seen = opening.find(({ start: { image }, box: to }) => {
-      const place = to && placeOf(to, ratioOf(image));
-      return place && isInView(place);
-    });
-    const { start: from, box: to } = seen ?? opening[0]!;
-    opening = [];
-    openOnSheet(from, to);
-  });
-};
-
 /** No animations in this browser (or in tests), or none wanted: pages simply change. */
 const isStill = () => !('animate' in Element.prototype) || wantsStill();
 
@@ -185,7 +164,7 @@ export const carryPhoto = (name: string, box: HTMLElement, isResting: boolean) =
     // The same page in another language: only the words change.
     const isSamePage = isReturningVisit();
     if (isGoingBack) bringHome(start, box);
-    else if (!isResting && movesPages()) openPages(start, isSamePage ? undefined : box);
+    else if (!isResting && movesPages()) pages.get()?.openPages(start, isSamePage ? undefined : box);
     else if (!isResting && !isSamePage && isPageChanging()) openPortal(start, box);
   }
 

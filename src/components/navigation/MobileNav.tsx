@@ -69,35 +69,35 @@ const Drawer = ({ isOpen, movement, currentPath, onClose }: DrawerProps) => {
 
   return (
     <Root>
-        <Backdrop ref={backdropRef} inert={!isOpen} onClick={onClose} />
-        <Panel
-          ref={panelRef}
-          id='mobile-nav'
-          tabIndex={-1}
-          role='dialog'
-          aria-modal='true'
-          aria-label={t('menu')}
-          data-testid='mobile-nav'
-        >
-          <PanelHeader>
-            <Logo />
-            <CloseButton variant='ghost' onClick={onClose} aria-label={t('closeMenu')}>
-              <Icon name='close' />
-            </CloseButton>
-          </PanelHeader>
-          <DrawerContacts>
-            {phone && <DirectLink href={phoneHref(phone)}>{phone}</DirectLink>}
-            {email && <DirectLink href={`mailto:${email}`}>{email}</DirectLink>}
-          </DrawerContacts>
-          <Pages>
-            <NavItems currentPath={currentPath} isMobile arrives={slidesIn} onItemClick={onClose} />
-          </Pages>
-          <Hills viewBox='0 0 400 120' preserveAspectRatio='none' aria-hidden='true' focusable='false'>
-            <path className='far' d='M0 46C70 18 130 22 200 42S330 66 400 34V120H0Z' />
-            <path className='near' d='M0 84C60 92 120 62 200 66S340 98 400 74V120H0Z' />
-          </Hills>
-        </Panel>
-        <ScreenTop colour={color.bg.canvas} />
+      <Backdrop ref={backdropRef} inert={!isOpen} onClick={onClose} />
+      <Panel
+        ref={panelRef}
+        id='mobile-nav'
+        tabIndex={-1}
+        role='dialog'
+        aria-modal='true'
+        aria-label={t('menu')}
+        data-testid='mobile-nav'
+      >
+        <PanelHeader>
+          <Logo />
+          <CloseButton variant='ghost' onClick={onClose} aria-label={t('closeMenu')}>
+            <Icon name='close' />
+          </CloseButton>
+        </PanelHeader>
+        <DrawerContacts>
+          {phone && <DirectLink href={phoneHref(phone)}>{phone}</DirectLink>}
+          {email && <DirectLink href={`mailto:${email}`}>{email}</DirectLink>}
+        </DrawerContacts>
+        <Pages>
+          <NavItems currentPath={currentPath} isMobile arrives={slidesIn} onItemClick={onClose} />
+        </Pages>
+        <Hills viewBox='0 0 400 120' preserveAspectRatio='none' aria-hidden='true' focusable='false'>
+          <path className='far' d='M0 46C70 18 130 22 200 42S330 66 400 34V120H0Z' />
+          <path className='near' d='M0 84C60 92 120 62 200 66S340 98 400 74V120H0Z' />
+        </Hills>
+      </Panel>
+      <ScreenTop colour={color.bg.canvas} />
     </Root>
   );
 };

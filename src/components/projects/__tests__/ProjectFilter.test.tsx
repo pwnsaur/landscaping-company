@@ -2,7 +2,11 @@ import { SearchParamsContext } from 'next/dist/shared/lib/hooks-client-context.s
 import React from 'react';
 
 import ProjectFilter from '@/components/projects/ProjectFilter';
-import { fireEvent, render, screen } from '@/utils/test-utils';
+import { act, fireEvent, render, screen } from '@/utils/test-utils';
+
+import { glideCards } from '../cardsGlide';
+
+jest.mock('../cardsGlide', () => ({ glideCards: jest.fn((_, change: () => void) => change()) }));
 
 const categories = [
   { label: 'Privātie dārzi', slug: 'privatie-darzi', count: 1 },
@@ -45,6 +49,51 @@ describe('ProjectFilter', () => {
     expect(screen.getByRole('button', { name: /Privātie dārzi/ })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByText('A')).toBeVisible();
     expect(screen.getByText('B')).not.toBeVisible();
+  });
+
+  describe('on an iPhone', () => {
+    const { matchMedia, CSS: css } = window;
+    const startViewTransition = jest.fn((change: () => void) => {
+      change();
+      return { finished: Promise.resolve() };
+    });
+    const onIphone = (width: number) =>
+      Object.assign(window, {
+        CSS: { supports: (property: string) => property === '-webkit-touch-callout' },
+        matchMedia: (query: string) => ({ matches: width < Number(/width < (\d+)px/.exec(query)?.[1]) }),
+      });
+    beforeEach(() => {
+      jest.clearAllMocks();
+      Object.assign(document, { startViewTransition });
+    });
+    afterEach(() => {
+      Object.assign(window, { matchMedia, CSS: css });
+      Reflect.deleteProperty(document, 'startViewTransition');
+    });
+    const choose = () => fireEvent.click(screen.getByRole('button', { name: /Apstādījumi/ }));
+
+    test('the browser shows no pictures of the cards: until they can move themselves, they simply change', async () => {
+      onIphone(430);
+      renderFilter();
+      choose();
+      expect(glideCards).not.toHaveBeenCalled();
+      expect(screen.getByText('A')).not.toBeVisible();
+
+      // The press fetched what moves them.
+      await act(async () => undefined);
+      fireEvent.click(screen.getByRole('button', { name: /Visi/ }));
+      expect(glideCards).toHaveBeenCalledTimes(1);
+      expect(screen.getByText('A')).toBeVisible();
+      expect(startViewTransition).not.toHaveBeenCalled();
+    });
+
+    test('in a wide window, where cards have other shapes and no bar is at the bottom, the browser does it', () => {
+      onIphone(1024);
+      renderFilter();
+      choose();
+      expect(startViewTransition).toHaveBeenCalledTimes(1);
+      expect(glideCards).not.toHaveBeenCalled();
+    });
   });
 
   test('shows no chips with fewer than two categories', () => {

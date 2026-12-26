@@ -1,22 +1,4 @@
-import { glideCards, glidesByItself } from '../cardsGlide';
-
-const { matchMedia, CSS: css } = window;
-const onIphone = (width: number) => {
-  Object.assign(window, {
-    CSS: { supports: (property: string) => property === '-webkit-touch-callout' },
-    matchMedia: (query: string) => ({ matches: width < Number(/width < (\d+)px/.exec(query)?.[1]) }),
-  });
-};
-afterEach(() => Object.assign(window, { matchMedia, CSS: css }));
-
-test('cards move by themselves on iPhones only', () => {
-  expect(glidesByItself()).toBe(false);
-  onIphone(430);
-  expect(glidesByItself()).toBe(true);
-  // In a wide window cards have other shapes, and Safari has no bar at the bottom.
-  onIphone(1024);
-  expect(glidesByItself()).toBe(false);
-});
+import { glideCards } from '../cardsGlide';
 
 type Moves = { frames: Keyframe[]; land: () => void; cancel: jest.Mock };
 let moves: Map<Element, Moves>;

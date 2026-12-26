@@ -20,11 +20,20 @@ import {
 } from '@/design-system';
 import type { CategoryOption } from '@/lib/projects';
 import useAddressParam, { setAddressParam } from '@/utils/hooks/useAddressParam';
+import { iosPart } from '@/utils/iosPart';
+import { isIos } from '@/utils/isIos';
 
-import { glideCards, glidesByItself } from './cardsGlide';
 import { travel } from './filterMovement';
 
 const PARAM = 'kategorija';
+
+/**
+ * On iPhones the browser shows its pictures of a page change only down to the address bar, and the
+ * strip behind the bar turns solid meanwhile. So there the cards move themselves, or simply change
+ * until that code is there.
+ */
+const cards = iosPart(() => import('./cardsGlide'));
+const glidesByItself = () => isIos() && window.matchMedia(media.query.down('md')).matches;
 
 /** For the first moments of a shared link: sets the category before React runs, so no other cards flash by. */
 const earlyFilter = (slugs: string[]) =>
@@ -99,7 +108,11 @@ const ProjectFilter = ({ categories, total, shownLabels, children }: ProjectFilt
       return;
     }
     if (glidesByItself()) {
-      glideCards(scope, () => flushSync(() => setActive(slug)));
+      cards.load();
+      const change = () => flushSync(() => setActive(slug));
+      const own = cards.get();
+      if (own) own.glideCards(scope, change);
+      else change();
       return;
     }
 

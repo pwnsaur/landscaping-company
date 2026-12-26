@@ -291,7 +291,7 @@ const styles = css`
    * direction the photo takes. First one, then the other: two texts never lie on top of each other.
    *
    * On an iPhone the pages themselves move instead of pictures of them (data-portal-part, set by
-   * utils/photoSheet).
+   * utils/pageSheet).
    */
   :root[data-portal]::view-transition {
     background: ${color.bg.canvas};

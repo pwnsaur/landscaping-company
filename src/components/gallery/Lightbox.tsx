@@ -447,110 +447,110 @@ const Lightbox = ({ images, startIndex, getThumbnail, onClosed }: Props) => {
   const current = images[index];
 
   return (
-      <Root
-        ref={rootRef}
-        role='dialog'
-        aria-modal='true'
-        aria-label={t('lightbox')}
-        data-zoomed={zoomed ? '' : undefined}
-      >
-        <Backdrop ref={backdropRef} />
-        <Stage ref={stageRef}>
-          {images.map((image, i) => {
-            const isCurrent = i === index;
-            const near = Math.abs(i - index) <= PRELOAD_DISTANCE;
-            return (
-              <Slide
-                key={image.id}
-                aria-hidden={!isCurrent}
-                style={{ '--offset': i - index } as CSSProperties}
-              >
-                {near && (
-                  <Frame
-                    ref={isCurrent ? frameRef : undefined}
-                    style={{ '--ratio': image.width / image.height } as CSSProperties}
-                  >
-                    <Zoom ref={isCurrent ? photoRef : undefined}>
-                      {placeholders[i] && (
-                        // Exactly the file the grid already shows (any format, already decoded).
-                        <Placeholder src={placeholders[i]} alt='' draggable={false} />
-                      )}
-                      <Photo
-                        src={image.src}
-                        alt={image.alt}
-                        fill
-                        draggable={false}
-                        loading='eager'
-                        fetchPriority={isCurrent ? 'high' : 'low'}
-                        quality={IMAGE_PRESETS.lightbox.quality}
-                        // Zoomed in on a phone, ask for a larger file.
-                        sizes={isCurrent && zoomed ? IMAGE_PRESETS.lightbox.zoomedSizes : IMAGE_PRESETS.lightbox.sizes}
-                        onLoad={() => setLoaded((ids) => new Set(ids).add(image.id))}
-                        $loaded={loaded.has(image.id)}
-                      />
-                    </Zoom>
-                  </Frame>
-                )}
-              </Slide>
-            );
-          })}
-        </Stage>
-
-        <Chrome ref={chromeRef}>
-          <TopBar>
-            <Counter aria-hidden='true'>
-              {index + 1} / {images.length}
-            </Counter>
-            <IconButton
-              variant='glass'
-              type='button'
-              aria-label={t('closePhoto')}
-              ref={focusOnMount}
-              onClick={close}
+    <Root
+      ref={rootRef}
+      role='dialog'
+      aria-modal='true'
+      aria-label={t('lightbox')}
+      data-zoomed={zoomed ? '' : undefined}
+    >
+      <Backdrop ref={backdropRef} />
+      <Stage ref={stageRef}>
+        {images.map((image, i) => {
+          const isCurrent = i === index;
+          const near = Math.abs(i - index) <= PRELOAD_DISTANCE;
+          return (
+            <Slide
+              key={image.id}
+              aria-hidden={!isCurrent}
+              style={{ '--offset': i - index } as CSSProperties}
             >
-              <Icon name='close' />
-            </IconButton>
-          </TopBar>
-
-          {images.length > 1 && (
-            <>
-              <Side data-side='left'>
-                <IconButton
-                  ref={previousRef}
-                  variant='glass'
-                  size='lg'
-                  type='button'
-                  aria-label={t('previousPhoto')}
-                  onClick={() => goTo(index - 1)}
-                  disabled={index === 0}
+              {near && (
+                <Frame
+                  ref={isCurrent ? frameRef : undefined}
+                  style={{ '--ratio': image.width / image.height } as CSSProperties}
                 >
-                  <Icon name='chevronLeft' />
-                </IconButton>
-              </Side>
-              <Side data-side='right'>
-                <IconButton
-                  ref={nextRef}
-                  variant='glass'
-                  size='lg'
-                  type='button'
-                  aria-label={t('nextPhoto')}
-                  onClick={() => goTo(index + 1)}
-                  disabled={index === last}
-                >
-                  <Icon name='chevronRight' />
-                </IconButton>
-              </Side>
-            </>
-          )}
+                  <Zoom ref={isCurrent ? photoRef : undefined}>
+                    {placeholders[i] && (
+                      // Exactly the file the grid already shows (any format, already decoded).
+                      <Placeholder src={placeholders[i]} alt='' draggable={false} />
+                    )}
+                    <Photo
+                      src={image.src}
+                      alt={image.alt}
+                      fill
+                      draggable={false}
+                      loading='eager'
+                      fetchPriority={isCurrent ? 'high' : 'low'}
+                      quality={IMAGE_PRESETS.lightbox.quality}
+                      // Zoomed in on a phone, ask for a larger file.
+                      sizes={isCurrent && zoomed ? IMAGE_PRESETS.lightbox.zoomedSizes : IMAGE_PRESETS.lightbox.sizes}
+                      onLoad={() => setLoaded((ids) => new Set(ids).add(image.id))}
+                      $loaded={loaded.has(image.id)}
+                    />
+                  </Zoom>
+                </Frame>
+              )}
+            </Slide>
+          );
+        })}
+      </Stage>
 
-          {current?.caption && <Caption>{current.caption}</Caption>}
-        </Chrome>
+      <Chrome ref={chromeRef}>
+        <TopBar>
+          <Counter aria-hidden='true'>
+            {index + 1} / {images.length}
+          </Counter>
+          <IconButton
+            variant='glass'
+            type='button'
+            aria-label={t('closePhoto')}
+            ref={focusOnMount}
+            onClick={close}
+          >
+            <Icon name='close' />
+          </IconButton>
+        </TopBar>
 
-        <Status aria-live='polite'>
-          {t('photoPosition', { index: index + 1, total: images.length })}
-        </Status>
-        <ScreenTop colour={color.overlay.stage} />
-      </Root>
+        {images.length > 1 && (
+          <>
+            <Side data-side='left'>
+              <IconButton
+                ref={previousRef}
+                variant='glass'
+                size='lg'
+                type='button'
+                aria-label={t('previousPhoto')}
+                onClick={() => goTo(index - 1)}
+                disabled={index === 0}
+              >
+                <Icon name='chevronLeft' />
+              </IconButton>
+            </Side>
+            <Side data-side='right'>
+              <IconButton
+                ref={nextRef}
+                variant='glass'
+                size='lg'
+                type='button'
+                aria-label={t('nextPhoto')}
+                onClick={() => goTo(index + 1)}
+                disabled={index === last}
+              >
+                <Icon name='chevronRight' />
+              </IconButton>
+            </Side>
+          </>
+        )}
+
+        {current?.caption && <Caption>{current.caption}</Caption>}
+      </Chrome>
+
+      <Status aria-live='polite'>
+        {t('photoPosition', { index: index + 1, total: images.length })}
+      </Status>
+      <ScreenTop colour={color.overlay.stage} />
+    </Root>
   );
 };
 

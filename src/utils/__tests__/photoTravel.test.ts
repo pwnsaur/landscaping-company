@@ -1,8 +1,12 @@
-import { openOnSheet } from '@/utils/photoSheet';
 import { carryPhoto } from '@/utils/photoTravel';
 
+const pages = { seePage: jest.fn(), openPages: jest.fn() };
+let isThere = false;
+const mockPart = { load: jest.fn(), get: () => (isThere ? pages : undefined) };
 jest.mock('../isIos', () => ({ isIos: () => true }));
-jest.mock('../photoSheet', () => ({ openOnSheet: jest.fn(), bringHome: jest.fn() }));
+jest.mock('../iosPart', () => ({
+  iosPart: () => ({ load: () => mockPart.load(), get: () => mockPart.get() }),
+}));
 
 /** Presses a link and says whether the page began to watch where its photos are. */
 const press = (attributes: Record<string, string>, how: MouseEventInit = {}) => {
@@ -22,6 +26,8 @@ const nextFrame = () => {
 
 beforeEach(() => {
   frames = [];
+  jest.clearAllMocks();
+  isThere = false;
   window.history.replaceState(null, '', '/projects');
   document.body.replaceChildren();
   jest.spyOn(window, 'requestAnimationFrame').mockImplementation((frame) => frames.push(frame));
@@ -50,9 +56,11 @@ test('a link to another page watches the photos until that page is there', () =>
   expect(frames).toHaveLength(0);
 });
 
-test('on an iPhone the page follows the first photo that is seen before and after', async () => {
+describe('on an iPhone', () => {
   // jsdom has no `animate`, and without it the page would just change.
-  Element.prototype.animate = jest.fn();
+  beforeEach(() => { Element.prototype.animate = jest.fn(); });
+  afterEach(() => Reflect.deleteProperty(Element.prototype, 'animate'));
+
   const photoAt = (top: number) => {
     const box = document.body.appendChild(document.createElement('div'));
     box.innerHTML = '<img alt="" src="/pond.jpg">';
@@ -63,19 +71,32 @@ test('on an iPhone the page follows the first photo that is seen before and afte
     }
     return box;
   };
-  const list = { pond: photoAt(100), terrace: photoAt(420) };
-  const leave = Object.entries(list).map(([name, box]) => carryPhoto(name, box, false));
-  press({ href: '/projects/terrace' });
-  nextFrame();
-  for (const away of leave) away?.();
 
-  window.history.pushState(null, '', '/projects/terrace');
-  carryPhoto('pond', photoAt(5000), false);
-  const cover = photoAt(60);
-  carryPhoto('terrace', cover, false);
-  await Promise.resolve();
+  const goTo = (path: string) => {
+    const card = photoAt(100);
+    const leave = carryPhoto('pond', card, false);
+    press({ href: path });
+    nextFrame();
+    leave?.();
+    window.history.pushState(null, '', path);
+    const cover = photoAt(60);
+    carryPhoto('pond', cover, false);
+    return { card, cover };
+  };
 
-  expect(openOnSheet).toHaveBeenCalledTimes(1);
-  expect(openOnSheet).toHaveBeenCalledWith(expect.objectContaining({ box: list.terrace }), cover);
-  Reflect.deleteProperty(Element.prototype, 'animate');
+  test('the pages move themselves, from how the last one was seen', () => {
+    isThere = true;
+    const { card, cover } = goTo('/projects/pond');
+    expect(pages.seePage).toHaveBeenCalled();
+    expect(pages.openPages).toHaveBeenCalledTimes(1);
+    expect(pages.openPages).toHaveBeenCalledWith(expect.objectContaining({ box: card }), cover);
+  });
+
+  test('a press fetches what moves them, and until it is there the page simply changes', () => {
+    const { cover } = goTo('/projects/terrace');
+    expect(mockPart.load).toHaveBeenCalled();
+    expect(document.documentElement.dataset.portal).toBeUndefined();
+    expect(cover.animate).not.toHaveBeenCalled();
+    expect(document.querySelector('body > [aria-hidden]')).toBeNull();
+  });
 });

@@ -66,6 +66,15 @@ const nextConfig = {
   compiler: {
     styledComponents: true,
   },
+  turbopack: {
+    // On the server as well: the names of styles are made from their text and have to be the same.
+    rules: Object.fromEntries(
+      ['*.ts', '*.tsx'].map((files) => [
+        files,
+        { condition: { all: ['production', { not: 'foreign' }] }, loaders: ['./scripts/withoutNotes.mjs'] },
+      ])
+    ),
+  },
 };
 
 export default withNextIntl(nextConfig);
