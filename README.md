@@ -46,7 +46,7 @@ It stays understated and elegant. Something belongs if it is what a garden would
 
 - `npm run dev` - local dev server on port `4000`; shows the folder it was started in
 - `npm run latest` - http://localhost:4040 always shows the latest work: of all the project's folders (git worktrees, one per Claude thread) the one with the newest edit or commit. Uses that folder's dev server or starts one, and looks again on every page load. `npm run latest -- --install` starts it at every login on a Mac, `-- --uninstall` takes that back (`scripts/latest.mjs`)
-- `npm run build` - production build
+- `npm run build` - production build. The first one in a new worktree, like its first dev server, borrows what another worktree has already compiled (`turbopackSeedCacheFromWorktree` in `next.config.mjs`)
 - `npm run latest:prod` - the same folder as a production build on http://localhost:4001, for how it really feels. Takes the place of the build that was there; later edits need another run
 - `npm run start` - build + start production server on port `4001`
 - `npm run warm` - asks the live site for every photo in every size, so none has to be made while a visitor waits. Run it after a deploy that adds photos or changes their sizes, from the country the visitors are in (`-- http://localhost:4001` for a local build)
