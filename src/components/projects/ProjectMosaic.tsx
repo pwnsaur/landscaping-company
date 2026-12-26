@@ -1,4 +1,5 @@
 import { Mosaic, MosaicItem } from '@/components/page/Mosaic';
+import Unfolding from '@/components/page/Unfolding';
 import ProjectCard from '@/components/ProjectCard';
 import { mosaicSpans } from '@/lib/mosaic';
 import type { TypeProject } from '@/types/contentfulTypes';
@@ -8,13 +9,15 @@ const ProjectMosaic = ({ projects }: { projects: TypeProject[] }) => {
   const spans = mosaicSpans(projects.length);
 
   return (
-    <Mosaic>
-      {projects.map((project, index) => (
-        <MosaicItem key={project.sys.id} index={index} total={projects.length}>
-          <ProjectCard project={project} size={spans[index] === 4 ? 'md' : 'lg'} />
-        </MosaicItem>
-      ))}
-    </Mosaic>
+    <Unfolding points='h3'>
+      <Mosaic>
+        {projects.map((project, index) => (
+          <MosaicItem key={project.sys.id} index={index} total={projects.length}>
+            <ProjectCard project={project} size={spans[index] === 4 ? 'md' : 'lg'} />
+          </MosaicItem>
+        ))}
+      </Mosaic>
+    </Unfolding>
   );
 };
 

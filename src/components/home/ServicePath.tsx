@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import styled, { css, keyframes } from 'styled-components';
 
 import Photo from '@/components/page/Photo';
+import Unfolding from '@/components/page/Unfolding';
 import {
   color,
   comingUp,
@@ -75,40 +76,42 @@ const Stones = ({ places }: { places: StonePlace[] }) =>
  * it winds down the middle with services on both sides.
  */
 const ServicePath = ({ services }: { services: ServicePathItem[] }) => (
-  <Path style={{ '--widest-word': widestWord(services.map(({ title }) => title)) } as CSSProperties}>
-    <Winding aria-hidden='true' style={{ gridRowEnd: `span ${services.length + 1}` }}>
-      <Stones places={windingPath(services.length)} />
-    </Winding>
-    {services.map(({ id, title, excerpt, href, imageSrc }, index) => {
-      const side = index % 2 === 0 ? 'left' : 'right';
+  <Unfolding points='h3'>
+    <Path style={{ '--widest-word': widestWord(services.map(({ title }) => title)) } as CSSProperties}>
+      <Winding aria-hidden='true' style={{ gridRowEnd: `span ${services.length + 1}` }}>
+        <Stones places={windingPath(services.length)} />
+      </Winding>
+      {services.map(({ id, title, excerpt, href, imageSrc }, index) => {
+        const side = index % 2 === 0 ? 'left' : 'right';
 
-      return (
-        <Place key={id} $side={side} $row={index + 1}>
-          <Way href={href}>
-            <Frame ratio='4 / 3'>
-              {imageSrc && <Picture src={imageSrc} alt='' preset='path' isSoft />}
-            </Frame>
-            <Lane aria-hidden='true'>
-              <Stones places={BESIDE_PHOTO} />
-            </Lane>
-            <Name variant='heading' as='h3' tone='link'>
-              <Label>{title}</Label>
-            </Name>
-            <Handle />
-            {excerpt && <Excerpt tone='muted'>{excerpt}</Excerpt>}
-            <Lane aria-hidden='true'>
-              <Stones places={BESIDE_WORDS} />
-            </Lane>
-          </Way>
-          {index < services.length - 1 && (
-            <Crossing aria-hidden='true' $from={side}>
-              <Stones places={ACROSS} />
-            </Crossing>
-          )}
-        </Place>
-      );
-    })}
-  </Path>
+        return (
+          <Place key={id} $side={side} $row={index + 1}>
+            <Way href={href}>
+              <Frame ratio='4 / 3'>
+                {imageSrc && <Picture src={imageSrc} alt='' preset='path' isSoft />}
+              </Frame>
+              <Lane aria-hidden='true'>
+                <Stones places={BESIDE_PHOTO} />
+              </Lane>
+              <Name variant='heading' as='h3' tone='link'>
+                <Label>{title}</Label>
+              </Name>
+              <Handle />
+              {excerpt && <Excerpt tone='muted'>{excerpt}</Excerpt>}
+              <Lane aria-hidden='true'>
+                <Stones places={BESIDE_WORDS} />
+              </Lane>
+            </Way>
+            {index < services.length - 1 && (
+              <Crossing aria-hidden='true' $from={side}>
+                <Stones places={ACROSS} />
+              </Crossing>
+            )}
+          </Place>
+        );
+      })}
+    </Path>
+  </Unfolding>
 );
 
 export default ServicePath;

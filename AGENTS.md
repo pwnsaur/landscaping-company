@@ -59,7 +59,7 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 | `src/components/craft/` | The quiet drawings beside the titles of the service pages, each from an ordinary place to what we make of it: `crafts.ts` says which service has which and how far it reaches, each scene has its own file (`scene.ts` explains the parts), pen lines, washes and leaves come from `ink.ts`, colours from `paint.craft`. |
 | `src/components/home/` | Home page sections: hero, process, services along a stepping-stone path (`ServicePath`), projects. No client quotes here: they stand on the page of their own project. |
 | `src/components/services/`, `projects/`, `contacts/` | What those pages are made of: `ServiceChapters` with the `Vine` growing between them, `OtherServices` (small photos at the end of a service page), `ProjectWalk` (all projects; its rhythm is in `src/lib/walk.ts`, the day that passes behind it in the page itself), `ProjectMosaic` (a few, on other pages), `ProjectFilter`, `ProjectCover`, `ContactsContent`. |
-| `src/components/page/` | Shared page parts: `PageIntro`, `Prose`, `Band` (dark section), `Mosaic`, `Photo` (every content photo), `PhotoMorph`, `Arrival` and `Words` (how a page's text appears), `Unfolding` (leaves of a list open once and stay), `AlsoLinks` (related pages in a short list), `EmptyState`, `ClosingCta`. |
+| `src/components/page/` | Shared page parts: `PageIntro`, `Prose`, `Band` (dark section), `Mosaic`, `Photo` (every content photo), `PhotoMorph`, `Arrival` and `Words` (how a page's text appears), `Unfolding` (leaves of a list open once and stay; on phones also the lines under the titles of a short list of links), `AlsoLinks` (related pages in a short list), `EmptyState`, `ClosingCta`. |
 | `src/components/` | Feature components (navigation, cards, contact form, gallery, lightbox). |
 | `src/lib/contentfulData.ts` | CMS queries (wrapped in React `cache`). Content model: README "Content model". |
 | `src/lib/env.ts` | The only place that reads the environment. Every value may be missing. |
@@ -97,7 +97,7 @@ The site should feel **alive, like a garden**, and understated and elegant at th
 4. Dark sections use the `theme.inverse` mixin; components inside adapt on their own. Don't add "on dark" props or colours.
 5. How a thing answers a pointer and a finger goes through the `hover` mixin; with `media.canHover`, write the look for `:active` beside it, or a phone gets no answer at all. Focus styling is global, don't add your own.
 6. Need a value that doesn't exist? Add a semantic token in `src/design-system/tokens.ts` (with a comment saying what it's for), then use it. Don't inline it.
-7. Things look like what they do: the `onward` handle on everything that opens a page and on nothing else, cream to write on, no white and no bright red. See "It shows how it works" in `src/design-system/README.md`.
+7. Things look like what they do: the `onward` handle and the `titleLine` on everything that opens a page and on nothing else, cream to write on, no white and no bright red. See "It shows how it works" in `src/design-system/README.md`.
 8. Text content sits on the page; `Surface` (a boxed panel) is only for interactive groups like the form.
 
 ## Languages
