@@ -4,7 +4,8 @@ import { carryPhoto } from '@/utils/photoTravel';
 const pages = { seePage: jest.fn(), openPages: jest.fn() };
 let isThere = false;
 const mockPart = { load: jest.fn(), get: () => (isThere ? pages : undefined) };
-jest.mock('../isIos', () => ({ isIos: () => true }));
+let mockIsPhone = true;
+jest.mock('../isIos', () => ({ isIos: () => mockIsPhone }));
 jest.mock('../iosPart', () => ({
   iosPart: () => ({ load: () => mockPart.load(), get: () => mockPart.get() }),
 }));
@@ -108,5 +109,90 @@ describe('on an iPhone', () => {
     expect(document.documentElement.dataset.portal).toBeUndefined();
     expect(cover.animate).not.toHaveBeenCalled();
     expect(document.querySelector('body > [aria-hidden]')).toBeNull();
+  });
+});
+
+describe('something else is pressed while a page still opens', () => {
+  const end = jest.fn();
+  const pressed = jest.fn();
+  /** What React does with a page that is ready: it waits for the transition of the one before. */
+  let showNextPage: () => Promise<unknown>;
+  let leavePage: ReturnType<typeof carryPhoto>;
+
+  beforeEach(() => {
+    mockIsPhone = false;
+    const over = Promise.resolve();
+    // As in a browser, where `finished` is no property of its own.
+    const transition = Object.create({ get finished() { return over; } }, {
+      ready: { value: Promise.resolve() },
+      skipTransition: { value: end },
+    }) as ViewTransition;
+    showNextPage = async () => { await transition.finished; };
+
+    const box = () => {
+      const element = document.body.appendChild(document.createElement('div'));
+      element.innerHTML = '<img alt="" src="/pond.jpg">';
+      const image = element.querySelector('img')!;
+      Object.defineProperties(image, { naturalWidth: { value: 800 }, naturalHeight: { value: 600 } });
+      element.getBoundingClientRect = () => ({ left: 0, top: 0, width: 400, height: 300 }) as DOMRect;
+      return element;
+    };
+    const leave = carryPhoto('pond', box(), false);
+    press({ href: '/projects/pond' });
+    leave();
+    window.history.pushState(null, '', '/projects/pond');
+    Object.assign(document, { activeViewTransition: transition });
+    leavePage = carryPhoto('pond', box(), false);
+    jest.clearAllMocks();
+  });
+  afterEach(() => {
+    leavePage();
+    mockIsPhone = true;
+    Reflect.deleteProperty(document, 'activeViewTransition');
+  });
+
+  /** In a transition the browser finds only what is behind the link: the page's root, if all of it moves. */
+  const pointAt = (x: number, y: number, how: MouseEventInit = {}, behind = document.documentElement) => {
+    const link = document.body.appendChild(document.createElement('a'));
+    link.href = '/about';
+    link.checkVisibility = () => true;
+    link.getClientRects = () => [{ left: 100, right: 160, top: 10, bottom: 40 }] as unknown as DOMRectList;
+    link.addEventListener('click', (event) => { event.preventDefault(); pressed(); });
+    behind.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: x, clientY: y, detail: 1, ...how }));
+  };
+
+  test('the photo travels on until the next page is there, and then makes way', async () => {
+    press({ href: '/about' });
+    press({ href: '/contacts' });
+    await Promise.resolve();
+    expect(end).not.toHaveBeenCalled();
+    await showNextPage();
+    expect(end).toHaveBeenCalled();
+  });
+
+  test('left alone, it travels all the way', async () => {
+    await showNextPage();
+    expect(end).not.toHaveBeenCalled();
+  });
+
+  test.each<[string, () => HTMLElement]>([
+    ['the whole page moves', () => document.documentElement],
+    ['only the top bar and the photo do', () => document.body],
+  ])('a link pressed with a pointer gets its press: %s', async (_, behind) => {
+    pointAt(120, 20, {}, behind());
+    expect(pressed).toHaveBeenCalledTimes(1);
+    await showNextPage();
+    expect(end).toHaveBeenCalled();
+  });
+
+  test.each<[string, number, MouseEventInit]>([
+    ['beside every link', 300, {}],
+    ['a second time, as in a double-click', 120, { detail: 2 }],
+    ['with a key that opens a new tab', 120, { metaKey: true }],
+  ])('a press %s changes nothing', async (_, x, how) => {
+    pointAt(x, 20, how);
+    expect(pressed).not.toHaveBeenCalled();
+    await showNextPage();
+    expect(end).not.toHaveBeenCalled();
   });
 });
