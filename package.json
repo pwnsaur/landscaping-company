@@ -14,7 +14,7 @@
     "start": "next build && next start -p 4001",
     "latest": "node scripts/latest.mjs",
     "latest:prod": "node scripts/latest.mjs --prod",
-    "lint": "eslint .",
+    "lint": "eslint . --cache --cache-strategy content --cache-location node_modules/.cache/eslint/",
     "analyze": "next experimental-analyze",
     "weigh": "next build && node scripts/weigh.mjs",
     "look": "node scripts/look.mjs",
@@ -30,7 +30,7 @@
     "prepare": "husky",
     "lint:fix": "eslint . --fix",
     "evals": "node evals/run.mjs",
-    "check": "next typegen && tsc --noEmit && eslint . && node scripts/passed.mjs --coverage"
+    "check": "next typegen && node scripts/sideBySide.mjs 'tsc --noEmit' 'eslint .' 'node scripts/passed.mjs --coverage'"
   },
   "dependencies": {
     "@contentful/rich-text-react-renderer": "^16.3.0",
