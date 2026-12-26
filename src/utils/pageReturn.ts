@@ -73,8 +73,8 @@ export const holdStill = () => {
 const settle = () => {
   isRestoring = false;
   delete document.documentElement.dataset.restoring;
-  // A page that is still on its way has yet to be held.
-  if (!awaited) letGo();
+  // A page that is still on its way has yet to be held, and one that is watched is watched to the end.
+  if (!awaited && !held?.isWatch) letGo();
   notePlace();
 };
 
@@ -82,6 +82,11 @@ const settle = () => {
 const PAUSE_MS = 100;
 /** Longest time a page is held against a glide that can't be stopped. */
 const HOLD_MS = 1500;
+/**
+ * How long a page out of the browser's cache is watched: Safari puts it at its top a moment after it is
+ * shown. On a fast iPhone that came 42 to 87 ms after `pageshow`, in 9 tries; a slower one takes longer.
+ */
+const WATCH_MS = 400;
 let movedAt = -Infinity;
 /** Where the page stood at its last scroll event. */
 let seenTop = 0;
@@ -90,7 +95,10 @@ let wheeledAt = -Infinity;
  * The page before was still gliding when Back was pressed. Browsers don't end the glide: it would carry
  * the page that was put back away from its place. So that page is held until the glide is over.
  */
-let held: { timer: number; frame: number } | undefined;
+let held: { timer: number; frame: number; isWatch?: boolean } | undefined;
+
+/** The page is not where the visitor put it, or may not be: nothing to remember. */
+const isPlaceUnsure = () => Boolean(awaited || isRestoring || held?.isWatch);
 
 /** iPhones can glide for a tenth of a second before the first scroll event: the place tells then. */
 const isGliding = () =>
@@ -130,18 +138,19 @@ const stopAt = (top: number) => {
  * Keeps the page that was put back in its place, whatever still moves it. Looked at in every frame:
  * iPhones may take several tries, and scroll events can be late.
  */
-const keepAt = (top: number) => {
+const keepAt = (topNow: () => number, go: (top: number) => void) => {
   if (!held) return;
   window.cancelAnimationFrame(held.frame);
-  if (Math.abs(window.scrollY - top) > 1) stopAt(top);
-  held.frame = window.requestAnimationFrame(() => keepAt(top));
+  const top = topNow();
+  if (Math.abs(window.scrollY - top) > 1) go(top);
+  held.frame = window.requestAnimationFrame(() => keepAt(topNow, go));
 };
 
 let resting = 0;
 
 const notePlace = () => {
   // Until the page is there, the browser is scrolling the wrong one.
-  if (awaited || isRestoring) return;
+  if (isPlaceUnsure()) return;
   places[noteVisit()] = currentPlace();
 };
 
@@ -153,7 +162,7 @@ const notePlaceSoon = () => {
 const noteScroll = () => {
   movedAt = performance.now();
   seenTop = window.scrollY;
-  if (awaited || isRestoring) return;
+  if (isPlaceUnsure()) return;
   // What stands there takes longer to find out: once the page rests.
   places[noteVisit()] = { top: window.scrollY };
   notePlaceSoon();
@@ -173,12 +182,44 @@ const beginRestoring = () => {
   holdStill();
 };
 
+/**
+ * A whole new page was opened in between: a link that leaves the site, or any page from a tab that is
+ * older than the last build. The browser takes this one out of its cache as it was, so nothing here
+ * renders anew. Safari on iPhones then puts it at its top, some frames after it is shown.
+ */
+const returnFromCache = ({ persisted }: PageTransitionEvent) => {
+  const place = places[shownVisit() ?? ''];
+  if (!persisted || !place) return;
+  isReturning = true;
+  awaited = undefined;
+  letGo();
+  holdStill();
+
+  // The first frames can still be laid out for the screen of the page before, one not made for phones.
+  let length: number | undefined;
+  let top = 0;
+  const topNow = () => {
+    const { scrollHeight } = document.documentElement;
+    if (scrollHeight !== length) top = topOf(place);
+    length = scrollHeight;
+    return top;
+  };
+  // One last look at the end: the next frame may come too late for a jump just before it.
+  const endWatch = () => {
+    keepAt(topNow, goTo);
+    letGo();
+  };
+  held = { timer: window.setTimeout(endWatch, WATCH_MS), frame: 0, isWatch: true };
+  keepAt(topNow, goTo);
+};
+
 if (typeof window !== 'undefined') {
   readPlaces();
   window.addEventListener('scroll', noteScroll, { passive: true });
   window.addEventListener('resize', notePlaceSoon);
   // A phone may end a page in the background without a word.
   window.addEventListener('pagehide', storePlaces);
+  window.addEventListener('pageshow', returnFromCache);
   document.addEventListener('visibilitychange', storePlaces);
   // Capture: before Next renders the page. Any press after that starts something new.
   window.addEventListener('popstate', beginRestoring, { capture: true });
@@ -186,8 +227,8 @@ if (typeof window !== 'undefined') {
     window.addEventListener(press, () => { isReturning = false; letGo(); }, { capture: true, passive: true });
   }
   window.addEventListener('wheel', ({ timeStamp }) => {
-    // Without a pause it is still the glide of a trackpad.
-    if (timeStamp - wheeledAt > PAUSE_MS) letGo();
+    // Without a pause it is still the glide of a trackpad. No glide is held in a watch: there it is the visitor.
+    if (held?.isWatch || timeStamp - wheeledAt > PAUSE_MS) letGo();
     else if (held) holdStill();
     wheeledAt = timeStamp;
   }, { capture: true, passive: true });
@@ -220,7 +261,7 @@ export const notePage = () => {
     }
     // Also when it is there already: it may only be passing by.
     stopAt(top);
-    keepAt(top);
+    keepAt(() => top, stopAt);
   };
   goBack();
   // A browser that scrolls right after this has the last word, and may have noted a wrong place.
