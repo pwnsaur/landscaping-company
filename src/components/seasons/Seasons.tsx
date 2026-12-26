@@ -3,6 +3,7 @@ import styled from 'styled-components';
 
 import Unfolding from '@/components/page/Unfolding';
 import {
+  aroundHeld,
   color,
   distance,
   HELD_OVERHANG,
@@ -64,6 +65,7 @@ const Seasons = () => {
 export default Seasons;
 
 const Year = styled(Unfolding)`
+  ${aroundHeld}
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   column-gap: ${layout.section};

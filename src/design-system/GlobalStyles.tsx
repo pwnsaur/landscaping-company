@@ -5,6 +5,18 @@ import { text } from './mixins';
 import { tokens } from './tokens';
 import { color, cssVariables, layout, motion } from './vars';
 
+/** The page that is left, on its way out through the portal. */
+const spreadingLight = `
+    mask-image: radial-gradient(
+      circle var(--portal-reach, farthest-corner) at var(--portal-from),
+      transparent calc(var(--light) - 55%),
+      black var(--light)
+    );`;
+const leaving = {
+  light: `portal-light calc(${motion.duration.portal} * 0.66) ${motion.easing.sway} both`,
+  away: `portal-away ${motion.duration.portal} ${motion.easing.glide} both`,
+};
+
 const styles = css`
   ${fontFaces}
 
@@ -32,6 +44,15 @@ const styles = css`
     ${cssVariables}
     color-scheme: light;
     accent-color: ${color.action.primary};
+    /* How far something over the whole screen goes on past its edges (wholeScreen.ts). */
+    --beyond-screen: 0px;
+  }
+
+  /* iPhones: under the clock and behind the address bar. More than either takes. */
+  @supports (-webkit-touch-callout: none) {
+    :root {
+      --beyond-screen: 8rem;
+    }
   }
 
   *,
@@ -66,6 +87,8 @@ const styles = css`
   body {
     /* Its own, so that a new colour beside the page's scrollbar doesn't restyle everything inside. */
     scrollbar-color: ${color.border.strong} transparent;
+    /* What lies over the whole screen is as long as the page (wholeScreen.ts). */
+    position: relative;
     min-height: 100vh;
     ${text.body}
     color: ${color.text.primary};
@@ -215,6 +238,10 @@ const styles = css`
       portal-clear ${motion.duration.portal} ${motion.easing.sway} both;
   }
 
+  [data-portal-part='photo'] {
+    animation: portal-clear ${motion.duration.portal} ${motion.easing.sway} both;
+  }
+
   :root[data-portal]::view-transition-new(.photo) {
     height: 100%;
     animation: portal-new-photo ${motion.duration.portal} ${motion.easing.glide} both;
@@ -262,6 +289,9 @@ const styles = css`
    * And around the photo: the page that is left dissolves from the photo outwards, as if light spread
    * from it, and the words of the next one come up out of that light. Both give a little in the
    * direction the photo takes. First one, then the other: two texts never lie on top of each other.
+   *
+   * On an iPhone the pages themselves move instead of pictures of them (data-portal-part, set by
+   * utils/pageSheet).
    */
   :root[data-portal]::view-transition {
     background: ${color.bg.canvas};
@@ -279,17 +309,24 @@ const styles = css`
   :root[data-portal]::view-transition-old(root) {
     z-index: 1;
     transform-origin: var(--portal-from);
-    mask-image: radial-gradient(
-      circle farthest-corner at var(--portal-from),
-      transparent calc(var(--light) - 55%),
-      black var(--light)
-    );
+    ${spreadingLight}
     animation:
-      portal-light calc(${motion.duration.portal} * 0.66) ${motion.easing.sway} both,
-      portal-away ${motion.duration.portal} ${motion.easing.glide} both;
+      ${leaving.light},
+      ${leaving.away};
   }
 
-  :root[data-portal]::view-transition-new(root) {
+  [data-portal-part='light'] {
+    ${spreadingLight}
+    animation: ${leaving.light};
+  }
+
+  [data-portal-part='last'] {
+    transform-origin: var(--portal-from);
+    animation: ${leaving.away};
+  }
+
+  :root[data-portal]::view-transition-new(root),
+  [data-portal-part='next'] {
     transform-origin: var(--portal-to);
     animation:
       portal-words calc(${motion.duration.portal} * 0.54) calc(${motion.duration.portal} * 0.36)

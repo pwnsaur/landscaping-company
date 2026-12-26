@@ -9,6 +9,7 @@ import Garden from '@/components/garden/Garden';
 import { walkToStep } from '@/components/garden/walkToStep';
 import Band from '@/components/page/Band';
 import {
+  aroundHeld,
   color,
   Container,
   distance,
@@ -131,6 +132,7 @@ const held = (...args: Parameters<typeof css>) => css`
 const Track = styled.div`
   ${held`
     height: 400svh;
+    ${aroundHeld}
   `}
 `;
 

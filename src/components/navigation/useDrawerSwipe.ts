@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 
+import { isIos } from '@/utils/isIos';
 import { type Point, releaseVelocity, type Sample } from '@/utils/movement';
 
 import type { DrawerMovement } from './drawerMovement';
@@ -26,8 +27,6 @@ const PULL_DISTANCE = 0.35;
 const FLICK_VELOCITY = 0.25;
 /** On iPhones a swipe from the very edge is the browser's own "back". */
 const IOS_EDGE_PX = 28;
-
-const isIos = () => globalThis.CSS?.supports?.('-webkit-touch-callout', 'none') ?? false;
 
 const isZoomedIn = () => (window.visualViewport?.scale ?? 1) > 1.01;
 

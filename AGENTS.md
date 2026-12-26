@@ -72,7 +72,7 @@ If `node`/`npm` fail with `_volta_run_tool: command not found`, the shell's Volt
 | `src/components/SiteWarmup.tsx` | Fetches the other pages and their first photos once the browser is idle. |
 | `src/drawing/` | What every canvas stands on. `useDrawing` loads and starts it, `openStage` (`stage.ts`) sizes it and runs its clock: a drawing gives `onSize`, `step` and `draw` and never calls `requestAnimationFrame` itself. `breeze.ts` is the one wind on the site, made by scrolling and page changes (`Breeze`); new drawings read it with `breezeAt` instead of swaying on their own. `random.ts`: the same seed always grows the same plant. `ease.ts` and `curve.ts`: how things set off and settle, and soft lines through points; use these instead of writing them again. |
 | `scripts/iphone/` | Trying the site on a real iPhone: the app with the finger (`app/`), what tries are written with (`phone.mjs`), tries worth keeping (`tries/`). How: the `iphone` skill in `.claude/skills/`. |
-| `src/utils/` | What moves under a finger and then by itself (`movement.ts`), image warm-up, photos already seen (`shownPhotos.ts`), the photo that stays on the screen while the page changes (`photoTravel.ts`, `photoPlace.ts`), pages put back by the Back button (`pageReturn.ts`), where on a page somebody is (`pagePlace.ts`), whether the page is walking by itself (`pageWalk.ts`), hooks. |
+| `src/utils/` | What moves under a finger and then by itself (`movement.ts`), image warm-up, photos already seen (`shownPhotos.ts`), the photo that stays on the screen while the page changes (`photoTravel.ts`, `photoPlace.ts`, on its sheet `photoSheet.ts`, and for iPhones `pageSheet.ts`), code only iPhones fetch (`iosPart.ts`), pages put back by the Back button (`pageReturn.ts`), where on a page somebody is (`pagePlace.ts`), whether the page is walking by itself (`pageWalk.ts`), hooks. |
 
 ## Structure
 
@@ -116,7 +116,7 @@ The site should feel **alive, like a garden**, and understated and elegant at th
 - Tests say what a visitor gets (roles, names, where a link leads), never a snapshot of the markup.
 - Visual: open `http://localhost:4000/design-system` (dev only) for tokens/components, then the affected pages at desktop (1280px) and mobile (375px), in Latvian and at least one of `/en`, `/ru` (Russian runs longest).
 - Layout: after any change to it, run `npm run layout` against a production build (`--page services --lang ru` for a part, `--long` for much longer titles, `--url` for another port), and look at the pictures it leaves in `.layout/`: a script can't judge beauty. It must work at every width, so prefer layouts that adapt to the room they have (`auto-fit`, `cqi`, `fitWords`) to another breakpoint. Known and accepted: the covers of three projects are slightly soft on small phones; with `--long`, titles of five lines and more.
-- On the phone: what Chrome can't show (flicks and Back, Safari's gestures and bars, the keyboard) is tried on the owner's iPhone with the `iphone` skill, when they offer it. After a change to `pageReturn.ts`: `scripts/iphone/tries/back.mjs`.
+- On the phone: what Chrome can't show (flicks and Back, Safari's gestures and bars, the keyboard) is tried on the owner's iPhone with the `iphone` skill, when they offer it. After a change to `pageReturn.ts`: `scripts/iphone/tries/back.mjs`; to anything that covers the screen, is held on it or changes the page: `scripts/iphone/tries/strip.mjs`.
 - `.claude/launch.json` has `brasika-dev` (port 4000) and `brasika-prod` (production build) preview configs.
 - Every page is statically prerendered in all three languages with ISR (15 min). `npx next build` shows which routes are static.
 
@@ -142,8 +142,8 @@ If Codex is out of quota (it says so on the pull request), don't wait for it: me
 **A second look for the hard parts** (the owner, 25 December 2026). A pull request that changes the drawings, the gestures or Back also waits for the review thread. Each of these was done two or three times over, because what goes wrong in them passes every check. They are:
 
 - the drawings: `src/drawing/` and the engines that stand on it (`garden/`, `meadow/`, `seasons/`, `planting/`, `craft/`, `landscape/`)
-- the gestures: `utils/movement.ts`, the top bar and the phone menu (`navigation/`), the photo viewer (`gallery/`), the filter's movement (`projects/filterMovement.ts`)
-- Back and the way into a project: `utils/pageReturn.ts`, `pagePlace.ts`, `photoTravel.ts`, `photoPlace.ts`, and "The portal" in `GlobalStyles`
+- the gestures: `utils/movement.ts`, the top bar and the phone menu (`navigation/`), the photo viewer (`gallery/`), the filter's movement (`projects/filterMovement.ts`, `cardsGlide.ts`)
+- Back and the way into a project: `utils/pageReturn.ts`, `pagePlace.ts`, `photoTravel.ts`, `photoPlace.ts`, `photoSheet.ts`, `pageSheet.ts`, and "The portal" in `GlobalStyles`
 
 When the checks are green, ask for it through the project's coordinator: the pull request, what changed and what to try. The answer comes as a comment on the pull request; deal with it like a comment from Codex. A pull request that only touches their tests or comments doesn't need it.
 
@@ -164,7 +164,8 @@ A separate thread reviews the whole site from time to time (`docs/review.md`). I
 
 - Contentful MCP connector: `update_content_type` replaces the whole field list (send existing fields too), and `patch_entry` can't add a field that has no value yet (use `update_entry`). Keep `src/types/contentfulTypes.ts` and the README "Content model" table in sync with any model change. Placeholder entries carry the private `placeholder` tag.
 - Language: everything a site visitor sees comes from the message catalogues or Contentful (Latvian source); everything for developers (code, comments, logs, the `/design-system` page, Contentful field names and help text) is English. Contentful content is entered in Latvian only.
-- Fixed overlays (dialogs, drawers, floating buttons) must render through `Portal` from `@/design-system`. `Reveal` animates `transform`, which makes any ancestor a containing block for `position: fixed`.
+- What lies over the page (dialogs, drawers, floating buttons) must render through `Portal` from `@/design-system`. `Reveal` animates `transform`, which makes any ancestor a containing block for `position: fixed`.
+- Safari on iPhones ends everything `position: fixed`, everything `sticky` that isn't inside `aroundHeld`, and every view transition at its address bar, and fills the strip behind the bar with one colour. The page must go on there: whole screens are `WholeScreen`, what is held is `heldInPlace` inside `aroundHeld`, and what a view transition does has another way on iPhones (`isIos`: `pageSheet.ts`, `cardsGlide.ts`; fetched with `iosPart`, so nobody else pays for it, and until it is there the page simply changes). `architecture.test.ts` holds this.
 - `styled(Text)` and `as` work normally (Text is a styled component). When wrapping a plain React component with `styled()`, use `forwardedAs` instead of `as`.
 - In server components, styled-components puts `<style>` tags beside the elements: `:first-child`/`:nth-child` match the wrong thing (use a `$prop`), and React's `<ViewTransition>` would name the tag instead of the element (use `PhotoMorph`). Styles of an extended primitive (`styled(Text)`) land in `:where()`, so element rules in `GlobalStyles` must stay in `:where()` too.
 - `ClosingCta`/`Horizon` must be the last child of `Page`: it cancels the page's bottom padding to meet the footer.
