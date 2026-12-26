@@ -6,14 +6,14 @@ import ClosingCta from '@/components/page/ClosingCta';
 import Unfolding from '@/components/page/Unfolding';
 import ProjectCard from '@/components/ProjectCard';
 import { Container, layout, media, Reveal, Stack, Text, TextLink } from '@/design-system';
-import { TypeProject } from '@/types/contentfulTypes';
+import { ListedProject } from '@/types/contentfulTypes';
 
 import Process from './Process';
 import ServicePath, { type ServicePathItem } from './ServicePath';
 
 type HomeSectionsProps = {
   services?: ServicePathItem[];
-  featuredProjects: TypeProject[];
+  featuredProjects: ListedProject[];
 };
 
 /** Everything on the home page below the hero. */

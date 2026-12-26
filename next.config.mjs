@@ -39,6 +39,8 @@ const nextConfig = {
   }),
   env: {
     GOOGLE_RECAPTCHA_SITE_KEY: process.env.GOOGLE_RECAPTCHA_SITE_KEY,
+    // Written into the server's code, so that every build has a content store of its own (contentfulData.ts).
+    BUILD_STARTED: new Date().toISOString(),
   },
   experimental: {
     scrollRestoration: true,
@@ -46,6 +48,8 @@ const nextConfig = {
     inlineCss: true,
     // Pages fetched ahead stay ready for a long read (5 minutes by default).
     staleTimes: { static: 1800 },
+    // A new git worktree begins with what another one has already compiled. Does nothing anywhere else.
+    turbopackSeedCacheFromWorktree: true,
   },
   reactStrictMode: true,
   images: {

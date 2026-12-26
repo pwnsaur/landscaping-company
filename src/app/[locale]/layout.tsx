@@ -24,7 +24,7 @@ import { getPhotoPreviews } from '@/lib/photoPreviews';
 import { getSchemaCopy } from '@/lib/schemaCopy';
 import { defaultOgImage, getSiteUrl, isLaunched, SITE_NAME } from '@/lib/site';
 import { businessSchema } from '@/lib/structuredData';
-import type { TypeProject, TypeService } from '@/types/contentfulTypes';
+import type { ListedProject, TypeService } from '@/types/contentfulTypes';
 import type { WarmImage } from '@/utils/imageWarmup';
 
 /** What the first screens of the listing pages show: two rows of projects, two services. */
@@ -42,7 +42,7 @@ type Ahead = {
 
 const getAhead = async (): Promise<Ahead> => {
   const [projects, services] = await Promise.all([getProjects(), getServices()]);
-  const warm = (entry: TypeProject | TypeService, preset: ImagePreset): WarmImage[] => {
+  const warm = (entry: ListedProject | TypeService, preset: ImagePreset): WarmImage[] => {
     const image = getAssetImageData(entry.fields.coverImage);
     return image ? [{ src: image.src, preset }] : [];
   };

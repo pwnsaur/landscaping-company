@@ -325,7 +325,7 @@ export REVIEW_URL=http://localhost:4055 REVIEW_OUT=/tmp/brasika-review
 node scripts/review/seo.mjs          # every page of the sitemap: titles, descriptions, canonical, hreflang, structured data
 node scripts/review/console.mjs      # console errors, failed requests, other sites contacted, what is sent
 node scripts/review/vitals.mjs       # first text, largest picture, layout shift, blocked time; slow phone and desktop
-node scripts/review/a11y.mjs         # axe-core on every page and state (needs AXE=/path/to/axe.min.js, see the file)
+node scripts/review/a11y.mjs         # axe-core on every page and state (comes with ESLint's rules; AXE=<path> for another version)
 node scripts/review/contrast.mjs     # contrast of every text against the pixels behind it
 node scripts/review/flows.mjs        # the walk to a project and back, language, menu, the form in every state
 node scripts/review/drawings.mjs     # two builds side by side: every canvas at 156 moments and whole pages, pixel by pixel
@@ -339,6 +339,8 @@ node scripts/review/work.mjs         # what a page does while it is open: frames
 
 `flows.mjs` and `a11y.mjs` never send mail: reCAPTCHA and `/api/send-mail` are stand-ins (`browser.mjs`).
 
+`shots`, `contrast`, `signs` and `a11y` open their pages with a clock that runs ten times faster (`hurry.mjs`) and four at a time; `console` keeps ordinary time, because it counts what comes when, and opens eight. `vitals`, `work`, `flows` and `conditions` measure time or movement themselves and stay as they were. For a picture in between: `npm run look`.
+
 ### Ways the tools have lied
 
 Written down so the next review doesn't report them:
@@ -349,6 +351,7 @@ Written down so the next review doesn't report them:
 - A full-page screenshot does not scroll, so everything that appears while scrolling is still hidden in it. Photograph screen by screen (`shots.mjs`).
 - "First heading below the header" is not the same heading after a change of language. Measure how far each thing that was on screen has moved.
 - Text that appears while scrolling is hidden again once the page is back at the top, so it has to be looked for at every step down the page. And text that is see-through on purpose (the counts in the project filter) must not be mistaken for text still on its way in. `contrast.mjs` does both.
+- Text measured a quarter of a second after a scroll may still be on its way in: until December 2026 `contrast.mjs` reported the last title at the end of a service page on a phone as 1 : 1 every time. With 0.7 seconds or more, the finding was gone.
 - A counter that keeps what it counts keeps it alive. A list of every canvas a page made held on to the pages those canvases stood on, and the site seemed to leak 1,900 elements with every round. `work.mjs` holds them weakly.
 - `jest --coverage` counts only the files some test loads: 80% where every file counted gives 46%. Ask with `--collectCoverageFrom='src/**/*.{ts,tsx}'`.
 - With the processor slowed down in Chrome, a sampling profile reports less script time, not more. Compare profiles only at the same speed.

@@ -11,8 +11,9 @@
  */
 import sharp from 'sharp';
 
-import { DESKTOP, launch, PHONE, walkDown } from './browser.mjs';
-import { BASE, kinds, save } from './pages.mjs';
+import { DESKTOP, inTurns, launch, PHONE, walkDown } from './browser.mjs';
+import { openHurried } from './hurry.mjs';
+import { kinds, save } from './pages.mjs';
 
 const withMotion = process.argv.includes('--motion');
 
@@ -111,7 +112,7 @@ const collect = ({ clearTop, leavesAbove }) => {
 
 const HIDE = '*,*::before,*::after,::placeholder{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;transition:none!important}';
 
-const measure = async (page, pause) => {
+const measure = async ({ page, pause }, ms) => {
   // The rule that hides the words is in the page all the time and switched on only for the picture.
   await page.evaluate((css) => {
     const style = document.createElement('style');
@@ -131,13 +132,13 @@ const measure = async (page, pause) => {
   const step = Math.round((height - TOP) * 0.5);
   for (let top = 0; top < total; top += step) {
     await page.evaluate((y) => window.scrollTo(0, y), top);
-    await page.waitForTimeout(pause);
+    await pause(ms);
     const isLast = top + step >= total || (await page.evaluate(() => scrollY + innerHeight >= document.documentElement.scrollHeight - 1));
     // What stands above this line will be under the bar, or gone, at the next step.
     const mine = await page.evaluate(collect, { clearTop: top ? TOP : 0, leavesAbove: isLast ? height : TOP + step });
     if (!mine.length) continue;
     await hide(true);
-    await page.waitForTimeout(200);
+    await pause(200);
     const { data, info } = await sharp(await page.screenshot()).raw().toBuffer({ resolveWithObject: true });
     await hide(false);
     const scale = info.width / width;
@@ -168,22 +169,21 @@ const measure = async (page, pause) => {
 };
 
 const browser = await launch();
-const report = [];
+const pages = await kinds();
 
-for (const [device, settings] of [['phone', { ...PHONE, deviceScaleFactor: 1 }], ['desktop', DESKTOP]]) {
-  for (const { kind, path } of await kinds()) {
-    const context = await browser.newContext({ ...settings, reducedMotion: withMotion ? 'no-preference' : 'reduce' });
-    const page = await context.newPage();
-    await page.goto(BASE + path, { waitUntil: 'load' });
-    // Once down and back, so every photo and drawing is there.
-    await walkDown(page, withMotion ? 400 : 120);
-    if (withMotion) await page.waitForTimeout(1500);
-    const texts = await measure(page, withMotion ? 700 : 250);
-    report.push({ kind, device, path, measured: texts.length, fails: texts.filter((item) => item.tenth < item.needed), touches: texts.filter((item) => item.tenth >= item.needed && item.worst < item.needed) });
-    await context.close();
-  }
-}
+const look = async ({ device, settings, kind, path }) => {
+  const opened = await openHurried(browser, { ...settings, reducedMotion: withMotion ? 'no-preference' : 'reduce' }, path);
+  // Once down and back, so every photo and drawing is there.
+  await walkDown(opened.page, withMotion ? 400 : 120, opened.pause);
+  if (withMotion) await opened.pause(1500);
+  const texts = await measure(opened, withMotion ? 700 : 250);
+  await opened.close();
+  return { kind, device, path, measured: texts.length, fails: texts.filter((item) => item.tenth < item.needed), touches: texts.filter((item) => item.tenth >= item.needed && item.worst < item.needed) };
+};
 
+const report = await inTurns(
+  [['phone', { ...PHONE, deviceScaleFactor: 1 }], ['desktop', DESKTOP]].flatMap(([device, settings]) => pages.map((page) => () => look({ device, settings, ...page })))
+);
 await browser.close();
 save(withMotion ? 'contrast-motion.json' : 'contrast.json', report);
 

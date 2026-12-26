@@ -10,7 +10,7 @@ import {
   type Slot,
   testimonialSlots,
 } from '@/lib/translation/units';
-import type { TypeProject, TypeService, TypeTestimonial } from '@/types/contentfulTypes';
+import type { ListedProject, TypeService, TypeTestimonial } from '@/types/contentfulTypes';
 
 /**
  * Turns Latvian Contentful entries into copies for a language, with typographic fixes
@@ -37,7 +37,7 @@ const localize = async <T extends { fields: unknown }>(
   return copy;
 };
 
-export const localizeProject = (project: TypeProject, locale: Locale) =>
+export const localizeProject = <T extends ListedProject>(project: T, locale: Locale) =>
   localize(project, locale, projectSlots);
 
 export const localizeService = (service: TypeService, locale: Locale) =>
