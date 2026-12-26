@@ -46,6 +46,8 @@ const nextConfig = {
     inlineCss: true,
     // Pages fetched ahead stay ready for a long read (5 minutes by default).
     staleTimes: { static: 1800 },
+    // A new git worktree begins with what another one has already compiled. Does nothing anywhere else.
+    turbopackSeedCacheFromWorktree: true,
   },
   reactStrictMode: true,
   images: {
