@@ -4,31 +4,41 @@
  *
  * - A link was pressed: the browser shows pictures of both pages (view transitions) and
  *   `GlobalStyles` moves them, with the values worked out here.
+ * - The same on an iPhone: Safari shows such pictures only down to its address bar, and the strip
+ *   behind the bar turns solid meanwhile. There the pages themselves are moved, on a sheet
+ *   (`openOnSheet`), and look the same.
  * - Back or Forward: the browser puts the page back at once and has no pictures of the other one. The
  *   page stands there as it was left, and the photo travels home on a sheet above it. When the
  *   browser shows the way itself (a swipe on a phone), nothing is added.
  */
 import { tokens, wantsStill } from '@/design-system';
 
+import { isIos } from './isIos';
 import { isReturningVisit } from './pageReturn';
-import { isInView, type Place, placeOf, poseOnScreen, px, ratioOf, type Rect, wayBetween, wholePhoto } from './photoPlace';
+import { isInView, placeOf, px, ratioOf, wayBetween, wholePhoto } from './photoPlace';
+import { bringHome, openOnSheet, type Start } from './photoSheet';
 
 const TRAVEL_MS = parseFloat(tokens.motion.duration.portal);
-const { glide, sway } = tokens.motion.easing;
 
 /** Every photo on the page that may set off, with the name it shares with other pages. */
 const carriers = new Map<HTMLElement, string>();
 
-type Start = { box: HTMLElement; place: Place; image: HTMLImageElement };
 /** Where those in view were in the last frame before the page changed. */
 let starts = new Map<string, Start>();
 let isGoingBack = false;
 
 const look = () => {
   starts = new Map();
+  const element = document.querySelector('footer');
+  const top = element?.getBoundingClientRect().top ?? Infinity;
+  const footer = element && top < window.innerHeight ? { element, top } : undefined;
+  const styles = [...document.querySelectorAll(':has(> main) > style')];
   for (const [box, name] of carriers) {
     const place = placeOf(box);
-    if (place && isInView(place)) starts.set(name, { box, place, image: box.querySelector('img')! });
+    if (!place || !isInView(place)) continue;
+    const image = box.querySelector('img')!;
+    const mist = image.nextElementSibling;
+    starts.set(name, { box, place, image, footer, styles, mist: mist ? parseFloat(getComputedStyle(mist).opacity) : 0 });
   }
 };
 
@@ -138,61 +148,24 @@ const openPortal = ({ place, image }: Start, box: HTMLElement) => {
   });
 };
 
-const sheet = (style: string, parent: HTMLElement) => {
-  const element = parent.appendChild(document.createElement('div'));
-  element.style.cssText = `position: absolute; inset: 0; ${style}`;
-  return element;
-};
+/** Whether the browser's own pictures of the pages are no good here, and the pages move themselves. */
+export const movesPages = isIos;
 
-/** From here on the photo moves so little that it can be exchanged for the one in its place. */
-const NEARLY_THERE = 0.8;
+let opening: { start: Start; box?: HTMLElement }[] = [];
 
-const bringHome = ({ place, image }: Start, box: HTMLElement) => {
-  const size: Rect = { left: 0, top: 0, width: place.photo.width, height: place.photo.height };
-  const layer = sheet(`position: fixed; z-index: calc(${tokens.z.nav} - 1); pointer-events: none`, document.body);
-  layer.setAttribute('aria-hidden', 'true');
-  const veil = sheet(`background: ${tokens.color.bg.canvas}`, layer);
-  const frame = sheet('', layer);
-  const photo = new Image();
-  photo.decoding = 'sync';
-  photo.src = image.currentSrc;
-  photo.style.cssText = `position: absolute; max-width: none; transform-origin: 0 0; width: ${px(size.width)}; height: ${px(size.height)}`;
-  frame.append(photo);
-
-  const from = poseOnScreen(place, size);
-  frame.style.clipPath = from.frame;
-  photo.style.transform = from.photo;
-
-  let setsOff = 0;
-  const clear = () => {
-    // The visitor may move on before the photo has set off.
-    window.cancelAnimationFrame(setsOff);
-    layer.remove();
-    for (const animation of resting) animation.cancel();
-    for (const move of ['wheel', 'touchmove'] as const) window.removeEventListener(move, clear);
-  };
-  const resting: Animation[] = [];
-  // The visitor moves on: nothing stays in the way.
-  for (const move of ['wheel', 'touchmove'] as const) window.addEventListener(move, clear, { passive: true });
-
-  const settle = () => {
-    const to = placeOf(box, ratioOf(image));
-    const isSeen = to && isInView(to);
-    veil.animate({ opacity: [1, 0] }, { duration: TRAVEL_MS / 2, easing: sway, fill: 'forwards' });
-    const timing = { duration: TRAVEL_MS, easing: glide, fill: 'forwards' } as const;
-    if (isSeen) {
-      const end = poseOnScreen(to, size);
-      frame.animate({ clipPath: [from.frame, end.frame] }, timing);
-      photo.animate({ transform: [from.photo, end.photo] }, timing);
-      // Its own place stays empty until it is nearly there.
-      resting.push(box.animate({ opacity: [0, 0, 1, 1], offset: [0, NEARLY_THERE, NEARLY_THERE, 1] }, { duration: TRAVEL_MS }));
-    }
-    const fade = isSeen ? { opacity: [1, 1, 0], offset: [0, NEARLY_THERE, 1] } : { opacity: [1, 0] };
-    frame.animate(fade, { duration: isSeen ? TRAVEL_MS : TRAVEL_MS / 2, fill: 'forwards' }).finished.then(clear, clear);
-  };
-  // The place on the page is settled in the first frame (`pageReturn`).
-  setsOff = window.requestAnimationFrame(() => {
-    setsOff = window.requestAnimationFrame(settle);
+/** Several photos may be on both pages. The first that can be seen on both is the one to follow. */
+const openPages = (start: Start, box?: HTMLElement) => {
+  opening.push({ start, box });
+  if (opening.length > 1) return;
+  // After Next.js has scrolled the new page to its place.
+  queueMicrotask(() => {
+    const seen = opening.find(({ start: { image }, box: to }) => {
+      const place = to && placeOf(to, ratioOf(image));
+      return place && isInView(place);
+    });
+    const { start: from, box: to } = seen ?? opening[0]!;
+    opening = [];
+    openOnSheet(from, to);
   });
 };
 
@@ -209,9 +182,11 @@ export const carryPhoto = (name: string, box: HTMLElement, isResting: boolean) =
   if (start && start.box !== box && !isStill()) {
     window.cancelAnimationFrame(watch);
     starts.delete(name);
-    if (isGoingBack) bringHome(start, box);
     // The same page in another language: only the words change.
-    else if (!isResting && !isReturningVisit() && isPageChanging()) openPortal(start, box);
+    const isSamePage = isReturningVisit();
+    if (isGoingBack) bringHome(start, box);
+    else if (!isResting && movesPages()) openPages(start, isSamePage ? undefined : box);
+    else if (!isResting && !isSamePage && isPageChanging()) openPortal(start, box);
   }
 
   return () => {

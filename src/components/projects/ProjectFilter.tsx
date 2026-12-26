@@ -21,6 +21,7 @@ import {
 import type { CategoryOption } from '@/lib/projects';
 import useAddressParam, { setAddressParam } from '@/utils/hooks/useAddressParam';
 
+import { glideCards, glidesByItself } from './cardsGlide';
 import { travel } from './filterMovement';
 
 const PARAM = 'kategorija';
@@ -95,6 +96,10 @@ const ProjectFilter = ({ categories, total, shownLabels, children }: ProjectFilt
 
     if (!canGlide) {
       setActive(slug);
+      return;
+    }
+    if (glidesByItself()) {
+      glideCards(scope, () => flushSync(() => setActive(slug)));
       return;
     }
 

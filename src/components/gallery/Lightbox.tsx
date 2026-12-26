@@ -18,8 +18,7 @@ import {
   IconButton,
   layout,
   media,
-  Portal,
-  ScreenEnds,
+  ScreenTop,
   space,
   text,
   theme,
@@ -27,7 +26,7 @@ import {
   transition,
   visuallyHidden,
   wantsStill,
-  z,
+  WholeScreen,
 } from '@/design-system';
 import { IMAGE_PRESETS } from '@/lib/imagePresets';
 import useBodyScrollLock from '@/utils/hooks/useBodyScrollLock';
@@ -448,7 +447,6 @@ const Lightbox = ({ images, startIndex, getThumbnail, onClosed }: Props) => {
   const current = images[index];
 
   return (
-    <Portal>
       <Root
         ref={rootRef}
         role='dialog'
@@ -551,19 +549,16 @@ const Lightbox = ({ images, startIndex, getThumbnail, onClosed }: Props) => {
         <Status aria-live='polite'>
           {t('photoPosition', { index: index + 1, total: images.length })}
         </Status>
-        <ScreenEnds top={color.overlay.stage} bottom={color.overlay.stage} />
+        <ScreenTop colour={color.overlay.stage} />
       </Root>
-    </Portal>
   );
 };
 
 export default Lightbox;
 
-const Root = styled.div`
+const Root = styled(WholeScreen)`
   ${theme.inverse}
-  position: fixed;
-  inset: 0;
-  z-index: ${z.overlay};
+  pointer-events: auto;
   overscroll-behavior: contain;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -571,15 +566,15 @@ const Root = styled.div`
 
 const Backdrop = styled.div`
   position: absolute;
-  inset: 0;
+  inset: calc(-1 * var(--beyond-screen)) 0;
   background: ${color.overlay.stage};
 `;
 
-/** Where gestures happen. Slides sit side by side and move together. */
+/** Where gestures happen. Slides sit side by side and move together. A photo that is pulled or zoomed goes on behind the address bar. */
 const Stage = styled.div`
   position: absolute;
   inset: 0;
-  overflow: hidden;
+  overflow-x: clip;
   touch-action: none;
 `;
 

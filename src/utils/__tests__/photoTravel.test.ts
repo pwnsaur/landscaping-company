@@ -1,4 +1,8 @@
-import '@/utils/photoTravel';
+import { openOnSheet } from '@/utils/photoSheet';
+import { carryPhoto } from '@/utils/photoTravel';
+
+jest.mock('../isIos', () => ({ isIos: () => true }));
+jest.mock('../photoSheet', () => ({ openOnSheet: jest.fn(), bringHome: jest.fn() }));
 
 /** Presses a link and says whether the page began to watch where its photos are. */
 const press = (attributes: Record<string, string>, how: MouseEventInit = {}) => {
@@ -44,4 +48,34 @@ test('a link to another page watches the photos until that page is there', () =>
   window.history.pushState(null, '', '/projects/pond');
   nextFrame();
   expect(frames).toHaveLength(0);
+});
+
+test('on an iPhone the page follows the first photo that is seen before and after', async () => {
+  // jsdom has no `animate`, and without it the page would just change.
+  Element.prototype.animate = jest.fn();
+  const photoAt = (top: number) => {
+    const box = document.body.appendChild(document.createElement('div'));
+    box.innerHTML = '<img alt="" src="/pond.jpg">';
+    const image = box.querySelector('img')!;
+    Object.defineProperties(image, { naturalWidth: { value: 800 }, naturalHeight: { value: 600 }, complete: { value: true } });
+    for (const element of [box, image]) {
+      element.getBoundingClientRect = () => ({ left: 0, top, width: 400, height: 300, right: 400, bottom: top + 300 }) as DOMRect;
+    }
+    return box;
+  };
+  const list = { pond: photoAt(100), terrace: photoAt(420) };
+  const leave = Object.entries(list).map(([name, box]) => carryPhoto(name, box, false));
+  press({ href: '/projects/terrace' });
+  nextFrame();
+  for (const away of leave) away?.();
+
+  window.history.pushState(null, '', '/projects/terrace');
+  carryPhoto('pond', photoAt(5000), false);
+  const cover = photoAt(60);
+  carryPhoto('terrace', cover, false);
+  await Promise.resolve();
+
+  expect(openOnSheet).toHaveBeenCalledTimes(1);
+  expect(openOnSheet).toHaveBeenCalledWith(expect.objectContaining({ box: list.terrace }), cover);
+  Reflect.deleteProperty(Element.prototype, 'animate');
 });

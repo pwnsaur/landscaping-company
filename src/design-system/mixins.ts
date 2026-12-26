@@ -437,7 +437,7 @@ export const clipToContainer = `inset(0 max(${layout.gutter}, (100% - ${layout.c
  * screen, and puts a solid strip behind its address bar where the page should show through
  * (WebKit: `LocalFrameView::fixedContainerEdges`). So the holder is smaller than the screen and
  * hidden itself, and its children reach over its sides (`HELD_OVERHANG`) and are visible. They
- * need a `position` of their own, or they count as part of it.
+ * need a `position` of their own, or they count as part of it. What it is held in needs `aroundHeld`.
  */
 export const heldInPlace = css`
   width: 80%;
@@ -453,3 +453,13 @@ export const heldInPlace = css`
 
 /** The inset at the sides that fills the width again, for an absolute child of what is `heldInPlace`. */
 export const HELD_OVERHANG = '-12.5%';
+
+/**
+ * Goes on what something is `heldInPlace` in. Safari on iPhones cuts off held things at the upper edge
+ * of its address bar, also while they are only on their way to their place: a drawing that comes up
+ * the screen ends there, as if behind a solid strip. Inside a layer of its own it leaves them whole,
+ * and this makes one (WebKit: `RenderLayerCompositor::viewportConstrainedSublayers`).
+ */
+export const aroundHeld = css`
+  will-change: opacity;
+`;

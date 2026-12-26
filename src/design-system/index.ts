@@ -59,6 +59,7 @@ export {
   wordLinkOut,
   clipToContainer,
   heldInPlace,
+  aroundHeld,
   HELD_OVERHANG,
 } from './mixins';
 export { iconPaths, LEAF_PATH } from './icons';
@@ -92,4 +93,6 @@ export {
 } from './components/Field';
 export { default as Reveal } from './components/Reveal';
 export { default as Portal } from './components/Portal';
-export { ScreenEnds } from './components/ScreenEnds';
+export { ScreenTop } from './components/ScreenTop';
+export { WholeScreen } from './components/WholeScreen';
+export { openSheet } from './wholeScreen';

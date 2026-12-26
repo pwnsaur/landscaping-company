@@ -12,11 +12,10 @@ import {
   distance,
   Icon,
   IconButton,
-  Portal,
-  ScreenEnds,
+  ScreenTop,
   shadow,
   space,
-  z,
+  WholeScreen,
 } from '@/design-system';
 import { phoneHref } from '@/lib/siteSettings';
 import useFocusTrap from '@/utils/hooks/useFocusTrap';
@@ -69,8 +68,7 @@ const Drawer = ({ isOpen, movement, currentPath, onClose }: DrawerProps) => {
   }, [isOpen]);
 
   return (
-    <Portal>
-      <Root>
+    <Root>
         <Backdrop ref={backdropRef} inert={!isOpen} onClick={onClose} />
         <Panel
           ref={panelRef}
@@ -99,38 +97,38 @@ const Drawer = ({ isOpen, movement, currentPath, onClose }: DrawerProps) => {
             <path className='near' d='M0 84C60 92 120 62 200 66S340 98 400 74V120H0Z' />
           </Hills>
         </Panel>
-        <ScreenEnds top={color.bg.canvas} bottom={LAND} />
-      </Root>
-    </Portal>
+        <ScreenTop colour={color.bg.canvas} />
+    </Root>
   );
 };
 
 export default MobileNav;
 
-/** While the menu slides away, the page behind it can be touched again. */
-const Root = styled.div`
+/** While the menu slides away, the page behind it can be touched again: only what is in here takes a touch. */
+const Root = styled(WholeScreen)`
   view-transition-name: menu;
-  position: fixed;
-  inset: 0;
-  z-index: ${z.overlay};
-  overflow: clip;
-  pointer-events: none;
 `;
 
 const Backdrop = styled.div`
   position: absolute;
-  inset: 0;
+  inset: calc(-1 * var(--beyond-screen)) 0;
   background: ${color.overlay.scrim};
   opacity: 0;
   will-change: opacity;
   pointer-events: auto;
 `;
 
+/** How much of the hills is there: the evening sky of the menu shows through. */
+const FAR = '55%';
+const NEAR = '80%';
+
+/** What the foot of the hills looks like. */
+const LAND = `color-mix(in srgb, ${color.scene.hillNear} ${NEAR}, color-mix(in srgb, ${color.scene.hillMid} ${FAR}, ${color.scene.dawn}))`;
+
 /** Comes in from the side its button is on. `drawerMovement` moves it. */
 const Panel = styled.div`
   position: absolute;
-  top: 0;
-  bottom: 0;
+  inset-block: calc(-1 * var(--beyond-screen));
   left: 0;
   display: flex;
   flex-direction: column;
@@ -138,8 +136,8 @@ const Panel = styled.div`
   overflow: hidden auto;
   /* Clear of the camera on a phone held sideways. */
   --side: max(${space[6]}, env(safe-area-inset-left, 0px));
-  padding: ${space[4]} ${space[6]} 0 var(--side);
-  background: linear-gradient(${color.bg.canvas} 45%, ${color.scene.dawn});
+  padding: calc(${space[4]} + var(--beyond-screen)) ${space[6]} 0 var(--side);
+  background: linear-gradient(${color.bg.canvas} 45%, ${color.scene.dawn} calc(100% - var(--beyond-screen)));
   box-shadow: ${shadow.drawer};
   transform: translateX(-100%);
   will-change: transform;
@@ -149,6 +147,16 @@ const Panel = styled.div`
 
   &:focus {
     outline: none;
+  }
+
+  /* On iPhones the land goes on behind the address bar. */
+  &::after {
+    content: '';
+    order: 2;
+    flex: none;
+    height: var(--beyond-screen);
+    margin: 0 calc(-1 * ${space[6]}) 0 calc(-1 * var(--side));
+    background: ${LAND};
   }
 `;
 
@@ -187,13 +195,6 @@ const Pages = styled.nav`
 const CloseButton = styled(IconButton)`
   margin-right: calc(-1 * ${space[3]});
 `;
-
-/** How much of the hills is there: the evening sky of the menu shows through. */
-const FAR = '55%';
-const NEAR = '80%';
-
-/** What the foot of the hills looks like, so that they go on behind the address bar without a seam. */
-const LAND = `color-mix(in srgb, ${color.scene.hillNear} ${NEAR}, color-mix(in srgb, ${color.scene.hillMid} ${FAR}, ${color.scene.dawn}))`;
 
 /** The land the site stands in goes on in the menu. It covers the foot of the stem. */
 const Hills = styled.svg`

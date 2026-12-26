@@ -81,16 +81,35 @@ test('every canvas runs on the shared stage', () => {
   expect(ownClock).toEqual([]);
 });
 
-test('what is held on screen leaves the strip behind the iPhone address bar alone', () => {
-  // The header only ever touches the top.
-  const held = files.filter((file) => /position: sticky/.test(code.get(file)!) && !file.endsWith('/Navigation.tsx'));
-  expect(held.filter((file) => !code.get(file)!.includes('${heldInPlace}'))).toEqual([]);
-});
+/**
+ * The strip behind the address bar of an iPhone shows the page, as long as nothing on it is cut off there
+ * or gives the strip a colour. Each of these three did (design-system/wholeScreen.ts tells how).
+ */
+describe('the page goes on behind the address bar of an iPhone', () => {
+  const using = (what: RegExp) => files.filter((file) => what.test(code.get(file)!));
 
-test('what covers the screen says how it goes on behind the clock and the address bar of an iPhone', () => {
-  const covering = files.filter((file) => /position: fixed;\s+inset: 0;/.test(code.get(file)!));
-  expect(covering).not.toEqual([]);
-  expect(covering.filter((file) => !code.get(file)!.includes('<ScreenEnds'))).toEqual([]);
+  test('past what is held on the screen while the page scrolls', () => {
+    // The header only ever touches the top.
+    const held = using(/position: sticky/).filter((file) => !/\/(Navigation|wholeScreen)\.tsx?$/.test(file));
+    expect(held).toEqual(expect.arrayContaining(['components/home/Process.tsx', 'components/seasons/Seasons.tsx']));
+    expect(held.filter((file) => !code.get(file)!.includes('${heldInPlace}'))).toEqual([]);
+    expect(held.filter((file) => !code.get(file)!.includes('${aroundHeld}'))).toEqual([]);
+  });
+
+  test('past what covers the whole screen', () => {
+    // A round button, and the colour under the clock. Anything as wide as the screen is a `WholeScreen` or a sheet.
+    expect(using(/position: fixed/)).toEqual(['components/BackToTop.tsx', 'design-system/components/ScreenTop.tsx']);
+  });
+
+  test('while the page changes', () => {
+    // Pictures of a page end at the bar. Whoever uses them has another way on iPhones.
+    expect(using(/startViewTransition\(|<ViewTransition/)).toEqual([
+      'components/page/PhotoMorph.tsx',
+      'components/projects/ProjectFilter.tsx',
+    ]);
+    expect(code.get('components/page/PhotoMorph.tsx')).toContain('movesPages()');
+    expect(code.get('components/projects/ProjectFilter.tsx')).toContain('glidesByItself()');
+  });
 });
 
 describe('texts sent to the browser', () => {
