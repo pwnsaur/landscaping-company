@@ -60,7 +60,9 @@ test('marks the whole site as old without dropping a page, or drops one path', a
   expect(revalidatePath).not.toHaveBeenCalled();
 
   await post('right', { path: 'projects' });
-  expect(revalidatePath).toHaveBeenLastCalledWith('/projects');
+  expect(revalidatePath).toHaveBeenCalledWith('/projects');
+  // Where the Latvian page is kept.
+  expect(revalidatePath).toHaveBeenCalledWith('/lv/projects');
 });
 
 test('makes the main pages again in every language before anyone asks for them', async () => {

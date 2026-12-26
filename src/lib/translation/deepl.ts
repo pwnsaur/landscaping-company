@@ -11,7 +11,7 @@ import { unitKey, unitXml } from '@/lib/translation/units';
  * 1. `src/i18n/content-translations.json`: reviewed translations kept in the repo, keyed by
  *    the Latvian text (`npm run translations` lists what is missing). Edit one there to fix it.
  * 2. DeepL, for text that isn't stored yet (new or edited content). Results are cached in the
- *    Next.js data cache, keyed by the source texts, so each text is sent once; on Vercel the
+ *    Next.js data cache, keyed by the source texts, so the same page never pays twice; on Vercel the
  *    cache survives deploys (`revalidate: false`, tag `translations`).
  * 3. The Latvian source, when DeepL isn't configured or fails. Nothing is cached then, so the
  *    next render tries again.

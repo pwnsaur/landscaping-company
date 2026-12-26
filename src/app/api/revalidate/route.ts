@@ -90,6 +90,8 @@ export const POST = async (request: NextRequest) => {
 
   if (path) {
     revalidatePath(path);
+    // Next.js keeps a page under where its address leads: Latvian has no language in it, but is made at /lv.
+    revalidatePath(`/${routing.defaultLocale}${path}`);
   } else {
     revalidateTag(CONTENT_TAG, 'max');
     after(() => openMainPages(request.nextUrl.origin));

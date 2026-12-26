@@ -90,13 +90,13 @@ Static-first:
 
 - every page is statically generated at build time in all three languages; dynamic route variants (`[slug]`) are prebuilt using `generateStaticParams`
 - translations come from the repo, so a build calls DeepL only for text that isn't stored yet (and only with a key)
-- content pages use ISR (`revalidate = 900`) for periodic cache refresh capability
+- content pages use ISR (`revalidate = 900`): a page older than 15 minutes is shown once more, at once, and made again behind it, from content that is itself at most 15 minutes old. Without the webhook a new text is therefore on every page after 30 minutes at most, from the second opening on
 
 Practical implication:
 
 - best TTFB and predictable UX
 - content remains mostly static between deploys
-- webhook revalidation is available when immediate refresh is needed
+- with the webhook a publish is there within seconds (see Revalidation flow)
 
 ## Data layer
 
@@ -105,13 +105,14 @@ Practical implication:
 Core files:
 
 - `src/lib/contentfulClient.ts` - singleton Contentful client with env validation
-- `src/lib/contentfulData.ts` - fetch helpers for projects, services, testimonials, site settings and slug lookups; each takes a `locale` and returns translated copies for `en`/`ru`
+- `src/lib/contentfulData.ts` - fetch helpers for projects, services, testimonials, site settings and slug lookups; each takes a `locale` and returns translated copies for `en`/`ru`. All pages share one copy of the content, kept with `unstable_cache` for 15 minutes under the tag `content`: lists hold only what cards show, a project's text and photos are kept by its slug. Each build begins a store of its own, because Vercel carries the old one over. (`use cache` would be Next's newer way, but without Cache Components it keeps things in the memory of one server only)
+- `next.config.mjs` (`BUILD_STARTED`) - the name of that store
 - `src/lib/projects.ts` - pure helpers: category slugs and filter options, the next project, service ↔ project and testimonial ↔ project lookups
 - `src/lib/siteSettings.ts` - contact details as plain data (`SiteSettings`), `tel:` hrefs, map links
 - `src/types/contentfulTypes.ts` - TypeScript mirror of the content model (keep in sync)
 - `src/lib/contentfulAsset.ts` - media/asset normalization helpers
 
-If a Contentful request fails in production, the error is passed on: Next.js keeps serving the last good version of the page and tries again later, rather than caching an empty one. In development and tests the page renders without the content; the error is logged either way.
+If a Contentful request fails in production, the error is passed on: Next.js keeps serving the last good version of the page and tries again later, rather than caching an empty one. When only the refresh of the shared copy fails, pages are made from the old copy. While the site runs, a question to Contentful is given up after 8 seconds and asked once more; a build is more patient. In development and tests the page renders without the content; the error is logged either way.
 
 ### Content model
 
@@ -135,10 +136,12 @@ Space `d0htnyx1pfqm`, environment `master`, one locale (`en-US`; the copy itself
 
 `/api/revalidate` (Contentful webhook target):
 
-- queries ask for up to 1000 entries: Contentful returns 100 by default and leaves out the rest without a word
-- any content change revalidates the whole site (`revalidatePath('/', 'layout')`) and then opens the main pages in every language, so they are ready before the next visitor: entries are cross-linked and contact details appear on every page, and the site is small
-- `{ "path": "/projects" }` in the body revalidates just that path
-- it first checks that Contentful answers and returns 503 if not: this kind of refresh drops the stored pages at once, so it must not run while content can't be fetched (the 15-minute refresh keeps the old page by itself)
+- queries ask for 1000 entries at a time until they have all: Contentful returns 100 by default and leaves out the rest without a word
+- any content change marks the content and every page as old (`revalidateTag('content', 'max')`), because entries are cross-linked and contact details appear on every page. Nothing is dropped, so nobody waits, also when Contentful is slow
+- the main pages are then opened in every language: they have the new text after about a second. Any other page still shows the old text the first time it is opened and the new one from the next opening on (reload once)
+- Contentful may give the old text for some seconds after it called, so everything is marked once more 10 seconds later. If that happened, the new text is there from the second opening after that
+- `{ "path": "/projects" }` in the body drops just that page (Latvian without a language, `/en/projects` for English), and the next visitor waits while it is made
+- it first checks that Contentful answers and returns 503 if not: pages made then would get the old text and count as new, and a dropped one could not be made
 
 Auth:
 
@@ -248,7 +251,7 @@ What makes it so:
 - hovering, focusing or touching a card downloads and decodes its detail-page cover, so it is on screen within a frame of the click
 - every image slot uses a shared preset from `src/lib/imagePresets.ts` (`sizes` + `quality`); warm-up and components must use the same preset so the warmed request is byte-identical and served from cache
 - messages are compiled during the build (next-intl `precompile`), so the browser gets no message parser, and every page sends only the texts its client components read (`src/i18n/Texts.tsx`): 3–4 KB less per page
-- after a publish in Contentful the webhook opens the main pages itself, so no visitor waits for them to be made again (about a second before)
+- after a publish in Contentful no visitor waits for a page to be made again: the old one is shown until the new one is there, and the webhook opens the main pages itself
 - `npm run weigh` builds the site, weighs every kind of page as it is sent and fails when one is over its limit (55 KB for a page, 208 KB for its script). GitHub does the same before every merge. 26 December 2026: 28–48 KB and 194–206 KB. Comments in styles are left out of the build (`scripts/withoutNotes.mjs`), otherwise every visitor would download them. The forest edges used to be a sixth of the home page; written as steps from point to point instead of places, the same drawing takes 10 KB less (`treeline.ts`)
 - weighed and left alone: styles finished during the build instead of styled-components. It takes about 30 ms of a slow phone's time in all, and the styles it repeats in the HTML compress to almost nothing, so a rewrite of 73 files would not be felt
 - measured and left alone: the pages and photos fetched ahead (on a slow connection a page's photos are there in 15 to 60 ms instead of 470 to 710), the drawings (no work at all off screen) and memory (flat after 40 fast page changes)
@@ -354,7 +357,7 @@ Setup:
 
 Current suite:
 
-- What is tested: the structure of the code (`src/__tests__/architecture.test.ts`: no circles, layers only use the ones below, every canvas on the shared stage, every page names the texts it sends), where the navigation, menu, footer, cards and gallery lead and what they are called (no snapshots: nobody could review them), every canvas drawing (each engine draws from its first moment to long after its last on a stand-in canvas that notes every stroke: no broken numbers, the same picture every time, fits a new size, one still picture with less motion, nothing left behind), mosaic layout (no row is ever left unfinished), the rhythm of the projects walk, the way a photo takes into its page and back, the length of the vine, the time of the year and the robin on the About page, photo viewer (navigation, closing, Back button, focus return, zoom and open/close geometry, every gesture with one finger, two fingers, a mouse and a trackpad), contact form behaviour (thank-you in place, errors by the button, the kept draft, what the message is about, the growing plant), typographic fixes, validation, the mail API route (paragraphs, spam checks, nobody turned away for a low score, error codes), the revalidation and health routes, contacts page, swiping the menu and the way it moves by itself, the back-to-top button, media-query hook, message catalogues in sync across languages, stored content translations complete, translation order (stored → DeepL → Latvian), rich-text formatting kept, meadow growth and scene colours, forest outline, services along the path, the garden's timeline, camera and plot, the four steps of the process section, pages put back by the Back button (also after a flick or a turned phone), changing the language in place, photos, words, the branch in its four seasons, leaves in form fields, global styles as plain CSS, language rules (which address leads where, with and without a chosen language), letters covered by the small font files, photo previews
+- What is tested: the structure of the code (`src/__tests__/architecture.test.ts`: no circles, layers only use the ones below, every canvas on the shared stage, every page names the texts it sends), where the navigation, menu, footer, cards and gallery lead and what they are called (no snapshots: nobody could review them), every canvas drawing (each engine draws from its first moment to long after its last on a stand-in canvas that notes every stroke: no broken numbers, the same picture every time, fits a new size, one still picture with less motion, nothing left behind), mosaic layout (no row is ever left unfinished), the rhythm of the projects walk, the way a photo takes into its page and back, the length of the vine, the time of the year and the robin on the About page, photo viewer (navigation, closing, Back button, focus return, zoom and open/close geometry, every gesture with one finger, two fingers, a mouse and a trackpad), contact form behaviour (thank-you in place, errors by the button, the kept draft, what the message is about, the growing plant), typographic fixes, validation, the mail API route (paragraphs, spam checks, nobody turned away for a low score, error codes), the revalidation and health routes, one copy of the content for all pages with none of it lost past 1000 entries, contacts page, swiping the menu and the way it moves by itself, the back-to-top button, media-query hook, message catalogues in sync across languages, stored content translations complete, translation order (stored → DeepL → Latvian), rich-text formatting kept, meadow growth and scene colours, forest outline, services along the path, the garden's timeline, camera and plot, the four steps of the process section, pages put back by the Back button (also after a flick or a turned phone), changing the language in place, photos, words, the branch in its four seasons, leaves in form fields, global styles as plain CSS, language rules (which address leads where, with and without a chosen language), letters covered by the small font files, photo previews
 - `npm run check` runs type-check + lint + tests, and fails when the tests run less of the code than the floors in `jest.config.mjs` (every file counts, also one no test loads; `npm run test:coverage` shows them all). CI runs the same on every push
 - `npm run walk` goes through the site in a real browser (`scripts/review/flows.mjs`, about 45 seconds): to a project and back, the menu, a change of language, the form in every state. It needs a build served on port 4055 and `REVIEW_OUT` set to a scratch folder; CI does both by itself
 

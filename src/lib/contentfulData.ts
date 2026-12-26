@@ -53,7 +53,7 @@ export const CONTENT_TAG = 'content';
  * Contentful, and the others read what was kept. A page made again waits for the new copy; if Contentful
  * fails then, it gets the old one. Vercel carries the store from one deployment to the next, so every
  * build begins its own: it must not publish what an earlier one was told. Next.js keeps nothing over
- * 2 MB (some 3000 projects here); from there on every page asks for itself.
+ * 2 MB (some 2000 projects here); from there on every page asks for itself.
  * In development every reload asks.
  */
 const shared = <Args extends string[], T>(name: string, load: (...args: Args) => Promise<T>) =>
