@@ -107,8 +107,9 @@ const layPage = (screen: HTMLElement, { box, place }: Start, { footer, styles, s
     redraw(canvas, copy);
     canvas.replaceWith(copy);
   }
-  // The top bar is on the new page already.
-  page.querySelector('header')?.style.setProperty('visibility', 'hidden');
+  // The top bar, if it was taken out as well: it is on the new page already. A page has a `header` of its own.
+  const bar = [...page.querySelectorAll('header')].find((header) => !header.closest('main'));
+  bar?.style.setProperty('visibility', 'hidden');
   box.style.visibility = 'hidden';
 
   if (footer && !page.contains(footer.element)) {
@@ -156,14 +157,14 @@ const measuredFrom = (element: HTMLElement, name: '--portal-from' | '--portal-to
   element.style.setProperty(name, `${px(x - left)} ${px(y - top)}`);
 };
 
-/** Opens the next page. Without a `box` that is in view the page that was left just dissolves. */
-const open = (start: Start, box: HTMLElement | undefined, last: Seen) => {
+/** Opens the next page. If `box` is not in view there, the page that was left just dissolves. */
+const open = (start: Start, box: HTMLElement, last: Seen) => {
   // Nothing to show: the page is still there.
   if (start.box.isConnected) return;
   const { screen, remove } = openSheet(ABOVE_PAGE);
   const { light, sheet } = layPage(screen, start, last);
   const ratio = ratioOf(start.image);
-  const to = box && placeOf(box, ratio);
+  const to = placeOf(box, ratio);
 
   if (!to || !isInView(to)) {
     const fade = light.animate({ opacity: [1, 0] }, { duration: parseFloat(tokens.motion.duration.slow), easing: tokens.motion.easing.standard, fill: 'forwards' });
@@ -199,13 +200,13 @@ const open = (start: Start, box: HTMLElement | undefined, last: Seen) => {
   laid.travelTo(to).then(clear, clear);
 };
 
-let ways: { start: Start; box?: HTMLElement }[] = [];
+let ways: { start: Start; box: HTMLElement }[] = [];
 
 /**
  * A photo of the page that was left is on the new one as well. Several may be: the first that can be
  * seen on both is the one to follow.
  */
-export const openPages = (start: Start, box?: HTMLElement) => {
+export const openPages = (start: Start, box: HTMLElement) => {
   ways.push({ start, box });
   if (ways.length > 1) return;
   // After Next.js has scrolled the new page to its place.
@@ -213,7 +214,7 @@ export const openPages = (start: Start, box?: HTMLElement) => {
     const last = seen;
     const way =
       ways.find(({ start: { image }, box: to }) => {
-        const place = to && placeOf(to, ratioOf(image));
+        const place = placeOf(to, ratioOf(image));
         return place && isInView(place);
       }) ?? ways[0]!;
     ways = [];

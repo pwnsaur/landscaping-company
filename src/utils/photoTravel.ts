@@ -157,6 +157,7 @@ const isStill = () => !('animate' in Element.prototype) || wantsStill();
  */
 export const carryPhoto = (name: string, box: HTMLElement, isResting: boolean) => {
   if (!isResting) carriers.set(box, name);
+  const leave = () => { carriers.delete(box); };
   const start = starts.get(name);
   if (start && start.box !== box && !isStill()) {
     window.cancelAnimationFrame(watch);
@@ -164,11 +165,10 @@ export const carryPhoto = (name: string, box: HTMLElement, isResting: boolean) =
     // The same page in another language: only the words change.
     const isSamePage = isReturningVisit();
     if (isGoingBack) bringHome(start, box);
-    else if (!isResting && movesPages()) pages.get()?.openPages(start, isSamePage ? undefined : box);
-    else if (!isResting && !isSamePage && isPageChanging()) openPortal(start, box);
+    else if (isResting || isSamePage) return leave;
+    else if (movesPages()) pages.get()?.openPages(start, box);
+    else if (isPageChanging()) openPortal(start, box);
   }
 
-  return () => {
-    carriers.delete(box);
-  };
+  return leave;
 };

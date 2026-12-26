@@ -18,14 +18,20 @@ export const heldOnScreen =
   'position: sticky; top: 0; width: 80%; height: 100vh; height: 100dvh; margin-inline: auto; visibility: hidden;';
 export const wideAsScreen = `position: absolute; inset: 0 ${HELD_OVERHANG}; visibility: visible;`;
 
-/** A sheet over the whole screen for a moment, for scripts. In JSX use `WholeScreen`. `remove` takes it away again. */
+/** The id of what holds the top bar, the page and the footer (`Layout`). It is as long as the page. */
+export const SHELL_ID = 'shell';
+
+/**
+ * A sheet over the whole screen for a moment, for scripts. In JSX use `WholeScreen`. `remove` takes it
+ * away again. It lies in the shell: from outside it could only cover the top bar, never lie under it.
+ */
 export const openSheet = (zIndex: string) => {
   const box = (style: string, parent: HTMLElement) => {
     const element = parent.appendChild(document.createElement('div'));
     element.style.cssText = style;
     return element;
   };
-  const page = box(`${alongPage} z-index: ${zIndex}`, document.body);
+  const page = box(`${alongPage} z-index: ${zIndex}`, document.getElementById(SHELL_ID) ?? document.body);
   page.setAttribute('aria-hidden', 'true');
 
   return { screen: box(wideAsScreen, box(heldOnScreen, page)), remove: () => page.remove() };

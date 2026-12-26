@@ -8,7 +8,7 @@ import Breeze from '@/components/Breeze';
 import Footer from '@/components/Footer';
 import Navigation from '@/components/navigation/Navigation';
 import SamePageLinkScroll from '@/components/SamePageLinkScroll';
-import { color, radius, space, text, z } from '@/design-system';
+import { color, radius, SHELL_ID, space, text, z } from '@/design-system';
 
 type Props = {
   children: React.ReactNode;
@@ -32,7 +32,7 @@ const Layout = ({ children, year }: Props) => {
   const t = useTranslations('common');
 
   return (
-    <Shell>
+    <Shell id={SHELL_ID}>
       <BesideBar />
       <Breeze />
       <SamePageLinkScroll />

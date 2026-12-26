@@ -95,4 +95,4 @@ export { default as Reveal } from './components/Reveal';
 export { default as Portal } from './components/Portal';
 export { ScreenTop } from './components/ScreenTop';
 export { WholeScreen } from './components/WholeScreen';
-export { openSheet } from './wholeScreen';
+export { openSheet, SHELL_ID } from './wholeScreen';

@@ -1,3 +1,4 @@
+import { keepPage } from '@/utils/pageReturn';
 import { carryPhoto } from '@/utils/photoTravel';
 
 const pages = { seePage: jest.fn(), openPages: jest.fn() };
@@ -90,6 +91,15 @@ describe('on an iPhone', () => {
     expect(pages.seePage).toHaveBeenCalled();
     expect(pages.openPages).toHaveBeenCalledTimes(1);
     expect(pages.openPages).toHaveBeenCalledWith(expect.objectContaining({ box: card }), cover);
+  });
+
+  test('the same page in another language only changes its words', () => {
+    isThere = true;
+    keepPage();
+    const { cover } = goTo('/en/projects');
+    window.dispatchEvent(new Event('pointerdown'));
+    expect(pages.openPages).not.toHaveBeenCalled();
+    expect(cover.animate).not.toHaveBeenCalled();
   });
 
   test('a press fetches what moves them, and until it is there the page simply changes', () => {

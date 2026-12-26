@@ -1,3 +1,5 @@
+import { SHELL_ID } from '@/design-system';
+
 import { openPages, seePage } from '../pageSheet';
 import type { Place } from '../photoPlace';
 import type { Start } from '../photoSheet';
@@ -34,7 +36,7 @@ const setUp = ({ top = 100 } = {}) => {
   left.id = 'main';
   const from = photoAt(500);
   left.append('The list', from.box);
-  document.body.innerHTML = '<div id="content"><style></style></div>';
+  document.body.innerHTML = `<div id="${SHELL_ID}"><div id="content"><style></style></div></div>`;
   document.querySelector('#content')!.append(left);
   const place: Place = { box: rect(500), photo: rect(500), cut: { top: 0, right: 0, bottom: 0, left: 0 }, corner: 0 };
   const start: Start = { ...from, place };
@@ -44,7 +46,7 @@ const setUp = ({ top = 100 } = {}) => {
     leave: () => {
       seePage([start]);
       left.remove();
-      document.body.innerHTML = '<div id="content"><main id="main">The project</main></div>';
+      document.body.innerHTML = `<div id="${SHELL_ID}"><header>The top bar</header><div id="content"><main id="main">The project</main></div></div>`;
       const { box } = photoAt(top);
       const next = document.querySelector('main')!;
       next.append(box);
@@ -58,7 +60,8 @@ const open = async (...way: Parameters<typeof openPages>) => {
   await Promise.resolve();
 };
 
-const sheets = () => document.querySelectorAll('body > [aria-hidden="true"]');
+/** In the shell, where the top bar is: from outside a sheet could only cover it. */
+const sheets = () => document.querySelectorAll(`#${SHELL_ID} > [aria-hidden="true"]`);
 const landed = async () => {
   running.forEach(({ end }) => end());
   await new Promise((resolve) => setTimeout(resolve));
@@ -104,6 +107,30 @@ test('where the photo is not in view on the new page, the old page just dissolve
   expect(next.dataset.portalPart).toBeUndefined();
   await landed();
   expect(sheets()).toHaveLength(0);
+});
+
+describe('a header on the sheet', () => {
+  test('is the title of the page, and dissolves with it', async () => {
+    const { start, left, leave } = setUp();
+    left.insertAdjacentHTML('afterbegin', '<header>The title</header>');
+    const { box } = leave();
+    await open(start, box);
+    expect(sheets()[0]).toContainElement(left.querySelector('header'));
+    expect(left.querySelector('header')!.style.visibility).toBe('');
+  });
+
+  test('is hidden if it is the top bar, taken out with everything: the new page has it already', async () => {
+    const { start, left, leave } = setUp();
+    left.insertAdjacentHTML('afterbegin', '<header>The title</header>');
+    const { box } = leave();
+    const everything = document.createElement('div');
+    everything.innerHTML = '<header>The old top bar</header>';
+    everything.append(left);
+    await open(start, box);
+    const [bar, title] = everything.querySelectorAll('header');
+    expect(bar!.style.visibility).toBe('hidden');
+    expect(title!.style.visibility).toBe('');
+  });
 });
 
 test('a page that is still there is left alone', async () => {
