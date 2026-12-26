@@ -17,6 +17,7 @@
     "lint": "eslint .",
     "analyze": "next experimental-analyze",
     "weigh": "next build && node scripts/weigh.mjs",
+    "look": "node scripts/look.mjs",
     "layout": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/layout.mjs",
     "iphone": "node scripts/iphone.mjs",
     "icons": "node scripts/generate-icons.mjs",
@@ -28,6 +29,7 @@
     "walk": "node scripts/review/flows.mjs",
     "prepare": "husky",
     "lint:fix": "eslint . --fix",
+    "evals": "node evals/run.mjs",
     "check": "next typegen && tsc --noEmit && eslint . && node scripts/passed.mjs --coverage"
   },
   "dependencies": {

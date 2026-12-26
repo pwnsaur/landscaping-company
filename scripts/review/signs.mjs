@@ -17,8 +17,9 @@
  */
 import { parseArgs } from 'node:util';
 
-import { launch } from './browser.mjs';
-import { BASE, kinds, localized, save } from './pages.mjs';
+import { inTurns, launch } from './browser.mjs';
+import { openHurried } from './hurry.mjs';
+import { kinds, localized, save } from './pages.mjs';
 
 const { values: options } = parseArgs({
   options: { device: { type: 'string' }, kind: { type: 'string' }, lang: { type: 'string', default: 'lv' } },
@@ -203,61 +204,63 @@ const lookOf = (page) =>
   });
 
 const browser = await launch();
-const results = [];
 
-for (const device of Object.keys(DEVICES)) {
-  if (options.device && options.device !== device) continue;
-  for (const { kind, path } of await kinds()) {
-    if (options.kind && options.kind !== kind) continue;
-    const context = await browser.newContext(DEVICES[device]);
-    const page = await context.newPage();
-    const session = await context.newCDPSession(page);
-    await page.goto(BASE + localized(options.lang, path), { waitUntil: 'load' });
-    await page.waitForTimeout(1500);
-    // Down the page once, so that what appears while scrolling is there.
-    const height = await page.evaluate(() => document.documentElement.scrollHeight);
-    for (let top = 0; top < height; top += 500) {
-      await page.evaluate((y) => window.scrollTo(0, y), top);
-      await page.waitForTimeout(120);
-    }
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await page.waitForTimeout(600);
-
-    const found = await page.evaluate(readSigns, THUMB);
-
-    // Hold each state on every thing at once and see what changed after the transitions are over.
-    await session.send('DOM.enable');
-    await session.send('CSS.enable');
-    const { root } = await session.send('DOM.getDocument', { depth: 0 });
-    const { nodeIds } = await session.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector: '[data-sign]' });
-    const rest = await lookOf(page);
-    const answers = {};
-    for (const state of ['active', 'hover', 'focus-visible']) {
-      for (const nodeId of nodeIds) await session.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: state === 'focus-visible' ? ['focus', 'focus-visible'] : [state] });
-      await page.waitForTimeout(1100);
-      const held = await lookOf(page);
-      answers[state] = Object.fromEntries(Object.keys(rest).map((key) => [key, held[key] !== rest[key]]));
-      for (const nodeId of nodeIds) await session.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: [] });
-      await page.waitForTimeout(700);
-    }
-
-    const rows = found.rows.map((row) => ({ ...row, finger: answers.active[row.n], pointer: answers.hover[row.n], keyboard: answers['focus-visible'][row.n] }));
-    results.push({ device, kind, rows, lookAlike: found.lookAlike, photos: found.photos, fields: found.fields });
-
-    console.log(`\n=== ${device} ${kind}: ${rows.length} things to press`);
-    console.table(rows.map(({ n, top, cursor, standsOut, photo, ...row }) => row));
-    if (found.lookAlike.length) {
-      console.log('carries a sign and can\'t be pressed:');
-      console.table(found.lookAlike);
-    }
-    const byDoor = found.photos.reduce((count, { opens }) => ({ ...count, [opens]: (count[opens] ?? 0) + 1 }), {});
-    console.log('photos:', JSON.stringify(byDoor));
-    if (found.fields.length) console.table(found.fields);
-    await context.close();
+const readPage = async (device, { kind, path }) => {
+  const { context, page, pause, close } = await openHurried(browser, DEVICES[device], localized(options.lang, path));
+  const session = await context.newCDPSession(page);
+  await pause(1500);
+  // Down the page once, so that what appears while scrolling is there.
+  const height = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let top = 0; top < height; top += 500) {
+    await page.evaluate((y) => window.scrollTo(0, y), top);
+    await pause(120);
   }
-}
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await pause(600);
 
+  const found = await page.evaluate(readSigns, THUMB);
+
+  // Hold each state on every thing at once and see what changed after the transitions are over.
+  await session.send('DOM.enable');
+  await session.send('CSS.enable');
+  const { root } = await session.send('DOM.getDocument', { depth: 0 });
+  const { nodeIds } = await session.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector: '[data-sign]' });
+  const hold = (forcedPseudoClasses) => Promise.all(nodeIds.map((nodeId) => session.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses })));
+  const rest = await lookOf(page);
+  const answers = {};
+  for (const state of ['active', 'hover', 'focus-visible']) {
+    await hold(state === 'focus-visible' ? ['focus', 'focus-visible'] : [state]);
+    await pause(1100);
+    const held = await lookOf(page);
+    answers[state] = Object.fromEntries(Object.keys(rest).map((key) => [key, held[key] !== rest[key]]));
+    await hold([]);
+    await pause(700);
+  }
+
+  const rows = found.rows.map((row) => ({ ...row, finger: answers.active[row.n], pointer: answers.hover[row.n], keyboard: answers['focus-visible'][row.n] }));
+  await close();
+  return { device, kind, rows, lookAlike: found.lookAlike, photos: found.photos, fields: found.fields };
+};
+
+const pages = (await kinds()).filter(({ kind }) => !options.kind || options.kind === kind);
+const results = await inTurns(
+  Object.keys(DEVICES)
+    .filter((device) => !options.device || options.device === device)
+    .flatMap((device) => pages.map((page) => () => readPage(device, page)))
+);
 await browser.close();
+
+for (const { device, kind, rows, lookAlike, photos, fields } of results) {
+  console.log(`\n=== ${device} ${kind}: ${rows.length} things to press`);
+  console.table(rows.map(({ n, top, cursor, standsOut, photo, ...row }) => row));
+  if (lookAlike.length) {
+    console.log('carries a sign and can\'t be pressed:');
+    console.table(lookAlike);
+  }
+  const byDoor = photos.reduce((count, { opens }) => ({ ...count, [opens]: (count[opens] ?? 0) + 1 }), {});
+  console.log('photos:', JSON.stringify(byDoor));
+  if (fields.length) console.table(fields);
+}
 
 // One table over all pages: each sign, how many carry it, how many answer.
 const all = results.flatMap(({ device, kind, rows }) => rows.map((row) => ({ device, kind, ...row })));
