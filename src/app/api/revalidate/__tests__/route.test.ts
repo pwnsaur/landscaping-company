@@ -1,5 +1,5 @@
 /** @jest-environment node */
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { NextRequest } from 'next/server';
 
 import { POST } from '@/app/api/revalidate/route';
@@ -7,7 +7,8 @@ import { POST } from '@/app/api/revalidate/route';
 const mockGetEntries = jest.fn();
 const mockAfter = jest.fn();
 
-jest.mock('next/cache', () => ({ revalidatePath: jest.fn() }));
+jest.mock('next/cache', () => ({ revalidatePath: jest.fn(), revalidateTag: jest.fn() }));
+jest.mock('../../../../lib/contentfulData', () => ({ CONTENT_TAG: 'content' }));
 jest.mock('next/server', () => ({
   ...jest.requireActual('next/server'),
   after: (task: () => Promise<void>) => mockAfter(task),
@@ -39,7 +40,7 @@ afterAll(() => {
 
 test('refuses a wrong secret', async () => {
   expect((await post('wrong')).status).toBe(401);
-  expect(revalidatePath).not.toHaveBeenCalled();
+  expect(revalidateTag).not.toHaveBeenCalled();
 });
 
 test('takes the secret from the header only', async () => {
@@ -53,9 +54,10 @@ test('refuses everything while no secret is set', async () => {
   expect((await post('undefined')).status).toBe(401);
 });
 
-test('refreshes the whole site, or one path', async () => {
+test('marks the whole site as old without dropping a page, or drops one path', async () => {
   expect((await post('right')).status).toBe(200);
-  expect(revalidatePath).toHaveBeenLastCalledWith('/', 'layout');
+  expect(revalidateTag).toHaveBeenLastCalledWith('content', 'max');
+  expect(revalidatePath).not.toHaveBeenCalled();
 
   await post('right', { path: 'projects' });
   expect(revalidatePath).toHaveBeenLastCalledWith('/projects');
@@ -72,10 +74,22 @@ test('makes the main pages again in every language before anyone asks for them',
   opened.mockRestore();
 });
 
+test('marks it once more when Contentful has surely settled', async () => {
+  jest.useFakeTimers();
+  await post('right');
+  const done = mockAfter.mock.calls[1][0]();
+  expect(revalidateTag).toHaveBeenCalledTimes(1);
+
+  await jest.advanceTimersByTimeAsync(10_000);
+  await done;
+  expect(revalidateTag).toHaveBeenCalledTimes(2);
+  jest.useRealTimers();
+});
+
 test('keeps the current pages when Contentful is not answering', async () => {
   jest.spyOn(console, 'error').mockImplementation(() => {});
   mockGetEntries.mockRejectedValue(new Error('down'));
 
   expect((await post('right')).status).toBe(503);
-  expect(revalidatePath).not.toHaveBeenCalled();
+  expect(revalidateTag).not.toHaveBeenCalled();
 });
