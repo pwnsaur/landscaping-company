@@ -46,3 +46,14 @@ test('without a network it is fetched the next time it is needed', async () => {
   await settled();
   expect(part.get()).toBe('part');
 });
+
+test('without a network it is fetched by itself when the network is back', async () => {
+  onIphone(true);
+  const fetchPart = jest.fn<Promise<string>, []>().mockRejectedValueOnce(new Error('offline')).mockResolvedValue('part');
+  const part = iosPart(fetchPart);
+  part.load();
+  await settled();
+  window.dispatchEvent(new Event('online'));
+  await settled();
+  expect(part.get()).toBe('part');
+});

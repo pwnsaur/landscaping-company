@@ -1,5 +1,6 @@
 import { type RefObject, useEffect, useEffectEvent } from 'react';
 
+import { askAgain } from '@/utils/askAgain';
 import { isReturningVisit } from '@/utils/pageReturn';
 
 type Stop = () => void;
@@ -19,7 +20,8 @@ const isOnScreen = ({ top, bottom }: DOMRectReadOnly) => bottom > 0 && top < win
 /**
  * Loads the drawing code when the canvas comes on screen and starts it once. `start` gets
  * `isReturning`: the page was put back by the Back button and the canvas is on screen, so it
- * should show the finished picture at once. It returns what stops the drawing.
+ * should show the finished picture at once. It returns what stops the drawing. Code that could not be
+ * fetched is asked for again when the line is back.
  */
 const useDrawing = <Engine>(
   canvasRef: RefObject<HTMLCanvasElement | null>,
@@ -41,8 +43,18 @@ const useDrawing = <Engine>(
       if (hasStarted) return;
       hasStarted = true;
       observer.disconnect();
-      engine.loaded ??= await engine.load();
-      if (isMounted) stop = onStart(engine.loaded, canvas, isReturning);
+      const again = askAgain(() => void draw());
+      stop = again.stop;
+      const draw = async () => {
+        try {
+          engine.loaded ??= await engine.load();
+        } catch {
+          if (isMounted) again.failed();
+          return;
+        }
+        if (isMounted) stop = onStart(engine.loaded, canvas, isReturning);
+      };
+      await draw();
     };
 
     let isReturning = isReturningVisit();
