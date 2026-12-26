@@ -137,6 +137,7 @@ A separate thread reviews the whole site from time to time (`docs/review.md`). I
 ## Gotchas
 
 - Every page exports `generateMetadata` returning `await pageMetadata({ locale, ... })`. Next replaces `openGraph` per page, so partial objects drop tags.
+- A page that finds nothing returns `<Missing />` (`src/app/[locale]/Missing.tsx`) and never calls `notFound()` itself: Next would send an empty page that only a script can fill. The status is only right on pages built ahead, as all of ours are; `npm run dev` answers 200.
 - `jest.mock()` needs relative paths (SWC only rewrites `@/` in imports). Tests render with Latvian messages via `@/utils/test-utils`.
 
 - Contentful MCP connector: `update_content_type` replaces the whole field list (send existing fields too), and `patch_entry` can't add a field that has no value yet (use `update_entry`). Keep `src/types/contentfulTypes.ts` and the README "Content model" table in sync with any model change. Placeholder entries carry the private `placeholder` tag.

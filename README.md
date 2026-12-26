@@ -76,7 +76,7 @@ App Router pages live in `src/app/[locale]/`. Latvian has no prefix (`/projects`
 - `/projects/[slug]` - cover that opens to the full screen width as the page scrolls (and opens in the photo viewer, like every photo there), the story, gallery, client quote, the next project
 - `/about` - a drawn garden in the making, how we work, the jobs of each season beside a tree that lives through the year
 - `/contacts` - phone and e-mail in large type, a form with a plant that grows as it is filled in and flowers once the message is sent, what happens next
-- `nowhere` + `not-found.tsx` - the 404 in each language, inside the normal layout, with a meadow the visitor can plant. Made once and stored like every page: rules in `src/i18n/localeRules.mjs` send every address that doesn't exist there, also ones that look like files (`/kontakti.html`)
+- `nowhere` + `not-found.tsx` - the 404 in each language, inside the normal layout, with a meadow the visitor can plant. Made once and stored like every page: rules in `src/i18n/localeRules.mjs` send every address that doesn't exist there, also ones that look like files (`/kontakti.html`). It arrives as finished HTML with the status 404 (`Missing.tsx`), so it can be read before the scripts are there and without them
 - `error.tsx` - what stands between the header and the footer when a page breaks while it is drawn
 
 API routes:
@@ -300,7 +300,7 @@ A standing review thread looks over the whole site from time to time: code, bugs
 
 - App shell composition: `layout.tsx -> Providers -> AppShell -> Layout`
 - Styled-components SSR: `src/lib/StyledComponentsRegistry.tsx`
-- Defensive content rendering: null-safe fetch + `notFound()` for missing slugs
+- Defensive content rendering: null-safe fetch, and the 404 (`<Missing />`) for slugs that don't exist
 - Shared card/template abstractions for listings/details to reduce duplication
 - Meadow (`src/components/meadow/`): the drawn plants in the home hero and above the footer on every page. `Meadow` is a canvas; its drawing code (about 5 KB) loads when the canvas first comes on screen and runs only while it is visible. `scenes.ts` describes each scene (plant mix, heights along the width, colours, soil), `plants.ts` draws the plants (stems are quadratic Béziers, so wind, growth and the pointer brushing past are arithmetic), `sprites.ts` paints flower heads once and stamps them. Layout is seeded, so the meadow is the same on every visit. With reduced motion it is drawn once, fully grown
 - Landscapes (`src/components/landscape/`): `Landscape` is the morning in the home hero, `Horizon` the evening that closes every page (and fills the 404 page). Sky, sun, hills and forest edges are CSS and SVG in the page's HTML (`treeline.ts` draws the forests, `TreelinePath` keeps the browser from drawing them again), so they show before any script runs. The headline scales with the screen height, and `layout.heroMeadow` keeps the plants clear of the text in every language
