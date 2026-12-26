@@ -31,6 +31,10 @@ export interface TypeProjectFields {
 
 export type TypeProjectSkeleton = EntrySkeletonType<TypeProjectFields, 'project'>;
 export type TypeProject = Entry<TypeProjectSkeleton, undefined>;
+/** A project as lists and cards get it, without what only its own page shows. */
+export type ListedProject = Omit<TypeProject, 'fields'> & {
+  fields: Omit<TypeProject['fields'], 'content' | 'excerpt' | 'images'>;
+};
 
 export interface TypeServiceFields {
   title: EntryFieldTypes.Symbol;

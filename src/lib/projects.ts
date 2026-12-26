@@ -1,7 +1,7 @@
 import { LOCALE_TAGS, type Locale } from '@/i18n/routing';
 import {
   PROJECT_CATEGORIES,
-  type TypeProject,
+  type ListedProject,
   type TypeService,
   type TypeTestimonial,
 } from '@/types/contentfulTypes';
@@ -22,7 +22,7 @@ export type CategoryOption = { label: string; slug: string; count: number };
  * (unknown ones last). `label` turns the Latvian category into display text.
  */
 export const getCategoryOptions = (
-  projects: TypeProject[],
+  projects: ListedProject[],
   label: (category: string) => string = (category) => category
 ): CategoryOption[] => {
   const counts = new Map<string, number>();
@@ -43,7 +43,7 @@ export const getCategoryOptions = (
 };
 
 /** The one after this in the order of the projects page, and after the last the first again: a walk through all of them. */
-export const getNextProject = (project: TypeProject, projects: TypeProject[]) => {
+export const getNextProject = (project: ListedProject, projects: ListedProject[]) => {
   const index = projects.findIndex((item) => item.sys.id === project.sys.id);
   const next = projects[(index + 1) % projects.length];
   return next && next.sys.id !== project.sys.id ? next : undefined;
@@ -55,10 +55,10 @@ export const resolvedLinks = <T extends { fields?: unknown }>(links: ReadonlyArr
     (link): link is T => !!link && typeof link === 'object' && 'fields' in link
   );
 
-export const getProjectServices = (project: TypeProject) =>
+export const getProjectServices = (project: ListedProject) =>
   resolvedLinks<TypeService>(project.fields.services);
 
-export const getProjectsForService = (serviceId: string, projects: TypeProject[]) =>
+export const getProjectsForService = (serviceId: string, projects: ListedProject[]) =>
   projects.filter((project) =>
     getProjectServices(project).some((service) => service.sys.id === serviceId)
   );
