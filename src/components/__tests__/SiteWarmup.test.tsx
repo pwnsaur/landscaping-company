@@ -98,6 +98,15 @@ describe('SiteWarmup', () => {
     expect(fetched()).toEqual(['/first.jpg', '/second.jpg']);
   });
 
+  it('goes on without a photo that never comes', async () => {
+    jest.mocked(warmImage).mockReturnValueOnce(new Promise(() => {}));
+    render(<SiteWarmup paths={paths} images={images} />);
+    await pass(300);
+    expect(fetched()).toEqual(firstOnes);
+    await pass(10_000);
+    expect(fetched()).toEqual(['/services', '/about', '/first.jpg', '/second.jpg']);
+  });
+
   it('stops when it is taken away, also in the middle of a photo', async () => {
     let finish = () => {};
     jest.mocked(warmImage).mockReturnValueOnce(new Promise((resolve) => { finish = resolve; }));

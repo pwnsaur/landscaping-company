@@ -16,6 +16,8 @@ type SiteWarmupProps = {
 const QUIET_MS = 300;
 /** After a press the line belongs to the visitor: a page they opened, and its photo. */
 const PRESSED_MS = 2000;
+/** A photo that isn't there by then is stuck: the rest goes on without it. */
+const STUCK_MS = 8000;
 
 /**
  * After the current page has loaded and the browser is idle, quietly fetches the other pages
@@ -53,7 +55,9 @@ const SiteWarmup = ({ paths, images }: SiteWarmupProps) => {
       if (!page && !photo) return stop();
       isFetching = true;
       if (page) router.prefetch(page);
-      if (photo) await warmImage(photo);
+      if (photo) {
+        await Promise.race([warmImage(photo), new Promise((resolve) => setTimeout(resolve, STUCK_MS))]);
+      }
       if (isStopped) return;
       isFetching = false;
       waitForQuiet();
