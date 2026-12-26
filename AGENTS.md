@@ -26,7 +26,7 @@ Marketing site for a Latvian landscaping company. Next.js 16 App Router, React 1
 command npm run dev          # dev server, http://localhost:4000 (taken by another folder? npx next dev -p 4002)
 command npm run latest       # http://localhost:4040, passes on to the folder edited last; the owner looks at work here
 command npm run latest:prod  # builds the folder edited last and serves it on http://localhost:4001
-command npm run check        # tsc + eslint + jest with coverage floors — run before every commit
+command npm run check        # tsc + eslint + jest with coverage floors — run before every commit (the commit then doesn't run the same tests again)
 command npm run start        # production build + server, http://localhost:4001
 command npm run look         # pictures of pages side by side on one sheet, in a few seconds: npm run look -- /about --width 390,1280 --at 50%
 command npm run layout       # every page, width and language in a real browser: finds layout problems (after npm run latest:prod)
