@@ -94,6 +94,28 @@ describe('on an iPhone', () => {
     expect(pages.openPages).toHaveBeenCalledWith(expect.objectContaining({ box: card }), cover);
   });
 
+  test('a card sets off from the press itself, even if the next page is there before the next frame', () => {
+    isThere = true;
+    // Names of their own: what other tests left behind must not travel here.
+    const [card, other] = [photoAt(100), photoAt(100)];
+    const leave = [carryPhoto('meadow', card, true), carryPhoto('orchard', other, true)];
+    const link = document.body.appendChild(document.createElement('a'));
+    link.href = '/projects/meadow';
+    link.append(card);
+    link.addEventListener('click', (event) => event.preventDefault());
+    link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+
+    for (const end of leave) end();
+    window.history.pushState(null, '', '/projects/meadow');
+    const cover = photoAt(60);
+    carryPhoto('orchard', photoAt(400), false);
+    carryPhoto('meadow', cover, false);
+    expect(pages.openPages).toHaveBeenCalledTimes(1);
+    const [start, end] = pages.openPages.mock.calls[0] as [{ box: HTMLElement }, HTMLElement];
+    expect(start.box).toBe(card);
+    expect(end).toBe(cover);
+  });
+
   test('the same page in another language only changes its words', () => {
     isThere = true;
     keepPage();

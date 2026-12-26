@@ -25,16 +25,20 @@ const TRAVEL_MS = parseFloat(tokens.motion.duration.portal);
 export const movesPages = isIos;
 const pages = iosPart(() => import('./pageSheet'));
 
-/** Every photo on the page that may set off, with the name it shares with other pages. */
-const carriers = new Map<HTMLElement, string>();
+/**
+ * Every photo on the page that shares a name with one on another page. A resting one sets off only when
+ * its own link is pressed.
+ */
+const carriers = new Map<HTMLElement, { name: string; isResting: boolean }>();
 
 /** Where those in view were in the last frame before the page changed. */
 let starts = new Map<string, Start>();
 let isGoingBack = false;
 
-const look = () => {
+const look = (pressed?: HTMLAnchorElement | null) => {
   starts = new Map();
-  for (const [box, name] of carriers) {
+  for (const [box, { name, isResting }] of carriers) {
+    if (isResting && !pressed?.contains(box)) continue;
     const place = placeOf(box);
     if (place && isInView(place)) starts.set(name, { box, place, image: box.querySelector('img')! });
   }
@@ -105,10 +109,12 @@ let watch = 0;
 
 /**
  * A link was pressed: the next page may take a moment, and the visitor may scroll on meanwhile. Once
- * React begins to take the page away it is too late to look, parts of it are gone already.
+ * React begins to take the page away it is too late to look, parts of it are gone already. The first look
+ * is at the press itself: a page that was open before can be there again before the next frame.
  */
 const watchPhotos = (press: MouseEvent) => {
-  if (!opensPage(linkOf(press.target), press)) return;
+  const link = linkOf(press.target);
+  if (!opensPage(link, press)) return;
   isGoingBack = false;
   pages.load();
   window.cancelAnimationFrame(watch);
@@ -117,7 +123,7 @@ const watchPhotos = (press: MouseEvent) => {
   const next = () => {
     // The new page is there: whatever wanted to travel has set off.
     if (window.location.pathname !== pathname || performance.now() > until) return;
-    look();
+    look(link);
     pages.get()?.seePage(starts.values());
     watch = window.requestAnimationFrame(next);
   };
@@ -212,7 +218,7 @@ const isStill = () => !('animate' in Element.prototype) || wantsStill();
  * resting stays where it is, but a photo that comes back to it is welcome.
  */
 export const carryPhoto = (name: string, box: HTMLElement, isResting: boolean) => {
-  if (!isResting) carriers.set(box, name);
+  carriers.set(box, { name, isResting });
   const leave = () => { carriers.delete(box); };
   const start = starts.get(name);
   if (start && start.box !== box) opening = runningTransition();
