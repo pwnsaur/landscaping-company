@@ -28,6 +28,7 @@
     "walk": "node scripts/review/flows.mjs",
     "prepare": "husky",
     "lint:fix": "eslint . --fix",
+    "evals": "node evals/run.mjs",
     "check": "next typegen && tsc --noEmit && eslint . && jest --coverage"
   },
   "dependencies": {

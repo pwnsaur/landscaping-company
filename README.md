@@ -46,7 +46,7 @@ It stays understated and elegant. Something belongs if it is what a garden would
 
 - `npm run dev` - local dev server on port `4000`; shows the folder it was started in
 - `npm run latest` - http://localhost:4040 always shows the latest work: of all the project's folders (git worktrees, one per Claude thread) the one with the newest edit or commit. Uses that folder's dev server or starts one, and looks again on every page load. `npm run latest -- --install` starts it at every login on a Mac, `-- --uninstall` takes that back (`scripts/latest.mjs`)
-- `npm run build` - production build
+- `npm run build` - production build. The first one in a new worktree, like its first dev server, borrows what another worktree has already compiled (`turbopackSeedCacheFromWorktree` in `next.config.mjs`)
 - `npm run latest:prod` - the same folder as a production build on http://localhost:4001, for how it really feels. Takes the place of the build that was there; later edits need another run
 - `npm run start` - build + start production server on port `4001`
 - `npm run warm` - asks the live site for every photo in every size, so none has to be made while a visitor waits. Run it after a deploy that adds photos or changes their sizes, from the country the visitors are in (`-- http://localhost:4001` for a local build)
@@ -57,6 +57,7 @@ It stays understated and elegant. Something belongs if it is what a garden would
 - `npm run layout` - opens every page in Chrome in all three languages at every width from 320 to 2560 px, zoomed in and in low windows, and looks for layout problems: arrows and short words alone on a line, split or cut words, overlaps, sideways scrolling, soft photos. Run `npm run latest:prod` first; pictures of what it finds are in `.layout/`. `-- --long` tries much longer titles, `-- --page services --lang ru` only some pages (`scripts/layout.mjs`)
 - `npm run iphone` - the site on a real iPhone over the cable, with real touches in Safari: scripts tap, flick, swipe and type, read the page and take pictures (`scripts/iphone/`, needs Xcode and the phone's owner). `-- --page` does without the cable and the finger, on any phone. How to use it: `.claude/skills/iphone/SKILL.md`
 - `npm run check` - generate Next types (`next typegen`, needed on a clean checkout/CI) + type-check + lint + tests (run before committing)
+- `npm run evals` - lets the real Claude Code do small tasks in throwaway copies of the repository and scores whether agents still trip where they used to (see [`evals/README.md`](evals/README.md); it uses the Claude subscription of the Mac)
 - `npm run test` - Jest test run
 - `npm run watch` - Jest watch mode
 - `npm run test:coverage` - Jest coverage
@@ -75,7 +76,7 @@ App Router pages live in `src/app/[locale]/`. Latvian has no prefix (`/projects`
 - `/projects/[slug]` - cover that opens to the full screen width as the page scrolls (and opens in the photo viewer, like every photo there), the story, gallery, client quote, the next project
 - `/about` - a drawn garden in the making, how we work, the jobs of each season beside a tree that lives through the year
 - `/contacts` - phone and e-mail in large type, a form with a plant that grows as it is filled in and flowers once the message is sent, what happens next
-- `nowhere` + `not-found.tsx` - the 404 in each language, inside the normal layout, with a meadow the visitor can plant. Made once and stored like every page: rules in `src/i18n/localeRules.mjs` send every address that doesn't exist there, also ones that look like files (`/kontakti.html`)
+- `nowhere` + `not-found.tsx` - the 404 in each language, inside the normal layout, with a meadow the visitor can plant. Made once and stored like every page: rules in `src/i18n/localeRules.mjs` send every address that doesn't exist there, also ones that look like files (`/kontakti.html`). It arrives as finished HTML with the status 404 (`Missing.tsx`), so it can be read before the scripts are there and without them
 - `error.tsx` - what stands between the header and the footer when a page breaks while it is drawn
 
 API routes:
@@ -294,11 +295,15 @@ A standing review thread looks over the whole site from time to time: code, bugs
 - [`docs/review-log.md`](docs/review-log.md) - every review with the commit it covered, and every finding with its state. A pull request that fixes a finding changes its line there
 - `scripts/review/` - the scripts a review measures with: search and sharing, console and network, speed, axe-core, contrast from pixels, the walks through the site, unusual conditions, pictures, what a page does while it is open (frames, layout questions, canvases and their memory, leaks), the sign every link, button and field carries and whether it answers a finger, and two builds compared pixel by pixel (`drawings.mjs`: every canvas at 156 moments, and whole pages). Each says at its top how to run it; none of them sends mail
 
+## How agents do here
+
+[`evals/`](evals/README.md) holds what kept going wrong when Claude Code worked on this project, as small tasks with checks: the shell on the Mac, the phone, and the rules for pull requests and texts. After a change to `AGENTS.md`, a skill or a script that agents use, run it and see whether they do better. It says how to run and change it, what was counted, and the scores so far.
+
 ## Key implementation patterns
 
 - App shell composition: `layout.tsx -> Providers -> AppShell -> Layout`
 - Styled-components SSR: `src/lib/StyledComponentsRegistry.tsx`
-- Defensive content rendering: null-safe fetch + `notFound()` for missing slugs
+- Defensive content rendering: null-safe fetch, and the 404 (`<Missing />`) for slugs that don't exist
 - Shared card/template abstractions for listings/details to reduce duplication
 - Meadow (`src/components/meadow/`): the drawn plants in the home hero and above the footer on every page. `Meadow` is a canvas; its drawing code (about 5 KB) loads when the canvas first comes on screen and runs only while it is visible. `scenes.ts` describes each scene (plant mix, heights along the width, colours, soil), `plants.ts` draws the plants (stems are quadratic Béziers, so wind, growth and the pointer brushing past are arithmetic), `sprites.ts` paints flower heads once and stamps them. Layout is seeded, so the meadow is the same on every visit. With reduced motion it is drawn once, fully grown
 - Landscapes (`src/components/landscape/`): `Landscape` is the morning in the home hero, `Horizon` the evening that closes every page (and fills the 404 page). Sky, sun, hills and forest edges are CSS and SVG in the page's HTML (`treeline.ts` draws the forests, `TreelinePath` keeps the browser from drawing them again), so they show before any script runs. The headline scales with the screen height, and `layout.heroMeadow` keeps the plants clear of the text in every language
@@ -359,7 +364,7 @@ Current suite:
 
 - What is tested: the structure of the code (`src/__tests__/architecture.test.ts`: no circles, layers only use the ones below, every canvas on the shared stage, every page names the texts it sends), where the navigation, menu, footer, cards and gallery lead and what they are called (no snapshots: nobody could review them), every canvas drawing (each engine draws from its first moment to long after its last on a stand-in canvas that notes every stroke: no broken numbers, the same picture every time, fits a new size, one still picture with less motion, nothing left behind), mosaic layout (no row is ever left unfinished), the rhythm of the projects walk, the way a photo takes into its page and back, the length of the vine, the time of the year and the robin on the About page, photo viewer (navigation, closing, Back button, focus return, zoom and open/close geometry, every gesture with one finger, two fingers, a mouse and a trackpad), contact form behaviour (thank-you in place, errors by the button, the kept draft, what the message is about, the growing plant), typographic fixes, validation, the mail API route (paragraphs, spam checks, nobody turned away for a low score, error codes), the revalidation and health routes, one copy of the content for all pages with none of it lost past 1000 entries, contacts page, swiping the menu and the way it moves by itself, the back-to-top button, media-query hook, message catalogues in sync across languages, stored content translations complete, translation order (stored → DeepL → Latvian), rich-text formatting kept, meadow growth and scene colours, forest outline, services along the path, the garden's timeline, camera and plot, the four steps of the process section, pages put back by the Back button (also after a flick or a turned phone), changing the language in place, photos, words, the branch in its four seasons, leaves in form fields, global styles as plain CSS, language rules (which address leads where, with and without a chosen language), letters covered by the small font files, photo previews
 - `npm run check` runs type-check + lint + tests, and fails when the tests run less of the code than the floors in `jest.config.mjs` (every file counts, also one no test loads; `npm run test:coverage` shows them all). CI runs the same on every push
-- `npm run walk` goes through the site in a real browser (`scripts/review/flows.mjs`, about 45 seconds): to a project and back, the menu, a change of language, the form in every state. It needs a build served on port 4055 and `REVIEW_OUT` set to a scratch folder; CI does both by itself
+- `npm run walk` goes through the site in a real browser (`scripts/review/flows.mjs`, about 25 seconds): to a project and back, the menu, a change of language, the form in every state. It needs a build served on port 4055 and `REVIEW_OUT` set to a scratch folder; CI does both by itself
 
 ## Environment variables
 
