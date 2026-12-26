@@ -4,7 +4,7 @@
  * Mail never leaves: reCAPTCHA and `/api/send-mail` are stand-ins (`browser.mjs`).
  *
  * Prints one line per thing it looked at: `ok`, `LOOK` (not what was expected) or `note`, and exits
- * with 1 when there is something to look at. Four parts run at a time. One that finds something is
+ * with 1 when there is something to look at. Eight parts run at a time. One that finds something is
  * tried again by itself, so that a busy computer isn't taken for a fault. GitHub runs it for every
  * pull request (`check.yml`).
  *
@@ -356,9 +356,12 @@ const parts = Object.entries(flows)
   .filter(([name]) => !only || only.includes(name))
   .flatMap(([name, runs]) => runs.map((run) => ({ name, run, said: [] })));
 
-const waiting = [...parts];
+/** Nearly all of a part is waiting for the page, so many go side by side. */
+const SIDE_BY_SIDE = 8;
+/** The form's parts take the longest (one waits until it gives up), so they begin first. */
+const waiting = [...parts].sort((a, b) => Number(b.name === 'form') - Number(a.name === 'form'));
 await Promise.all(
-  Array.from({ length: 4 }, async () => {
+  Array.from({ length: SIDE_BY_SIDE }, async () => {
     for (let part = waiting.shift(); part; part = waiting.shift()) part.said = await tried(part.run);
   })
 );
