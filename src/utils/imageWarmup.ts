@@ -69,17 +69,3 @@ export const warmImage = ({ src, preset, decode = false }: WarmImage): Promise<v
     image.src = props.src;
   });
 };
-
-/** Warms images one at a time so they never compete with what the visitor is doing. */
-export const warmImagesSequentially = async (
-  images: WarmImage[],
-  isCancelled: () => boolean
-) => {
-  for (const image of images) {
-    if (isCancelled()) {
-      return;
-    }
-
-    await warmImage(image);
-  }
-};
