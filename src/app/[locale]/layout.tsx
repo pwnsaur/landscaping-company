@@ -9,6 +9,7 @@ import { preload } from 'react-dom';
 import AppShell from '@/components/AppShell';
 import PhotoPreviewsProvider from '@/components/page/PhotoPreviewsProvider';
 import Providers from '@/components/Providers';
+import ScriptsAgain from '@/components/ScriptsAgain';
 import JsonLd from '@/components/seo/JsonLd';
 import { SiteSettingsProvider } from '@/components/SiteSettingsProvider';
 import SiteWarmup from '@/components/SiteWarmup';
@@ -134,6 +135,9 @@ const RootLayout = async ({ children, params }: Props) => {
 
   return (
     <html lang={locale}>
+      <head>
+        <ScriptsAgain />
+      </head>
       <body>
         <JsonLd data={businessSchema(locale, schemaCopy, siteSettings, latvianSettings.hours)} />
         <Texts>
