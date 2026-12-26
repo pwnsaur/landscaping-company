@@ -1,15 +1,13 @@
 /**
- * Remembers on which files the tests have passed, so that a commit doesn't run the same tests on the
- * same files a second time. `npm test` and `npm run check` go through it (`package.json`).
+ * Runs the tests, and remembers on which files they have passed, so that a commit doesn't run the same
+ * tests on the same files a second time. `npm test` and `npm run check` go through it (`package.json`).
  *
- *   node scripts/passed.mjs test    runs Jest with whatever follows. In a commit, where nothing follows,
- *                                   it doesn't if all tests have already passed on exactly these files
- *   node scripts/passed.mjs begin   before `npm run check`: which files it is about to look at
- *   node scripts/passed.mjs end     after it, and only if it passed: remembers them, if none has changed
+ *   node scripts/passed.mjs …    runs Jest with whatever follows. In a commit, where nothing follows, it
+ *                                doesn't if all tests have already passed on exactly these files
  *
  * One changed letter in the code, another version of Node or of a package, or another day (some of the
  * site goes by the season) and the tests run. Only documents (`*.md`, `docs/`) don't count: no test
- * reads them. GitHub knows nothing of this and always runs everything.
+ * reads them. GitHub starts without this memory and always runs everything.
  */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -37,16 +35,15 @@ const fingerprint = () => {
 
 const recall = () => {
   try {
-    return { passed: [], ...JSON.parse(readFileSync(MEMORY, 'utf8')) };
+    return JSON.parse(readFileSync(MEMORY, 'utf8'));
   } catch {
-    return { passed: [] };
+    return [];
   }
 };
-const remember = (what) => {
+const remember = (files) => {
   mkdirSync(path.dirname(MEMORY), { recursive: true });
-  writeFileSync(MEMORY, JSON.stringify({ ...recall(), ...what }));
+  writeFileSync(MEMORY, JSON.stringify([...new Set([files, ...recall()])].slice(0, MOST)));
 };
-const havePassed = (files) => remember({ passed: [...new Set([files, ...recall().passed])].slice(0, MOST) });
 
 /**
  * Git says so to its hooks. It is asked here and not in the hook, because a worktree uses the hooks of
@@ -55,24 +52,16 @@ const havePassed = (files) => remember({ passed: [...new Set([files, ...recall()
 const isInCommit = Boolean(process.env.GIT_INDEX_FILE);
 
 process.chdir(path.join(import.meta.dirname, '..'));
-const [step, ...forJest] = process.argv.slice(2);
+const forJest = process.argv.slice(2);
 const files = fingerprint();
 
-if (step === 'begin') {
-  // `npm` is the parent of both `begin` and `end`: so two checks at once can't be taken for one.
-  remember({ begun: { files, by: process.ppid } });
-} else if (step === 'end') {
-  const { begun } = recall();
-  if (begun?.files === files && begun.by === process.ppid) havePassed(files);
-} else if (step === 'test') {
-  const isAll = !forJest.length;
-  if (isInCommit && isAll && recall().passed.includes(files)) {
-    console.log('The tests have already passed on exactly these files.');
-  } else {
-    const { status } = spawnSync('jest', forJest, { stdio: 'inherit' });
-    if (status === 0 && isAll && fingerprint() === files) havePassed(files);
-    process.exitCode = status ?? 1;
-  }
+if (isInCommit && !forJest.length && recall().includes(files)) {
+  console.log('The tests have already passed on exactly these files.');
 } else {
-  throw new Error('Say what to do: test, begin or end.');
+  const { status } = spawnSync('jest', forJest, { stdio: 'inherit' });
+  // Anything else that follows may leave tests out.
+  const wereAll = forJest.every((word) => word === '--coverage');
+  // Not if something was changed while they ran.
+  if (status === 0 && wereAll && fingerprint() === files) remember(files);
+  process.exitCode = status ?? 1;
 }

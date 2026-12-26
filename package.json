@@ -22,15 +22,13 @@
     "icons": "node scripts/generate-icons.mjs",
     "warm": "node scripts/warm-photos.mjs",
     "translations": "node --no-warnings=ExperimentalWarning scripts/translations.mjs",
-    "test": "node scripts/passed.mjs test",
-    "precheck": "node scripts/passed.mjs begin",
-    "postcheck": "node scripts/passed.mjs end",
+    "test": "node scripts/passed.mjs",
     "watch": "jest --watch",
     "test:coverage": "jest --coverage --coverageReporters=text",
     "walk": "node scripts/review/flows.mjs",
     "prepare": "husky",
     "lint:fix": "eslint . --fix",
-    "check": "next typegen && tsc --noEmit && eslint . && jest --coverage"
+    "check": "next typegen && tsc --noEmit && eslint . && node scripts/passed.mjs --coverage"
   },
   "dependencies": {
     "@contentful/rich-text-react-renderer": "^16.3.0",
