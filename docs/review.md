@@ -93,7 +93,7 @@ Fourteen sides. A full review goes through all of them; a follow-up through the 
 ### 1. Health of the code
 
 - `npm run check` passes with no warnings worth hiding; the build prints nothing unexpected.
-- Structure: the layers in `AGENTS.md` hold, files sit where the map says, nothing does two jobs. Large files and long functions: is the size earned?
+- Structure: the layers in `AGENTS.md` hold, files sit where the map says (`docs/map.md`), nothing does two jobs. Large files and long functions: is the size earned?
 - Dead weight: unused files, exports, tokens, messages, dependencies, flags and leftovers of removed features.
 - Shortcuts: `any`, `as` casts, `@ts-ignore`, `eslint-disable`, `TODO`. Each one: still needed, and does it say why?
 - Tests: do they test behaviour or only that something renders? What risky code has none? Snapshots that nobody could review?

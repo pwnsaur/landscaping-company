@@ -1,6 +1,7 @@
 /**
  * The ways through the site, start to end, on a phone: the walk to a project and back, a change of
- * language in the middle of a page, the menu, and the contact form in every state it can get into.
+ * language in the middle of a page, the menu, addresses that don't exist, and the contact form in every
+ * state it can get into.
  * Mail never leaves: reCAPTCHA and `/api/send-mail` are stand-ins (`browser.mjs`).
  *
  * Prints one line per thing it looked at: `ok`, `LOOK` (not what was expected) or `note`, and exits
@@ -159,6 +160,20 @@ const flows = {
     expect(said.length === 0, 'no errors in the console', said.join(' | '));
     await context.close();
   }],
+
+  // Addresses that don't exist: the page is there before any script, and again when they have run.
+  missing: ['/this-page-does-not-exist', '/en/kontakti.html', '/ru/projects/no-such-project', '/services/no-such-service'].map((path) => async () => {
+    const context = await browser.newContext({ ...PHONE, javaScriptEnabled: false });
+    const page = await context.newPage();
+    const answer = await page.goto(BASE + path, { waitUntil: 'load' });
+    const title = (await page.locator('h1').allInnerTexts()).join(' ');
+    expect(answer.status() === 404 && title.length > 5, `${path}: a 404 that can be read without scripts`, `${answer.status()} "${title}"`);
+    expect((await page.locator('meta[name=robots][content*=noindex]').count()) > 0, `${path}: stays out of search results`);
+    await context.close();
+    const { context: other, page: whole, said } = await open(path);
+    expect((await whole.locator('h1').innerText()) === title && said.length === 0, `${path}: the same with scripts, and no errors in the console`, said.join(' | '));
+    await other.close();
+  }),
 
   form: [
     // Empty, then each field wrong.
