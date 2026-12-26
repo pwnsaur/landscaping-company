@@ -76,6 +76,61 @@ describe('pageReturn', () => {
       expect(window.scrollTo).not.toHaveBeenCalled();
     });
 
+    describe('a whole new page was opened in between, and the browser had kept this one', () => {
+      const returnFromCache = (meanwhile = () => {}) => {
+        open('/');
+        scrollTo(4500);
+        jest.runAllTimers();
+        meanwhile();
+        const shown = new Event('pageshow');
+        Object.defineProperty(shown, 'persisted', { value: true });
+        Object.defineProperty(window, 'scrollY', { value: 0, configurable: true });
+        window.dispatchEvent(shown);
+      };
+
+      test('it stays where it was left, also when the browser puts it at its top afterwards', () => {
+        returnFromCache();
+        expect(window.scrollTo).toHaveBeenLastCalledWith(0, 4500);
+        expect(isReturningVisit()).toBe(true);
+        scrollTo(4500);
+        jest.mocked(window.scrollTo).mockClear();
+
+        scrollTo(1);
+        jest.advanceTimersToNextFrame();
+        expect(window.scrollTo).toHaveBeenLastCalledWith(0, 4500);
+
+        // Nothing glides, and a page that can't be scrolled may be laid out differently.
+        expect(root).not.toHaveAttribute('data-held');
+      });
+
+      test('its place is found again when the first frames were laid out for another screen', () => {
+        let length = 8000;
+        const lengthOf = jest.spyOn(root, 'scrollHeight', 'get').mockImplementation(() => length);
+        const main = document.body.appendChild(document.createElement('main'));
+        main.append(document.createElement('p'));
+        // What the visitor was looking at is as long as the page, and stands further up while that is shorter.
+        main.querySelector('p')!.getBoundingClientRect = () =>
+          ({ top: -window.scrollY, bottom: length - window.scrollY, height: length }) as DOMRect;
+        returnFromCache(() => { length = 4000; });
+        expect(jest.mocked(window.scrollTo).mock.lastCall![1]).toBeLessThan(2500);
+
+        length = 8000;
+        jest.advanceTimersToNextFrame();
+        expect(window.scrollTo).toHaveBeenLastCalledWith(0, 4500);
+        main.remove();
+        lengthOf.mockRestore();
+      });
+
+      test('the visitor can move on at once', () => {
+        returnFromCache();
+        jest.mocked(window.scrollTo).mockClear();
+        window.dispatchEvent(new Event('pointerdown'));
+        scrollTo(300);
+        jest.runAllTimers();
+        expect(window.scrollTo).not.toHaveBeenCalled();
+      });
+    });
+
     describe('Back is pressed while the page is still gliding', () => {
       const returnHome = () => {
         open('/');

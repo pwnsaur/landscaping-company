@@ -96,10 +96,10 @@ let held: { timer: number; frame: number } | undefined;
 const isGliding = () =>
   performance.now() - movedAt < PAUSE_MS || Math.abs(window.scrollY - seenTop) > 1;
 
-const hold = () => {
+const hold = ({ isGliding: glides }: { isGliding: boolean }) => {
   held = { timer: window.setTimeout(letGo, HOLD_MS), frame: 0 };
   // GlobalStyles switches scrolling off meanwhile.
-  document.documentElement.dataset.held = '';
+  if (glides) document.documentElement.dataset.held = '';
 };
 
 const letGo = () => {
@@ -130,11 +130,12 @@ const stopAt = (top: number) => {
  * Keeps the page that was put back in its place, whatever still moves it. Looked at in every frame:
  * iPhones may take several tries, and scroll events can be late.
  */
-const keepAt = (top: number) => {
+const keepAt = (topNow: () => number, go: (top: number) => void) => {
   if (!held) return;
   window.cancelAnimationFrame(held.frame);
-  if (Math.abs(window.scrollY - top) > 1) stopAt(top);
-  held.frame = window.requestAnimationFrame(() => keepAt(top));
+  const top = topNow();
+  if (Math.abs(window.scrollY - top) > 1) go(top);
+  held.frame = window.requestAnimationFrame(() => keepAt(topNow, go));
 };
 
 let resting = 0;
@@ -169,8 +170,34 @@ const beginRestoring = () => {
   isReturning = true;
   awaited = { visit: shownVisit() };
   letGo();
-  if (isGliding()) hold();
+  if (isGliding()) hold({ isGliding: true });
   holdStill();
+};
+
+/**
+ * A whole new page was opened in between: a link that leaves the site, or any page from a tab that is
+ * older than the last build. The browser takes this one out of its cache as it was, so nothing here
+ * renders anew. Safari on iPhones then puts it at its top, some frames after it is shown.
+ */
+const returnFromCache = ({ persisted }: PageTransitionEvent) => {
+  const place = places[shownVisit() ?? ''];
+  if (!persisted || !place) return;
+  isReturning = true;
+  awaited = undefined;
+  letGo();
+  hold({ isGliding: false });
+  holdStill();
+
+  // The first frames can still be laid out for the screen of the page before, one not made for phones.
+  let length: number | undefined;
+  let top = 0;
+  const topNow = () => {
+    const { scrollHeight } = document.documentElement;
+    if (scrollHeight !== length) top = topOf(place);
+    length = scrollHeight;
+    return top;
+  };
+  keepAt(topNow, goTo);
 };
 
 if (typeof window !== 'undefined') {
@@ -179,6 +206,7 @@ if (typeof window !== 'undefined') {
   window.addEventListener('resize', notePlaceSoon);
   // A phone may end a page in the background without a word.
   window.addEventListener('pagehide', storePlaces);
+  window.addEventListener('pageshow', returnFromCache);
   document.addEventListener('visibilitychange', storePlaces);
   // Capture: before Next renders the page. Any press after that starts something new.
   window.addEventListener('popstate', beginRestoring, { capture: true });
@@ -220,7 +248,7 @@ export const notePage = () => {
     }
     // Also when it is there already: it may only be passing by.
     stopAt(top);
-    keepAt(top);
+    keepAt(() => top, stopAt);
   };
   goBack();
   // A browser that scrolls right after this has the last word, and may have noted a wrong place.
