@@ -56,7 +56,7 @@ It stays understated and elegant. Something belongs if it is what a garden would
 - `npm run lint:fix` - ESLint with autofix
 - `npm run layout` - opens every page in Chrome in all three languages at every width from 320 to 2560 px, zoomed in and in low windows, and looks for layout problems: arrows and short words alone on a line, split or cut words, overlaps, sideways scrolling, soft photos. Run `npm run latest:prod` first; pictures of what it finds are in `.layout/`. `-- --long` tries much longer titles, `-- --page services --lang ru` only some pages (`scripts/layout.mjs`)
 - `npm run iphone` - the site on a real iPhone over the cable, with real touches in Safari: scripts tap, flick, swipe and type, read the page and take pictures (`scripts/iphone/`, needs Xcode and the phone's owner). `-- --page` does without the cable and the finger, on any phone. How to use it: `.claude/skills/iphone/SKILL.md`
-- `npm run check` - generate Next types (`next typegen`, needed on a clean checkout/CI) + type-check + lint + tests (run before committing)
+- `npm run check` - generate Next types (`next typegen`, needed on a clean checkout/CI) + type-check + lint + tests (run before committing). A commit runs the tests too, unless they have already passed on exactly these files (`scripts/passed.mjs`)
 - `npm run test` - Jest test run
 - `npm run watch` - Jest watch mode
 - `npm run test:coverage` - Jest coverage
