@@ -3,17 +3,18 @@
  * on a desktop, and on the states a visitor passes through: menu open, photo viewer open, the form
  * with mistakes, the form sent.
  *
- * axe-core is not a dependency of the site. Fetch it into a scratch folder and point to it:
- *   npm pack axe-core && tar -xzf axe-core-*.tgz package/axe.min.js
- *   AXE=/tmp/axe/package/axe.min.js REVIEW_OUT=/tmp/review node scripts/review/a11y.mjs
+ *   REVIEW_OUT=/tmp/review node scripts/review/a11y.mjs
+ *
+ * axe-core comes with ESLint's rules for React. For another version of it: AXE=<path of axe.min.js>.
  */
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 
-import { DESKTOP, launch, PHONE, standInForMail, walkDown } from './browser.mjs';
-import { BASE, kinds, LOCALES, localized, save } from './pages.mjs';
+import { DESKTOP, inTurns, launch, PHONE, standInForMail, walkDown } from './browser.mjs';
+import { openHurried } from './hurry.mjs';
+import { kinds, LOCALES, localized, save } from './pages.mjs';
 
-if (!process.env.AXE) throw new Error('Set AXE to the path of axe.min.js.');
-const axe = readFileSync(process.env.AXE, 'utf8');
+const axe = readFileSync(process.env.AXE ?? createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 
 const check = async (page) => {
@@ -29,51 +30,54 @@ const project = pages.find(({ kind }) => kind === 'project').path;
 
 const states = [
   ...pages.flatMap(({ kind, path }) => LOCALES.map((locale) => ({ name: `${kind} ${locale}`, path: localized(locale, path) }))),
-  { name: 'menu open', path: '/', only: 'phone', prepare: async (page) => {
+  { name: 'menu open', path: '/', only: 'phone', prepare: async (page, pause) => {
     await page.locator('header button').first().click();
-    await page.waitForTimeout(900);
+    await pause(900);
   } },
-  { name: 'photo viewer open', path: project, prepare: async (page) => {
+  { name: 'photo viewer open', path: project, prepare: async (page, pause) => {
     await page.locator('main button:has(img)').first().scrollIntoViewIfNeeded();
     await page.locator('main button:has(img)').first().click();
-    await page.waitForTimeout(1200);
+    await pause(1200);
   } },
-  { name: 'form with mistakes', path: '/contacts', prepare: async (page) => {
+  { name: 'form with mistakes', path: '/contacts', prepare: async (page, pause) => {
     await page.locator('#email').fill('not an address');
     await page.locator('form button[type=submit]').click();
-    await page.waitForTimeout(400);
+    await pause(400);
   } },
-  { name: 'form sent', path: '/contacts', prepare: async (page) => {
+  { name: 'form sent', path: '/contacts', prepare: async (page, pause) => {
     await standInForMail(page);
     await page.locator('#name').fill('Review');
     await page.locator('#email').fill('review@example.com');
     await page.locator('#phone').fill('+371 20000000');
     await page.locator('#message').fill('A message that is never sent anywhere.');
-    await page.waitForTimeout(1300);
+    await pause(1300);
     await page.locator('form button[type=submit]').click();
-    await page.waitForTimeout(1500);
+    await pause(1500);
   } },
 ];
 
 const browser = await launch();
-const results = [];
 
-for (const [device, settings] of [['phone', PHONE], ['desktop', DESKTOP]]) {
-  for (const state of states) {
-    if (state.only && state.only !== device) continue;
-    const context = await browser.newContext({ ...settings, reducedMotion: 'reduce' });
-    const page = await context.newPage();
-    try {
-      await page.goto(BASE + state.path, { waitUntil: 'load' });
-      await walkDown(page);
-      await state.prepare?.(page);
-      results.push({ state: state.name, device, path: state.path, ...(await check(page)) });
-    } catch (error) {
-      results.push({ state: state.name, device, path: state.path, error: error.message.split('\n')[0] });
-    }
-    await context.close();
+const checkState = async (state, device, settings) => {
+  let opened;
+  try {
+    opened = await openHurried(browser, { ...settings, reducedMotion: 'reduce' }, state.path);
+    const { page, pause } = opened;
+    await walkDown(page, 120, pause);
+    await state.prepare?.(page, pause);
+    return { state: state.name, device, path: state.path, ...(await check(page)) };
+  } catch (error) {
+    return { state: state.name, device, path: state.path, error: error.message.split('\n')[0] };
+  } finally {
+    await opened?.close();
   }
-}
+};
+
+const results = await inTurns(
+  [['phone', PHONE], ['desktop', DESKTOP]].flatMap(([device, settings]) =>
+    states.filter((state) => !state.only || state.only === device).map((state) => () => checkState(state, device, settings))
+  )
+);
 
 await browser.close();
 save('a11y.json', results);
