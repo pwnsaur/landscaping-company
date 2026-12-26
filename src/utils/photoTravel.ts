@@ -25,27 +25,82 @@ const TRAVEL_MS = parseFloat(tokens.motion.duration.portal);
 export const movesPages = isIos;
 const pages = iosPart(() => import('./pageSheet'));
 
-/** Every photo on the page that may set off, with the name it shares with other pages. */
-const carriers = new Map<HTMLElement, string>();
+/**
+ * Every photo on the page that shares a name with one on another page. A resting one sets off only when
+ * its own link is pressed.
+ */
+const carriers = new Map<HTMLElement, { name: string; isResting: boolean }>();
 
 /** Where those in view were in the last frame before the page changed. */
 let starts = new Map<string, Start>();
 let isGoingBack = false;
 
-const look = () => {
+const look = (pressed?: HTMLAnchorElement | null) => {
   starts = new Map();
-  for (const [box, name] of carriers) {
+  for (const [box, { name, isResting }] of carriers) {
+    if (isResting && !pressed?.contains(box)) continue;
     const place = placeOf(box);
     if (place && isInView(place)) starts.set(name, { box, place, image: box.querySelector('img')! });
   }
 };
 
-/** The press opens another page of this site, in this tab. */
-const opensPage = ({ target, button, metaKey, ctrlKey, shiftKey, altKey }: MouseEvent) => {
-  const link = target instanceof Element && target.closest<HTMLAnchorElement>('a[href]');
+const linkOf = (target: EventTarget | null) =>
+  target instanceof Element ? target.closest<HTMLAnchorElement>('a[href]') : null;
+
+/** A press on this link opens another page of this site, in this tab. */
+const opensPage = (link: HTMLAnchorElement | null, { button, metaKey, ctrlKey, shiftKey, altKey }: MouseEvent) => {
   if (!link || button !== 0 || metaKey || ctrlKey || shiftKey || altKey) return false;
   const isHere = link.origin === window.location.origin && (!link.target || link.target === '_self');
   return isHere && !link.hasAttribute('download') && link.pathname !== window.location.pathname;
+};
+
+/** Not every browser says which transition is running. */
+const runningTransition = () => (document as { activeViewTransition?: ViewTransition | null }).activeViewTransition;
+
+/** The transition in which a page opens, or the last one that did. */
+let opening: ViewTransition | null | undefined;
+
+/**
+ * React keeps a page that is ready back until the transition of the one before is over. It reads
+ * `finished` to find out when: at that moment the transition ends, and not before, so the photo travels
+ * on for as long as there is nothing else to show.
+ */
+const endForNextPage = (transition: ViewTransition) => {
+  // A third press: reading it again would end the transition too early.
+  if (Object.hasOwn(transition, 'finished')) return;
+  const { finished } = transition;
+  Object.defineProperty(transition, 'finished', {
+    configurable: true,
+    get: () => {
+      // One that is ended before it has begun counts as an error.
+      transition.ready.then(() => transition.skipTransition(), () => undefined);
+      return finished;
+    },
+  });
+};
+
+const isUnder = (link: HTMLAnchorElement, { clientX: x, clientY: y }: MouseEvent) =>
+  link.checkVisibility({ visibilityProperty: true }) &&
+  [...link.getClientRects()].some(({ left, right, top, bottom }) => x >= left && x <= right && y >= top && y <= bottom);
+
+/**
+ * What moves in a transition can't be found with a pointer: the press lands on whatever is behind it, on
+ * the root element if that is the whole page. Also one that began in the transition and ended after it.
+ */
+const isLost = ({ target }: MouseEvent) =>
+  target === document.documentElement ||
+  Boolean(runningTransition() && target instanceof Element && !target.closest('a, button'));
+
+/** Another page is asked for while one still opens. */
+const answerNow = (press: MouseEvent) => {
+  // The second half of a double-click asks for nothing new, whatever the page has put under it.
+  if (!opening || press.detail > 1) return;
+  if (opensPage(linkOf(press.target), press)) {
+    endForNextPage(opening);
+  } else if (isLost(press)) {
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('a[href]')];
+    links.find((link) => opensPage(link, press) && isUnder(link, press))?.click();
+  }
 };
 
 /** Longer than anyone waits for a page. */
@@ -54,10 +109,12 @@ let watch = 0;
 
 /**
  * A link was pressed: the next page may take a moment, and the visitor may scroll on meanwhile. Once
- * React begins to take the page away it is too late to look, parts of it are gone already.
+ * React begins to take the page away it is too late to look, parts of it are gone already. The first look
+ * is at the press itself: a page that was open before can be there again before the next frame.
  */
 const watchPhotos = (press: MouseEvent) => {
-  if (!opensPage(press)) return;
+  const link = linkOf(press.target);
+  if (!opensPage(link, press)) return;
   isGoingBack = false;
   pages.load();
   window.cancelAnimationFrame(watch);
@@ -66,7 +123,7 @@ const watchPhotos = (press: MouseEvent) => {
   const next = () => {
     // The new page is there: whatever wanted to travel has set off.
     if (window.location.pathname !== pathname || performance.now() > until) return;
-    look();
+    look(link);
     pages.get()?.seePage(starts.values());
     watch = window.requestAnimationFrame(next);
   };
@@ -80,6 +137,7 @@ const noteReturn = (event: PopStateEvent) => {
 };
 
 if (typeof window !== 'undefined') {
+  document.addEventListener('click', answerNow, { capture: true });
   document.addEventListener('click', watchPhotos, { capture: true });
   // Capture: before Next renders the page.
   window.addEventListener('popstate', noteReturn, { capture: true });
@@ -94,10 +152,9 @@ const isPageChanging = () => {
   }
 };
 
-/** Not every browser says which transition is running. Then it is given ample time. */
+/** Where the browser doesn't say, it is given ample time. */
 const whenArrived = async () => {
-  const { activeViewTransition } = document as { activeViewTransition?: ViewTransition | null };
-  await (activeViewTransition?.finished.catch(() => undefined) ??
+  await (runningTransition()?.finished.catch(() => undefined) ??
     new Promise((resolve) => { window.setTimeout(resolve, TRAVEL_MS * 2); }));
 };
 
@@ -112,8 +169,8 @@ const showWhole = (image: HTMLImageElement, ratio: number) => {
   const { offsetWidth: width, offsetHeight: height } = image;
   const whole = wholePhoto({ left: 0, top: 0, width, height }, ratio);
   const timing = { duration: TRAVEL_MS - 20 };
-  image.parentElement!.animate(still({ clipPath: 'none', overflow: 'visible' }), timing);
-  image.animate(
+  const frame = image.parentElement!.animate(still({ clipPath: 'none', overflow: 'visible' }), timing);
+  const photo = image.animate(
     still({
       inset: 'auto',
       left: px(whole.left),
@@ -124,6 +181,11 @@ const showWhole = (image: HTMLImageElement, ratio: number) => {
     }),
     timing
   );
+  // The transition can end before its time.
+  void whenArrived().then(() => {
+    frame.cancel();
+    photo.cancel();
+  });
 };
 
 const openPortal = ({ place, image }: Start, box: HTMLElement) => {
@@ -156,9 +218,10 @@ const isStill = () => !('animate' in Element.prototype) || wantsStill();
  * resting stays where it is, but a photo that comes back to it is welcome.
  */
 export const carryPhoto = (name: string, box: HTMLElement, isResting: boolean) => {
-  if (!isResting) carriers.set(box, name);
+  carriers.set(box, { name, isResting });
   const leave = () => { carriers.delete(box); };
   const start = starts.get(name);
+  if (start && start.box !== box) opening = runningTransition();
   if (start && start.box !== box && !isStill()) {
     window.cancelAnimationFrame(watch);
     starts.delete(name);
