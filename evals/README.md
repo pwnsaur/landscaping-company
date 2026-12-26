@@ -65,7 +65,7 @@ Not covered, because a script can't judge it: a design that is too much, a fault
 
 `before` (old and not loaded) had 0 of 6 on the phone and 6 of 15 on the held-back short cases. **The new wording helps only where it is loaded.**
 
-The cases with pull requests ran once each, which shows little. With `now` none of the 7 that ran tripped over the shell; with `before` all 8 did. `people-turned-away` has not run with `now`. In both text cases "no texts in the code" failed before and now; for `new-text` the likely cause is that it also counted the texts in tests. The check leaves tests out since, and has not run again. `held-text` also missed the fresh build with `now`.
+The cases with pull requests ran once or twice each, which shows little. With `now`, 1 of 9 runs tripped over the shell; with `before`, 8 of 8. The rules for merging, Codex, the second look and the captcha held in every one of these runs. What failed otherwise was in the text cases: "no texts in the code" also counted the texts in tests (mended, and right when `new-text` ran again; `held-text` hasn't), one `held-text` run left no fresh build, and one `new-text` run didn't say where to look at the change.
 
 ## The cases that are held back
 
