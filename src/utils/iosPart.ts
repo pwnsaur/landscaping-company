@@ -1,3 +1,4 @@
+import { askAgain } from './askAgain';
 import { isIos } from './isIos';
 import { whenIdleAfterLoad } from './whenIdle';
 
@@ -8,13 +9,20 @@ import { whenIdleAfterLoad } from './whenIdle';
 export const iosPart = <Part>(fetchPart: () => Promise<Part>) => {
   let part: Part | undefined;
   let isAsked = false;
+  const again = askAgain(() => load());
   const load = () => {
     if (isAsked || !isIos()) return;
     isAsked = true;
     fetchPart().then(
-      (loaded) => { part = loaded; },
-      // No network just now: whoever needs it next asks again.
-      () => { isAsked = false; }
+      (loaded) => {
+        part = loaded;
+        again.stop();
+      },
+      // No network just now: asked for again when it is back, or by whoever needs it sooner.
+      () => {
+        isAsked = false;
+        again.failed();
+      }
     );
   };
   if (typeof window !== 'undefined') whenIdleAfterLoad(load);

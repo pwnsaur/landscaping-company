@@ -7,6 +7,7 @@ import styled from 'styled-components';
 import { mist, wantsStill } from '@/design-system';
 import { IMAGE_PRESETS, type ImagePreset } from '@/lib/imagePresets';
 import { isReturningVisit } from '@/utils/pageReturn';
+import { keepAskingForPhoto } from '@/utils/photoAgain';
 import { noteShown, shownFile } from '@/utils/shownPhotos';
 
 import { usePhotoPreview } from './PhotoPreviewsProvider';
@@ -62,6 +63,8 @@ const Photo = ({ src, preset, preload, eager = false, isSoft = false, alt, ...pr
 
     return () => image.removeEventListener('load', note);
   }, [src]);
+
+  useEffect(() => keepAskingForPhoto(imageRef.current), [src]);
 
   useEffect(() => {
     const image = imageRef.current;

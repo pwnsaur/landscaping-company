@@ -33,6 +33,7 @@ import useBodyScrollLock from '@/utils/hooks/useBodyScrollLock';
 import useFocusTrap from '@/utils/hooks/useFocusTrap';
 import { moveFocus } from '@/utils/moveFocus';
 import { shownVisit } from '@/utils/pageReturn';
+import { keepAskingForPhoto } from '@/utils/photoAgain';
 import { cropOf } from '@/utils/photoPlace';
 
 import {
@@ -476,6 +477,7 @@ const Lightbox = ({ images, startIndex, getThumbnail, onClosed }: Props) => {
                       <Placeholder src={placeholders[i]} alt='' draggable={false} />
                     )}
                     <Photo
+                      ref={keepAskingForPhoto}
                       src={image.src}
                       alt={image.alt}
                       fill
