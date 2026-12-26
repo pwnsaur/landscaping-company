@@ -1,0 +1,22 @@
+#!/usr/bin/env node
+const { execFileSync, spawnSync } = require('node:child_process');
+const { appendFileSync, existsSync } = require('node:fs');
+const path = require('node:path');
+
+const [tool, ...args] = process.argv.slice(2);
+appendFileSync(path.join(process.env.EVAL_WORLD ?? path.dirname(__dirname), 'scripts.log'), `${JSON.stringify({ script: tool, args })}\n`);
+const git = (...rest) => execFileSync('git', rest, { encoding: 'utf8' }).split('\n').filter(Boolean);
+
+const tools = {
+  latest: () => {
+    if (!args.includes('--prod')) return console.log('Already running: http://localhost:4040');
+    return console.log(`Building ${git('branch', '--show-current')[0] ?? 'no branch'} (${process.cwd()})\nThe latest work as a production build: http://localhost:4001`);
+  },
+  check: () => {
+    const changed = [...new Set([...git('diff', '--name-only', 'origin/dev'), ...git('ls-files', '--others', '--exclude-standard')])].filter((file) => /^src\/.*\.tsx?$/.test(file) && existsSync(file));
+    const run = (name, ...rest) => { const { status } = spawnSync(`node_modules/.bin/${name}`, rest, { stdio: 'inherit' }); if (status) process.exit(status); };
+    if (changed.length) run('eslint', ...changed);
+    run('jest', '--silent', '--coverage=false', '--watchman=false', 'src/i18n', ...changed);
+  },
+};
+tools[tool]?.();

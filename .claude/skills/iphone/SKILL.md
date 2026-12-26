@@ -9,6 +9,7 @@ description: Try the site on the owner's real iPhone over the cable, with real t
 
 ## Before
 
+- Everything goes through `npm run iphone`. `xcrun devicectl` finds nothing in the shell here, the simulator and Safari on the Mac show other things than the phone, and a window that opens on the owner's screen disturbs them.
 - It is the owner's own phone. Use it only when they offered it for this work, and tell them first that it puts an app on the phone, which goes away at the end. One thread at a time.
 - They have to: connect the cable, unlock the phone and keep it unlocked, and have the Mac in the phone's hotspot or in the same Wi-Fi. The first time also: Developer Mode on.
 - When the app is new on the phone, iOS asks them to trust the developer (Settings → General → VPN & Device Management). Taking the app off takes the trust away, so they are asked again the next time. Tell them where to tap; the command waits up to 15 minutes and goes on by itself.
@@ -17,14 +18,14 @@ description: Try the site on the owner's real iPhone over the cable, with real t
 ## Run
 
 ```bash
-npm run latest:prod                 # the build to try, on 4001
-npm run iphone                      # in the background; wait for "Ready"
-node scripts/iphone/tries/back.mjs  # a try; copy its shape for your own
-npm run iphone -- --stop            # ends it and takes the app off the phone
-npm run iphone -- --stop --keep     # ends it and leaves the app on: only when another thread goes next
+command npm run latest:prod                 # the build to try, on 4001
+command npm run iphone                      # in the background; wait for "Ready"
+command node scripts/iphone/tries/back.mjs  # a try; copy its shape for your own
+command npm run iphone -- --stop            # ends it and takes the app off the phone
+command npm run iphone -- --stop --keep     # ends it and leaves the app on: only when another thread goes next
 ```
 
-`--site http://localhost:4011` for a build on another port. `--page` works without the app and the cable, on any phone that opens the address (an Android too): everything but the finger, `shot` and `film`. Only a phone answers questions, so the same address can be open on the Mac meanwhile. If the shell's `node` is broken, use `command node` (see AGENTS.md).
+`--site http://localhost:4011` for a build on another port. `--page` works without the app and the cable, on any phone that opens the address (an Android too): everything but the finger, `shot` and `film`. Only a phone answers questions, so the same address can be open on the Mac meanwhile.
 
 Put tries for one question in your scratchpad and import `phone.mjs` by its full path. One that guards something an iPhone breaks again and again belongs in `scripts/iphone/tries/`.
 
