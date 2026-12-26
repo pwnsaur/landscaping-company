@@ -5,6 +5,7 @@ import type { CSSProperties } from 'react';
 import styled from 'styled-components';
 
 import Photo, { Mist } from '@/components/page/Photo';
+import Unfolding from '@/components/page/Unfolding';
 import {
   color,
   distance,
@@ -57,54 +58,56 @@ const ServiceChapters = ({ services }: { services: ServiceChapter[] }) => {
   const widest = { '--widest-word': widestWord(services.map(({ title }) => title)) } as CSSProperties;
 
   return (
-    <List style={widest}>
-      {services.map(({ slug, title, excerpt, imageSrc, projects }, index) => {
-        const isPhotoLeft = index % 2 === 0;
-        const side = isPhotoLeft ? 'right' : 'left';
+    <Unfolding points='h2'>
+      <List style={widest}>
+        {services.map(({ slug, title, excerpt, imageSrc, projects }, index) => {
+          const isPhotoLeft = index % 2 === 0;
+          const side = isPhotoLeft ? 'right' : 'left';
 
-        return (
-          <Chapter key={slug} $side={side} data-chapter>
-            <PhotoSide $side={isPhotoLeft ? 'left' : 'right'} data-photo>
-                <Frame ratio='5 / 4' $opens={index > 0}>
-                  {imageSrc && (
-                    <Picture
-                      src={imageSrc}
-                      alt=''
-                      preset='chapter'
-                      preload={index === 0}
-                      isSoft
-                    />
-                  )}
-                </Frame>
-            </PhotoSide>
+          return (
+            <Chapter key={slug} $side={side} data-chapter>
+              <PhotoSide $side={isPhotoLeft ? 'left' : 'right'} data-photo>
+                  <Frame ratio='5 / 4' $opens={index > 0}>
+                    {imageSrc && (
+                      <Picture
+                        src={imageSrc}
+                        alt=''
+                        preset='chapter'
+                        preload={index === 0}
+                        isSoft
+                      />
+                    )}
+                  </Frame>
+              </PhotoSide>
 
-            <Copy $side={side} gap='close' data-copy>
-              <TitleLine variant='title'>
-                <Title
-                  href={`/services/${slug}`}
-                >
-                  {title}
-                </Title>
-              </TitleLine>
-              {excerpt && <Text tone='muted'>{excerpt}</Text>}
-              {projects.length > 0 && (
-                <Work gap='same' align='start'>
-                  <Text variant='eyebrow' tone='subtle'>
-                    {t('completedWork')}
-                  </Text>
-                  {projects.map((project) => (
-                    <TextLink key={project.slug} href={`/projects/${project.slug}`} arrow='none'>
-                      {project.title}
-                    </TextLink>
-                  ))}
-                </Work>
-              )}
-            </Copy>
-          </Chapter>
-        );
-      })}
-      <Vine />
-    </List>
+              <Copy $side={side} gap='close' data-copy>
+                <TitleLine variant='title'>
+                  <Title
+                    href={`/services/${slug}`}
+                  >
+                    {title}
+                  </Title>
+                </TitleLine>
+                {excerpt && <Text tone='muted'>{excerpt}</Text>}
+                {projects.length > 0 && (
+                  <Work gap='same' align='start'>
+                    <Text variant='eyebrow' tone='subtle'>
+                      {t('completedWork')}
+                    </Text>
+                    {projects.map((project) => (
+                      <TextLink key={project.slug} href={`/projects/${project.slug}`} arrow='none'>
+                        {project.title}
+                      </TextLink>
+                    ))}
+                  </Work>
+                )}
+              </Copy>
+            </Chapter>
+          );
+        })}
+        <Vine />
+      </List>
+    </Unfolding>
   );
 };
 

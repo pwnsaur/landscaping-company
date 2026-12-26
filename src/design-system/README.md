@@ -24,6 +24,7 @@ A good door needs no "push" sign: a plate says push, a handle says pull (Don Nor
 |---|---|---|
 | Green, filled | The one thing this part of the page suggests. There is no second kind of button | `ButtonLink` / `Button` |
 | Round peach plate with an arrow (the handle) | The whole card, row or chapter opens a page. Warms up under the pointer or finger | `onward` / `onwardShown` |
+| A title with a fine clay line under it | Says the same in the words themselves: this title opens a page. A pointer draws the line by passing over; a finger can't pass over anything, so on phones it is there by itself | `titleLine` / `titleLineShown` |
 | Outlined pill, one of them peach | A choice; the fill travels to the chosen one | `FilterOption`, `<TravellingLine isFilled />` |
 | Underlined words | A smaller link, or something small to do right here | `TextLink`, `TextButton`; `wordLink` among other words |
 | Underlined words with a small arrow pointing up and out | Another site, in a tab of its own | `TextLink arrow='out'`; `wordLinkOut` |
@@ -141,7 +142,7 @@ Use `<Text variant>` (or `${text.role}` inside a styled component). Sizes are fl
 
 Two weights: `regular` for what is read, `semibold` for what can be pressed and for the small lines over titles. Headings speak through size and room, never through weight. No two sizes are so alike that the difference looks like a mistake; before adding one, find out which of these it is.
 
-**Green leads somewhere, dark is for reading.** A title that is a link (or stands in a linked card) gets `tone='link'` and has the `onward` handle (mixins). Every other title keeps its default colour. Small labels over a list are `eyebrow` with `tone='subtle'`.
+**Green leads somewhere, dark is for reading.** A title that is a link (or stands in a linked card) gets `tone='link'`, the `onward` handle and the `titleLine` (mixins). Every other title keeps its default colour. Small labels over a list are `eyebrow` with `tone='subtle'`.
 
 `tone` sets colour (`primary`, `strong`, `muted`, `subtle`, `accent`, `link`, `inherit`); each variant has a sensible default, and themes re-point them. `as` overrides the element; `align` and `measure` are optional.
 
@@ -180,8 +181,9 @@ All primitives take plain props (no `$` prefix); they never reach the DOM. Your 
 | `Field`, `FieldInput`, `FieldTextarea`, `FieldMeta`, `FieldLabel`, `FieldError`, `FieldHint`, `fieldPlaceholder()` | — | Form controls: a cream patch whose line thickens in focus and turns clay with `aria-invalid` (never red: nothing on the site scolds). An empty field says its name itself, as its placeholder. Once something is written there, `FieldLabel` says it under the line, like the label beside a plant; an error, which names the field too, takes its place. A `required` field has an asterisk after its name in both places (`fieldPlaceholder(name, required)` in the field, by itself under the line). Both stand in `FieldMeta`, which always keeps their row free: nothing moves. |
 | `FieldControl`, `FieldLeaf` | — | Wrap the control in `FieldControl` and add `FieldLeaf` once it is filled in well: a small leaf unfolds in its corner (decoration, hidden from screen readers). |
 | `Reveal` | — | Content dawns as it comes up the screen (CSS scroll-driven, no JS, respects reduced motion). Not for what stands at the lower edge of a page's first screen: it would rest there half faded. |
-| `Portal` | — | Renders children at the end of `<body>`. **Every `position: fixed` overlay (dialog, drawer, floating button) must use it**: an ancestor with `transform`/animation (e.g. `Reveal`) would otherwise pin the overlay to that section instead of the screen. |
-| `ScreenEnds` | `top`, `bottom` | Last thing in everything that covers the whole screen (menu, photo viewer): the colours Safari on iPhones goes on with under the clock and behind its address bar. Without it the page shows there, or a grey from the middle of a fade. `architecture.test.ts` asks for it. |
+| `Portal` | — | Renders children at the end of `<body>`. **Everything that lies over the page (dialog, drawer, floating button) must use it**: an ancestor with `transform`/animation (e.g. `Reveal`) would otherwise pin the overlay to that section instead of the screen. |
+| `WholeScreen` | those of a `div` | Lies over the whole screen (menu, photo viewer), in a `Portal` of its own. Never `position: fixed`: Safari on iPhones cuts that off at its address bar and fills the strip behind the bar with one colour. This is a part of the page that is held on the screen. Whatever should go on behind the bar and under the clock reaches out with `inset-block: calc(-1 * var(--beyond-screen))` (0 in every other browser). Touches go through it: what is to be touched says `pointer-events: auto`. Scripts use `openSheet(zIndex)`: that one lies in the shell (`SHELL_ID`, `Layout`), so it can also lie under the top bar. |
+| `ScreenTop` | `colour` | Last thing in a `WholeScreen`: the colour under the clock, where at the top of a page nothing can lie. Never along the lower edge, or the strip behind the address bar turns solid. `architecture.test.ts` asks for both. |
 
 `gap` accepts a distance: `same`, `close`, `next`, `apart` or `section`. TypeScript refuses anything else.
 
@@ -205,7 +207,7 @@ All primitives take plain props (no `$` prefix); they never reach the DOM. Your 
 | `onwardAfterText` with `onwardRoom` | The handle right after the last word of a title. It can't fall to a line of its own: the block (`onwardRoom`) keeps the room for it. |
 | `fitWords(role, room)` | Type of a role that gets smaller where the room left for the words is too narrow for the widest one, so words stay whole. `room` is in `cqi`; take off what stands beside the words (`ONWARD_ROOM` for the handle). Needs a size container and `--widest-word` (`widestWord` in `src/lib/wordWidth.ts`). Prefer it to `hyphens: auto` for titles. |
 | `drawnLine` / `drawnLineShown` | A clay line that draws itself under a single word or number (navigation, phone and e-mail). |
-| `titleLine` / `titleLineShown` | The same under a title that opens a page. It may take two lines, so it stays close to its own words, with gaps where letters reach below it. |
+| `titleLine` / `titleLineShown` | The same under a title that opens a page. It may take two lines, so it stays close to its own words, with gaps where letters reach below it. Where nothing can hover (`media.noHover`) it needs no `titleLineShown`: the line is there by itself. Put a short list in `<Unfolding points='h3'>` (or `h2`, whatever its titles are) and it draws itself once, when the visitor comes to the title. On the page with all projects the lines are simply there: fifteen drawing themselves would be a show. |
 | `leaf` | The Brasika leaf in a pseudo-element, growing from its stem. With `unfoldOnce` it unfolds when the visitor scrolls to it, never on a page that has only just opened, and stays open (the list stands in `Unfolding`, `components/page`), with `unfoldNow` right away. |
 | `icon(name)` | Icon as a CSS mask in a pseudo-element (`&::after { ${icon('arrowRight')} }`). |
 | `visuallyHidden` | Hide visually, keep for screen readers. |

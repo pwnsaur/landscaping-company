@@ -228,6 +228,10 @@ const UNDER_WORDS = 'text-decoration-inset: 0 100%';
  * The same line under a title, which may take two lines: close to the words it belongs to, never
  * halfway to the next ones, and open where a letter reaches below it (j, p, ķ). `--drawn` is how much
  * of it is there. Where the browser can't draw its own underline by parts, ours runs behind the letters.
+ *
+ * A pointer finds it by passing over (`titleLineShown`). A finger can't, so on a phone the line is
+ * there by itself: a title with a line opens. Inside `Unfolding` (`components/page`) it draws itself
+ * once, when the visitor has come to the title, and stays.
  */
 export const titleLine = css`
   ${drawnLine}
@@ -240,6 +244,16 @@ export const titleLine = css`
     text-underline-offset: 0.14em;
     ${transition(['color', '--drawn'], 'slower', 'out')}
   }
+
+  ${media.noHover`
+    --drawn: calc(var(--unfolded, 1) * 100%);
+    background-position: 0 calc(100% - 0.175em);
+    background-size: var(--drawn) 1px;
+    text-decoration-inset: 0 calc(100% - var(--drawn));
+    transition-duration: ${motion.duration.growth};
+    transition-timing-function: ${motion.easing.settle};
+    transition-delay: var(--unfold-after, 0ms);
+  `}
 `;
 
 export const titleLineShown = css`
@@ -437,7 +451,7 @@ export const clipToContainer = `inset(0 max(${layout.gutter}, (100% - ${layout.c
  * screen, and puts a solid strip behind its address bar where the page should show through
  * (WebKit: `LocalFrameView::fixedContainerEdges`). So the holder is smaller than the screen and
  * hidden itself, and its children reach over its sides (`HELD_OVERHANG`) and are visible. They
- * need a `position` of their own, or they count as part of it.
+ * need a `position` of their own, or they count as part of it. What it is held in needs `aroundHeld`.
  */
 export const heldInPlace = css`
   width: 80%;
@@ -453,3 +467,13 @@ export const heldInPlace = css`
 
 /** The inset at the sides that fills the width again, for an absolute child of what is `heldInPlace`. */
 export const HELD_OVERHANG = '-12.5%';
+
+/**
+ * Goes on what something is `heldInPlace` in. Safari on iPhones cuts off held things at the upper edge
+ * of its address bar, also while they are only on their way to their place: a drawing that comes up
+ * the screen ends there, as if behind a solid strip. Inside a layer of its own it leaves them whole,
+ * and this makes one (WebKit: `RenderLayerCompositor::viewportConstrainedSublayers`).
+ */
+export const aroundHeld = css`
+  will-change: opacity;
+`;

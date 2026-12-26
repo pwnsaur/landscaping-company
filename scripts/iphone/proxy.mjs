@@ -56,6 +56,9 @@ const HOLD_MS = 20_000;
 /** Every page gets a number, so that a new one can be told from the one before it. */
 const script = (number) => `<script>window.__number = ${number};(${inPage})()</script>`;
 
+/** The owner may look at the same address on the Mac meanwhile. That page must not answer for the phone. */
+const isPhone = ({ headers }) => /Mobi/.test(headers['user-agent'] ?? '');
+
 export const readJson = async (request) => {
   let text = '';
   for await (const part of request) text += part;
@@ -140,7 +143,7 @@ export const startProxy = async ({ site, port }) => {
         let html = '';
         reply.setEncoding('utf8');
         for await (const part of reply) html += part;
-        html = html.replace(/<head[^>]*>/, (head) => head + script(++pagesSent));
+        html = html.replace(/<head[^>]*>/, (head) => (isPhone(request) ? head + script(++pagesSent) : head));
         const kept = { ...reply.headers };
         for (const name of ['content-length', 'transfer-encoding', 'etag']) delete kept[name];
         // Without this the phone shows pages of an earlier build.
@@ -154,6 +157,11 @@ export const startProxy = async ({ site, port }) => {
 
   const server = http.createServer((request, response) => {
     if (request.url === '/__page') {
+      if (!isPhone(request)) {
+        // Opened before the tool was: it asks again after every answer.
+        setTimeout(() => sendJson(response, {}), HOLD_MS);
+        return;
+      }
       pageAsks(request, response).catch(() => response.destroy());
       return;
     }

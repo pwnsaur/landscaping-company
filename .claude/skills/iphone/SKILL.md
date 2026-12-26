@@ -24,7 +24,7 @@ npm run iphone -- --stop            # ends it and takes the app off the phone
 npm run iphone -- --stop --keep     # ends it and leaves the app on: only when another thread goes next
 ```
 
-`--site http://localhost:4011` for a build on another port. `--page` works without the app and the cable, on any phone that opens the address (an Android too): everything but the finger, `shot` and `film`. If the shell's `node` is broken, use `command node` (see AGENTS.md).
+`--site http://localhost:4011` for a build on another port. `--page` works without the app and the cable, on any phone that opens the address (an Android too): everything but the finger, `shot` and `film`. Only a phone answers questions, so the same address can be open on the Mac meanwhile. If the shell's `node` is broken, use `command node` (see AGENTS.md).
 
 Put tries for one question in your scratchpad and import `phone.mjs` by its full path. One that guards something an iPhone breaks again and again belongs in `scripts/iphone/tries/`.
 
@@ -43,6 +43,9 @@ await shot('project');                          // .iphone/project.png
 - **Get to a page with `visit` and `tap` before anything about Back.** Safari skips pages that a script opened (`load`).
 - **Do it five times.** What an iPhone does with a glide differs from try to try; once is no proof. Look at the frames (`record`) and at a film, not only at the end.
 - **Is it the new build?** The first pages after a new build can be loaded anew or come from before. Ask the page for something only the new code has.
+- **A tab from before a new build** loads every next page anew, and Back then takes the last one out of Safari's cache. To try that, make two builds of the same code (`.next-a`, `.next-b`, served with `SERVED_BUILD`) and swap them on the port while the tab is open. Pages Next has already fetched still open without a reload, so check `performance.timeOrigin`.
+- **Back skips pages that a script opened without a tap** (`location.href = …`), and now and then a swipe isn't taken. Leave a page with a real tap, and look at `location.pathname` before you measure where it stands.
+- What Safari does with the strip behind its address bar no script in the page can tell: `tries/strip.mjs` looks at a film, frame by frame.
 - Touches count from the corner of the screen, the page from below the clock (`TOP`). Held sideways that is different: measure on a `shot`.
 - A tap that stops a glide doesn't reach the page. Wait, or tap twice.
 - Scroll events can be missing for about 0.4 s after a finger goes down. Measure in every frame.

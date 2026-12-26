@@ -76,6 +76,124 @@ describe('pageReturn', () => {
       expect(window.scrollTo).not.toHaveBeenCalled();
     });
 
+    describe('a whole new page was opened in between, and the browser had kept this one', () => {
+      const returnFromCache = (meanwhile = () => {}) => {
+        open('/');
+        scrollTo(4500);
+        jest.runAllTimers();
+        meanwhile();
+        const shown = new Event('pageshow');
+        Object.defineProperty(shown, 'persisted', { value: true });
+        Object.defineProperty(window, 'scrollY', { value: 0, configurable: true });
+        window.dispatchEvent(shown);
+      };
+
+      test('it stays where it was left, also when the browser puts it at its top afterwards', () => {
+        returnFromCache();
+        expect(window.scrollTo).toHaveBeenLastCalledWith(0, 4500);
+        expect(isReturningVisit()).toBe(true);
+        scrollTo(4500);
+        jest.mocked(window.scrollTo).mockClear();
+
+        scrollTo(1);
+        jest.advanceTimersToNextFrame();
+        expect(window.scrollTo).toHaveBeenLastCalledWith(0, 4500);
+
+        // Nothing glides, and a page that can't be scrolled may be laid out differently.
+        expect(root).not.toHaveAttribute('data-held');
+      });
+
+      test('its place is found again when the first frames were laid out for another screen', () => {
+        let length = 8000;
+        const lengthOf = jest.spyOn(root, 'scrollHeight', 'get').mockImplementation(() => length);
+        const main = document.body.appendChild(document.createElement('main'));
+        main.append(document.createElement('p'));
+        // What the visitor was looking at is as long as the page, and stands further up while that is shorter.
+        main.querySelector('p')!.getBoundingClientRect = () =>
+          ({ top: -window.scrollY, bottom: length - window.scrollY, height: length }) as DOMRect;
+        returnFromCache(() => { length = 4000; });
+        expect(jest.mocked(window.scrollTo).mock.lastCall![1]).toBeLessThan(2500);
+
+        length = 8000;
+        jest.advanceTimersToNextFrame();
+        expect(window.scrollTo).toHaveBeenLastCalledWith(0, 4500);
+        main.remove();
+        lengthOf.mockRestore();
+      });
+
+      /** Shown, put back in its place, and that long ago. */
+      const returnedSince = (ms: number) => {
+        returnFromCache();
+        scrollTo(4500);
+        jest.advanceTimersByTime(ms);
+        jest.mocked(window.scrollTo).mockClear();
+      };
+      const keptPlace = () => {
+        window.dispatchEvent(new Event('pagehide'));
+        const places = JSON.parse(window.sessionStorage.getItem('page-places')!) as Record<string, { top: number }>;
+        return places[(window.history.state as { visit: string }).visit]!.top;
+      };
+
+      test('a jump that comes late, as on a slower phone, is undone too', () => {
+        returnedSince(300);
+        // By then everything on the page moves again.
+        expect(root).not.toHaveAttribute('data-restoring');
+        scrollTo(1);
+        jest.advanceTimersToNextFrame();
+        expect(window.scrollTo).toHaveBeenLastCalledWith(0, 4500);
+      });
+
+      test('a jump is never remembered as the place, also when the page is left before it is undone', () => {
+        returnedSince(300);
+        scrollTo(1);
+        expect(keptPlace()).toBe(4500);
+        jest.advanceTimersToNextFrame();
+        scrollTo(4500);
+        jest.runAllTimers();
+        expect(keptPlace()).toBe(4500);
+      });
+
+      test('after that the page may go anywhere, however late the last jump was undone', () => {
+        returnedSince(395);
+        scrollTo(1);
+        jest.advanceTimersByTime(5);
+        expect(window.scrollTo).toHaveBeenLastCalledWith(0, 4500);
+        scrollTo(4500);
+        jest.mocked(window.scrollTo).mockClear();
+
+        jest.advanceTimersByTime(10);
+        scrollTo(1);
+        jest.runAllTimers();
+        expect(window.scrollTo).not.toHaveBeenCalled();
+        expect(keptPlace()).toBe(1);
+      });
+
+      test.each(['pointerdown', 'keydown'])('the visitor can move on at once: %s', (press) => {
+        returnedSince(20);
+        window.dispatchEvent(new Event(press));
+        scrollTo(300);
+        jest.runAllTimers();
+        expect(window.scrollTo).not.toHaveBeenCalled();
+        expect(keptPlace()).toBe(300);
+      });
+
+      test('a wheel is the visitor, also when it was turning as the page was left', () => {
+        const turn = (timeStamp: number) =>
+          window.dispatchEvent(Object.defineProperty(new Event('wheel'), 'timeStamp', { value: timeStamp }));
+        returnFromCache(() => turn(1000));
+        scrollTo(4500);
+        jest.mocked(window.scrollTo).mockClear();
+        for (let step = 1; step <= 40; step++) {
+          turn(1000 + step * 16);
+          scrollTo(4500 + step * 10);
+          jest.advanceTimersByTime(16);
+        }
+        jest.runAllTimers();
+        expect(window.scrollTo).not.toHaveBeenCalled();
+        expect(keptPlace()).toBe(4900);
+      });
+    });
+
     describe('Back is pressed while the page is still gliding', () => {
       const returnHome = () => {
         open('/');
