@@ -6,66 +6,74 @@
  *
  *   REVIEW_OUT=/tmp/review node scripts/review/console.mjs
  */
-import { DESKTOP, launch, PHONE, walkDown } from './browser.mjs';
+import { DESKTOP, inTurns, launch, PHONE, walkDown } from './browser.mjs';
 import { BASE, kinds, LOCALES, localized, save } from './pages.mjs';
 
 const browser = await launch();
-const rows = [];
+const pages = await kinds();
 const kb = (bytes) => Math.round(bytes / 1024);
 
-for (const [device, settings] of [['phone', PHONE], ['desktop', DESKTOP]]) {
-  for (const { kind, path } of await kinds()) {
-    for (const locale of LOCALES) {
-      const context = await browser.newContext(settings);
-      const page = await context.newPage();
-      const client = await context.newCDPSession(page);
-      await client.send('Network.enable');
-      const said = [];
-      const failed = [];
-      const others = new Set();
-      const sizes = new Map();
-      const kindsOf = new Map();
-      // Vercel's own scripts (`/_vercel/…`) only exist on Vercel: here they are a 404 that means nothing.
-      const isOnlyOnVercel = (text) => /_vercel\//.test(text);
-      let missingOnVercel = 0;
-      page.on('console', (message) => {
-        if (!['error', 'warning'].includes(message.type()) || isOnlyOnVercel(message.text())) return;
-        // Chrome reports each of those two 404s once more without naming the file.
-        if (/status of 404/.test(message.text()) && missingOnVercel < 2) return void (missingOnVercel += 1);
-        said.push(`${message.type()}: ${message.text().slice(0, 200)}`);
-      });
-      page.on('pageerror', (error) => said.push(`uncaught: ${error.message.slice(0, 200)}`));
-      page.on('requestfailed', (request) => !isOnlyOnVercel(request.url()) && failed.push(`${request.failure()?.errorText} ${request.url().slice(0, 120)}`));
-      page.on('response', (response) => {
-        const url = new URL(response.url());
-        if (url.origin !== BASE) others.add(url.host);
-        if (response.status() >= 400 && !isOnlyOnVercel(response.url()) && !(kind === 'missing' && response.url() === BASE + localized(locale, path))) failed.push(`${response.status()} ${response.url().slice(0, 120)}`);
-      });
-      client.on('Network.responseReceived', ({ requestId, type }) => kindsOf.set(requestId, type));
-      client.on('Network.loadingFinished', ({ requestId, encodedDataLength }) => sizes.set(requestId, encodedDataLength));
-      const sum = () => {
-        const byKind = {};
-        for (const [id, bytes] of sizes) byKind[kindsOf.get(id) ?? 'Other'] = (byKind[kindsOf.get(id) ?? 'Other'] ?? 0) + bytes;
-        return { total: [...sizes.values()].reduce((a, b) => a + b, 0), byKind };
-      };
+const visit = async ({ device, settings, kind, path, locale }) => {
+  const context = await browser.newContext(settings);
+  const page = await context.newPage();
+  const client = await context.newCDPSession(page);
+  await client.send('Network.enable');
+  const said = [];
+  const failed = [];
+  const others = new Set();
+  const sizes = new Map();
+  const kindsOf = new Map();
+  // Vercel's own scripts (`/_vercel/…`) only exist on Vercel: here they are a 404 that means nothing.
+  const isOnlyOnVercel = (text) => /_vercel\//.test(text);
+  let missingOnVercel = 0;
+  page.on('console', (message) => {
+    if (!['error', 'warning'].includes(message.type()) || isOnlyOnVercel(message.text())) return;
+    // Chrome reports each of those two 404s once more without naming the file.
+    if (/status of 404/.test(message.text()) && missingOnVercel < 2) return void (missingOnVercel += 1);
+    said.push(`${message.type()}: ${message.text().slice(0, 200)}`);
+  });
+  page.on('pageerror', (error) => said.push(`uncaught: ${error.message.slice(0, 200)}`));
+  page.on('requestfailed', (request) => !isOnlyOnVercel(request.url()) && failed.push(`${request.failure()?.errorText} ${request.url().slice(0, 120)}`));
+  page.on('response', (response) => {
+    const url = new URL(response.url());
+    if (url.origin !== BASE) others.add(url.host);
+    if (response.status() >= 400 && !isOnlyOnVercel(response.url()) && !(kind === 'missing' && response.url() === BASE + localized(locale, path))) failed.push(`${response.status()} ${response.url().slice(0, 120)}`);
+  });
+  client.on('Network.responseReceived', ({ requestId, type }) => kindsOf.set(requestId, type));
+  client.on('Network.loadingFinished', ({ requestId, encodedDataLength }) => sizes.set(requestId, encodedDataLength));
+  const sum = () => {
+    const byKind = {};
+    for (const [id, bytes] of sizes) byKind[kindsOf.get(id) ?? 'Other'] = (byKind[kindsOf.get(id) ?? 'Other'] ?? 0) + bytes;
+    return { total: [...sizes.values()].reduce((a, b) => a + b, 0), byKind };
+  };
 
-      await page.goto(BASE + localized(locale, path), { waitUntil: 'load' });
-      await page.waitForTimeout(700);
-      const atLoad = sum();
-      // Idle: what the site fetches ahead on its own. Most of it has begun by now; `Fetch` and the
-      // photos of other pages in `byKind` are that part.
-      await page.waitForTimeout(7000);
-      const idle = sum();
-      await walkDown(page, 250);
-      await page.waitForTimeout(1500);
-      const walked = sum();
+  await page.goto(BASE + localized(locale, path), { waitUntil: 'load' });
+  await page.waitForTimeout(700);
+  const atLoad = sum();
+  // Idle: what the site fetches ahead on its own. Most of it has begun by now; `Fetch` and the
+  // photos of other pages in `byKind` are that part.
+  await page.waitForTimeout(7000);
+  const idle = sum();
+  await walkDown(page, 250);
+  await page.waitForTimeout(1500);
+  const walked = sum();
 
-      rows.push({ kind, locale, device, said, failed, others: [...others], atLoadKB: kb(atLoad.total), idleKB: kb(idle.total), walkedKB: kb(walked.total), requests: sizes.size, byKind: Object.fromEntries(Object.entries(walked.byKind).map(([key, bytes]) => [key, kb(bytes)])), aheadByKind: Object.fromEntries(Object.entries(idle.byKind).map(([key, bytes]) => [key, kb(bytes - (atLoad.byKind[key] ?? 0))])) });
-      await context.close();
-    }
-  }
-}
+  const row = { kind, locale, device, said, failed, others: [...others], atLoadKB: kb(atLoad.total), idleKB: kb(idle.total), walkedKB: kb(walked.total), requests: sizes.size, byKind: Object.fromEntries(Object.entries(walked.byKind).map(([key, bytes]) => [key, kb(bytes)])), aheadByKind: Object.fromEntries(Object.entries(idle.byKind).map(([key, bytes]) => [key, kb(bytes - (atLoad.byKind[key] ?? 0))])) };
+  await context.close();
+  return row;
+};
 
+/**
+ * In ordinary time, because it counts what comes when. Nearly all of it is waiting, so eight go side
+ * by side. Only `load KB`, a snapshot after 0.7 s, comes out lower that way: SIDE_BY_SIDE=1 for that.
+ */
+const SIDE_BY_SIDE = Number(process.env.SIDE_BY_SIDE ?? 8);
+const rows = await inTurns(
+  [['phone', PHONE], ['desktop', DESKTOP]].flatMap(([device, settings]) =>
+    pages.flatMap((page) => LOCALES.map((locale) => () => visit({ device, settings, ...page, locale })))
+  ),
+  SIDE_BY_SIDE
+);
 await browser.close();
 save('console.json', rows);
 console.table(rows.map(({ kind, locale, device, said, failed, others, atLoadKB, idleKB, walkedKB, requests }) => ({ kind, locale, device, console: said.length, failed: failed.length, 'other sites': others.join(' ') || '-', 'load KB': atLoadKB, 'after idle KB': idleKB, 'walked KB': walkedKB, requests })));
