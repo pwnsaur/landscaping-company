@@ -18,7 +18,7 @@ import { parseArgs } from 'node:util';
 
 import sharp from 'sharp';
 
-import { launch } from './browser.mjs';
+import { inTurns, launch } from './browser.mjs';
 import { localeOf, out } from './pages.mjs';
 
 const { values: options, positionals: SITES } = parseArgs({
@@ -246,12 +246,6 @@ const patiently = async (work) => {
     if (isDone) return isDone.result;
     if (left === 0) throw new Error('Chrome does not answer.');
   }
-};
-
-/** A few at a time: more would only wait for each other. */
-const inTurns = async (jobs, count = 4) => {
-  const waiting = [...jobs];
-  await Promise.all(Array.from({ length: count }, async () => { while (waiting.length) await waiting.shift()(); }));
 };
 
 const browser = await launch();

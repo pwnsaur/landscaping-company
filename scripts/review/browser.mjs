@@ -28,14 +28,29 @@ export const standInForMail = async (page, answer = { status: 200, body: { succe
   return sent;
 };
 
+/**
+ * Runs the jobs a few at a time and gives what each returned, in the order of the jobs. More at a time
+ * would only wait for each other.
+ */
+export const inTurns = async (jobs, count = 4) => {
+  const results = [];
+  const waiting = [...jobs.entries()];
+  await Promise.all(
+    Array.from({ length: count }, async () => {
+      for (let next = waiting.shift(); next; next = waiting.shift()) results[next[0]] = await next[1]();
+    })
+  );
+  return results;
+};
+
 /** Down the whole page and back up, so everything that loads or appears on the way is there. */
-export const walkDown = async (page, pause = 120) => {
+export const walkDown = async (page, ms = 120, pause = (time) => page.waitForTimeout(time)) => {
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
   const step = Math.round((page.viewportSize()?.height ?? 800) * 0.8);
   for (let y = 0; y < height; y += step) {
     await page.evaluate((top) => window.scrollTo(0, top), y);
-    await page.waitForTimeout(pause);
+    await pause(ms);
   }
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.waitForTimeout(pause);
+  await pause(ms);
 };

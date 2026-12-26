@@ -10,8 +10,9 @@ import { parseArgs } from 'node:util';
 
 import sharp from 'sharp';
 
-import { DESKTOP, launch, PHONE } from './browser.mjs';
-import { BASE, kinds, localized, out } from './pages.mjs';
+import { DESKTOP, inTurns, launch, PHONE } from './browser.mjs';
+import { openHurried } from './hurry.mjs';
+import { kinds, localized, out } from './pages.mjs';
 
 const { values: options } = parseArgs({
   options: {
@@ -33,18 +34,15 @@ const SHRINK = isPhone ? 1 : 0.6;
 
 const browser = await launch();
 
-for (const { kind, path } of await kinds()) {
-  if (options.kind && options.kind !== kind) continue;
-  const context = await browser.newContext({ ...settings, reducedMotion: options.still ? 'reduce' : 'no-preference' });
-  const page = await context.newPage();
-  await page.goto(BASE + localized(options.lang, path), { waitUntil: 'load' });
-  await page.waitForTimeout(2500);
+const photograph = async ({ kind, path }) => {
+  const { page, pause, close } = await openHurried(browser, { ...settings, reducedMotion: options.still ? 'reduce' : 'no-preference' }, localized(options.lang, path));
+  await pause(2500);
 
   const { width, height } = page.viewportSize();
   const tiles = [];
   for (let top = 0; ; top += height) {
     await page.evaluate((y) => window.scrollTo(0, y), top);
-    await page.waitForTimeout(900);
+    await pause(900);
     tiles.push(await sharp(await page.screenshot()).resize(Math.round(width * SHRINK)).png().toBuffer());
     const { y, end } = await page.evaluate(() => ({ y: scrollY, end: document.documentElement.scrollHeight - innerHeight }));
     if (y >= end - 1 || tiles.length > 40) break;
@@ -60,7 +58,9 @@ for (const { kind, path } of await kinds()) {
       .toFile(out('shots', `${options.device}-${options.lang}-${kind}-${String(sheet).padStart(2, '0')}.png`));
   }
   console.log(`${kind}: ${tiles.length} screens`);
-  await context.close();
-}
+  await close();
+};
 
+const wanted = (await kinds()).filter(({ kind }) => !options.kind || options.kind === kind);
+await inTurns(wanted.map((page) => () => photograph(page)));
 await browser.close();

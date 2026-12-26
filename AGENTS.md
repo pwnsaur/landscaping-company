@@ -28,6 +28,7 @@ npm run latest     # http://localhost:4040, passes on to the folder edited last;
 npm run latest:prod # builds the folder edited last and serves it on http://localhost:4001
 npm run check      # tsc + eslint + jest with coverage floors — run before every commit
 npm run start      # production build + server, http://localhost:4001
+npm run look       # pictures of pages side by side on one sheet, in a few seconds: npm run look -- /about --width 390,1280 --at 50%
 npm run layout     # every page, width and language in a real browser: finds layout problems (after npm run latest:prod)
 npm run weigh      # build, then weigh every kind of page against its limit
 npm run iphone     # the site on the owner's real iPhone, with real touches; read .claude/skills/iphone/SKILL.md first
@@ -115,6 +116,7 @@ The site should feel **alive, like a garden**, and understated and elegant at th
 - Drawings: a change that should not show has to prove it. Build before and after, serve both and compare them pixel by pixel: `scripts/review/drawings.mjs` (it says how at its top). A new engine gets a test like the others (`src/drawing/__mocks__/testDrawings.ts`).
 - Tests say what a visitor gets (roles, names, where a link leads), never a snapshot of the markup.
 - Visual: open `http://localhost:4000/design-system` (dev only) for tokens/components, then the affected pages at desktop (1280px) and mobile (375px), in Latvian and at least one of `/en`, `/ru` (Russian runs longest).
+- Looking at a page: `npm run look` (what it can do is at its top: places on the page, presses, two servers beside each other, a question to the page). Don't write a script for it. When you do need one of your own, open the page with `openHurried` from `scripts/review/hurry.mjs`: its time runs ten times faster, so waiting for things to arrive costs next to nothing, and `inTurns` from `browser.mjs` runs several pages side by side. Only what is about movement, speed, touches or scrolling by the browser needs an ordinary page and ordinary time.
 - Layout: after any change to it, run `npm run layout` against a production build (`--page services --lang ru` for a part, `--long` for much longer titles, `--url` for another port), and look at the pictures it leaves in `.layout/`: a script can't judge beauty. It must work at every width, so prefer layouts that adapt to the room they have (`auto-fit`, `cqi`, `fitWords`) to another breakpoint. Known and accepted: the covers of three projects are slightly soft on small phones; with `--long`, titles of five lines and more.
 - On the phone: what Chrome can't show (flicks and Back, Safari's gestures and bars, the keyboard) is tried on the owner's iPhone with the `iphone` skill, when they offer it. After a change to `pageReturn.ts`: `scripts/iphone/tries/back.mjs`; to anything that covers the screen, is held on it or changes the page: `scripts/iphone/tries/strip.mjs`.
 - `.claude/launch.json` has `brasika-dev` (port 4000) and `brasika-prod` (production build) preview configs.
