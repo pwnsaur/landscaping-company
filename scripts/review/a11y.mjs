@@ -59,15 +59,17 @@ const states = [
 const browser = await launch();
 
 const checkState = async (state, device, settings) => {
-  const { page, pause, close } = await openHurried(browser, { ...settings, reducedMotion: 'reduce' }, state.path);
+  let opened;
   try {
+    opened = await openHurried(browser, { ...settings, reducedMotion: 'reduce' }, state.path);
+    const { page, pause } = opened;
     await walkDown(page, 120, pause);
     await state.prepare?.(page, pause);
     return { state: state.name, device, path: state.path, ...(await check(page)) };
   } catch (error) {
     return { state: state.name, device, path: state.path, error: error.message.split('\n')[0] };
   } finally {
-    await close();
+    await opened?.close();
   }
 };
 

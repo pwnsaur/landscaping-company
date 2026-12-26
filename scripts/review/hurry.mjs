@@ -119,10 +119,16 @@ export const pauseOf = async (page, speed = SPEED) => {
 /** Opens a page of the review's server, or any whole address, and hands over what is needed to work with it. */
 export const openHurried = async (browser, settings, path, { speed = SPEED, onPage } = {}) => {
   const context = await browser.newContext(settings);
-  await hurry(context, speed);
-  const page = await context.newPage();
-  onPage?.(page);
-  const pause = await pauseOf(page, speed);
-  await page.goto(new URL(path, BASE).href, { waitUntil: 'load' });
-  return { context, page, pause, close: () => context.close() };
+  try {
+    await hurry(context, speed);
+    const page = await context.newPage();
+    onPage?.(page);
+    const pause = await pauseOf(page, speed);
+    await page.goto(new URL(path, BASE).href, { waitUntil: 'load' });
+    return { context, page, pause, close: () => context.close() };
+  } catch (error) {
+    // Nobody else could close it.
+    await context.close();
+    throw error;
+  }
 };

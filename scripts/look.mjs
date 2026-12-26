@@ -76,14 +76,15 @@ const look = async (browser, { url, pathname, width }) => {
   const name = `${options.url.length > 1 ? new URL(url).host : ''}${pathname} ${width}`;
   const said = [];
   const tiles = [];
-  const { page, pause, close } = await openHurried(browser, settingsFor(width), new URL(pathname, url).href, {
-    onPage: (opened) => {
-      // Vercel's own scripts are only there on Vercel.
-      opened.on('console', (message) => message.type() === 'error' && !/_vercel|status of 404/.test(message.text()) && said.push(message.text().slice(0, 200)));
-      opened.on('pageerror', (error) => said.push(`uncaught: ${error.message.slice(0, 200)}`));
-    },
-  });
+  const listen = (page) => {
+    // Vercel's own scripts are only there on Vercel.
+    page.on('console', (message) => message.type() === 'error' && !/_vercel|status of 404/.test(message.text()) && said.push(message.text().slice(0, 200)));
+    page.on('pageerror', (error) => said.push(`uncaught: ${error.message.slice(0, 200)}`));
+  };
+  let opened;
   try {
+    opened = await openHurried(browser, settingsFor(width), new URL(pathname, url).href, { onPage: listen });
+    const { page, pause } = opened;
     await pause(ARRIVES_MS);
     for (const place of options.all ? await screens(page) : options.at) {
       if (place !== '0') {
@@ -103,7 +104,7 @@ const look = async (browser, { url, pathname, width }) => {
     said.push(`stopped: ${error.message.split('\n')[0]}`);
     process.exitCode = 1;
   } finally {
-    await close();
+    await opened?.close();
   }
   for (const line of new Set(said)) console.log(`${name}: ${line}`);
   return tiles;
