@@ -1,6 +1,5 @@
 import type { Document } from '@contentful/rich-text-types';
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import styled from 'styled-components';
 
@@ -42,6 +41,8 @@ import {
 } from '@/lib/projects';
 import { contentfulOgImage, pageMetadata } from '@/lib/site';
 import { breadcrumbSchema, projectSchema } from '@/lib/structuredData';
+
+import Missing from '../../Missing';
 
 type Props = {
   params: Promise<{
@@ -100,7 +101,7 @@ const ProjectPage = async ({ params }: Props) => {
   ]);
 
   if (!project) {
-    notFound();
+    return <Missing />;
   }
 
   const { content, coverImage, title, images, excerpt, date, category } = project.fields;

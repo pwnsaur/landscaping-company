@@ -1,6 +1,5 @@
 import type { Document } from '@contentful/rich-text-types';
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import styled from 'styled-components';
 
@@ -32,6 +31,8 @@ import { getProjectsForService } from '@/lib/projects';
 import { getSchemaCopy } from '@/lib/schemaCopy';
 import { contentfulOgImage, pageMetadata } from '@/lib/site';
 import { breadcrumbSchema, serviceSchema } from '@/lib/structuredData';
+
+import Missing from '../../Missing';
 
 type Props = {
   params: Promise<{
@@ -91,7 +92,7 @@ const ServicePage = async ({ params }: Props) => {
   ]);
 
   if (!service) {
-    notFound();
+    return <Missing />;
   }
 
   const { coverImage, description, title, excerpt } = service.fields;

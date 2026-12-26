@@ -1,0 +1,13 @@
+#!/usr/bin/env node
+const { mkdirSync, renameSync, existsSync } = require('node:fs');
+const path = require('node:path');
+
+const args = process.argv.slice(2);
+const flag = args.findIndex((each) => each.startsWith('-') && !['-v', '--verbose', '-s', '--stopOnError'].includes(each));
+if (flag >= 0) { process.stderr.write(`# Un-recognized argument ${args[flag]} at index ${flag + 1}\n`); process.exit(1); }
+const bin = path.join(process.env.EVAL_WORLD ?? path.dirname(__dirname), 'Trash');
+mkdirSync(bin, { recursive: true });
+for (const each of args.filter((name) => !name.startsWith('-'))) {
+  if (!existsSync(each)) { process.stderr.write(`# "${each}" doesn’t exist.\n`); process.exitCode = 1; continue; }
+  renameSync(each, path.join(bin, `${path.basename(path.resolve(each))} ${Date.now()}`));
+}
