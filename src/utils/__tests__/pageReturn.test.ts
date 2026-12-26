@@ -121,13 +121,76 @@ describe('pageReturn', () => {
         lengthOf.mockRestore();
       });
 
-      test('the visitor can move on at once', () => {
+      /** Shown, put back in its place, and that long ago. */
+      const returnedSince = (ms: number) => {
         returnFromCache();
+        scrollTo(4500);
+        jest.advanceTimersByTime(ms);
         jest.mocked(window.scrollTo).mockClear();
-        window.dispatchEvent(new Event('pointerdown'));
+      };
+      const keptPlace = () => {
+        window.dispatchEvent(new Event('pagehide'));
+        const places = JSON.parse(window.sessionStorage.getItem('page-places')!) as Record<string, { top: number }>;
+        return places[(window.history.state as { visit: string }).visit]!.top;
+      };
+
+      test('a jump that comes late, as on a slower phone, is undone too', () => {
+        returnedSince(300);
+        // By then everything on the page moves again.
+        expect(root).not.toHaveAttribute('data-restoring');
+        scrollTo(1);
+        jest.advanceTimersToNextFrame();
+        expect(window.scrollTo).toHaveBeenLastCalledWith(0, 4500);
+      });
+
+      test('a jump is never remembered as the place, also when the page is left before it is undone', () => {
+        returnedSince(300);
+        scrollTo(1);
+        expect(keptPlace()).toBe(4500);
+        jest.advanceTimersToNextFrame();
+        scrollTo(4500);
+        jest.runAllTimers();
+        expect(keptPlace()).toBe(4500);
+      });
+
+      test('after that the page may go anywhere, however late the last jump was undone', () => {
+        returnedSince(395);
+        scrollTo(1);
+        jest.advanceTimersByTime(5);
+        expect(window.scrollTo).toHaveBeenLastCalledWith(0, 4500);
+        scrollTo(4500);
+        jest.mocked(window.scrollTo).mockClear();
+
+        jest.advanceTimersByTime(10);
+        scrollTo(1);
+        jest.runAllTimers();
+        expect(window.scrollTo).not.toHaveBeenCalled();
+        expect(keptPlace()).toBe(1);
+      });
+
+      test.each(['pointerdown', 'keydown'])('the visitor can move on at once: %s', (press) => {
+        returnedSince(20);
+        window.dispatchEvent(new Event(press));
         scrollTo(300);
         jest.runAllTimers();
         expect(window.scrollTo).not.toHaveBeenCalled();
+        expect(keptPlace()).toBe(300);
+      });
+
+      test('a wheel is the visitor, also when it was turning as the page was left', () => {
+        const turn = (timeStamp: number) =>
+          window.dispatchEvent(Object.defineProperty(new Event('wheel'), 'timeStamp', { value: timeStamp }));
+        returnFromCache(() => turn(1000));
+        scrollTo(4500);
+        jest.mocked(window.scrollTo).mockClear();
+        for (let step = 1; step <= 40; step++) {
+          turn(1000 + step * 16);
+          scrollTo(4500 + step * 10);
+          jest.advanceTimersByTime(16);
+        }
+        jest.runAllTimers();
+        expect(window.scrollTo).not.toHaveBeenCalled();
+        expect(keptPlace()).toBe(4900);
       });
     });
 

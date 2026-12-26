@@ -73,8 +73,8 @@ export const holdStill = () => {
 const settle = () => {
   isRestoring = false;
   delete document.documentElement.dataset.restoring;
-  // A page that is still on its way has yet to be held.
-  if (!awaited) letGo();
+  // A page that is still on its way has yet to be held, and one that is watched is watched to the end.
+  if (!awaited && !held?.isWatch) letGo();
   notePlace();
 };
 
@@ -82,6 +82,11 @@ const settle = () => {
 const PAUSE_MS = 100;
 /** Longest time a page is held against a glide that can't be stopped. */
 const HOLD_MS = 1500;
+/**
+ * How long a page out of the browser's cache is watched: Safari puts it at its top a moment after it is
+ * shown. On a fast iPhone that came 42 to 87 ms after `pageshow`, in 9 tries; a slower one takes longer.
+ */
+const WATCH_MS = 400;
 let movedAt = -Infinity;
 /** Where the page stood at its last scroll event. */
 let seenTop = 0;
@@ -90,16 +95,19 @@ let wheeledAt = -Infinity;
  * The page before was still gliding when Back was pressed. Browsers don't end the glide: it would carry
  * the page that was put back away from its place. So that page is held until the glide is over.
  */
-let held: { timer: number; frame: number } | undefined;
+let held: { timer: number; frame: number; isWatch?: boolean } | undefined;
+
+/** The page is not where the visitor put it, or may not be: nothing to remember. */
+const isPlaceUnsure = () => Boolean(awaited || isRestoring || held?.isWatch);
 
 /** iPhones can glide for a tenth of a second before the first scroll event: the place tells then. */
 const isGliding = () =>
   performance.now() - movedAt < PAUSE_MS || Math.abs(window.scrollY - seenTop) > 1;
 
-const hold = ({ isGliding: glides }: { isGliding: boolean }) => {
+const hold = () => {
   held = { timer: window.setTimeout(letGo, HOLD_MS), frame: 0 };
   // GlobalStyles switches scrolling off meanwhile.
-  if (glides) document.documentElement.dataset.held = '';
+  document.documentElement.dataset.held = '';
 };
 
 const letGo = () => {
@@ -142,7 +150,7 @@ let resting = 0;
 
 const notePlace = () => {
   // Until the page is there, the browser is scrolling the wrong one.
-  if (awaited || isRestoring) return;
+  if (isPlaceUnsure()) return;
   places[noteVisit()] = currentPlace();
 };
 
@@ -154,7 +162,7 @@ const notePlaceSoon = () => {
 const noteScroll = () => {
   movedAt = performance.now();
   seenTop = window.scrollY;
-  if (awaited || isRestoring) return;
+  if (isPlaceUnsure()) return;
   // What stands there takes longer to find out: once the page rests.
   places[noteVisit()] = { top: window.scrollY };
   notePlaceSoon();
@@ -170,7 +178,7 @@ const beginRestoring = () => {
   isReturning = true;
   awaited = { visit: shownVisit() };
   letGo();
-  if (isGliding()) hold({ isGliding: true });
+  if (isGliding()) hold();
   holdStill();
 };
 
@@ -185,7 +193,6 @@ const returnFromCache = ({ persisted }: PageTransitionEvent) => {
   isReturning = true;
   awaited = undefined;
   letGo();
-  hold({ isGliding: false });
   holdStill();
 
   // The first frames can still be laid out for the screen of the page before, one not made for phones.
@@ -197,6 +204,12 @@ const returnFromCache = ({ persisted }: PageTransitionEvent) => {
     length = scrollHeight;
     return top;
   };
+  // One last look at the end: the next frame may come too late for a jump just before it.
+  const endWatch = () => {
+    keepAt(topNow, goTo);
+    letGo();
+  };
+  held = { timer: window.setTimeout(endWatch, WATCH_MS), frame: 0, isWatch: true };
   keepAt(topNow, goTo);
 };
 
@@ -214,8 +227,8 @@ if (typeof window !== 'undefined') {
     window.addEventListener(press, () => { isReturning = false; letGo(); }, { capture: true, passive: true });
   }
   window.addEventListener('wheel', ({ timeStamp }) => {
-    // Without a pause it is still the glide of a trackpad.
-    if (timeStamp - wheeledAt > PAUSE_MS) letGo();
+    // Without a pause it is still the glide of a trackpad. No glide is held in a watch: there it is the visitor.
+    if (held?.isWatch || timeStamp - wheeledAt > PAUSE_MS) letGo();
     else if (held) holdStill();
     wheeledAt = timeStamp;
   }, { capture: true, passive: true });
