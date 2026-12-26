@@ -4,14 +4,14 @@ import ProjectCard from '@/components/ProjectCard';
 import { layout, media, Reveal, space } from '@/design-system';
 import { categorySlug } from '@/lib/projects';
 import { walkPlaces, type WalkPlace } from '@/lib/walk';
-import type { TypeProject } from '@/types/contentfulTypes';
+import type { ListedProject } from '@/types/contentfulTypes';
 
 /**
  * All projects, as a walk: photos on either side of the way, now one, now two, with room between.
  * Only place and size change: all are links of the same kind, so none may look like something
  * else or something more. Inside `ProjectFilter` one category forms a short walk of its own.
  */
-const ProjectWalk = ({ projects }: { projects: TypeProject[] }) => {
+const ProjectWalk = ({ projects }: { projects: ListedProject[] }) => {
   const places = walkPlaces(projects.length);
 
   return (

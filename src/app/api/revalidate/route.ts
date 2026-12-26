@@ -1,10 +1,11 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { after, NextRequest, NextResponse } from 'next/server';
 
 import { localizedPath, routing } from '@/i18n/routing';
 import { getContentfulClient } from '@/lib/contentfulClient';
+import { CONTENT_TAG } from '@/lib/contentfulData';
 import { readEnv } from '@/lib/env';
 import { MAIN_PAGES } from '@/lib/mainPages';
 
@@ -16,8 +17,8 @@ type RevalidatePayload = {
 const normalizePath = (path: string): string => (path.startsWith('/') ? path : `/${path}`);
 
 /**
- * `revalidatePath` drops the stored pages at once, so refreshing while Contentful is failing
- * would leave visitors with an error page. The scheduled refresh keeps the old page by itself.
+ * While Contentful is failing, a page made again would get the old content and count as new, and one
+ * dropped by its `path` would leave visitors with an error page.
  */
 const isContentfulAnswering = async () => {
   try {
@@ -30,8 +31,8 @@ const isContentfulAnswering = async () => {
 };
 
 /**
- * Opens the main pages once, so they are made again before a visitor asks for them. The dropped
- * pages are otherwise made while the first visitor waits.
+ * Opens the main pages once, so they are made again before a visitor asks for them. Of any other page
+ * the first opening still gives the old one, at once, and has the new one made behind it.
  */
 const openMainPages = async (origin: string) => {
   for (const { path } of MAIN_PAGES) {
@@ -53,12 +54,21 @@ const isAllowed = (request: NextRequest) => {
   return expected !== undefined && given !== null && timingSafeEqual(digest(given), digest(expected));
 };
 
+/** Contentful calls when something is published, but may give the old text for some seconds more. */
+const SETTLED_MS = 10_000;
+
+/** What was made from an old answer in the meantime is marked as old as well. */
+const markAgain = async () => {
+  await new Promise((resolve) => setTimeout(resolve, SETTLED_MS));
+  revalidateTag(CONTENT_TAG, 'max');
+};
+
 export const runtime = 'nodejs';
 
 /**
  * Contentful webhook target. Content is cross-linked (projects ↔ services ↔ testimonials,
- * contact details in the footer of every page), so any change revalidates the whole site.
- * The site is small, so this stays cheap. Send `{ "path": "/projects" }` to target one page.
+ * contact details in the footer of every page), so any change marks the content and every page as
+ * old. Nothing is dropped: a page is made again when it is opened next, and nobody waits. Send `{ "path": "/projects" }` to target one page.
  */
 export const POST = async (request: NextRequest) => {
   if (!isAllowed(request)) {
@@ -80,9 +90,12 @@ export const POST = async (request: NextRequest) => {
 
   if (path) {
     revalidatePath(path);
+    // Next.js keeps a page under where its address leads: Latvian has no language in it, but is made at /lv.
+    revalidatePath(`/${routing.defaultLocale}${path}`);
   } else {
-    revalidatePath('/', 'layout');
+    revalidateTag(CONTENT_TAG, 'max');
     after(() => openMainPages(request.nextUrl.origin));
+    after(markAgain);
   }
 
   return NextResponse.json({

@@ -2,10 +2,10 @@ import { Mosaic, MosaicItem } from '@/components/page/Mosaic';
 import Unfolding from '@/components/page/Unfolding';
 import ProjectCard from '@/components/ProjectCard';
 import { mosaicSpans } from '@/lib/mosaic';
-import type { TypeProject } from '@/types/contentfulTypes';
+import type { ListedProject } from '@/types/contentfulTypes';
 
 /** A few projects as an editorial photo grid, at the end of another page. */
-const ProjectMosaic = ({ projects }: { projects: TypeProject[] }) => {
+const ProjectMosaic = ({ projects }: { projects: ListedProject[] }) => {
   const spans = mosaicSpans(projects.length);
 
   return (
