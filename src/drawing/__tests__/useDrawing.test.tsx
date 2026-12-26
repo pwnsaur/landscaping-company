@@ -37,16 +37,16 @@ beforeEach(() => {
 
 afterEach(() => jest.restoreAllMocks());
 
-const show = (rootMargin?: string) => {
+const show = (rootMargin?: string, load = async () => 'engine') => {
   const start = jest.fn();
-  const engine = lazyEngine(async () => 'engine');
+  const engine = lazyEngine(load);
   const Drawing = () => {
     const ref = useRef<HTMLCanvasElement>(null);
     useDrawing(ref, engine, (_, __, isBack) => void start(isBack), { rootMargin });
     return <canvas ref={ref} />;
   };
-  render(<Drawing />);
-  return start;
+  const { unmount } = render(<Drawing />);
+  return Object.assign(start, { leave: unmount });
 };
 
 describe('useDrawing', () => {
@@ -71,5 +71,23 @@ describe('useDrawing', () => {
     const start = show('0px 0px -240px 0px');
     await comeTo(SCREEN - 100);
     expect(start).toHaveBeenCalledWith(true);
+  });
+
+  it('asks again for its code when the line is back', async () => {
+    const load = jest.fn(async () => 'engine').mockRejectedValueOnce(new Error('offline'));
+    const start = show('0px', load);
+    await comeTo(SCREEN - 10);
+    expect(start).not.toHaveBeenCalled();
+    await act(async () => window.dispatchEvent(new Event('online')));
+    expect(start).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks for nothing once the page is left', async () => {
+    const load = jest.fn(async () => 'engine').mockRejectedValue(new Error('offline'));
+    const start = show('0px', load);
+    await comeTo(SCREEN - 10);
+    start.leave();
+    await act(async () => window.dispatchEvent(new Event('online')));
+    expect(load).toHaveBeenCalledTimes(1);
   });
 });

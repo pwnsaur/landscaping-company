@@ -4,10 +4,10 @@ import CollectionCard, { type CardSize } from '@/components/cards/CollectionCard
 import { localizeCategory } from '@/lib/categories';
 import { getAssetImageData } from '@/lib/contentfulAsset';
 import { formatProjectDate } from '@/lib/projects';
-import { TypeProject } from '@/types/contentfulTypes';
+import { ListedProject } from '@/types/contentfulTypes';
 
 type ProjectCardProps = {
-  project: TypeProject;
+  project: ListedProject;
   /** The page's main photo: loads before anything else. */
   priority?: boolean;
   /** Also in view when the page opens. */
