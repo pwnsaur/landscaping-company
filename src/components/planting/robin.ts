@@ -1,8 +1,8 @@
 import { clamp, smooth } from '@/drawing/ease';
 
 /**
- * Where the robin is. It comes when the work has been quiet for a while, sits on the spade, looks
- * around, and leaves when somebody comes too near. After some time it is back.
+ * Where the robin is. It sets off as the scene appears, sits on the spade, looks around, and leaves
+ * when somebody comes too near. After some time it is back.
  */
 export type Robin = {
   /** 0 = out of sight, 1 = on the spade. */
@@ -13,7 +13,8 @@ export type Robin = {
 };
 
 const FLIGHT_MS = 1500;
-const FIRST_VISIT_MS = 3400;
+/** Soon: on a phone people scroll on after two or three seconds, and by then it should sit there. */
+const FIRST_VISIT_MS = 400;
 const AWAY_MS = 9000;
 
 export const createRobin = ({ isThere = false }: { isThere?: boolean } = {}) => {
