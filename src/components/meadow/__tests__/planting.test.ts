@@ -14,6 +14,9 @@ const point = (type: string, x: number, y: number) => {
   window.dispatchEvent(event);
 };
 
+// Always the same flower: by chance it can be so short that the pointer passes above its stem.
+beforeEach(() => jest.spyOn(Math, 'random').mockReturnValue(0.5));
+
 const start = () => {
   const { canvas, sizeTo } = screen.createCanvas(SIZE);
   canvas.getBoundingClientRect = () => new DOMRect(0, 0, SIZE.width, SIZE.height);
