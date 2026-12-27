@@ -1,13 +1,13 @@
 # Where things are
 
-A line for each folder or file worth knowing before looking. `AGENTS.md` has the rules for working on them. When something moves or a new part comes, its line changes in the same pull request.
+A line for each folder or file worth knowing before looking. `AGENTS.md` has the rules for every task, `.claude/rules/` those for one part of the code. When something moves or a new part comes, its line changes in the same pull request.
 
 | Path | What |
 |---|---|
 | `docs/how-it-works.svg` | One-picture overview shown in the README. Edit it by hand when a step, service or path in it changes. |
 | `docs/feel.md` | **How the site should feel.** Everything visual and every word follows from it. |
 | `docs/review.md`, `docs/review-log.md`, `scripts/review/` | The standing review: how the whole site is looked over from time to time, what each review found, and the scripts it measures with (a fix can be checked with the same script that found it). A fix for a finding changes its line in the log. |
-| `evals/` | Tasks that agents tripped over, done by the real Claude Code in throwaway copies and scored. Run it after changing `AGENTS.md`, a skill or a script that agents use; its README says how. |
+| `evals/` | Tasks that agents tripped over, done by the real Claude Code in throwaway copies and scored. Run it after changing `AGENTS.md`, a rule in `.claude/rules/`, a skill or a script that agents use; its README says how. |
 | `src/design-system/` | **All visual decisions.** Tokens, primitives, mixins. Read its README before styling anything. |
 | `src/app/[locale]/` | Routes. Pages compose templates + design-system primitives. `api/`, `sitemap.ts`, `robots.ts` and icons stay at `src/app/`. |
 | `src/i18n/` | Locales and routing, locale-aware `Link`/router, message catalogues (`messages/{lv,en,ru}.json`), stored translations of CMS text (`content-translations.json`). |
@@ -18,7 +18,7 @@ A line for each folder or file worth knowing before looking. `AGENTS.md` has the
 | `src/components/landscape/` | Drawn landscapes: `Landscape` (morning, home hero), `Daybreak` (from a `Band`, the dark section on the home and About pages, to the light page), `Horizon` (evening, closes every page; `Dusk` draws it later on every new page, `src/utils/evening.ts`), forest edges (`treeline.ts`). |
 | `src/components/landscape/Branch.tsx` | Branch dressed for the month. Hidden for now (only on `/design-system`). Its shape: `growBranch.ts`; colours from `tokens.color.branch`. |
 | `src/components/landscape/Air.tsx` | Petals, lights or leaves in the evening sky that closes every page, by season; nothing in winter (`airEngine.ts`). |
-| `src/components/contactForm/` | The form, the plant that grows beside it (`Plant.tsx`) and what the message is about (`Topic.tsx`, `src/lib/contactTopic.ts`). |
+| `src/components/contactForm/` | How the form looks (what it does is in `src/utils/hooks/useContactForm.ts`), the plant that grows beside it (`Plant.tsx`) and what the message is about (`Topic.tsx`, `src/lib/contactTopic.ts`). |
 | `src/components/seasons/` | A year in the garden on the About page: one seeded tree (`tree.ts`), without a frame, stays in view and turns with the season whose jobs are being read (`engine.ts`, `src/lib/year.ts`). `specs.ts` says what makes each season; land, branches, foliage and what is in the air have a file each. Colours from `paint.seasons`. |
 | `src/components/planting/` | The drawn scene at the top of the About page: a garden in the making and a robin (`engine.ts` places what `things.ts`, `sapling.ts` and `paintRobin.ts` draw), colours from `paint.planting`. |
 | `src/components/craft/` | The quiet drawings beside the titles of the service pages, each from an ordinary place to what we make of it: `crafts.ts` says which service has which and how far it reaches, each scene has its own file (`scene.ts` explains the parts), pen lines, washes and leaves come from `ink.ts`, colours from `paint.craft`. |
@@ -37,4 +37,5 @@ A line for each folder or file worth knowing before looking. `AGENTS.md` has the
 | `src/components/SiteWarmup.tsx` | Fetches the other pages and their first photos once the browser is idle. |
 | `src/drawing/` | What every canvas stands on. `useDrawing` loads and starts it, `openStage` (`stage.ts`) sizes it and runs its clock: a drawing gives `onSize`, `step` and `draw` and never calls `requestAnimationFrame` itself. `breeze.ts` is the one wind on the site, made by scrolling and page changes (`Breeze`); new drawings read it with `breezeAt` instead of swaying on their own. `random.ts`: the same seed always grows the same plant. `ease.ts` and `curve.ts`: how things set off and settle, and soft lines through points; use these instead of writing them again. |
 | `scripts/iphone/` | Trying the site on a real iPhone: the app with the finger (`app/`), what tries are written with (`phone.mjs`), tries worth keeping (`tries/`). How: the `iphone` skill in `.claude/skills/`. |
-| `src/utils/` | What moves under a finger and then by itself (`movement.ts`), image warm-up, photos already seen (`shownPhotos.ts`), the photo that stays on the screen while the page changes (`photoTravel.ts`, `photoPlace.ts`, on its sheet `photoSheet.ts`, and for iPhones `pageSheet.ts`), code only iPhones fetch (`iosPart.ts`), asking again for what the line dropped (`askAgain.ts`, `photoAgain.ts`), pages put back by the Back button (`pageReturn.ts`), where on a page somebody is (`pagePlace.ts`), whether the page is walking by itself (`pageWalk.ts`), hooks. |
+| `src/utils/` | What moves under a finger and then by itself (`movement.ts`), image warm-up, photos already seen (`shownPhotos.ts`), how a link was pressed (`linkPress.ts`), code only iPhones fetch (`iosPart.ts`), asking again for what the line dropped (`askAgain.ts`, `photoAgain.ts`), whether the page is walking by itself (`pageWalk.ts`), hooks. |
+| `src/utils/pageChange/` | From one page to another: pages put back by the Back button, and the photo that stays on the screen on the way into a project and out of it. File by file in `.claude/rules/page-changes.md`. |

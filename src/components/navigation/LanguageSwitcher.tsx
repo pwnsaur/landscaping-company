@@ -22,9 +22,10 @@ import {
 } from '@/design-system';
 import { usePathname } from '@/i18n/navigation';
 import { type Locale, LOCALE_TAGS, localizedPath, rememberLocale, routing } from '@/i18n/routing';
+import { isOrdinaryPress } from '@/utils/linkPress';
 import { moveFocus } from '@/utils/moveFocus';
-import { currentPlace, type Place, topOf } from '@/utils/pagePlace';
-import { holdStill, keepPage } from '@/utils/pageReturn';
+import { currentPlace, type Place, topOf } from '@/utils/pageChange/pagePlace';
+import { holdStill, keepPage } from '@/utils/pageChange/pageReturn';
 
 /** Found again by what stood there, also when the page happens to be as long in the other language. */
 const placeInWords = (): Place => ({ ...currentPlace(), height: undefined });
@@ -108,10 +109,10 @@ const LanguageSwitcher = () => {
           $isChosen={option === chosen}
           // Before the click, which a link opened in a new tab never gets.
           onPointerDown={() => rememberLocale(option)}
-          onClick={({ metaKey, ctrlKey, shiftKey, altKey }) => {
+          onClick={(click) => {
             rememberLocale(option);
             // In a tab of its own: this page stays in its language.
-            if (option === locale || metaKey || ctrlKey || shiftKey || altKey) return;
+            if (option === locale || !isOrdinaryPress(click)) return;
             press = { place: placeInWords(), from: locale, at: performance.now() };
             setChosen(option);
             keepPage();

@@ -2,7 +2,7 @@ import { wantsStill } from '@/design-system';
 import { breezeAt } from '@/drawing/breeze';
 import { between, createRandom, type Random } from '@/drawing/random';
 import { openStage } from '@/drawing/stage';
-import { onNewVisit } from '@/utils/pageReturn';
+import { onNewVisit } from '@/utils/pageChange/pageReturn';
 
 import { type Planted, plantedIn, rememberPlanted } from './planted';
 import { createPlant, drawPlants, growthAt, type Plant, type PlantKind, type Pose, reachOf, settleHeight } from './plants';

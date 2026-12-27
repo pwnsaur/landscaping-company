@@ -1,6 +1,6 @@
 import { SHELL_ID } from '@/design-system';
 
-import { setUpAnimations } from '../__mocks__/animations';
+import { setUpAnimations } from '../../__mocks__/animations';
 import { openPages, seePage } from '../pageSheet';
 import type { Place } from '../photoPlace';
 import type { Start } from '../photoSheet';

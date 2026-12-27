@@ -1,6 +1,6 @@
 /**
  * Back while a page still glides from a flick: the page put back has to stand where it was left, to the
- * pixel (`src/utils/pageReturn.ts`). Safari on the Mac and Chrome don't show what an iPhone does here.
+ * pixel (`src/utils/pageChange/pageReturn.ts`). Safari on the Mac and Chrome don't show what an iPhone does here.
  * Also the shape of a try to copy: get there, touch, look at the frames, say what came out.
  */
 import { backButton, edgeSwipe, errors, flick, js, play, record, sleep, tap, visit } from '../phone.mjs';

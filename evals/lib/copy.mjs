@@ -16,8 +16,11 @@ import path from 'node:path';
 const evals = path.dirname(import.meta.dirname);
 const root = path.dirname(evals);
 
-/** What is being tested: everything that tells an agent how to work here or that it works with. */
-const TOOLS = ['AGENTS.md', 'CLAUDE.md', '.claude', '.gitignore', '.worktreeinclude', 'docs', 'scripts', 'package.json'];
+/**
+ * What is being tested: everything that tells an agent how to work here or that it works with. The last
+ * three go with the packages, which are today's: an older `jest.setup.js` asks for one that is gone.
+ */
+const TOOLS = ['AGENTS.md', 'CLAUDE.md', '.claude', '.gitignore', '.worktreeinclude', 'docs', 'scripts', 'package.json', 'package-lock.json', 'jest.setup.js'];
 
 const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 

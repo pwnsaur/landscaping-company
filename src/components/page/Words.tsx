@@ -4,7 +4,7 @@ import { type CSSProperties, Fragment, useState } from 'react';
 import styled, { keyframes } from 'styled-components';
 
 import { arrive, color, followScroll } from '@/design-system';
-import { isReturningVisit } from '@/utils/pageReturn';
+import { isReturningVisit } from '@/utils/pageChange/pageReturn';
 
 type WordsProps = {
   children: string;

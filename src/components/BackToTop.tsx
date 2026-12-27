@@ -5,7 +5,7 @@ import styled, { keyframes } from 'styled-components';
 
 import { color, followScroll, Icon, IconButton, layout, media, Portal, space, transition, z } from '@/design-system';
 import { moveFocus } from '@/utils/moveFocus';
-import { isRestoringPage } from '@/utils/pageReturn';
+import { isRestoringPage } from '@/utils/pageChange/pageReturn';
 import { scrollToTop } from '@/utils/scrollToTop';
 
 /** Never appears before the visitor is this many screens down. */

@@ -1,8 +1,8 @@
 import Photo from '@/components/page/Photo';
-import { isReturningVisit } from '@/utils/pageReturn';
+import { isReturningVisit } from '@/utils/pageChange/pageReturn';
 import { fireEvent, render, screen } from '@/utils/test-utils';
 
-jest.mock('../../../utils/pageReturn');
+jest.mock('../../../utils/pageChange/pageReturn');
 
 const photo = <Photo src='https://images.ctfassets.net/a/b/c/photo.jpg' alt='Dārzs' preset='card' />;
 

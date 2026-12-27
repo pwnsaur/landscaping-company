@@ -1,6 +1,7 @@
 import { wantsStill } from '@/design-system';
 
-import { isRestoringPage } from './pageReturn';
+import { isIos } from './isIos';
+import { isRestoringPage } from './pageChange/pageReturn';
 
 /** What everything shares that follows a finger and then goes the rest of the way by itself: the top bar, the menu, the photo viewer, the filter. */
 
@@ -10,6 +11,15 @@ export type Sample = Point & { t: number };
 
 export const clamp = (value: number, min: number, max: number) =>
   Math.min(Math.max(value, min), max);
+
+/** How far from the left edge of an iPhone a swipe is the browser's own "back". */
+const IOS_EDGE_PX = 28;
+
+/**
+ * Whether a finger that came down here and goes to the right is going back a page. Safari gives a page
+ * the beginning of that swipe as well, so whatever follows a finger has to leave it alone by itself.
+ */
+export const isBackSwipe = (startX: number) => startX < IOS_EDGE_PX && isIos();
 
 /** Only the last moments of a drag decide whether it was a flick. */
 export const VELOCITY_WINDOW_MS = 100;

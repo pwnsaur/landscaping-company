@@ -1,7 +1,7 @@
 'use client';
 
-import { useLocale, useTranslations } from 'next-intl';
-import { type ReactNode, useState } from 'react';
+import { useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 import styled, { keyframes } from 'styled-components';
 
 import FormSent from '@/components/contactForm/FormSent';
@@ -10,32 +10,14 @@ import Plant from '@/components/contactForm/Plant';
 import Textarea from '@/components/contactForm/Textarea';
 import Topic from '@/components/contactForm/Topic';
 import { Button, color, media, space, text, VisuallyHidden } from '@/design-system';
-import {
-  CONTACT_FORM_FIELDS,
-  CONTACT_FORM_LIMITS,
-  getContactFieldError,
-  hasContactFormErrors,
-  isContactFormFieldName,
-  normalizeContactFormFields,
-  validateContactFormFields,
-} from '@/lib/contactFormValidation';
-import { CONTACT_TOPIC_PARAM } from '@/lib/contactTopic';
-import type {
-  ContactFormErrorCode,
-  ContactFormErrors,
-  ContactFormFieldName,
-} from '@/types/contactForm';
-import useAddressParam, { setAddressParam } from '@/utils/hooks/useAddressParam';
+import { CONTACT_FORM_LIMITS } from '@/lib/contactFormValidation';
+import type { ContactFormErrorCode, ContactFormFieldName } from '@/types/contactForm';
 import useContactForm from '@/utils/hooks/useContactForm';
-import { loadRecaptcha, recaptchaToken } from '@/utils/recaptcha';
-import { submitEmail } from '@/utils/submitEmail';
 
 /** The spam trap's name means nothing to anything that fills in forms for people. */
 const TRAP = 'leave-empty';
 /** Password managers ask for these instead of `autocomplete`. */
 const NOT_FOR_FILLERS = { 'data-1p-ignore': '', 'data-bwignore': '', 'data-lpignore': 'true', 'data-form-type': 'other' };
-
-type Problem = 'fixFields' | Exclude<Awaited<ReturnType<typeof submitEmail>>['status'], 'sent'>;
 
 type ContactFormProps = {
   /** Without it Google isn't asked, and every message arrives marked for a second look. */
@@ -46,27 +28,29 @@ type ContactFormProps = {
   heading?: ReactNode;
 };
 
+/** How the form looks and what it says. What it does is in `useContactForm`. */
 const ContactForm = ({ recaptchaKey, topics = {}, heading }: ContactFormProps) => {
   const t = useTranslations('form');
-  const locale = useLocale();
-  const [isSent, setIsSent] = useState(false);
-  /** What went wrong with the last attempt, told above the button. */
-  const [problem, setProblem] = useState<Problem>();
-  const [formErrors, setFormErrors] = useState<ContactFormErrors>({});
-  // "Look at the marked fields" leaves with the last mark.
-  if (problem === 'fixFields' && !hasContactFormErrors(formErrors)) setProblem(undefined);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [trap, setTrap] = useState('');
-  const { formData, handleChange, resetForm, fillTime } = useContactForm();
-  /** Until React has taken over the page, nothing here can send. */
-  const { isHydrating, value: topicSlug } = useAddressParam(CONTACT_TOPIC_PARAM);
-  const [forgottenSlug, setForgottenSlug] = useState<string>();
-  const topic =
-    topicSlug && topicSlug !== forgottenSlug && Object.hasOwn(topics, topicSlug) ? topics[topicSlug] : undefined;
-  const forgetTopic = () => {
-    setForgottenSlug(topicSlug ?? undefined);
-    setAddressParam(CONTACT_TOPIC_PARAM, null);
-  };
+  const {
+    formData,
+    errors,
+    isDone,
+    doneCount,
+    problem,
+    topic,
+    forgetTopic,
+    trap,
+    setTrap,
+    isHydrating,
+    isSubmitting,
+    isSent,
+    startAgain,
+    warmUpRecaptcha,
+    handleFieldChange,
+    handleFieldBlur,
+    handleKeyDown,
+    handleSubmit,
+  } = useContactForm({ recaptchaKey, topics });
 
   /** Translated message for a field's error code (`required`, `tooShort`…). */
   const errorMessage = (field: ContactFormFieldName, code?: ContactFormErrorCode) => {
@@ -75,124 +59,17 @@ const ContactForm = ({ recaptchaKey, topics = {}, heading }: ContactFormProps) =
     return t(`errors.${field}.${code}` as Parameters<typeof t>[0], { min });
   };
 
-  const warmUpRecaptcha = () => {
-    // Tried again when the message is sent.
-    if (recaptchaKey) loadRecaptcha(recaptchaKey).catch(() => {});
-  };
-
-  const startAgain = () => {
-    resetForm();
-    if (topic) forgetTopic();
-    setIsSent(false);
-  };
-
-  const focusFirstInvalidField = (errors: ContactFormErrors) => {
-    const first = CONTACT_FORM_FIELDS.find((field) => errors[field]);
-    if (first) document.getElementById(first)?.focus();
-  };
-
-  const handleFieldChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
-    handleChange(e);
-    const { id, value } = e.target;
-
-    if (!isContactFormFieldName(id) || !formErrors[id]) {
-      return;
-    }
-
-    const nextValues = normalizeContactFormFields({
-      ...formData,
-      [id]: value,
-    });
-    const nextError = getContactFieldError(id, nextValues);
-
-    setFormErrors((prevState) => ({
-      ...prevState,
-      [id]: nextError,
-    }));
-  };
-
-  const handleFieldBlur = (
-    e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
-    const { id } = e.target;
-
-    if (!isContactFormFieldName(id)) {
-      return;
-    }
-
-    const error = getContactFieldError(id, normalizeContactFormFields(formData));
-
-    // Passing through an empty field is no mistake yet; sending it empty is.
-    setFormErrors((prevState) => ({
-      ...prevState,
-      [id]: error === 'required' ? prevState[id] : error,
-    }));
-  };
-
-  /** Return in a field of one line goes on to the next field, as the phone's key says. Only the button sends. */
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLFormElement>) => {
-    if (e.key !== 'Enter' || e.nativeEvent.isComposing || !(e.target instanceof HTMLInputElement)) return;
-    e.preventDefault();
-    const next = CONTACT_FORM_FIELDS[CONTACT_FORM_FIELDS.findIndex((field) => field === (e.target as HTMLInputElement).id) + 1];
-    if (next) document.getElementById(next)?.focus();
-  };
-
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (isSubmitting) {
-      return;
-    }
-
-    const normalized = normalizeContactFormFields(formData);
-    const validationErrors = validateContactFormFields(normalized);
-
-    setFormErrors(validationErrors);
-
-    if (hasContactFormErrors(validationErrors)) {
-      setProblem('fixFields');
-      focusFirstInvalidField(validationErrors);
-      return;
-    }
-
-    setProblem(undefined);
-    setIsSubmitting(true);
-
-    try {
-      const result = await submitEmail({
-        ...normalized,
-        recaptcha: recaptchaKey ? await recaptchaToken(recaptchaKey) : '',
-        trap,
-        fillTimeMs: fillTime(),
-        locale,
-        topic,
-      });
-
-      if (result.status === 'sent') {
-        resetForm();
-        setFormErrors({});
-        setTrap('');
-        setIsSent(true);
-        return;
-      }
-
-      if (result.errors && hasContactFormErrors(result.errors)) {
-        setFormErrors(result.errors);
-        setProblem('fixFields');
-        return;
-      }
-
-      setProblem(result.status);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const currentErrors = validateContactFormFields(normalizeContactFormFields(formData));
-  const isDone = (field: ContactFormFieldName) => !currentErrors[field] && !formErrors[field];
-
-  const doneCount = CONTACT_FORM_FIELDS.filter(isDone).length;
+  /** What every field has. */
+  const field = (name: ContactFormFieldName) => ({
+    id: name,
+    label: t(name),
+    value: formData[name],
+    error: errorMessage(name, errors[name]),
+    isDone: isDone(name),
+    onChange: handleFieldChange,
+    onBlur: handleFieldBlur,
+    required: true,
+  });
 
   const form = (
     // `post`, so that nothing anyone wrote could ever end up in the address.
@@ -221,58 +98,17 @@ const ContactForm = ({ recaptchaKey, topics = {}, heading }: ContactFormProps) =
       {topic && <Topic title={topic} onForget={forgetTopic} />}
       <AllNeeded>{t('allNeeded')}</AllNeeded>
       <Row>
-        <Input
-          id='name'
-          label={t('name')}
-          type='text'
-          value={formData.name}
-          onChange={handleFieldChange}
-          onBlur={handleFieldBlur}
-          autoComplete='name'
-          maxLength={CONTACT_FORM_LIMITS.nameMax}
-          error={errorMessage('name', formErrors.name)}
-          isDone={isDone('name')}
-          required
-        />
-        <Input
-          id='email'
-          label={t('email')}
-          type='email'
-          onChange={handleFieldChange}
-          onBlur={handleFieldBlur}
-          value={formData.email}
-          autoComplete='email'
-          inputMode='email'
-          error={errorMessage('email', formErrors.email)}
-          isDone={isDone('email')}
-          required
-        />
+        <Input {...field('name')} type='text' autoComplete='name' maxLength={CONTACT_FORM_LIMITS.nameMax} />
+        <Input {...field('email')} type='email' autoComplete='email' inputMode='email' />
       </Row>
       <Input
-        id='phone'
-        label={t('phone')}
+        {...field('phone')}
         type='tel'
-        onChange={handleFieldChange}
-        onBlur={handleFieldBlur}
-        value={formData.phone}
         autoComplete='tel'
         inputMode='tel'
         maxLength={CONTACT_FORM_LIMITS.phoneMax}
-        error={errorMessage('phone', formErrors.phone)}
-        isDone={isDone('phone')}
-        required
       />
-      <Textarea
-        id='message'
-        label={t('message')}
-        onChange={handleFieldChange}
-        onBlur={handleFieldBlur}
-        value={formData.message}
-        limit={CONTACT_FORM_LIMITS.messageMax}
-        error={errorMessage('message', formErrors.message)}
-        isDone={isDone('message')}
-        required
-      />
+      <Textarea {...field('message')} limit={CONTACT_FORM_LIMITS.messageMax} />
       {isHydrating && <NotReady>{t('notReady')}</NotReady>}
       <ProblemLine role='alert'>{problem && t(`status.${problem}`)}</ProblemLine>
       <ActionRow>

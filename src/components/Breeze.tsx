@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 
 import { blow } from '@/drawing/breeze';
 import { usePathname } from '@/i18n/navigation';
-import { isRestoringPage, isReturningVisit } from '@/utils/pageReturn';
+import { isRestoringPage, isReturningVisit } from '@/utils/pageChange/pageReturn';
 
 /** Scrolling is gathered into gusts this far apart. */
 const GATHER_MS = 240;

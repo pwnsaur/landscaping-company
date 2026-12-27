@@ -32,10 +32,9 @@ import { IMAGE_PRESETS } from '@/lib/imagePresets';
 import useBodyScrollLock from '@/utils/hooks/useBodyScrollLock';
 import useFocusTrap from '@/utils/hooks/useFocusTrap';
 import { moveFocus } from '@/utils/moveFocus';
-import { shownVisit } from '@/utils/pageReturn';
 import { keepAskingForPhoto } from '@/utils/photoAgain';
-import { cropOf } from '@/utils/photoPlace';
 
+import { freeze, isOnScreen, loadedThumbnailSrc, measureThumbnail, play, restingRect } from './flight';
 import {
   FULL_CLIP,
   IDENTITY,
@@ -44,6 +43,7 @@ import {
   type ZoomState,
   zoomLevels,
 } from './geometry';
+import useHistoryEntry from './useHistoryEntry';
 import useLightboxGestures, { type LightboxControls } from './useLightboxGestures';
 
 export type LightboxImage = {
@@ -80,74 +80,6 @@ const MOTION = {
 /** Photos this far from the current one stay mounted, so neighbours are loaded and decoded. */
 const PRELOAD_DISTANCE = 2;
 
-/** Web Animations, skipped (resolved at once) for reduced motion or where unsupported. */
-const play = (
-  element: HTMLElement | null,
-  keyframes: Keyframe[],
-  timing: KeyframeAnimationOptions
-): Promise<void> => {
-  if (!element || typeof element.animate !== 'function' || wantsStill()) {
-    return Promise.resolve();
-  }
-  return element.animate(keyframes, timing).finished.then(
-    () => undefined,
-    () => undefined
-  );
-};
-
-/** Freezes running animations where they are (into inline styles), so new ones start there. */
-const freeze = (element: HTMLElement | null) => {
-  element?.getAnimations?.().forEach((animation) => {
-    try {
-      animation.commitStyles();
-    } catch {
-      // Not rendered: nothing to keep.
-    }
-    animation.cancel();
-  });
-};
-
-const thumbnailImage = (thumbnail: HTMLElement | null) =>
-  thumbnail?.querySelector('img') ?? null;
-
-const isOnScreen = (element: HTMLElement) => {
-  const { width, top, bottom } = element.getBoundingClientRect();
-  return width > 0 && bottom > 0 && top < window.innerHeight;
-};
-
-/** Where a thumbnail's photo is: its image box (with hover scale), what is seen of it, its corners. */
-const measureThumbnail = (thumbnail: HTMLElement) => {
-  const image = thumbnailImage(thumbnail);
-  const box = thumbnail.getBoundingClientRect();
-  const { cut, corner } = cropOf(thumbnail, box.width);
-  return {
-    image,
-    photo: image?.getBoundingClientRect() ?? box,
-    visible: {
-      left: box.left + cut.left,
-      top: box.top + cut.top,
-      width: box.width - cut.left - cut.right,
-      height: box.height - cut.top - cut.bottom,
-    },
-    radius: corner,
-  };
-};
-
-/** The frame's box without any drag transform on it. */
-const restingRect = (frame: HTMLElement) => {
-  const previous = frame.style.transform;
-  frame.style.transform = 'none';
-  const rect = frame.getBoundingClientRect();
-  frame.style.transform = previous;
-  return rect;
-};
-
-/** URL of the thumbnail as already shown in the grid: on screen instantly, sharpened later. */
-const loadedThumbnailSrc = (thumbnail: HTMLElement | null) => {
-  const image = thumbnailImage(thumbnail);
-  return image?.complete && image.naturalWidth > 0 ? image.currentSrc : undefined;
-};
-
 /**
  * Full-screen photo viewer. Opens out of the grid thumbnail and closes back into it,
  * shows the thumbnail's pixels at once and the full-size photo as soon as it loads,
@@ -180,8 +112,6 @@ const Lightbox = ({ images, startIndex, getThumbnail, onClosed }: Props) => {
   const caughtAt = useRef({ x: 0, y: 0 });
   /** Thumbnails hidden while their photo is "lifted out" of the grid. */
   const hiddenThumbnails = useRef(new Set<HTMLImageElement>());
-  /** Whether our Back-button history entry is still on top. */
-  const historyEntry = useRef(false);
   /** Arrow button that had focus when the last navigation happened. */
   const focusedArrow = useRef<'previous' | 'next' | null>(null);
 
@@ -189,6 +119,7 @@ const Lightbox = ({ images, startIndex, getThumbnail, onClosed }: Props) => {
 
   useBodyScrollLock(true);
   useFocusTrap(rootRef, true);
+  const leaveHistoryEntry = useHistoryEntry(() => close());
 
   const hideThumbnail = (image: HTMLImageElement | null) => {
     if (!image) return;
@@ -261,10 +192,7 @@ const Lightbox = ({ images, startIndex, getThumbnail, onClosed }: Props) => {
     if (phaseRef.current === 'closing') return;
     phaseRef.current = 'closing';
 
-    if (historyEntry.current) {
-      historyEntry.current = false;
-      window.history.back();
-    }
+    leaveHistoryEntry();
 
     const current = indexRef.current;
     const frame = frameRef.current;
@@ -311,7 +239,7 @@ const Lightbox = ({ images, startIndex, getThumbnail, onClosed }: Props) => {
     }
 
     void Promise.all([flight, ...fades]).then(() => onClosed(current));
-  }, [getThumbnail, onClosed]);
+  }, [getThumbnail, leaveHistoryEntry, onClosed]);
 
   const goTo = useCallback(
     (target: number) => {
@@ -342,28 +270,6 @@ const Lightbox = ({ images, startIndex, getThumbnail, onClosed }: Props) => {
   useLayoutEffect(() => {
     zoomRef.current = IDENTITY;
   }, [index]);
-
-  // Back button closes the viewer instead of leaving the page.
-  useEffect(() => {
-    // Leaving our entry would make the browser scroll back to where the page was when the
-    // viewer opened, undoing the scroll to the thumbnail of the photo shown last.
-    const { scrollRestoration } = window.history;
-    window.history.scrollRestoration = 'manual';
-    if (!(window.history.state as { photoViewer?: boolean } | null)?.photoViewer) {
-      // The same visit to the page, so its place on it is remembered once.
-      window.history.pushState({ visit: shownVisit(), photoViewer: true }, '');
-    }
-    historyEntry.current = true;
-    const onPopState = () => {
-      historyEntry.current = false;
-      close();
-    };
-    window.addEventListener('popstate', onPopState);
-    return () => {
-      window.removeEventListener('popstate', onPopState);
-      window.history.scrollRestoration = scrollRestoration;
-    };
-  }, [close]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
