@@ -337,7 +337,7 @@ All of it stands on `src/drawing/`: the code loads when the canvas is near, runs
 ### Photos, words and lists
 
 - **Photos** (`page/Photo.tsx`): the one wrapper around `next/image` for content. Until its file arrives a photo shows the file it was last seen in, or its blurred preview. Outside a project's own page they lie in a thin mist that clears when they are touched (`mist` mixin), and drift a little in their frames (`throughWindow`).
-- **Photo viewer** (`components/gallery/`): the photo grows out of its thumbnail and back into it. Swipe, pull to close, zoom by double tap, click or pinch; Back closes it.
+- **Photo viewer** (`components/gallery/`): the photo grows out of its thumbnail and back into it. Swipe, pull to close, zoom by double tap, click or pinch; Back closes it, also by a swipe from the edge of an iPhone, which never turns the photo.
 - **Mosaic** (`lib/mosaic.ts`, `page/Mosaic.tsx`): rows of two and three photos for any number of them.
 - **Project filter** (`projects/ProjectFilter.tsx`, `filterMovement.ts`): the page stays static, the cards that don't match are hidden with CSS and the choice is kept in `?kategorija=`. Cards glide to their new places (`lib/walk.ts`; `cardsGlide.ts` on iPhones).
 - **Words** (`page/Words.tsx`, `Arrival.tsx`): titles arrive word by word, statements light up while they are scrolled through. Plain text to screen readers and search engines.

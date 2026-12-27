@@ -25,4 +25,4 @@ Under a finger it is moved by the browser, not by a script; without one it keeps
 
 ## Swipes
 
-They listen to touch events, not pointer events: Safari on iPhones takes the pointer away as soon as a sideways swipe is slightly slanted. There the page is also told not to scroll along once a swipe has begun (`useDrawerSwipe.ts`). Form fields, the photo viewer and rows that scroll sideways keep their own gestures.
+They listen to touch events, not pointer events: Safari on iPhones takes the pointer away as soon as a sideways swipe is slightly slanted. There the page is also told not to scroll along once a swipe has begun (`useDrawerSwipe.ts`). Form fields, the photo viewer and rows that scroll sideways keep their own gestures. A swipe from the left edge of an iPhone is Safari's Back, but the page gets the beginning of it too: whatever follows a finger leaves it alone (`isBackSwipe` in `utils/movement.ts`).

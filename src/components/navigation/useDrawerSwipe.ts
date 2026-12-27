@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 import { isIos } from '@/utils/isIos';
-import { type Point, releaseVelocity, type Sample } from '@/utils/movement';
+import { isBackSwipe, type Point, releaseVelocity, type Sample } from '@/utils/movement';
 
 import type { DrawerMovement } from './drawerMovement';
 
@@ -25,8 +25,6 @@ const DECIDED_PX = 16;
 const PULL_DISTANCE = 0.35;
 /** px per ms. */
 const FLICK_VELOCITY = 0.25;
-/** On iPhones a swipe from the very edge is the browser's own "back". */
-const IOS_EDGE_PX = 28;
 
 const isZoomedIn = () => (window.visualViewport?.scale ?? 1) > 1.01;
 
@@ -105,7 +103,7 @@ const useDrawerSwipe = ({ isEnabled, ...options }: DrawerSwipeOptions) => {
       const finger = event.changedTouches[0];
       if (!finger) return;
       const { identifier: id, clientX: x, clientY: y } = finger;
-      if (!movement.isOut() && x < IOS_EDGE_PX && isIos()) return;
+      if (!movement.isOut() && isBackSwipe(x)) return;
 
       const { target } = event;
       press = { id, x, y, target };
