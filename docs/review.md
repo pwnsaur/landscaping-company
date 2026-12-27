@@ -316,7 +316,8 @@ A review that empties the owner's usage limit is a finding against the review. T
 3. **Try what is new.** What a pull request's text has already measured is not measured again, unless it is the thing in doubt.
 4. **A script gathers, an agent judges.** When the owner asks for agents, each gets one file to read that a script has packed: the lines in question, numbered, with every other place that mentions their names. Never the whole tree to wander in. A smaller model may nominate; judging stays with the review's model. One reader per batch, fewer than ten agents at a time, and the report says where a smaller model read.
 5. **Measure it.** The session's transcript holds the usage of every step. The reply that ends a review says what it cost.
-6. **Start fresh.** A long session carries its past into every step. Before a full review, ask the owner for a new session; `docs/review-log.md` and the project's memory hold what the last one knew.
+6. **Often no agent is needed.** The last step of the slop audit (27 December 2026) was done by one fresh session: it read the five packs a script had made, judged all 223 places and the 19 possible bugs itself, and searched the commit only where a pack left a doubt. About 0.8 million tokens, counted the same way as the 79 million above.
+7. **Start fresh.** A long session carries its past into every step. Before a full review, ask the owner for a new session; `docs/review-log.md` and the project's memory hold what the last one knew.
 
 ## Tools
 
