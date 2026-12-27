@@ -3,7 +3,7 @@ import { onNewVisit } from '@/utils/pageReturn';
 import type { PlantKind } from './plants';
 import type { SceneName } from './scenes';
 
-/** A flower the visitor planted. Place and height are shares of the canvas, so it fits any size of it. */
+/** A flower the visitor planted. Where it was pressed, as shares of the canvas, so it fits any size of it. */
 export type Planted = { kind: PlantKind; x: number; height: number; seed: number };
 
 /** Flowers a visitor can plant in a scene; after that the oldest makes room. */
