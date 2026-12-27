@@ -160,11 +160,10 @@ const useLightboxGestures = (stageRef: RefObject<HTMLElement | null>, controls: 
       if (gesture.kind === 'pan' || gesture.kind === 'pinch') settleZoom();
     };
 
-    /** Only while there are two. */
+    /** The first two, only while there are as many. */
     const twoFingers = () => [...pointers.values()] as [Point, Point];
 
-    const startPinch = () => {
-      abandon();
+    const holdPinch = () => {
       const [a, b] = twoFingers();
       setGesture({
         kind: 'pinch',
@@ -172,6 +171,15 @@ const useLightboxGestures = (stageRef: RefObject<HTMLElement | null>, controls: 
         centre: fromCentre(midpoint(a, b)),
         zoom: c().zoom(),
       });
+    };
+
+    /** False for a finger that wasn't on the photo. */
+    const letGo = (id: number) => {
+      const wasHolding = [...pointers.keys()].indexOf(id) < 2;
+      if (!pointers.delete(id)) return false;
+      // One of the two was lifted while a third is there: that one takes over, and the photo stays as it is.
+      if (gesture.kind === 'pinch' && wasHolding && pointers.size >= 2) holdPinch();
+      return true;
     };
 
     const onPointerDown = (event: PointerEvent) => {
@@ -186,7 +194,8 @@ const useLightboxGestures = (stageRef: RefObject<HTMLElement | null>, controls: 
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
 
       if (pointers.size === 2) {
-        startPinch();
+        abandon();
+        holdPinch();
         return;
       }
       if (pointers.size > 2) return;
@@ -252,8 +261,7 @@ const useLightboxGestures = (stageRef: RefObject<HTMLElement | null>, controls: 
     };
 
     const onPointerUp = (event: PointerEvent) => {
-      if (!pointers.has(event.pointerId)) return;
-      pointers.delete(event.pointerId);
+      if (!letGo(event.pointerId)) return;
 
       if (gesture.kind === 'pinch') {
         const [rest] = pointers.values();
@@ -297,7 +305,7 @@ const useLightboxGestures = (stageRef: RefObject<HTMLElement | null>, controls: 
     };
 
     const onPointerCancel = (event: PointerEvent) => {
-      if (!pointers.delete(event.pointerId)) return;
+      if (!letGo(event.pointerId)) return;
       if (pointers.size > 0) return;
       abandon();
       setGesture({ kind: 'idle' });

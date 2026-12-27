@@ -82,7 +82,10 @@ const CollectionCard = ({
     <Card>
       <StyledLink
         href={href}
-        onClick={() => setIsPressed(true)}
+        onClick={({ metaKey, ctrlKey, shiftKey, altKey }) => {
+          // In a tab of its own: this page stays, and a photo that is ready to go would leave with the next press.
+          if (!metaKey && !ctrlKey && !shiftKey && !altKey) setIsPressed(true);
+        }}
         onPointerEnter={() => warmCover(imageSrc)}
         onFocus={() => warmCover(imageSrc)}
         onTouchStart={() => warmCover(imageSrc)}

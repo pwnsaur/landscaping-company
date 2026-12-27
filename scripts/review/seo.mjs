@@ -9,7 +9,8 @@ import { BASE, LOCALES, localeOf, localized, plain, save, sitemapPaths } from '.
 
 const attr = (tag, name) => tag.match(new RegExp(`${name}="([^"]*)"`))?.[1];
 const decode = (text = '') =>
-  text.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+  // `&amp;` last: what it leaves behind may look like another one.
+  text.replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 
 const read = async (pathname) => {
   const response = await fetch(BASE + pathname, { redirect: 'manual' });

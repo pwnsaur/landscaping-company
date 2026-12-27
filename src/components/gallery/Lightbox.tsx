@@ -178,6 +178,8 @@ const Lightbox = ({ images, startIndex, getThumbnail, onClosed }: Props) => {
   const indexRef = useRef(startIndex);
   const phaseRef = useRef<Phase>('opening');
   const zoomRef = useRef<ZoomState>(IDENTITY);
+  /** Where the photo was when a finger caught it on its way back. */
+  const caughtAt = useRef({ x: 0, y: 0 });
   /** Thumbnails hidden while their photo is "lifted out" of the grid. */
   const hiddenThumbnails = useRef(new Set<HTMLImageElement>());
   /** Whether our Back-button history entry is still on top. */
@@ -412,12 +414,20 @@ const Lightbox = ({ images, startIndex, getThumbnail, onClosed }: Props) => {
       const frame = frameRef.current;
       const stage = stageRef.current;
       if (!frame || !stage) return;
-      const progress = Math.min(Math.abs(dy) / (stage.clientHeight * 0.5), 1);
-      frame.style.transform = pose(dx * 0.5, dy, 1 - progress * 0.25);
+      // Still on its way back from the last pull: it goes on from there, under the finger.
+      if (frame.getAnimations?.().length) {
+        const { m41, m42 } = new DOMMatrix(getComputedStyle(frame).transform);
+        caughtAt.current = { x: m41, y: m42 };
+        [frame, backdropRef.current, chromeRef.current].forEach(freeze);
+      }
+      const y = caughtAt.current.y + dy;
+      const progress = Math.min(Math.abs(y) / (stage.clientHeight * 0.5), 1);
+      frame.style.transform = pose(caughtAt.current.x + dx * 0.5, y, 1 - progress * 0.25);
       if (backdropRef.current) backdropRef.current.style.opacity = `${1 - progress * 0.85}`;
       if (chromeRef.current) chromeRef.current.style.opacity = `${Math.max(0, 1 - progress * 3)}`;
     },
     releaseDismiss: (shouldClose) => {
+      caughtAt.current = { x: 0, y: 0 };
       if (shouldClose) {
         close();
         return;

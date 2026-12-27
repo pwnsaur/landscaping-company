@@ -9,11 +9,6 @@ import { CONTENT_TAG } from '@/lib/contentfulData';
 import { readEnv } from '@/lib/env';
 import { MAIN_PAGES } from '@/lib/mainPages';
 
-type RevalidatePayload = {
-  /** Revalidate just this path instead of the whole site. */
-  path?: string;
-};
-
 const normalizePath = (path: string): string => (path.startsWith('/') ? path : `/${path}`);
 
 /**
@@ -79,14 +74,9 @@ export const POST = async (request: NextRequest) => {
     return NextResponse.json({ error: 'Contentful is not answering' }, { status: 503 });
   }
 
-  let payload: RevalidatePayload = {};
-  try {
-    payload = (await request.json()) as RevalidatePayload;
-  } catch {
-    payload = {};
-  }
-
-  const path = typeof payload.path === 'string' && payload.path.length > 0 ? normalizePath(payload.path) : null;
+  // Whatever else is sent, or nothing at all, means the whole site.
+  const payload = (await request.json().catch(() => null)) as { path?: unknown } | null;
+  const path = typeof payload?.path === 'string' && payload.path.length > 0 ? normalizePath(payload.path) : null;
 
   if (path) {
     revalidatePath(path);

@@ -145,6 +145,11 @@ export type Sprites = {
   poppy: Sprite;
 };
 
+/** Gives the memory back at once. Safari would keep it until it next cleans up. */
+export const dropSprites = ({ daisies, umbels, poppy: cup }: Sprites) => {
+  for (const { image } of [...daisies, ...umbels, cup]) image.width = 0;
+};
+
 export const createSprites = (colors: FlowerColors): Sprites => ({
   daisies: [daisy(colors, 0.86, 3), daisy(colors, 0.6, 7), daisy(colors, 0.38, 11)],
   umbels: [umbel(colors.stem, colors.petal, 5), umbel(colors.stem, colors.petal, 21)],

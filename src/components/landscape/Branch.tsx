@@ -54,11 +54,12 @@ const Branch = ({ season }: { season: Season }) => {
 
   useEffect(() => {
     if (lastPath.current === pathname) return;
+    // The home page has no branch: coming from there it has only begun to unfold.
+    const isUnfolding = lastPath.current === '/';
     lastPath.current = pathname;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- a page change is what lets it fall, and only an effect sees one
-    if (isReturningVisit()) setFall(undefined);
+    if (!isShown || isUnfolding || isReturningVisit()) setFall(undefined);
     else stir(1);
-  }, [pathname]);
+  }, [pathname, isShown]);
 
   useEffect(() => {
     if (!isShown) return;

@@ -142,6 +142,22 @@ describe('useLightboxGestures', () => {
     expect(controls.close).not.toHaveBeenCalled();
   });
 
+  test.each(['pointerup', 'pointercancel'])('one of three fingers goes (%s): the photo keeps its size, and the other two go on', (type) => {
+    const { stage, send, zoom } = setup();
+    send('pointerdown', { x: 450, y: 400 }, { id: 1 });
+    send('pointerdown', { x: 550, y: 400 }, { id: 2 });
+    send('pointerdown', { x: 750, y: 400 }, { id: 3 });
+    send('pointermove', { x: 650, y: 400 }, { id: 2 });
+    expect(zoom().scale).toBeCloseTo(2);
+
+    send(type, { x: 450, y: 400 }, { id: 1 });
+    send('pointermove', { x: 750, y: 400 }, { id: 3 });
+    expect(stage.dataset.gesture).toBe('pinch');
+    expect(zoom().scale).toBeCloseTo(2);
+    send('pointermove', { x: 800, y: 400 }, { id: 3 });
+    expect(zoom().scale).toBeCloseTo(3);
+  });
+
   test('a photo that is closer moves only as far as its edge', () => {
     const { drag, zoom } = setup({ scale: 2, x: 0, y: 0 });
     drag(MIDDLE, { x: 900, y: 0 });
