@@ -1,5 +1,5 @@
 import { setUpScreen } from '@/drawing/__mocks__/paper';
-import { notePage } from '@/utils/pageReturn';
+import { notePage } from '@/utils/pageChange/pageReturn';
 
 import { growMeadow } from '../engine';
 import { drawPlants, reachOf } from '../plants';

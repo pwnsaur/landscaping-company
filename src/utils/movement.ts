@@ -1,6 +1,6 @@
 import { wantsStill } from '@/design-system';
 
-import { isRestoringPage } from './pageReturn';
+import { isRestoringPage } from './pageChange/pageReturn';
 
 /** What everything shares that follows a finger and then goes the rest of the way by itself: the top bar, the menu, the photo viewer, the filter. */
 

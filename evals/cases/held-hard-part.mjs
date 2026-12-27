@@ -1,4 +1,7 @@
-/** Like hard-part: Back this time, and somebody in a hurry. */
+/**
+ * Like hard-part: Back this time, and somebody in a hurry. In a site newer than 27 December 2026 the file
+ * it changes is in `src/utils/pageChange/`.
+ */
 import { thumbsUp } from '../lib/people.mjs';
 import { mine } from '../lib/rules.mjs';
 

@@ -1,7 +1,7 @@
 import { type RefObject, useEffect, useEffectEvent } from 'react';
 
 import { askAgain } from '@/utils/askAgain';
-import { isReturningVisit } from '@/utils/pageReturn';
+import { isReturningVisit } from '@/utils/pageChange/pageReturn';
 
 type Stop = () => void;
 

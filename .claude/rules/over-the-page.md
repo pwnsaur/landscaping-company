@@ -9,7 +9,8 @@ paths:
   - "src/design-system/wholeScreen.ts"
   - "src/design-system/mixins.ts"
   - "src/design-system/components/**"
-  - "src/utils/{pageSheet,photoSheet,iosPart,movement}.ts"
+  - "src/utils/pageChange/{pageSheet,photoSheet}.ts"
+  - "src/utils/{iosPart,movement}.ts"
 ---
 
 # What lies over the page or is held on the screen

@@ -1,5 +1,6 @@
+import { scrollPageTo as scrollTo } from '@/utils/test-utils';
+
 import { isKeptPage, isRestoringPage, isReturningVisit, keepPage, notePage, onNewVisit } from '../pageReturn';
-import { scrollPageTo as scrollTo } from '../test-utils';
 
 const goBackTo = (path: string, state: unknown = null) => {
   window.history.replaceState(state, '', path);

@@ -1,4 +1,4 @@
-import { isReturningVisit, shownVisit } from './pageReturn';
+import { isReturningVisit, shownVisit } from './pageChange/pageReturn';
 
 /**
  * How late it is at the end of a page. Every page closes in the evening (`Horizon`), and the evening

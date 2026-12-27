@@ -134,7 +134,7 @@ Codex reviews every pull request, usually within two minutes: comments, or a thu
 
 - the drawings: `src/drawing/` and the engines that stand on it (`garden/`, `meadow/`, `seasons/`, `planting/`, `craft/`, `landscape/`)
 - the gestures: `utils/movement.ts`, the top bar and the phone menu (`navigation/`), the photo viewer (`gallery/`), the filter's movement (`projects/filterMovement.ts`, `cardsGlide.ts`)
-- Back and the way into a project: `utils/pageReturn.ts`, `pagePlace.ts`, `photoTravel.ts`, `photoPlace.ts`, `photoSheet.ts`, `pageSheet.ts`, and "The portal" in `GlobalStyles`
+- Back and the way into a project: `utils/pageChange/` and `design-system/portal.ts`
 
 When the checks are green, ask for it through the project's coordinator: the pull request, what changed and what to try. The answer comes as a comment on the pull request; deal with it like a comment from Codex. A pull request that only touches their tests or comments doesn't need it.
 

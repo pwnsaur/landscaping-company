@@ -32,9 +32,9 @@ import { IMAGE_PRESETS } from '@/lib/imagePresets';
 import useBodyScrollLock from '@/utils/hooks/useBodyScrollLock';
 import useFocusTrap from '@/utils/hooks/useFocusTrap';
 import { moveFocus } from '@/utils/moveFocus';
-import { shownVisit } from '@/utils/pageReturn';
+import { shownVisit } from '@/utils/pageChange/pageReturn';
+import { cropOf } from '@/utils/pageChange/photoPlace';
 import { keepAskingForPhoto } from '@/utils/photoAgain';
-import { cropOf } from '@/utils/photoPlace';
 
 import {
   FULL_CLIP,

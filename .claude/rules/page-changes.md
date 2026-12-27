@@ -1,9 +1,8 @@
 ---
 paths:
-  - "src/utils/{pageReturn,pagePlace,pageSheet,pageWalk,photoTravel,photoPlace,photoSheet,shownPhotos,scrollToTop,evening,iosPart,moveFocus}.ts"
-  - "src/utils/__tests__/page*.ts"
-  - "src/utils/__tests__/photo*.ts"
-  - "src/design-system/GlobalStyles.tsx"
+  - "src/utils/pageChange/**"
+  - "src/utils/{pageWalk,shownPhotos,scrollToTop,evening,iosPart,linkPress,moveFocus}.ts"
+  - "src/design-system/{GlobalStyles.tsx,portal.ts}"
   - "src/components/page/{Photo,PhotoMorph,Unfolding,Arrival,Words}.tsx"
   - "src/components/gallery/**"
   - "src/components/projects/**"
@@ -15,6 +14,23 @@ paths:
 # From one page to another, and Back
 
 A pull request that changes any of this waits for the review thread (`AGENTS.md`, "Pull requests"). Try it on the iPhone when the owner offers it: `scripts/iphone/tries/back.mjs`.
+
+## What is where
+
+In `src/utils/pageChange/`, each using only what stands above it:
+
+| File | Its job |
+|---|---|
+| `pagePlace.ts` | Where on a page somebody is, as what stands there, and how to find it again |
+| `pageReturn.ts` | Back and Forward: remembers the places, puts the page back and holds it there, tells everybody else that it is a return or a new visit |
+| `photoPlace.ts` | Where a photo is on the screen, and the way from one place to another in numbers |
+| `photoSheet.ts` | A photo on a sheet above the pages: laid there, moved, brought home on the way back |
+| `pageSheet.ts` | The way into a project on iPhones, which move the pages themselves. Only they fetch it |
+| `photoTravel.ts` | Decides which of these ways a photo takes, from the press on a link to the page being there |
+
+The styles of the way into a project are in `src/design-system/portal.ts`; those for a page that is held or put back are in `GlobalStyles`. Components take part through `PhotoMorph`, and whoever asks about a pressed link asks `src/utils/linkPress.ts`.
+
+`pageReturn.ts` is one file on purpose (looked at on 27 December 2026): settling ends the hold, holding begins a new settling, and a press ends both together with the return. In files of their own they would change each other's values.
 
 ## Back and Forward
 
@@ -34,7 +50,7 @@ What a visitor has made of a page (planted flowers, leaves and title lines that 
 
 ## The way into a project
 
-It is in `photoTravel.ts` and `GlobalStyles` ("The portal"); the comments at their tops explain it.
+It is in `photoTravel.ts` and `portal.ts`; the comments at their tops explain it.
 
 - `PhotoMorph` names (`project-<slug>`) may appear once per page.
 - `header`, `menu` and `filter` are view transition names of the header, the phone menu and the project filter (rules in `GlobalStyles`); don't reuse them.

@@ -19,7 +19,7 @@ import {
   TextLink,
   z,
 } from '@/design-system';
-import { isReturningVisit } from '@/utils/pageReturn';
+import { isReturningVisit } from '@/utils/pageChange/pageReturn';
 
 /** Opening screen: the headline in the morning sky above a meadow that grows in. */
 const Hero = () => {

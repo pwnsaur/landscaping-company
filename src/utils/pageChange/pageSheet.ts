@@ -1,6 +1,6 @@
 /**
  * The way into a project on an iPhone: the same picture that view transitions give (the rules in
- * `GlobalStyles` serve both), made of the pages themselves, so that it goes on behind the address bar.
+ * `portal.ts` serve both), made of the pages themselves, so that it goes on behind the address bar.
  * `photoTravel` calls it, and only iPhones load it (`iosPart`).
  */
 import { openSheet, tokens } from '@/design-system';

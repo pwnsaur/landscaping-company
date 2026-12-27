@@ -93,7 +93,7 @@ const middleOf = ({ box, cut }: Place) => ({
 });
 
 /**
- * The way from one place to another, as values for `GlobalStyles`. The browser holds a picture of
+ * The way from one place to another, as values for `portal.ts`. The browser holds a picture of
  * the photo on each page, cropped differently. Both follow the whole photo behind them, so they lie
  * exactly on top of each other all the way. Everything is measured from the box they arrive in.
  */

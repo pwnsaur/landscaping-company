@@ -5,7 +5,7 @@ import Unfolding from '../Unfolding';
 let isKept = false;
 let isRestoring = false;
 let beginVisit = () => {};
-jest.mock('../../../utils/pageReturn', () => ({
+jest.mock('../../../utils/pageChange/pageReturn', () => ({
   isKeptPage: () => isKept,
   isRestoringPage: () => isRestoring,
   onNewVisit: (start: () => void) => {

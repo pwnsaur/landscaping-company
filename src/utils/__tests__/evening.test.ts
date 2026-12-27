@@ -1,12 +1,12 @@
 type Evening = typeof import('../evening');
-type PageReturn = typeof import('../pageReturn');
+type PageReturn = typeof import('../pageChange/pageReturn');
 
 let evening: Evening;
 let pageReturn: PageReturn;
 
 beforeEach(() => {
   jest.resetModules();
-  pageReturn = jest.requireActual<PageReturn>('../pageReturn');
+  pageReturn = jest.requireActual<PageReturn>('../pageChange/pageReturn');
   evening = jest.requireActual<Evening>('../evening');
 });
 

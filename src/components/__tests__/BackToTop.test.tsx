@@ -1,5 +1,5 @@
 import BackToTop from '@/components/BackToTop';
-import { holdStill } from '@/utils/pageReturn';
+import { holdStill } from '@/utils/pageChange/pageReturn';
 import { fireEvent, render, screen, scrollPageTo as scrollTo } from '@/utils/test-utils';
 
 const setPageHeight = (height: number) =>

@@ -1,4 +1,4 @@
-import { setUpAnimations } from '../__mocks__/animations';
+import { setUpAnimations } from '../../__mocks__/animations';
 import { type Place, placeOf } from '../photoPlace';
 import { bringHome, clearsOnce, layPhoto, type Start } from '../photoSheet';
 

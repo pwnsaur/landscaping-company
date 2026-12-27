@@ -7,7 +7,7 @@ import { color, layout, media, motion, wantsStill, z } from '@/design-system';
 import { onBlow } from '@/drawing/breeze';
 import { LEAF_FROM_FOOT, LEAF_IN_LIGHT } from '@/drawing/leafPath';
 import { usePathname } from '@/i18n/navigation';
-import { isReturningVisit } from '@/utils/pageReturn';
+import { isReturningVisit } from '@/utils/pageChange/pageReturn';
 
 import BranchFall, { type Fall, letGo } from './BranchFall';
 import { BRANCH_SIZE, type BranchDrawing, growBranch, type Season } from './growBranch';

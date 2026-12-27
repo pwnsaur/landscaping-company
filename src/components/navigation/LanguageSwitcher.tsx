@@ -23,8 +23,8 @@ import {
 import { usePathname } from '@/i18n/navigation';
 import { type Locale, LOCALE_TAGS, localizedPath, rememberLocale, routing } from '@/i18n/routing';
 import { moveFocus } from '@/utils/moveFocus';
-import { currentPlace, type Place, topOf } from '@/utils/pagePlace';
-import { holdStill, keepPage } from '@/utils/pageReturn';
+import { currentPlace, type Place, topOf } from '@/utils/pageChange/pagePlace';
+import { holdStill, keepPage } from '@/utils/pageChange/pageReturn';
 
 /** Found again by what stood there, also when the page happens to be as long in the other language. */
 const placeInWords = (): Place => ({ ...currentPlace(), height: undefined });
