@@ -24,7 +24,7 @@ import {
 import { Link, usePathname } from '@/i18n/navigation';
 import useBodyScrollLock from '@/utils/hooks/useBodyScrollLock';
 import useIsMobile from '@/utils/hooks/useIsMobile';
-import { notePage } from '@/utils/pageReturn';
+import { notePage } from '@/utils/pageChange/pageReturn';
 
 const Navigation = () => {
   const [isOpen, setIsOpen] = useState(false);

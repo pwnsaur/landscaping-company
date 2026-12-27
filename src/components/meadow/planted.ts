@@ -1,4 +1,4 @@
-import { onNewVisit } from '@/utils/pageReturn';
+import { onNewVisit } from '@/utils/pageChange/pageReturn';
 
 import type { PlantKind } from './plants';
 import type { SceneName } from './scenes';

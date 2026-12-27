@@ -4,7 +4,7 @@ import { type ComponentPropsWithoutRef, useEffect, useRef, useState } from 'reac
 import styled from 'styled-components';
 
 import { media } from '@/design-system';
-import { isKeptPage, isRestoringPage, onNewVisit } from '@/utils/pageReturn';
+import { isKeptPage, isRestoringPage, onNewVisit } from '@/utils/pageChange/pageReturn';
 
 /** How far up the screen a point of a list has come when its leaf unfolds: above the thumb, below the middle. */
 const LINE = 0.18;

@@ -6,7 +6,7 @@ import styled from 'styled-components';
 
 import { mist, wantsStill } from '@/design-system';
 import { IMAGE_PRESETS, type ImagePreset } from '@/lib/imagePresets';
-import { isReturningVisit } from '@/utils/pageReturn';
+import { isReturningVisit } from '@/utils/pageChange/pageReturn';
 import { keepAskingForPhoto } from '@/utils/photoAgain';
 import { noteShown, shownFile, wasShown } from '@/utils/shownPhotos';
 

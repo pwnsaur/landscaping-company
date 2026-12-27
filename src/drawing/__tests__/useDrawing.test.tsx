@@ -4,7 +4,7 @@ import { useRef } from 'react';
 import useDrawing, { lazyEngine } from '../useDrawing';
 
 let isReturning = false;
-jest.mock('../../utils/pageReturn', () => ({ isReturningVisit: () => isReturning }));
+jest.mock('../../utils/pageChange/pageReturn', () => ({ isReturningVisit: () => isReturning }));
 
 const SCREEN = 800;
 /** Tells the observer where the upper edge of the canvas is, measured from the top of the screen. */

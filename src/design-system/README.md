@@ -69,6 +69,7 @@ Examples to learn from: the branch (`landscape/Branch`) that lets go of a little
 | `media.ts` | `media.down(bp)` / `media.up(bp)` / `media.canHover` / `media.wantsMotion` blocks, raw `media.query.*` strings, and `wantsStill()` for scripts: does the visitor want less motion? |
 | `icons.ts` | The icon paths (24×24, 1.75 stroke), shared by `<Icon>` and the `icon()` mixin, and `LEAF_PATH`, the Brasika leaf. |
 | `GlobalStyles.tsx` | One plain `<style>` that React keeps in the head (so it must stay flat CSS, without nesting). Declares the CSS variables on `:root`, reset, element defaults, the global focus ring, page and filter transitions (`::view-transition-*`). |
+| `portal.ts` | The part of `GlobalStyles` for the way into a project: how its photo and both pages move. |
 | `components/` | Primitives (below). |
 
 Tokens are CSS variables, so there is no ThemeProvider: they work in server and client components alike, are inspectable in devtools, and can be re-pointed for a subtree (that's how themes work).

@@ -1,12 +1,12 @@
-import { keepPage } from '@/utils/pageReturn';
-import { carryPhoto } from '@/utils/photoTravel';
+import { keepPage } from '@/utils/pageChange/pageReturn';
+import { carryPhoto } from '@/utils/pageChange/photoTravel';
 
 const pages = { seePage: jest.fn(), openPages: jest.fn() };
 let isThere = false;
 const mockPart = { load: jest.fn(), get: () => (isThere ? pages : undefined) };
 let mockIsPhone = true;
-jest.mock('../isIos', () => ({ isIos: () => mockIsPhone }));
-jest.mock('../iosPart', () => ({
+jest.mock('../../isIos', () => ({ isIos: () => mockIsPhone }));
+jest.mock('../../iosPart', () => ({
   iosPart: () => ({ load: () => mockPart.load(), get: () => mockPart.get() }),
 }));
 

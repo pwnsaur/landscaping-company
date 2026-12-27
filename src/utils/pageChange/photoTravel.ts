@@ -3,7 +3,7 @@
  * photo of a project, from its card into the project's page and back out again.
  *
  * - A link was pressed: the browser shows pictures of both pages (view transitions) and
- *   `GlobalStyles` moves them, with the values worked out here.
+ *   `portal.ts` in the design system moves them, with the values worked out here.
  * - The same on an iPhone: Safari shows such pictures only down to its address bar, and the strip
  *   behind the bar turns solid meanwhile. There the pages themselves are moved, on a sheet
  *   (`pageSheet`), and look the same. Until that code is there the page simply changes.
@@ -13,8 +13,10 @@
  */
 import { wantsStill } from '@/design-system';
 
-import { iosPart } from './iosPart';
-import { isIos } from './isIos';
+import { iosPart } from '../iosPart';
+import { isIos } from '../isIos';
+import { isOrdinaryPress, staysInTab } from '../linkPress';
+
 import { isReturningVisit } from './pageReturn';
 import { isInView, placeOf, px, ratioOf, wayBetween, wholePhoto } from './photoPlace';
 import { bringHome, type Start, TRAVEL_MS } from './photoSheet';
@@ -46,10 +48,9 @@ const linkOf = (target: EventTarget | null) =>
   target instanceof Element ? target.closest<HTMLAnchorElement>('a[href]') : null;
 
 /** A press on this link opens another page of this site, in this tab. */
-const opensPage = (link: HTMLAnchorElement | null, { button, metaKey, ctrlKey, shiftKey, altKey }: MouseEvent) => {
-  if (!link || button !== 0 || metaKey || ctrlKey || shiftKey || altKey) return false;
-  const isHere = link.origin === window.location.origin && (!link.target || link.target === '_self');
-  return isHere && !link.hasAttribute('download') && link.pathname !== window.location.pathname;
+const opensPage = (link: HTMLAnchorElement | null, press: MouseEvent) => {
+  if (!link || !isOrdinaryPress(press) || !staysInTab(link)) return false;
+  return link.origin === window.location.origin && link.pathname !== window.location.pathname;
 };
 
 /** Not every browser says which transition is running. */
@@ -160,7 +161,7 @@ const still = (values: Record<string, string>) =>
   Object.fromEntries(Object.entries(values).map(([property, value]) => [property, [value, value]]));
 
 /**
- * On its way the photo is clipped by the moving frame (`portal-frame` in GlobalStyles). Clipped by its
+ * On its way the photo is clipped by the moving frame (`portal-frame` in `portal.ts`). Clipped by its
  * own as well, it would leave the corners of the other shape empty. Ends just before it lands.
  */
 const showWhole = (image: HTMLImageElement, ratio: number) => {

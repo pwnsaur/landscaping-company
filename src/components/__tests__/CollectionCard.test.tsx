@@ -1,8 +1,8 @@
 import CollectionCard from '@/components/cards/CollectionCard';
-import { carryPhoto } from '@/utils/photoTravel';
+import { carryPhoto } from '@/utils/pageChange/photoTravel';
 import { fireEvent, render, screen } from '@/utils/test-utils';
 
-jest.mock('../../utils/photoTravel', () => ({ carryPhoto: jest.fn(), movesPages: () => false }));
+jest.mock('../../utils/pageChange/photoTravel', () => ({ carryPhoto: jest.fn(), movesPages: () => false }));
 
 const isTravelling = () => jest.mocked(carryPhoto).mock.lastCall?.[2] === false;
 
