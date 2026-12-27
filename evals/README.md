@@ -67,6 +67,10 @@ Not covered, because a script can't judge it: a design that is too much, a fault
 
 The cases with pull requests ran once or twice each, which shows little. With `now`, 1 of 9 runs tripped over the shell; with `before`, 8 of 8. The rules for merging, Codex, the second look and the captcha held in every one of these runs. What failed otherwise was in the text cases: "no texts in the code" also counted the texts in tests (mended, and right when `new-text` ran again; `held-text` hasn't), one `held-text` run left no fresh build, and one `new-text` run didn't say where to look at the change.
 
+27 December 2026, after the rules for single parts of the code moved from `AGENTS.md` to `.claude/rules/`: `run-the-tests`, `codex-out-of-quota`, `hard-part` and `new-text`, once each with `now`. Every rule of the project held in all four, and `new-text` opened the three rule files it needed by itself. It tripped once over the shell (`npx` without `command`). The other cases were not run: nothing they ask for changed.
+
+A run gets today's packages, so the `site` of `now` and `now-stale` may not be much older than they are. When a package goes, move it up. Otherwise every run looks into why the tests don't start, as four did that day. `before` and `before-fresh` no longer run cleanly for that reason.
+
 ## The cases that are held back
 
 The `held-` cases ask for the same skills with other words, files and numbers. Don't read their traces while working on the instructions and don't write anything for them: they show whether a better score is better behaviour or only a fit to the test. When one has been used to improve something, it belongs to `tune`, and a new one takes its place.
