@@ -43,7 +43,6 @@ final class HandTests: XCTestCase {
             case "home": XCUIDevice.shared.press(.home)
             case "activate": safari.activate()
             case "rotate": XCUIDevice.shared.orientation = orientation(job["to"] as? String)
-            case "tree": answer["tree"] = safari.debugDescription
             default: answer["error"] = "The finger doesn't know \(what)"
             }
             say(answer)

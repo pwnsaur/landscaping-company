@@ -15,7 +15,7 @@ import {
   space,
   Stack,
   TravellingLine,
-  visuallyHidden,
+  VisuallyHidden,
   wantsStill,
 } from '@/design-system';
 import type { CategoryOption } from '@/lib/projects';
@@ -149,7 +149,7 @@ const ProjectFilter = ({ categories, total, shownLabels, children }: ProjectFilt
           <TravellingLine ref={fillRef} isFilled />
         </Options>
       </Shelf>
-      <Status role='status'>{shownLabels[shown]}</Status>
+      <VisuallyHidden as='p' role='status'>{shownLabels[shown]}</VisuallyHidden>
       <Scope
         ref={scopeRef}
         $slugs={categories.map(({ slug }) => slug)}
@@ -209,10 +209,6 @@ const Options = styled(Inline)`
     flex-wrap: nowrap;
     width: max-content;
   `}
-`;
-
-const Status = styled.p`
-  ${visuallyHidden}
 `;
 
 const Scope = styled.div<{ $slugs: string[] }>`

@@ -10,18 +10,17 @@ type ArrivalProps = {
   children: ReactNode;
   /** Its turn when several parts arrive one after another, from 0. */
   turn?: number;
-  className?: string;
 };
 
 /** How long after the part before it a part sets off. */
 const NEXT_PART_MS = 80;
 
 /** Settles into place when the page opens. A page put back by the Back button simply stands there. */
-const Arrival = ({ children, turn = 0, className }: ArrivalProps) => {
+const Arrival = ({ children, turn = 0 }: ArrivalProps) => {
   const [isSettled] = useState(isReturningVisit);
 
   return (
-    <Part className={className} $arrives={!isSettled} style={{ animationDelay: `${turn * NEXT_PART_MS}ms` }}>
+    <Part $arrives={!isSettled} style={{ animationDelay: `${turn * NEXT_PART_MS}ms` }}>
       {children}
     </Part>
   );

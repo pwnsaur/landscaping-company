@@ -103,7 +103,6 @@ type LeafLook = {
   /** How far it curls to one side, in lengths. */
   curl?: number;
   veins?: number;
-  strength?: number;
 };
 
 /** A leaf from its foot at x,y: two halves of a wash, one in the light, with a fine rib between them. */
@@ -114,7 +113,7 @@ export const leaf = (
   angle: number,
   long: number,
   wide: number,
-  { tone, open = 1, curl = 0.12, veins = 4, strength = 0.62 }: LeafLook
+  { tone, open = 1, curl = 0.12, veins = 4 }: LeafLook
 ) => {
   if (long < 0.004) return;
   ctx.save();
@@ -138,7 +137,7 @@ export const leaf = (
     across.addColorStop(0, tone);
     across.addColorStop(1, `${tone}99`);
     ctx.fillStyle = across;
-    ctx.globalAlpha = visible * strength * much;
+    ctx.globalAlpha = visible * 0.62 * much;
     ctx.fill();
   }
   ctx.lineWidth = FINE / long;
@@ -188,8 +187,7 @@ export const dryTuft = (ctx: Ctx, random: Random, x: number, y: number, size: nu
  * The line the drawings stand on. It comes in from the side of the words and goes out on the other
  * side, at the same height on every page: one line runs through all of our work.
  */
-export const groundLine = (ctx: Ctx, y: number, share: number, strength = 0.55) => {
-  if (!share) return;
+export const groundLine = (ctx: Ctx, y: number, strength = 0.55) => {
   const fade = ctx.createLinearGradient(-1, 0, 1, 0);
   const see = (much: number) => `${colors.ink}${Math.round(much * 255).toString(16).padStart(2, '0')}`;
   fade.addColorStop(0, see(0));
@@ -200,5 +198,5 @@ export const groundLine = (ctx: Ctx, y: number, share: number, strength = 0.55) 
     const x = -1 + index / 30;
     return [x, y + 0.008 * Math.sin(x * 3.1) + 0.003 * Math.sin(x * 9 + 1)];
   });
-  pen(ctx, upTo(points, share), fade, (t) => FINE * (0.8 + 0.35 * Math.sin(t * 17)));
+  pen(ctx, points, fade, (t) => FINE * (0.8 + 0.35 * Math.sin(t * 17)));
 };

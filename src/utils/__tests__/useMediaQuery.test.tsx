@@ -8,16 +8,6 @@ type MediaQueryListener = () => void;
 const mediaQueryListeners = new Map<string, Set<MediaQueryListener>>();
 const mediaQueryMatches = new Map<string, boolean>();
 
-const registerListener = (query: string, listener: MediaQueryListener) => {
-  const listeners = mediaQueryListeners.get(query) ?? new Set<MediaQueryListener>();
-  listeners.add(listener);
-  mediaQueryListeners.set(query, listeners);
-};
-
-const unregisterListener = (query: string, listener: MediaQueryListener) => {
-  mediaQueryListeners.get(query)?.delete(listener);
-};
-
 const setMediaQueryMatch = (query: string, matches: boolean) => {
   mediaQueryMatches.set(query, matches);
   mediaQueryListeners.get(query)?.forEach((listener) => listener());
@@ -31,20 +21,12 @@ const installMatchMediaMock = () => {
         return mediaQueryMatches.get(query) ?? false;
       },
       media: query,
-      onchange: null,
       addEventListener: (_event: 'change', listener: MediaQueryListener) => {
-        registerListener(query, listener);
+        mediaQueryListeners.set(query, (mediaQueryListeners.get(query) ?? new Set()).add(listener));
       },
       removeEventListener: (_event: 'change', listener: MediaQueryListener) => {
-        unregisterListener(query, listener);
+        mediaQueryListeners.get(query)?.delete(listener);
       },
-      addListener: (listener: MediaQueryListener) => {
-        registerListener(query, listener);
-      },
-      removeListener: (listener: MediaQueryListener) => {
-        unregisterListener(query, listener);
-      },
-      dispatchEvent: jest.fn(),
     })),
   });
 };

@@ -1,7 +1,6 @@
 import styled, { css } from 'styled-components';
 
 import { yielding } from '../mixins';
-import type { SpaceStep } from '../tokens';
 import { color, radius, space } from '../vars';
 
 import { styleProps } from './styleProps';
@@ -10,11 +9,11 @@ import { styleProps } from './styleProps';
  * A raised panel. Use sparingly — only around interactive groups (forms, empty
  * states). Text content sits directly on the page.
  */
-export const Surface = styled.div.withConfig(styleProps('padding'))<{ padding?: SpaceStep }>`
+export const Surface = styled.div`
   border: 1px solid ${color.border.subtle};
   border-radius: ${radius.lg};
   background: ${color.bg.surface};
-  padding: ${({ padding = 10 }) => space[padding]};
+  padding: ${space[10]};
 `;
 
 export type MediaFrameProps = {
@@ -44,14 +43,6 @@ export const MediaFrame = styled.div.withConfig(styleProps('ratio', 'radius'))<M
   img {
     object-fit: cover;
   }
-`;
-
-/** Short accent line that introduces a block (values, closing CTA). */
-export const Rule = styled.span`
-  display: block;
-  width: 2.5rem;
-  height: 2px;
-  background: ${color.accent.default};
 `;
 
 /** Full-width hairline separator. Follows the theme. */

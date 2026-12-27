@@ -14,7 +14,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { parseArgs } from 'node:util';
 
-import { DESKTOP, launch, PHONE, standInForMail } from './browser.mjs';
+import { DESKTOP, fillForm, launch, PHONE, standInForMail } from './browser.mjs';
 import { BASE, kinds, out } from './pages.mjs';
 
 const { values: options } = parseArgs({ options: { only: { type: 'string' } } });
@@ -38,10 +38,6 @@ const open = async (path, settings = {}) => {
   return { context, page, said };
 };
 const shot = (page, name) => page.screenshot({ path: out('flows', `${name}.png`) });
-const fillForm = async (page, values = {}) => {
-  const all = { name: 'Review', email: 'review@example.com', phone: '+371 20000000', message: 'A message that is never sent anywhere.', ...values };
-  for (const [id, value] of Object.entries(all)) await page.locator(`#${id}`).fill(value);
-};
 /** Not `innerText`: that would wait half a minute for a form that has gone. */
 const problem = async (page) => (await page.locator('form [role=alert]').allInnerTexts()).join(' ');
 const send = (page) => page.locator('form button[type=submit]').click();

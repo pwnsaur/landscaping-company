@@ -52,7 +52,7 @@ const Footer = ({ year }: FooterProps) => {
             </Text>
           </Stack>
 
-          <Ways>
+          <Stack as='ul' align='start'>
             {phone && (
               <li>
                 <DirectLink href={phoneHref(phone)}>{phone}</DirectLink>
@@ -68,7 +68,7 @@ const Footer = ({ year }: FooterProps) => {
                 {serviceArea}
               </Text>
             )}
-          </Ways>
+          </Stack>
 
           <nav aria-label={nav('footer')}>
             <Links>
@@ -120,12 +120,6 @@ const Columns = styled.div`
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: start;
   `}
-`;
-
-const Ways = styled.ul`
-  display: grid;
-  justify-items: start;
-  gap: ${distance.close};
 `;
 
 /** One row; two even columns on phones. */

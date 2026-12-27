@@ -38,6 +38,15 @@ export type SceneSpec = {
   planted?: Pick<LayerSpec, 'colors' | 'mix' | 'stroke' | 'scale'>;
 };
 
+/** What the flowers are painted in where they are seen in colour. */
+const flowers = {
+  petal: scene.petal,
+  petalShade: scene.petalShade,
+  heart: scene.heart,
+  poppy: scene.poppy,
+  spire: scene.lupin,
+};
+
 const silhouette = (color: string) => ({
   stems: [color],
   petal: color,
@@ -83,14 +92,7 @@ export const SCENES = {
         soil: { color: scene.grassFar, height: 0.3 },
       },
       {
-        colors: {
-          stems: [scene.grassMid, scene.grassMidLight, scene.grassMidDark],
-          petal: scene.petal,
-          petalShade: scene.petalShade,
-          heart: scene.heart,
-          poppy: scene.poppy,
-          spire: scene.lupin,
-        },
+        colors: { stems: [scene.grassMid, scene.grassMidLight, scene.grassMidDark], ...flowers },
         bladeEvery: 6,
         flowerEvery: 30,
         reach: 0.95,
@@ -117,14 +119,7 @@ export const SCENES = {
     seeds: 16,
     seedColor: scene.petal,
     planted: {
-      colors: {
-        stems: [scene.grassMidDark],
-        petal: scene.petal,
-        petalShade: scene.petalShade,
-        heart: scene.heart,
-        poppy: scene.poppy,
-        spire: scene.lupin,
-      },
+      colors: { stems: [scene.grassMidDark], ...flowers },
       mix: { daisy: 4, poppy: 2, umbel: 1.5, spire: 1.5 },
       stroke: 1.7,
       scale: 1.1,
@@ -166,14 +161,7 @@ export const SCENES = {
     seedColor: scene.petal,
     // In colour, so the visitor can tell their own flowers from the evening silhouettes.
     planted: {
-      colors: {
-        stems: [scene.footer],
-        petal: scene.petal,
-        petalShade: scene.petalShade,
-        heart: scene.heart,
-        poppy: scene.poppy,
-        spire: scene.lupin,
-      },
+      colors: { stems: [scene.footer], ...flowers },
       mix: { daisy: 4, poppy: 3, umbel: 1.5, spire: 1.5 },
       stroke: 1.5,
       scale: 0.8,

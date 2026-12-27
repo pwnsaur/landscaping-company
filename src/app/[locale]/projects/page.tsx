@@ -31,11 +31,10 @@ export const revalidate = 900;
 
 const ProjectsPage = async () => {
   const locale = await getLocale();
-  const [projects, t, tCategory, common] = await Promise.all([
+  const [projects, t, tCategory] = await Promise.all([
     getProjects(locale),
     getTranslations('projects'),
     getTranslations('categories'),
-    getTranslations('common'),
   ]);
 
   const categories = getCategoryOptions(projects, (category) => localizeCategory(tCategory, category));
@@ -63,7 +62,6 @@ const ProjectsPage = async () => {
           title={t('ctaTitle')}
           text={t('ctaText')}
           href='/contacts'
-          label={common('contactUs')}
         />
       </Day>
     </Texts>

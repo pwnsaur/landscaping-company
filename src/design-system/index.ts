@@ -28,7 +28,6 @@ export {
   theme,
   hover,
   transition,
-  lineClamp,
   icon,
   frosted,
   followScroll,
@@ -53,7 +52,6 @@ export {
   leaf,
   unfoldOnce,
   unfoldNow,
-  visuallyHidden,
   easyToHit,
   wordLink,
   wordLinkOut,
@@ -66,7 +64,7 @@ export { iconPaths, LEAF_PATH } from './icons';
 export type { IconName } from './icons';
 export { default as GlobalStyles } from './GlobalStyles';
 
-export { Text } from './components/Text';
+export { Text, VisuallyHidden } from './components/Text';
 export type { TextProps, TextTone } from './components/Text';
 export { Button, ButtonLink, TextButton, TextLink } from './components/Button';
 export type { ButtonProps, ButtonSize, TextLinkProps } from './components/Button';
@@ -77,7 +75,7 @@ export { IconButton } from './components/IconButton';
 export type { IconButtonProps } from './components/IconButton';
 export { Page, Container, Stack, Inline, Grid, Split } from './components/Layout';
 export type { Gap, GridProps, InlineProps, SplitProps, StackProps } from './components/Layout';
-export { Surface, MediaFrame, Rule, Divider } from './components/Surface';
+export { Surface, MediaFrame, Divider } from './components/Surface';
 export type { MediaFrameProps } from './components/Surface';
 export {
   Field,

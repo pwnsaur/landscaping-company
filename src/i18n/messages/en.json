@@ -29,11 +29,6 @@
     "tagline": "Gardens that grow more beautiful every year.",
     "copyright": "© {year} Brasika"
   },
-  "contactDetails": {
-    "phone": "Phone",
-    "email": "Email",
-    "address": "Address"
-  },
   "home": {
     "metaTitle": "Brasika | Landscapes that look natural and last for years",
     "metaDescription": "Brasika is a landscaping company in Latvia. We design, build and look after gardens that feel natural, follow a clear plan and last for years.",
@@ -52,7 +47,6 @@
     "careName": "Care",
     "careText": "The work ends, the garden goes on. We stay close, so that it grows more beautiful every year.",
     "servicesTitle": "What a garden asks for",
-    "projectsEyebrow": "Projects",
     "projectsTitle": "Places where you want to stay",
     "ctaTitle": "Tell us about your place",
     "ctaText": "A few words are enough, and the first visit is free."
@@ -161,6 +155,7 @@
     }
   },
   "contacts": {
+    "address": "Address",
     "metaTitle": "Contact: landscaping across Latvia",
     "metaDescription": "Get in touch with the Brasika landscaping team. Tell us about your garden or grounds, and we’ll find the first step together. The first visit is free.",
     "eyebrow": "Contact",

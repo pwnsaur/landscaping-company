@@ -32,7 +32,7 @@ const PILLARS = [
 export const revalidate = 900;
 
 const AboutPage = async () => {
-  const [t, common] = await Promise.all([getTranslations('about'), getTranslations('common')]);
+  const t = await getTranslations('about');
 
   return (
     <Page>
@@ -40,7 +40,8 @@ const AboutPage = async () => {
         <PageIntro eyebrow={t('eyebrow')} title={t('title')} lead={t('lead')} />
       </Container>
 
-      <Scene>
+      {/* One picture: the plants in front root in the dark section, and a new morning comes up below it. */}
+      <section>
         <Planting />
         <Band>
           <Container>
@@ -59,7 +60,7 @@ const AboutPage = async () => {
           </Container>
         </Band>
         <Daybreak />
-      </Scene>
+      </section>
 
       <Container>
         <Seasons />
@@ -69,18 +70,12 @@ const AboutPage = async () => {
         title={t('ctaTitle')}
         text={t('ctaText')}
         href='/contacts'
-        label={common('contactUs')}
       />
     </Page>
   );
 };
 
 export default AboutPage;
-
-/** One picture: the plants in front root in the dark section, and a new morning comes up below it. */
-const Scene = styled.section`
-  width: 100%;
-`;
 
 /** Said one after the other: the second begins across from where the first ends. A phone has no room for that. */
 const Pillar = styled(Stack)<{ $isAcross: boolean }>`

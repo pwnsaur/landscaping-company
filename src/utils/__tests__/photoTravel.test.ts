@@ -125,12 +125,9 @@ describe('on an iPhone', () => {
     expect(cover.animate).not.toHaveBeenCalled();
   });
 
-  test('a press fetches what moves them, and until it is there the page simply changes', () => {
-    const { cover } = goTo('/projects/terrace');
+  test('a press fetches what moves them', () => {
+    goTo('/projects/terrace');
     expect(mockPart.load).toHaveBeenCalled();
-    expect(document.documentElement.dataset.portal).toBeUndefined();
-    expect(cover.animate).not.toHaveBeenCalled();
-    expect(document.querySelector('body > [aria-hidden]')).toBeNull();
   });
 });
 

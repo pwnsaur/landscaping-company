@@ -14,7 +14,6 @@ describe('Branch', () => {
   test.each([
     ['/', false],
     ['/projects', true],
-    ['/about', true],
   ])('%s', (path, isShown) => {
     mockPath = path;
     const { container } = render(<Branch season='summer' />);

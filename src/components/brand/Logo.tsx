@@ -5,7 +5,6 @@ import { color, font, fontWeight, LEAF_PATH, media, transition } from '@/design-
 type LogoProps = {
   /** `md` for the header and menu, `lg` for the footer. */
   size?: 'md' | 'lg';
-  className?: string;
 };
 
 /**
@@ -13,8 +12,8 @@ type LogoProps = {
  * the dot of the "i". Live text (not an image), so it is sharp at any size and
  * follows the theme — on `theme.inverse` it turns light on its own.
  */
-const Logo = ({ size = 'md', className }: LogoProps) => (
-  <Wordmark role='img' aria-label='Brasika' $size={size} className={className}>
+const Logo = ({ size = 'md' }: LogoProps) => (
+  <Wordmark role='img' aria-label='Brasika' $size={size}>
     <span aria-hidden='true'>
       Bras
       <DotlessI>

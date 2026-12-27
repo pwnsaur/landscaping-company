@@ -17,7 +17,7 @@
  */
 import { parseArgs } from 'node:util';
 
-import { inTurns, launch } from './browser.mjs';
+import { inTurns, launch, walkDown } from './browser.mjs';
 import { openHurried } from './hurry.mjs';
 import { kinds, localized, save } from './pages.mjs';
 
@@ -52,13 +52,12 @@ const readSigns = async (THUMB_PX) => {
     return { width: parseFloat(style.width) || 0, radius: style.borderTopLeftRadius, background: style.backgroundImage !== 'none' || !isClear(style.backgroundColor), mask: style.maskImage && style.maskImage !== 'none' };
   };
   /** The round plate with an arrow: a pseudo-element about 40 px wide, round, with a picture in it. */
-  const hasHandle = (el) =>
-    [el, ...el.querySelectorAll('*')].some((part) =>
-      ['::after', '::before'].some((which) => {
-        const drawn = pseudo(part, which);
-        return drawn && drawn.width >= 32 && drawn.width <= 56 && drawn.background && parseFloat(drawn.radius) >= 16;
-      })
-    );
+  const hasPlate = (part) =>
+    ['::after', '::before'].some((which) => {
+      const drawn = pseudo(part, which);
+      return drawn && drawn.width >= 32 && drawn.width <= 56 && drawn.background && parseFloat(drawn.radius) >= 16;
+    });
+  const hasHandle = (el) => [el, ...el.querySelectorAll('*')].some(hasPlate);
   const hasArrow = (el) =>
     [el, ...el.querySelectorAll('*')].some((part) => ['::after', '::before'].some((which) => pseudo(part, which)?.mask));
   const isUnderlined = (el) =>
@@ -162,7 +161,7 @@ const readSigns = async (THUMB_PX) => {
     if (own && style.textDecorationLine.includes('underline')) reasons.push('underlined');
     if (style.cursor === 'pointer') reasons.push('pointer cursor');
     if (own && parseFloat(style.borderTopLeftRadius) >= 16 && (parseFloat(style.borderTopWidth) > 0 || !isClear(style.backgroundColor)) && el.getBoundingClientRect().height < 64) reasons.push('pill or button shape');
-    if (['::after', '::before'].some((which) => { const drawn = pseudo(el, which); return drawn && drawn.width >= 32 && drawn.width <= 56 && drawn.background && parseFloat(drawn.radius) >= 16; })) reasons.push('round plate');
+    if (hasPlate(el)) reasons.push('round plate');
     if (reasons.length) lookAlike.push({ what: `${el.tagName.toLowerCase()} "${text}"`, why: reasons.join(', '), top: Math.round(el.getBoundingClientRect().top + scrollY) });
   }
 
@@ -210,12 +209,7 @@ const readPage = async (device, { kind, path }) => {
   const session = await context.newCDPSession(page);
   await pause(1500);
   // Down the page once, so that what appears while scrolling is there.
-  const height = await page.evaluate(() => document.documentElement.scrollHeight);
-  for (let top = 0; top < height; top += 500) {
-    await page.evaluate((y) => window.scrollTo(0, y), top);
-    await pause(120);
-  }
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await walkDown(page, 120, pause);
   await pause(600);
 
   const found = await page.evaluate(readSigns, THUMB);

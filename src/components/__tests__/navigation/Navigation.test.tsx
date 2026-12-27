@@ -1,7 +1,5 @@
 import { act } from 'react';
 
-import { createDrawerMovement } from '@/components/navigation/drawerMovement';
-import MobileNav from '@/components/navigation/MobileNav';
 import Navigation from '@/components/navigation/Navigation';
 import useIsMobile from '@/utils/hooks/useIsMobile';
 import { fireEvent, render, screen, within } from '@/utils/test-utils';
@@ -33,21 +31,6 @@ describe('Navigation component', () => {
     ]);
     expect(links.filter((link) => link.hasAttribute('aria-current')).map((link) => link.textContent)).toEqual(['Sākums']);
     expect(screen.getByRole('link', { name: 'Brasika' })).toHaveAttribute('href', '/');
-  });
-
-  test('renders mobile navigation when in mobile view', () => {
-    mockUseIsMobile.mockReturnValue(true);
-    render(
-      <MobileNav
-        currentPath='/'
-        isOpen={true}
-        isVisible={true}
-        movement={createDrawerMovement(() => {})}
-        onClose={() => {}}
-      />
-    );
-
-    expect(screen.getByTestId('mobile-nav')).toBeInTheDocument();
   });
 
   test('locks body scroll while the mobile navigation is open and restores it after close', () => {

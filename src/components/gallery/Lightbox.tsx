@@ -24,7 +24,7 @@ import {
   theme,
   tokens,
   transition,
-  visuallyHidden,
+  VisuallyHidden,
   wantsStill,
   WholeScreen,
 } from '@/design-system';
@@ -70,13 +70,11 @@ type Props = {
 
 type Phase = 'opening' | 'open' | 'closing';
 
-const ms = (duration: string) => Number.parseFloat(duration);
-
 const MOTION = {
   /** Photo flights (open, close, snap back): quick start, soft landing. */
-  move: { duration: ms(tokens.motion.duration.slow), easing: tokens.motion.easing.out },
+  move: { duration: parseFloat(tokens.motion.duration.slow), easing: tokens.motion.easing.out },
   /** Backdrop and controls. */
-  fade: { duration: ms(tokens.motion.duration.base), easing: tokens.motion.easing.standard },
+  fade: { duration: parseFloat(tokens.motion.duration.base), easing: tokens.motion.easing.standard },
 };
 
 /** Photos this far from the current one stay mounted, so neighbours are loaded and decoded. */
@@ -239,7 +237,7 @@ const Lightbox = ({ images, startIndex, getThumbnail, onClosed }: Props) => {
     animations.push(play(backdrop, [{ opacity: 0 }, { opacity: 1 }], MOTION.move));
     void play(chrome, [{ opacity: 0 }, { opacity: 1 }], {
       ...MOTION.fade,
-      delay: ms(tokens.motion.duration.fast),
+      delay: parseFloat(tokens.motion.duration.fast),
       fill: 'backwards',
     });
 
@@ -450,11 +448,6 @@ const Lightbox = ({ images, startIndex, getThumbnail, onClosed }: Props) => {
 
   useLightboxGestures(stageRef, controls);
 
-  // Move focus into the dialog as soon as the close button mounts.
-  const focusOnMount = useCallback((node: HTMLButtonElement | null) => {
-    moveFocus(node);
-  }, []);
-
   const current = images[index];
 
   return (
@@ -517,7 +510,8 @@ const Lightbox = ({ images, startIndex, getThumbnail, onClosed }: Props) => {
             variant='glass'
             type='button'
             aria-label={t('closePhoto')}
-            ref={focusOnMount}
+            // Moves the focus into the dialog as soon as it is there.
+            ref={moveFocus}
             onClick={close}
           >
             <Icon name='close' />
@@ -558,9 +552,9 @@ const Lightbox = ({ images, startIndex, getThumbnail, onClosed }: Props) => {
         {current?.caption && <Caption>{current.caption}</Caption>}
       </Chrome>
 
-      <Status aria-live='polite'>
+      <VisuallyHidden as='p' aria-live='polite'>
         {t('photoPosition', { index: index + 1, total: images.length })}
-      </Status>
+      </VisuallyHidden>
       <ScreenTop colour={color.overlay.stage} />
     </Root>
   );
@@ -724,8 +718,4 @@ const Caption = styled.p`
   ${media.down('md')`
     inset-inline: ${space[20]};
   `}
-`;
-
-const Status = styled.p`
-  ${visuallyHidden}
 `;

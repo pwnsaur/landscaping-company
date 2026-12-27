@@ -1,6 +1,3 @@
-import { curve } from '@/drawing/curve';
-import { during } from '@/drawing/ease';
-
 import { createCamera } from '../camera';
 import { createFlowers } from '../foliage';
 import { beds, lamps, paving, PLOT, pond, shrubs, trees, walk } from '../plot';
@@ -15,7 +12,6 @@ describe('garden timeline', () => {
   });
 
   it('starts items one after another and finishes them all', () => {
-    expect(during(0.5, 0.25, 0.75)).toBeCloseTo(0.5);
     const halfway = [0, 1, 2, 3].map((index) => inTurn(0.5, index, 4));
     expect(halfway).toEqual([...halfway].sort((a, b) => b - a));
     expect([0, 1, 2, 3].map((index) => inTurn(0, index, 4))).toEqual([0, 0, 0, 0]);
@@ -89,7 +85,6 @@ describe('garden shapes', () => {
     const corners = [[0, 0], [2, 0], [2, 2]] as const;
     expect(line(corners).at(-1)).toEqual([0, 0]);
     expect(line(corners, false).at(-1)).toEqual([2, 2]);
-    expect(curve(corners)[0]).toEqual([0, 0]);
     expect(circle([0, 0], 1).at(-1)![0]).toBeCloseTo(1);
   });
 

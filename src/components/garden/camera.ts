@@ -1,6 +1,3 @@
-/** A point on the ground, in metres. `x` runs to the right, `y` away from the viewer. */
-export type Point = readonly [x: number, y: number];
-
 export type View = {
   /** Turn around the garden, in radians. */
   turn: number;

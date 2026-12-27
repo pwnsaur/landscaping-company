@@ -85,7 +85,7 @@ const answers = {
   '/js': ({ js, wait }) => proxy.ask(js, wait),
   '/finger': ({ wait, ...job }) => finger?.do(job, wait) ?? { error: 'Started with --page: there is no finger.' },
   '/net': (change) => Object.assign(proxy.net, { delay: 0, down: false, match: '' }, change),
-  '/state': () => ({ phone, address, pageSeenAgo: proxy.seenAgo() }),
+  '/state': () => ({ phone, address }),
   '/stop': async ({ keep }) => ({ said: await end({ keep }) }),
 };
 
