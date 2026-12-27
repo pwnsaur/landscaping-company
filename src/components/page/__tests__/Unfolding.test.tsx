@@ -2,15 +2,25 @@ import { act, render, screen, scrollPageTo as scrollTo } from '@/utils/test-util
 
 import Unfolding from '../Unfolding';
 
-let isReturning = false;
-jest.mock('../../../utils/pageReturn', () => ({ isReturningVisit: () => isReturning }));
+let isKept = false;
+let isRestoring = false;
+let beginVisit = () => {};
+jest.mock('../../../utils/pageReturn', () => ({
+  isKeptPage: () => isKept,
+  isRestoringPage: () => isRestoring,
+  onNewVisit: (start: () => void) => {
+    beginVisit = start;
+    return () => {};
+  },
+}));
 
 const SCREEN = 800;
 let report: (...points: { target: HTMLElement; top: number }[]) => void;
 let margin: string | undefined;
 
 beforeEach(() => {
-  isReturning = false;
+  isKept = false;
+  isRestoring = false;
   margin = undefined;
   window.innerHeight = SCREEN;
   window.scrollY = 0;
@@ -101,10 +111,38 @@ test('where there is nothing to scroll nothing waits', () => {
   expect(isUnfolded(first)).toBe(true);
 });
 
-test('on a page put back by the Back button nothing waits', () => {
-  isReturning = true;
+test('the same page in another language keeps its leaves', () => {
+  isKept = true;
   show();
   expect(margin).toBeUndefined();
+});
+
+test('on a page put back by the Back button they wait again, until the visitor goes on', () => {
+  isRestoring = true;
+  const [first] = show();
+  report({ target: first, top: 300 });
+  scrollTo(2000);
+  expect(isUnfolded(first)).toBe(false);
+
+  isRestoring = false;
+  scrollTo(2010);
+  expect(isUnfolded(first)).toBe(false);
+  scrollTo(2100);
+  expect(isUnfolded(first)).toBe(true);
+});
+
+test('a page the browser had kept as it was begins anew too', () => {
+  const [first] = show();
+  report({ target: first, top: 300 });
+  scrollTo(100);
+  expect(isUnfolded(first)).toBe(true);
+
+  act(() => beginVisit());
+  report({ target: first, top: 300 });
+  expect(isUnfolded(first)).toBe(false);
+
+  scrollTo(200);
+  expect(isUnfolded(first)).toBe(true);
 });
 
 test('around titles that open a page it waits for the title, not for the photo above it', () => {

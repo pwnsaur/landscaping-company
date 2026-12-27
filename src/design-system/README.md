@@ -43,7 +43,7 @@ The site should feel like a garden: a little alive everywhere, never a show. Lea
 2. **Does it answer something?** The best ones respond: to a touch, a well-filled field, the time of year, the scroll. Movement for its own sake is decoration, and one ambient movement on screen is enough. What sways or drifts together shares one wind (`drawing/breeze`), so it counts as one.
 3. **Is it quiet?** Small, slow (`motion.duration`, `easing.sway`), in the colours already on the page. If a hurried visitor could take it for dirt or a glitch, it is wrong.
 4. **Can it be seen?** What grows at the lower edge of the screen grows under a thumb, before anybody looks. Small things may wait until they are clear of it (`comingUp`, `Unfolding`). Large ones may not: a card, a photo or a drawing that comes late leaves a hole in the page, so they begin at the first glimpse and are clear by a fifth of the screen. Nothing on the first screen of a page waits for a scroll to be readable.
-5. **Does it stay out of the way?** Nothing waits for it: content is readable and clickable from the first moment. It plays once, not on every visit to the same page, and not after Back.
+5. **Does it stay out of the way?** Nothing waits for it: content is readable and clickable from the first moment. It plays once, not on every visit to the same page, and not after Back. Leaves are the exception: they answer the visitor, so they open anew on every visit.
 6. **Is it free?** Only `transform` and `opacity`, or a canvas through `useDrawing`; nothing at page start. With reduced motion the finished state is simply there.
 
 Growth keeps one pace: measure it along the line that grows, not by the height of the page, or the flat parts shoot across (`src/lib/vine.ts`).

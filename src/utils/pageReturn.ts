@@ -7,6 +7,8 @@ import { currentPlace, type Place, topOf } from './pagePlace';
  */
 let page: string | undefined;
 let isReturning = false;
+/** The same page again, only in another language. */
+let isKept = false;
 let isRestoring = false;
 
 /**
@@ -56,6 +58,19 @@ const noteVisit = () => {
 /** How long after its first frame a page that was put back settles (scroll events, state). */
 const SETTLE_MS = 150;
 const settling = { frame: 0, timer: 0 };
+
+const starts = new Set<() => void>();
+const beginVisit = () => starts.forEach((start) => start());
+
+/**
+ * What a visitor has made of a page (flowers they planted, leaves that opened for them) lasts for one
+ * visit to it: `start` is called whenever another begins, also by the Back button, before the page is
+ * first shown. Only the evening goes on from page to page (`evening.ts`). Returns what ends it.
+ */
+export const onNewVisit = (start: () => void) => {
+  starts.add(start);
+  return () => void starts.delete(start);
+};
 
 /** Nothing moves by itself until the page about to be shown has settled. */
 export const holdStill = () => {
@@ -176,6 +191,7 @@ const beginRestoring = () => {
     return;
   }
   isReturning = true;
+  isKept = false;
   awaited = { visit: shownVisit() };
   letGo();
   if (isGliding()) hold();
@@ -188,6 +204,7 @@ const beginRestoring = () => {
  * renders anew. Safari on iPhones then puts it at its top, some frames after it is shown.
  */
 const returnFromCache = ({ persisted }: PageTransitionEvent) => {
+  if (persisted) beginVisit();
   const place = places[shownVisit() ?? ''];
   if (!persisted || !place) return;
   isReturning = true;
@@ -224,7 +241,7 @@ if (typeof window !== 'undefined') {
   // Capture: before Next renders the page. Any press after that starts something new.
   window.addEventListener('popstate', beginRestoring, { capture: true });
   for (const press of ['pointerdown', 'keydown'] as const) {
-    window.addEventListener(press, () => { isReturning = false; letGo(); }, { capture: true, passive: true });
+    window.addEventListener(press, () => { isReturning = isKept = false; letGo(); }, { capture: true, passive: true });
   }
   window.addEventListener('wheel', ({ timeStamp }) => {
     // Without a pause it is still the glide of a trackpad. No glide is held in a watch: there it is the visitor.
@@ -240,6 +257,7 @@ if (typeof window !== 'undefined') {
  */
 export const notePage = () => {
   page = window.location.pathname;
+  if (!isKept) beginVisit();
   const visit = noteVisit();
   storePlaces();
 
@@ -274,8 +292,11 @@ export const notePage = () => {
 
 /** Call before showing the same page in another language: it stays as it is, only the words change. */
 export const keepPage = () => {
-  isReturning = true;
+  isReturning = isKept = true;
 };
+
+/** The page being mounted is the one that was there, in another language. Ask when `isReturningVisit` is asked. */
+export const isKeptPage = () => isKept;
 
 /** The page being mounted was put back. Ask in its first render or mount effect, not later. */
 export const isReturningVisit = () => isReturning;

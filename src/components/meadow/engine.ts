@@ -2,6 +2,7 @@ import { wantsStill } from '@/design-system';
 import { breezeAt } from '@/drawing/breeze';
 import { between, createRandom, type Random } from '@/drawing/random';
 import { openStage } from '@/drawing/stage';
+import { onNewVisit } from '@/utils/pageReturn';
 
 import { type Planted, plantedIn, rememberPlanted } from './planted';
 import { createPlant, drawPlants, growthAt, keepBelow, type Plant, type PlantKind, type Pose, reachOf } from './plants';
@@ -328,7 +329,16 @@ export const growMeadow = (
     window.addEventListener('pointerup', pressEnd, { passive: true });
   }
 
+  // The meadow above the footer stays from page to page, what was planted in it doesn't.
+  const endVisits = onNewVisit(() => {
+    if (!planted.length) return;
+    planted = [];
+    plantedAt.clear();
+    stage.redraw();
+  });
+
   return () => {
+    endVisits();
     stage.close();
     layerSprites.forEach(dropSprites);
     if (plantedSprites) dropSprites(plantedSprites);
