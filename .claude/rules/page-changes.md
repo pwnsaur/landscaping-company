@@ -41,7 +41,7 @@ They must show a page in the place it was left, from the first frame. `pageRetur
 - Content photos go through `Photo`. Only those that were on screen before are asked for at once (`wasShown`): a long list must not fetch the rest.
 - A page put back after a flick is held until the glide is over (`data-held`). One that Safari takes out of its cache after a whole new page is kept from jumping to its top (`returnFromCache`).
 - Places are kept as what stood there, not only as pixels (`pagePlace.ts`).
-- A new entry in the history for the same page must carry its `visit` (see `Lightbox`).
+- A new entry in the history for the same page must carry its `visit` (see `useHistoryEntry` in `gallery/`).
 - Changing the language counts as the same page (`keepPage`).
 
 ## What lasts for one visit
