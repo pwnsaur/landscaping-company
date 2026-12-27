@@ -1,6 +1,6 @@
 import { type RefObject, useEffect, useRef } from 'react';
 
-import { clamp, type Point, releaseVelocity, type Sample, VELOCITY_WINDOW_MS } from '@/utils/movement';
+import { clamp, isBackSwipe, type Point, releaseVelocity, type Sample, VELOCITY_WINDOW_MS } from '@/utils/movement';
 
 import {
   clampZoom,
@@ -74,7 +74,8 @@ const contains = (element: HTMLElement | null, point: Point) => {
 /**
  * Pointer, touch and trackpad handling for the photo viewer, attached to `stageRef`:
  *
- * - drag sideways: next / previous photo (follows the finger, flick or past 18 %)
+ * - drag sideways: next / previous photo (follows the finger, flick or past 18 %), but not from the edge
+ *   an iPhone goes back from
  * - drag up or down: close (the photo follows, the backdrop fades)
  * - double-tap, or click with a mouse: zoom to natural size at that point / back to fit
  * - pinch, or ctrl + wheel / trackpad pinch: zoom; drag or wheel while zoomed: pan
@@ -240,8 +241,10 @@ const useLightboxGestures = (stageRef: RefObject<HTMLElement | null>, controls: 
       if (gesture.kind === 'press') {
         if (Math.hypot(dx, dy) < DRAG_SLOP_PX) return;
         if (gesture.zoom.scale > ZOOMED) setGesture({ kind: 'pan', start: gesture.start, zoom: gesture.zoom });
-        else if (Math.abs(dx) > Math.abs(dy)) setGesture({ kind: 'swipe', start: gesture.start });
-        else setGesture({ kind: 'dismiss', start: gesture.start });
+        else if (Math.abs(dx) <= Math.abs(dy)) setGesture({ kind: 'dismiss', start: gesture.start });
+        // Back closes the viewer on the photo that is shown: it must not turn to another one meanwhile.
+        else if (dx > 0 && isBackSwipe(gesture.start.x)) setGesture({ kind: 'idle' });
+        else setGesture({ kind: 'swipe', start: gesture.start });
       }
 
       if (gesture.kind === 'swipe') c().dragSwipe(dx);

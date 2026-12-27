@@ -81,6 +81,42 @@ describe('useLightboxGestures', () => {
     expect(controls.dragDismiss).not.toHaveBeenCalled();
   });
 
+  describe('from the left edge', () => {
+    const EDGE = { x: 2, y: 400 };
+    const { CSS } = globalThis;
+    const onIphone = (is: boolean) => {
+      globalThis.CSS = { supports: () => is } as unknown as typeof globalThis.CSS;
+    };
+    afterEach(() => {
+      globalThis.CSS = CSS;
+    });
+
+    test('an iPhone goes back, and the photo stays', () => {
+      onIphone(true);
+      const { controls, drag } = setup();
+      drag(EDGE, { x: 300, y: 4 }, { isFlick: true });
+      expect(controls.dragSwipe).not.toHaveBeenCalled();
+      expect(controls.releaseSwipe).not.toHaveBeenCalled();
+
+      drag(MIDDLE, { x: 300, y: 4 });
+      expect(controls.releaseSwipe.mock.calls).toEqual([[-1]]);
+    });
+
+    test('a pull still closes on an iPhone', () => {
+      onIphone(true);
+      const { controls, drag } = setup();
+      drag(EDGE, { x: 5, y: 200 });
+      expect(controls.releaseDismiss.mock.calls).toEqual([[true]]);
+    });
+
+    test('other phones turn the photo from there too', () => {
+      onIphone(false);
+      const { controls, drag } = setup();
+      drag(EDGE, { x: 300, y: 4 });
+      expect(controls.releaseSwipe.mock.calls).toEqual([[-1]]);
+    });
+  });
+
   test.each([
     ['far down', { x: 5, y: 200 }, false, true],
     ['far up', { x: 5, y: -200 }, false, true],
