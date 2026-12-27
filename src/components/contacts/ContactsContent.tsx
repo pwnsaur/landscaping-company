@@ -21,7 +21,7 @@ import {
   text,
   TextLink,
   unfoldOnce,
-  visuallyHidden,
+  VisuallyHidden,
   wordLink,
   wordLinkOut,
 } from '@/design-system';
@@ -44,7 +44,6 @@ const STEPS = ['step1', 'step2', 'step3'] as const;
 /** Contacts: a few words and how to reach us on the left, the form with its plant on the right, what happens next below. */
 const ContactsContent = ({ recaptchaKey, phone, email, hours, address, serviceArea, topics }: ContactsContentProps) => {
   const t = useTranslations('contacts');
-  const label = useTranslations('contactDetails');
   const form = useTranslations('form');
 
   return (
@@ -72,8 +71,8 @@ const ContactsContent = ({ recaptchaKey, phone, email, hours, address, serviceAr
               <Arrival turn={4}>
                 <Stack as='dl' gap='close'>
                   {phone && (
-                    <Way>
-                      <Hidden>{label('phone')}</Hidden>
+                    <Stack gap='same' align='start'>
+                      <VisuallyHidden as='dt'>{form('phone')}</VisuallyHidden>
                       <dd>
                         <DirectLink href={phoneHref(phone)}>{phone}</DirectLink>
                       </dd>
@@ -82,23 +81,23 @@ const ContactsContent = ({ recaptchaKey, phone, email, hours, address, serviceAr
                           {hours}
                         </Text>
                       )}
-                    </Way>
+                    </Stack>
                   )}
                   {email && (
-                    <Way>
-                      <Hidden>{label('email')}</Hidden>
+                    <Stack gap='same' align='start'>
+                      <VisuallyHidden as='dt'>{form('email')}</VisuallyHidden>
                       <dd>
                         <DirectLink href={`mailto:${email}`}>{email}</DirectLink>
                       </dd>
-                    </Way>
+                    </Stack>
                   )}
                   {address && (
-                    <Way>
-                      <Hidden>{label('address')}</Hidden>
+                    <Stack gap='same' align='start'>
+                      <VisuallyHidden as='dt'>{t('address')}</VisuallyHidden>
                       <dd>
                         <TextLink href={mapHref(address)} arrow='out'>
                           {address}
-                          <NewTab>{t('newTab')}</NewTab>
+                          <VisuallyHidden>{t('newTab')}</VisuallyHidden>
                         </TextLink>
                       </dd>
                       {serviceArea && (
@@ -106,7 +105,7 @@ const ContactsContent = ({ recaptchaKey, phone, email, hours, address, serviceAr
                           {serviceArea}
                         </Text>
                       )}
-                    </Way>
+                    </Stack>
                   )}
                 </Stack>
               </Arrival>
@@ -128,13 +127,13 @@ const ContactsContent = ({ recaptchaKey, phone, email, hours, address, serviceAr
                     privacy: (chunks) => (
                       <Rules href='https://policies.google.com/privacy' target='_blank' rel='noreferrer'>
                         {chunks}
-                        <NewTab>{t('newTab')}</NewTab>
+                        <VisuallyHidden>{t('newTab')}</VisuallyHidden>
                       </Rules>
                     ),
                     terms: (chunks) => (
                       <Rules href='https://policies.google.com/terms' target='_blank' rel='noreferrer'>
                         {chunks}
-                        <NewTab>{t('newTab')}</NewTab>
+                        <VisuallyHidden>{t('newTab')}</VisuallyHidden>
                       </Rules>
                     ),
                   })}
@@ -172,17 +171,6 @@ const Lead = styled(Text)`
   max-width: 44ch;
 `;
 
-const Way = styled.div`
-  display: grid;
-  gap: ${distance.same};
-  justify-items: start;
-`;
-
-/** A phone number and an address explain themselves; the words are there for screen readers. */
-const Hidden = styled.dt`
-  ${visuallyHidden}
-`;
-
 /** Beside the page's title, its own title stands on the same line; below it, a new part begins. */
 const Letter = styled.section`
   ${media.down('lg')`
@@ -211,11 +199,6 @@ const Notice = styled(Text)`
 const Rules = styled.a`
   ${wordLink}
   ${wordLinkOut}
-`;
-
-/** What the arrow at the end of these links says, for those who can't see it. */
-const NewTab = styled.span`
-  ${visuallyHidden}
 `;
 
 /** Side by side, the last step would stand in the sun: this lifts them above it. */

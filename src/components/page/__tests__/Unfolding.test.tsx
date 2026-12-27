@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, scrollPageTo as scrollTo } from '@/utils/test-utils';
 
 import Unfolding from '../Unfolding';
 
@@ -54,12 +54,6 @@ const show = () => {
 };
 
 const isUnfolded = (point: HTMLElement) => point.dataset.unfolded !== undefined;
-
-const scrollTo = (top: number) =>
-  act(() => {
-    window.scrollY = top;
-    window.dispatchEvent(new Event('scroll'));
-  });
 
 test('nothing unfolds before the visitor scrolls, however high on the screen it is', () => {
   const [first, second] = show();

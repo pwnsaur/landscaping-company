@@ -1,13 +1,13 @@
 import type { ElementType } from 'react';
 import styled, { css } from 'styled-components';
 
-import { text } from '../mixins';
+import { text, visuallyHidden } from '../mixins';
 import type { TextRole } from '../tokens';
 import { color, vars } from '../vars';
 
 import { styleProps } from './styleProps';
 
-export type TextTone = 'primary' | 'strong' | 'muted' | 'subtle' | 'accent' | 'link' | 'inherit';
+export type TextTone = 'primary' | 'strong' | 'muted' | 'subtle' | 'accent' | 'link';
 
 /** The element each role renders when `as` isn't given. */
 const defaultElement: Record<TextRole, ElementType> = {
@@ -69,10 +69,7 @@ export const Text = styled.p
       }) as object
   )<TextProps>`
   ${({ variant = 'body' }) => text[variant]}
-  color: ${({ variant = 'body', tone }) => {
-    const resolved = tone ?? defaultTone[variant];
-    return resolved === 'inherit' ? 'inherit' : color.text[resolved];
-  }};
+  color: ${({ variant = 'body', tone }) => color.text[tone ?? defaultTone[variant]]};
   ${({ align }) =>
     align &&
     css`
@@ -87,4 +84,9 @@ export const Text = styled.p
         margin-inline: auto;
       `}
     `}
+`;
+
+/** For screen readers only. Give it the element the place needs with `as`. */
+export const VisuallyHidden = styled.span`
+  ${visuallyHidden}
 `;

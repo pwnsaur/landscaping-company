@@ -6,7 +6,7 @@ import { openSheet, tokens } from '@/design-system';
 
 import { isInView, type Place, placeOf, poseOnScreen, px, ratioOf, type Rect } from './photoPlace';
 
-const TRAVEL_MS = parseFloat(tokens.motion.duration.portal);
+export const TRAVEL_MS = parseFloat(tokens.motion.duration.portal);
 const { glide, sway } = tokens.motion.easing;
 /** Behind the top bar, above everything else on the page. */
 export const ABOVE_PAGE = `calc(${tokens.z.nav} - 1)`;

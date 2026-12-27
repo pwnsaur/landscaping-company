@@ -38,7 +38,6 @@ const Planting = () => {
       <Hills
         viewBox={`0 0 ${LANDSCAPE_WIDTH} ${LANDSCAPE_HEIGHT}`}
         preserveAspectRatio='xMidYMax slice'
-        focusable='false'
       >
         <defs>
           {HILLS.map(({ fill }, index) => (
@@ -53,7 +52,7 @@ const Planting = () => {
           <TreelinePath key={index} line={line} fill={`url(#planting-hill-${index})`} />
         ))}
       </Hills>
-      <Ground viewBox='0 0 100 100' preserveAspectRatio='none' focusable='false'>
+      <Ground viewBox='0 0 100 100' preserveAspectRatio='none'>
         <defs>
           <linearGradient id='planting-ground' x1='0' y1='0' x2='0' y2='1'>
             <stop offset='0' stopColor={color.scene.hillNear} />

@@ -28,7 +28,7 @@ const BESIDE = besideBar([
  */
 const Daybreak = () => (
   <Scene aria-hidden='true' {...BESIDE}>
-    <Ridges viewBox={`0 0 ${LANDSCAPE_WIDTH} ${LANDSCAPE_HEIGHT}`} preserveAspectRatio='xMidYMid slice' focusable='false'>
+    <Ridges viewBox={`0 0 ${LANDSCAPE_WIDTH} ${LANDSCAPE_HEIGHT}`} preserveAspectRatio='xMidYMid slice'>
       <defs>
         {RIDGES.map(({ fill }, index) => (
           <linearGradient key={index} id={`daybreak-${index}`} x1='0' y1='0' x2='0' y2='1'>

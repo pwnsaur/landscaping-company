@@ -16,7 +16,7 @@ import {
   HELD_OVERHANG,
   heldInPlace,
   hover,
-  LEAF_PATH,
+  leaf,
   media,
   motion,
   Reveal,
@@ -93,9 +93,7 @@ const Process = () => {
               <Steps ref={stepsRef}>
                 {STEPS.map(({ name, text }, index) => (
                   <Step key={name} $order={index} $isActive={index === active} $isReached={index <= active}>
-                    <Bud viewBox='0 0 24 24' aria-hidden='true' focusable='false'>
-                      <path d={LEAF_PATH} />
-                    </Bud>
+                    <Bud aria-hidden='true' />
                     <Name variant='heading' as='h3' id={`step-${name}`}>
                       {t(name)}
                     </Name>
@@ -222,16 +220,16 @@ const Steps = styled.ol`
   `}
 `;
 
-const Bud = styled.svg`
+const Bud = styled.span`
+  ${leaf}
+  display: block;
   width: 1.5rem;
   height: 1.5rem;
-  fill: ${color.accent.default};
 
   ${held`
     position: absolute;
     top: 0.35rem;
     left: 0;
-    transform-origin: 85% 85%;
     ${transition(['scale', 'opacity'], 'slower', 'out')}
   `}
 `;

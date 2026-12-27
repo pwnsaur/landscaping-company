@@ -11,15 +11,13 @@
  *   page stands there as it was left, and the photo travels home on a sheet above it. When the
  *   browser shows the way itself (a swipe on a phone), nothing is added.
  */
-import { tokens, wantsStill } from '@/design-system';
+import { wantsStill } from '@/design-system';
 
 import { iosPart } from './iosPart';
 import { isIos } from './isIos';
 import { isReturningVisit } from './pageReturn';
 import { isInView, placeOf, px, ratioOf, wayBetween, wholePhoto } from './photoPlace';
-import { bringHome, type Start } from './photoSheet';
-
-const TRAVEL_MS = parseFloat(tokens.motion.duration.portal);
+import { bringHome, type Start, TRAVEL_MS } from './photoSheet';
 
 /** Whether the browser's own pictures of the pages are no good here, and the pages move themselves. */
 export const movesPages = isIos;

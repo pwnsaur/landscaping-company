@@ -64,7 +64,7 @@ Examples to learn from: the branch (`landscape/Branch`) that lets go of a little
 | `tokens.ts` | **Source of truth.** `palette` (raw scales) → `tokens` (semantic roles) → `themes` (colour overrides for a region). Also `fluid()`. |
 | `paint.ts` | What the drawings are painted with, from the same `palette`. A canvas can't read CSS variables. |
 | `vars.ts` | Turns tokens into CSS custom properties and typed references (`color.text.muted` → `var(--color-text-muted)`). |
-| `mixins.ts` | `text.*`, `theme.*`, `hover`, `transition()`, `lineClamp()`, `icon()`, `leaf`, the motion mixins (`arrive`, `unveil`, `unfoldOnce`…), `lineStop` (the current word of a row with a `<TravellingLine />`), `yielding` (a photo gives a little when pressed; built into `MediaFrame`), `visuallyHidden`, `easyToHit` (a small link answers a finger beside it; built into `TextLink`), `wordLink` and `wordLinkOut` (a link inside a sentence), `clipToContainer`. |
+| `mixins.ts` | `text.*`, `theme.*`, `hover`, `transition()`, `icon()`, `leaf`, the motion mixins (`arrive`, `unveil`, `unfoldOnce`…), `lineStop` (the current word of a row with a `<TravellingLine />`), `yielding` (a photo gives a little when pressed; built into `MediaFrame`), `easyToHit` (a small link answers a finger beside it; built into `TextLink`), `wordLink` and `wordLinkOut` (a link inside a sentence), `clipToContainer`. |
 | `fonts.ts` | The two typefaces: font files, the letters in each, size-matched stand-ins, and what to preload per language. |
 | `media.ts` | `media.down(bp)` / `media.up(bp)` / `media.canHover` / `media.wantsMotion` blocks, raw `media.query.*` strings, and `wantsStill()` for scripts: does the visitor want less motion? |
 | `icons.ts` | The icon paths (24×24, 1.75 stroke), shared by `<Icon>` and the `icon()` mixin, and `LEAF_PATH`, the Brasika leaf. |
@@ -163,11 +163,12 @@ All primitives take plain props (no `$` prefix); they never reach the DOM. Your 
 | Component | Props | Notes |
 |---|---|---|
 | `Text` | `variant`, `tone`, `as`, `align`, `measure` | All text. |
+| `VisuallyHidden` | `as` | For screen readers only. |
 | `ButtonLink` / `Button` | `size` sm · md | One per view. Adapts to themes. |
 | `TextLink` | `arrow` forward · back · out · none | Quiet links next to a button, "see all", back links. `out` opens another site in a tab of its own (say so for screen readers too, as on the contact page). |
 | `TextButton` | | The same look for something small that happens on this page. |
 | `FilterOption` / `FilterCount` | `aria-pressed` | Outlined pill, filled when `aria-pressed`, with a small raised count. Group them in `<Inline role='group' aria-label=…>` with `lineRow` and `<TravellingLine isFilled />`, and move the fill with `travel` (`components/projects/filterMovement`). |
-| `Icon` | `name`, `label` | Inline SVG, `1em`, current colour. Names: `arrowRight`, `arrowLeft`, `arrowUp`, `arrowOut`, `chevronLeft`, `chevronRight`, `close`, `menu`. |
+| `Icon` | `name` | Inline SVG, `1em`, current colour. Names: `arrowRight`, `arrowLeft`, `arrowUp`, `arrowOut`, `chevronLeft`, `chevronRight`, `close`, `menu`. |
 | `IconButton` | `variant` outline · glass · ghost, `size` sm · md · lg | Holds an `<Icon>`. Always set `aria-label`. `sm` looks small and is as large as a thumb to press. |
 | `Page` | `flush` | Route `<main>` with page padding; children are spaced by `layout.section`. |
 | `Container` | `size` narrow · content · wide | Max width + gutter. Every section starts with one. |
@@ -175,9 +176,9 @@ All primitives take plain props (no `$` prefix); they never reach the DOM. Your 
 | `Inline` | `gap`, `align`, `justify`, `wrap` | Horizontal, wrapping rows. |
 | `Grid` | `min`, `gap`, `rowGap` | Auto-fill grid; no breakpoints needed. |
 | `Split` | `ratio`, `gap`, `stackedGap`, `align`, `stackBelow` | Two columns that stack on smaller screens. |
-| `Surface` | `padding` | Raised panel — only for interactive groups. |
+| `Surface` | — | Raised panel — only for interactive groups. |
 | `MediaFrame` | `ratio`, `radius` | Rounded image frame with loading tone; put `next/image fill` inside. |
-| `Rule` / `Divider` | — | Short accent line / full hairline. |
+| `Divider` | — | Full hairline. |
 | `Field`, `FieldInput`, `FieldTextarea`, `FieldMeta`, `FieldLabel`, `FieldError`, `FieldHint`, `fieldPlaceholder()` | — | Form controls: a cream patch whose line thickens in focus and turns clay with `aria-invalid` (never red: nothing on the site scolds). An empty field says its name itself, as its placeholder. Once something is written there, `FieldLabel` says it under the line, like the label beside a plant; an error, which names the field too, takes its place. A `required` field has an asterisk after its name in both places (`fieldPlaceholder(name, required)` in the field, by itself under the line). Both stand in `FieldMeta`, which always keeps their row free: nothing moves. |
 | `FieldControl`, `FieldLeaf` | — | Wrap the control in `FieldControl` and add `FieldLeaf` once it is filled in well: a small leaf unfolds in its corner (decoration, hidden from screen readers). |
 | `Reveal` | — | Content dawns as it comes up the screen (CSS scroll-driven, no JS, respects reduced motion). Not for what stands at the lower edge of a page's first screen: it would rest there half faded. |
@@ -195,7 +196,6 @@ All primitives take plain props (no `$` prefix); they never reach the DOM. Your 
 | `theme.inverse` | Dark-surface colours for an element and its contents. |
 | `` hover`…` `` | How a thing answers: a pointer over it (only on devices that have one, so nothing stays stuck after a tap) and a finger on it, almost at once and leaving slowly, so that a short tap is seen. For parent-hover selectors use `` media.canHover`…` `` and an `a:active &` beside it. |
 | `transition(props, duration?, easing?)` | Transition with motion tokens. `props` is a string or array. |
-| `lineClamp(n)` | Truncate to `n` lines. |
 | `frosted` | Frosted glass behind a translucent bar (`color.bg.glass`). `--over` (0 to 1) on the element says how much of it is there. |
 | `followScroll(keyframes, timeline, range?)` | Ties an animation to the scroll instead of to time: `scroll(root)`, `view()` or a named timeline. Asks by itself whether the browser can and whether the visitor wants motion. |
 | `comingUp(keyframes, reach)` | Ties an animation to an element's way up the screen, at one of the heights in `motion.reach` (`content`, `photo`, `stone`). Use it for everything that appears while scrolling instead of an `animation-range` of your own. |
@@ -210,7 +210,6 @@ All primitives take plain props (no `$` prefix); they never reach the DOM. Your 
 | `titleLine` / `titleLineShown` | The same under a title that opens a page. It may take two lines, so it stays close to its own words, with gaps where letters reach below it. Where nothing can hover (`media.noHover`) it needs no `titleLineShown`: the line is there by itself. Put a short list in `<Unfolding points='h3'>` (or `h2`, whatever its titles are) and it draws itself once, when the visitor comes to the title. On the page with all projects the lines are simply there: fifteen drawing themselves would be a show. |
 | `leaf` | The Brasika leaf in a pseudo-element, growing from its stem. With `unfoldOnce` it unfolds when the visitor scrolls to it, never on a page that has only just opened, and stays open (the list stands in `Unfolding`, `components/page`), with `unfoldNow` right away. |
 | `icon(name)` | Icon as a CSS mask in a pseudo-element (`&::after { ${icon('arrowRight')} }`). |
-| `visuallyHidden` | Hide visually, keep for screen readers. |
 | `clipToContainer` | `clip-path` that shows a full-width element at the width of `Container`. |
 
 Focus needs no mixin: `GlobalStyles` draws one `:focus-visible` ring for everything, in the theme's focus colour.
@@ -222,7 +221,7 @@ Enforced by ESLint outside this folder (`no-restricted-syntax` in `eslint.config
 - No raw colours (`#…`, `rgb()`, `hsl()`), font sizes, font families, spacing (`margin`/`padding`/`gap` with units), z-indexes, or duration+easing pairs.
 - Dimensions of a specific element (icon box, drawer width) may be raw; anything that expresses the system (colour, type, rhythm) may not.
 
-Not enforced, but just as firm: don't cut titles (`lineClamp`) and don't split their words, real titles are longer than today's. `npm run layout -- --long` shows how a place copes with them.
+Not enforced, but just as firm: don't cut titles and don't split their words, real titles are longer than today's. `npm run layout -- --long` shows how a place copes with them.
 
 ## Changing the system
 
@@ -230,5 +229,5 @@ Not enforced, but just as firm: don't cut titles (`lineClamp`) and don't split t
 - **Dark look**: edit `themes.inverse`. A new theme is a new key in `themes`; it becomes `theme.<name>`.
 - **New role**: add a semantic token with a comment explaining its purpose, then use it. Prefer extending an existing group over creating a new one.
 - **New icon**: add a 24×24 stroke path to `icons.ts`.
-- **New primitive**: add it to `components/` (plain props via `styleProps`), export it from `index.ts`, add it to this README and to `app/design-system/page.tsx`.
-- After visual changes: check `/design-system`, the affected pages at 1280px and 375px, and run `npx jest -u` for intended snapshot changes.
+- **New primitive**: add it to `components/` (plain props via `styleProps`), export it from `index.ts`, add it to this README and to `src/app/[locale]/design-system/page.tsx`.
+- After visual changes: check `/design-system`, the affected pages at 1280px and 375px.

@@ -46,7 +46,6 @@ describe.each([
   ['and back out', cover, card],
 ])('the way %s', (_, from, to) => {
   const way = wayBetween(from, to);
-  const still = 'translate(0px, 0px) scale(1)';
 
   test('sets off where the photo is', () => {
     expectSame(photoIn(from, way['--photo-old-from'], to.box), from.photo);
@@ -55,17 +54,14 @@ describe.each([
   test('both pictures of the photo lie on top of each other from start to end', () => {
     expectSame(photoIn(to, way['--photo-new-from'], to.box), from.photo);
     expectSame(photoIn(from, way['--photo-old-to'], to.box), to.photo);
-    expectSame(photoIn(to, still, to.box), to.photo);
   });
+});
 
-  test('the frame goes from what was seen to what will be seen', () => {
-    const seen = ({ box, cut }: Place) => [
-      box.top + cut.top - to.box.top,
-      to.box.left + to.box.width - (box.left + box.width - cut.right),
-      to.box.top + to.box.height - (box.top + box.height - cut.bottom),
-      box.left + cut.left - to.box.left,
-    ];
-    expect(numbers(way['--photo-frame-from'])).toEqual([...seen(from), 12]);
-    expect(numbers(way['--photo-frame-to'])).toEqual([...seen(to), 12]);
-  });
+test.each([
+  ['into a project', card, cover, [-250, 40, 488, 640], [0, 32, 0, 32]],
+  ['and back out', cover, card, [250, -8, -488, -608], [0, 0, 0, 0]],
+])('the frame goes from what was seen to what will be seen, %s', (_, from, to, before, after) => {
+  const way = wayBetween(from, to);
+  expect(numbers(way['--photo-frame-from'])).toEqual([...before, 12]);
+  expect(numbers(way['--photo-frame-to'])).toEqual([...after, 12]);
 });

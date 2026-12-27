@@ -9,8 +9,9 @@ import Input from '@/components/contactForm/Input';
 import Plant from '@/components/contactForm/Plant';
 import Textarea from '@/components/contactForm/Textarea';
 import Topic from '@/components/contactForm/Topic';
-import { Button, color, media, space, text, visuallyHidden } from '@/design-system';
+import { Button, color, media, space, text, VisuallyHidden } from '@/design-system';
 import {
+  CONTACT_FORM_FIELDS,
   CONTACT_FORM_LIMITS,
   getContactFieldError,
   hasContactFormErrors,
@@ -29,7 +30,6 @@ import useContactForm from '@/utils/hooks/useContactForm';
 import { loadRecaptcha, recaptchaToken } from '@/utils/recaptcha';
 import { submitEmail } from '@/utils/submitEmail';
 
-const FIELD_ORDER: ContactFormFieldName[] = ['name', 'email', 'phone', 'message'];
 /** The spam trap's name means nothing to anything that fills in forms for people. */
 const TRAP = 'leave-empty';
 /** Password managers ask for these instead of `autocomplete`. */
@@ -87,14 +87,8 @@ const ContactForm = ({ recaptchaKey, topics = {}, heading }: ContactFormProps) =
   };
 
   const focusFirstInvalidField = (errors: ContactFormErrors) => {
-    for (const field of FIELD_ORDER) {
-      if (!errors[field]) {
-        continue;
-      }
-
-      document.getElementById(field)?.focus();
-      break;
-    }
+    const first = CONTACT_FORM_FIELDS.find((field) => errors[field]);
+    if (first) document.getElementById(first)?.focus();
   };
 
   const handleFieldChange = (
@@ -141,7 +135,7 @@ const ContactForm = ({ recaptchaKey, topics = {}, heading }: ContactFormProps) =
   const handleKeyDown = (e: React.KeyboardEvent<HTMLFormElement>) => {
     if (e.key !== 'Enter' || e.nativeEvent.isComposing || !(e.target instanceof HTMLInputElement)) return;
     e.preventDefault();
-    const next = FIELD_ORDER[FIELD_ORDER.findIndex((field) => field === (e.target as HTMLInputElement).id) + 1];
+    const next = CONTACT_FORM_FIELDS[CONTACT_FORM_FIELDS.findIndex((field) => field === (e.target as HTMLInputElement).id) + 1];
     if (next) document.getElementById(next)?.focus();
   };
 
@@ -190,8 +184,6 @@ const ContactForm = ({ recaptchaKey, topics = {}, heading }: ContactFormProps) =
       }
 
       setProblem(result.status);
-    } catch {
-      setProblem('failed');
     } finally {
       setIsSubmitting(false);
     }
@@ -200,7 +192,7 @@ const ContactForm = ({ recaptchaKey, topics = {}, heading }: ContactFormProps) =
   const currentErrors = validateContactFormFields(normalizeContactFormFields(formData));
   const isDone = (field: ContactFormFieldName) => !currentErrors[field] && !formErrors[field];
 
-  const doneCount = FIELD_ORDER.filter(isDone).length;
+  const doneCount = CONTACT_FORM_FIELDS.filter(isDone).length;
 
   const form = (
     // `post`, so that nothing anyone wrote could ever end up in the address.
@@ -212,7 +204,8 @@ const ContactForm = ({ recaptchaKey, topics = {}, heading }: ContactFormProps) =
       onPointerEnter={warmUpRecaptcha}
       noValidate
     >
-      <Trap aria-hidden='true'>
+      {/* Invisible to people, filled in by naive bots. */}
+      <VisuallyHidden as='div' aria-hidden='true'>
         <label htmlFor={TRAP}>{t('trap')}</label>
         <input
           id={TRAP}
@@ -224,7 +217,7 @@ const ContactForm = ({ recaptchaKey, topics = {}, heading }: ContactFormProps) =
           tabIndex={-1}
           {...NOT_FOR_FILLERS}
         />
-      </Trap>
+      </VisuallyHidden>
       {topic && <Topic title={topic} onForget={forgetTopic} />}
       <AllNeeded>{t('allNeeded')}</AllNeeded>
       <Row>
@@ -366,11 +359,6 @@ const ActionRow = styled.div`
     flex-direction: column;
     align-items: stretch;
   `}
-`;
-
-/** Invisible to people, filled in by naive bots. */
-const Trap = styled.div`
-  ${visuallyHidden}
 `;
 
 const comeToLight = keyframes`

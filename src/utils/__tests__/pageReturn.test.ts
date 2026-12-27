@@ -1,7 +1,8 @@
 import { isRestoringPage, isReturningVisit, keepPage, notePage } from '../pageReturn';
+import { scrollPageTo as scrollTo } from '../test-utils';
 
-const goBackTo = (path: string) => {
-  window.history.replaceState(null, '', path);
+const goBackTo = (path: string, state: unknown = null) => {
+  window.history.replaceState(state, '', path);
   window.dispatchEvent(new PopStateEvent('popstate'));
 };
 const root = document.documentElement;
@@ -31,10 +32,6 @@ describe('pageReturn', () => {
   });
 
   describe('the place on the page', () => {
-    const scrollTo = (top: number) => {
-      Object.defineProperty(window, 'scrollY', { value: top, configurable: true });
-      window.dispatchEvent(new Event('scroll'));
-    };
     const open = (path: string) => {
       window.history.pushState(null, '', path);
       notePage();
@@ -52,8 +49,7 @@ describe('pageReturn', () => {
       const home: unknown = window.history.state;
       open('/about');
 
-      window.history.replaceState(home, '', '/');
-      window.dispatchEvent(new PopStateEvent('popstate'));
+      goBackTo('/', home);
       // The browser scrolls the page that is still there, and stops at its end.
       scrollTo(4111);
       jest.runAllTimers();
@@ -68,8 +64,7 @@ describe('pageReturn', () => {
       scrollTo(4500);
       const home: unknown = window.history.state;
       open('/about');
-      window.history.replaceState(home, '', '/');
-      window.dispatchEvent(new PopStateEvent('popstate'));
+      goBackTo('/', home);
       open('/projects');
       jest.runAllTimers();
 
@@ -202,8 +197,7 @@ describe('pageReturn', () => {
         const home: unknown = window.history.state;
         open('/about');
         scrollTo(700);
-        window.history.replaceState(home, '', '/');
-        window.dispatchEvent(new PopStateEvent('popstate'));
+        goBackTo('/', home);
         scrollTo(4500);
         notePage();
         jest.advanceTimersToNextFrame();
@@ -232,8 +226,7 @@ describe('pageReturn', () => {
         open('/about');
         jest.advanceTimersByTime(1000);
         Object.defineProperty(window, 'scrollY', { value: 120, configurable: true });
-        window.history.replaceState(home, '', '/');
-        window.dispatchEvent(new PopStateEvent('popstate'));
+        goBackTo('/', home);
         expect(root).toHaveAttribute('data-held');
       });
 
@@ -254,8 +247,7 @@ describe('pageReturn', () => {
         open('/about');
         scrollTo(700);
         jest.advanceTimersByTime(1000);
-        window.history.replaceState(home, '', '/');
-        window.dispatchEvent(new PopStateEvent('popstate'));
+        goBackTo('/', home);
         expect(root).not.toHaveAttribute('data-held');
       });
     });
@@ -270,8 +262,7 @@ describe('pageReturn', () => {
       open('/about');
       jest.advanceTimersByTime(1000);
 
-      window.history.replaceState(filtered, '', '/projects?kategorija=a');
-      window.dispatchEvent(new PopStateEvent('popstate'));
+      goBackTo('/projects?kategorija=a', filtered);
       notePage();
       expect(window.scrollTo).toHaveBeenLastCalledWith(0, 1500);
     });
@@ -282,8 +273,7 @@ describe('pageReturn', () => {
       const home: unknown = window.history.state;
       open('/about');
       jest.advanceTimersByTime(1000);
-      window.history.replaceState(home, '', '/');
-      window.dispatchEvent(new PopStateEvent('popstate'));
+      goBackTo('/', home);
       scrollTo(4500);
       notePage();
       jest.runAllTimers();

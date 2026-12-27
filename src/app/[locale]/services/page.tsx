@@ -30,11 +30,10 @@ const PROJECTS_PER_SERVICE = 2;
 
 const ServicesPage = async () => {
   const locale = await getLocale();
-  const [services, projects, t, common] = await Promise.all([
+  const [services, projects, t] = await Promise.all([
     getServices(locale),
     getProjects(locale),
     getTranslations('services'),
-    getTranslations('common'),
   ]);
 
   // Each project is mentioned once, so five services point to ten different places.
@@ -76,7 +75,6 @@ const ServicesPage = async () => {
           title={t('ctaTitle')}
           text={t('ctaText')}
           href='/contacts'
-          label={common('contactUs')}
         />
       </Page>
     </Texts>

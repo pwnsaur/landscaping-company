@@ -42,7 +42,6 @@ const FILL_MS = 2400;
 const SOFT_EDGE = 0.22;
 /** Out of sight on either side, in px, before a speck comes in on the other one. */
 const MARGIN = 40;
-/** The leaf of the branch (`Branch`), 35 units long. */
 
 export const fillAir = (
   canvas: HTMLCanvasElement,

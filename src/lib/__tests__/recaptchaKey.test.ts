@@ -1,29 +1,14 @@
 import { resolveRecaptchaSiteKey } from '@/lib/recaptchaKey';
 
 describe('resolveRecaptchaSiteKey', () => {
-  const originalPublicKey = process.env.NEXT_PUBLIC_GOOGLE_RECAPTCHA_SITE_KEY;
-  const originalServerKey = process.env.GOOGLE_RECAPTCHA_SITE_KEY;
-  const resetEnv = () => {
-    Reflect.deleteProperty(process.env, 'NEXT_PUBLIC_GOOGLE_RECAPTCHA_SITE_KEY');
-    Reflect.deleteProperty(process.env, 'GOOGLE_RECAPTCHA_SITE_KEY');
-  };
+  const original = process.env;
 
   beforeEach(() => {
-    resetEnv();
+    process.env = { ...original, NEXT_PUBLIC_GOOGLE_RECAPTCHA_SITE_KEY: undefined, GOOGLE_RECAPTCHA_SITE_KEY: undefined };
   });
 
   afterAll(() => {
-    if (originalPublicKey === undefined) {
-      Reflect.deleteProperty(process.env, 'NEXT_PUBLIC_GOOGLE_RECAPTCHA_SITE_KEY');
-    } else {
-      process.env.NEXT_PUBLIC_GOOGLE_RECAPTCHA_SITE_KEY = originalPublicKey;
-    }
-
-    if (originalServerKey === undefined) {
-      Reflect.deleteProperty(process.env, 'GOOGLE_RECAPTCHA_SITE_KEY');
-    } else {
-      process.env.GOOGLE_RECAPTCHA_SITE_KEY = originalServerKey;
-    }
+    process.env = original;
   });
 
   test('prefers the public key when both env vars are present', () => {

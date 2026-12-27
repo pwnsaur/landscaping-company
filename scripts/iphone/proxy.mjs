@@ -76,7 +76,6 @@ export const startProxy = async ({ site, port }) => {
   const questions = [];
   const waiting = new Map();
   let lastId = 0;
-  let lastSeen = 0;
   let pagesSent = 0;
   let page; // the page that holds a request open, waiting for a question
 
@@ -90,7 +89,6 @@ export const startProxy = async ({ site, port }) => {
 
   const pageAsks = async (request, response) => {
     const { id, ...answer } = await readJson(request);
-    lastSeen = Date.now();
     waiting.get(id)?.(answer);
     if (page) {
       clearTimeout(page.timer);
@@ -193,5 +191,5 @@ export const startProxy = async ({ site, port }) => {
     throw new Error('The page did not open on the phone. Are the phone and this Mac in the same network?');
   };
 
-  return { ask, net, newPage, seenAgo: () => (lastSeen ? Date.now() - lastSeen : undefined), close: () => server.close() };
+  return { ask, net, newPage, close: () => server.close() };
 };

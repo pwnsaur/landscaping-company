@@ -54,7 +54,6 @@ const BranchFall = ({ fall: { season, pieces }, className }: { fall: Fall; class
     className={className}
     viewBox={`0 0 ${BRANCH_SIZE.width} ${BRANCH_SIZE.height}`}
     data-season={season}
-    focusable='false'
   >
     {pieces.map(({ x, y, angle, scale, drift, turn, seconds, delay }, index) => (
       <g key={index} transform={`translate(${x} ${y})`}>

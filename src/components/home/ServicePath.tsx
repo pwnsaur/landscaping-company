@@ -63,7 +63,7 @@ const Stones = ({ places }: { places: StonePlace[] }) =>
     <span key={y} className='spot' style={{ left: `${x}%`, top: `${y}%` }}>
       <span className={`stone shape-${shape}`} />
       {grass && (
-        <svg className='grass' style={{ [grass]: '-0.45rem' }} viewBox='0 0 24 20' focusable='false'>
+        <svg className='grass' style={{ [grass]: '-0.45rem' }} viewBox='0 0 24 20'>
           <path d='M9 20C8 14 5 9 1 6M12 20C12 12 12 6 14 1M15 20C16 14 19 10 23 9' />
         </svg>
       )}

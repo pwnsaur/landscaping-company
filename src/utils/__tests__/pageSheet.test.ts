@@ -1,23 +1,11 @@
 import { SHELL_ID } from '@/design-system';
 
+import { setUpAnimations } from '../__mocks__/animations';
 import { openPages, seePage } from '../pageSheet';
 import type { Place } from '../photoPlace';
 import type { Start } from '../photoSheet';
 
-/** What was started on which element, and how to let it end. */
-let running: { element: Element; end: () => void; cancel: jest.Mock }[] = [];
-
-beforeEach(() => {
-  running = [];
-  Element.prototype.animate = function (this: Element) {
-    let end = () => {};
-    const finished = new Promise<void>((resolve) => (end = resolve));
-    const cancel = jest.fn();
-    running.push({ element: this, end, cancel });
-    return { finished, cancel } as unknown as Animation;
-  };
-});
-afterEach(() => Reflect.deleteProperty(Element.prototype, 'animate'));
+const running = setUpAnimations();
 
 const rect = (top: number) => ({ left: 0, top, width: 400, height: 300, right: 400, bottom: top + 300 }) as DOMRect;
 
@@ -63,7 +51,7 @@ const open = async (...way: Parameters<typeof openPages>) => {
 /** In the shell, where the top bar is: from outside a sheet could only cover it. */
 const sheets = () => document.querySelectorAll(`#${SHELL_ID} > [aria-hidden="true"]`);
 const landed = async () => {
-  running.forEach(({ end }) => end());
+  running.forEach(({ land }) => land());
   await new Promise((resolve) => setTimeout(resolve));
 };
 

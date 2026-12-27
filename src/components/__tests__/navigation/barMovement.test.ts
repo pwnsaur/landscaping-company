@@ -1,5 +1,6 @@
 import { createBarMovement } from '@/components/navigation/barMovement';
 import { beginWalk, endWalk } from '@/utils/pageWalk';
+import { scrollPageTo as scrollTo } from '@/utils/test-utils';
 
 const HEIGHT = 73;
 const PAGE = 8000;
@@ -16,10 +17,6 @@ describe('the way the bar at the top moves', () => {
   let movement: ReturnType<typeof createBarMovement>;
   let letGo: () => void;
 
-  const scrollTo = (y: number) => {
-    Object.defineProperty(window, 'scrollY', { value: y, configurable: true });
-    window.dispatchEvent(new Event('scroll'));
-  };
   /** In steps, as a finger does it. */
   const scrollBy = (distance: number) => {
     const from = window.scrollY;

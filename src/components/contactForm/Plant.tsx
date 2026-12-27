@@ -74,7 +74,6 @@ const Plant = ({ stage, isInBloom = false, className }: PlantProps) => {
       viewBox={`0 0 ${SIZE.width} ${SIZE.height}`}
       preserveAspectRatio='xMidYMax meet'
       aria-hidden='true'
-      focusable='false'
       data-stage={isInBloom ? 'bloom' : grown}
     >
       <Stem

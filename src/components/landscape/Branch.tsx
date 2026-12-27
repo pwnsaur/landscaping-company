@@ -108,7 +108,6 @@ export const BranchPicture = ({ season }: { season: Season }) => {
     <Picture
       data-season={season}
       viewBox={`0 0 ${BRANCH_SIZE.width} ${BRANCH_SIZE.height}`}
-      focusable='false'
     >
       <defs>
         <g id={`${season}-leaf`}>

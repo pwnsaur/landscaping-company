@@ -1,17 +1,10 @@
 import { useLayoutEffect } from 'react';
 
-type UseBodyScrollLockOptions = {
-  reserveScrollbarGap?: boolean;
-};
-
 /**
  * Stops the page from scrolling while `locked` (dialogs, drawers), keeping the scrollbar's
  * space so nothing shifts. Applied before paint, so overlays measure the final layout.
  */
-const useBodyScrollLock = (
-  locked: boolean,
-  { reserveScrollbarGap = true }: UseBodyScrollLockOptions = {}
-) => {
+const useBodyScrollLock = (locked: boolean) => {
   useLayoutEffect(() => {
     if (!locked) {
       return;
@@ -27,22 +20,20 @@ const useBodyScrollLock = (
 
     body.style.overflow = 'hidden';
 
-    if (reserveScrollbarGap) {
-      if (scrollbarWidth > 0) {
-        const computedPaddingRight = Number.parseFloat(
-          window.getComputedStyle(body).paddingRight
-        );
-        const nextPaddingRight = (Number.isNaN(computedPaddingRight) ? 0 : computedPaddingRight) + scrollbarWidth;
+    if (scrollbarWidth > 0) {
+      const computedPaddingRight = Number.parseFloat(
+        window.getComputedStyle(body).paddingRight
+      );
+      const nextPaddingRight = (Number.isNaN(computedPaddingRight) ? 0 : computedPaddingRight) + scrollbarWidth;
 
-        body.style.paddingRight = `${nextPaddingRight}px`;
-      }
+      body.style.paddingRight = `${nextPaddingRight}px`;
     }
 
     return () => {
       body.style.overflow = previousOverflow;
       body.style.paddingRight = previousPaddingRight;
     };
-  }, [locked, reserveScrollbarGap]);
+  }, [locked]);
 };
 
 export default useBodyScrollLock;

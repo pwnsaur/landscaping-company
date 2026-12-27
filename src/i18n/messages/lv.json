@@ -29,11 +29,6 @@
     "tagline": "Dārzi, kas ar katru gadu kļūst skaistāki.",
     "copyright": "© {year} Brasika"
   },
-  "contactDetails": {
-    "phone": "Tālrunis",
-    "email": "E-pasts",
-    "address": "Adrese"
-  },
   "home": {
     "metaTitle": "Brasika | Ainavas, kas izskatās dabiski un kalpo ilgi",
     "metaDescription": "Ainavu darbu uzņēmums Brasika projektē, ierīko un kopj dārzus visā Latvijā. Dabiski, pēc skaidra plāna un ilgam mūžam.",
@@ -52,7 +47,6 @@
     "careName": "Kopšana",
     "careText": "Darbi beidzas, dārzs turpinās. Paliekam tuvumā, lai tas ar katru gadu kļūtu skaistāks.",
     "servicesTitle": "Ko dārzs lūdz",
-    "projectsEyebrow": "Projekti",
     "projectsTitle": "Vietas, kur gribas palikt",
     "ctaTitle": "Pastāstiet par savu vietu",
     "ctaText": "Pietiek ar dažiem vārdiem, un pirmā apskate ir bez maksas."
@@ -161,6 +155,7 @@
     }
   },
   "contacts": {
+    "address": "Adrese",
     "metaTitle": "Kontakti: ainavu darbi visā Latvijā",
     "metaDescription": "Sazinieties ar Brasikas ainavu komandu. Pastāstiet par savu dārzu vai teritoriju, un pirmo soli atradīsim kopā. Pirmā apskate ir bez maksas.",
     "eyebrow": "Kontakti",
