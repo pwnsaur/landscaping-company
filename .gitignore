@@ -35,9 +35,10 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# claude (the skills are for every thread)
+# claude (the skills and the rules are for every thread)
 /.claude/*
 !/.claude/skills/
+!/.claude/rules/
 
 # layout check (npm run layout)
 /.layout/

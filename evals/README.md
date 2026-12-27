@@ -30,7 +30,7 @@ It stops by itself when the usage limit is reached or the disk has less than 1.2
 | `lib/rules.mjs` | Checks for the project's rules that several cases share |
 | `lib/copy.mjs`, `lib/claude.mjs`, `lib/fence.mjs` | Building the copy, running Claude Code in it, and what it can't get at |
 
-Things to try are changed where they really are: edit `AGENTS.md` or a skill in this folder and run `--variant now`. To compare two wordings, commit one and write its commit into a variant of its own.
+Things to try are changed where they really are: edit `AGENTS.md`, a rule in `.claude/rules/` or a skill in this folder and run `--variant now`. To compare two wordings, commit one and write its commit into a variant of its own.
 
 ## What went wrong, and how often
 

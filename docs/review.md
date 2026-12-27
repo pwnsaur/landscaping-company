@@ -97,7 +97,7 @@ Fourteen sides. A full review goes through all of them; a follow-up through the 
 - Dead weight: unused files, exports, tokens, messages, dependencies, flags and leftovers of removed features.
 - Shortcuts: `any`, `as` casts, `@ts-ignore`, `eslint-disable`, `TODO`. Each one: still needed, and does it say why?
 - Tests: do they test behaviour or only that something renders? What risky code has none? Snapshots that nobody could review?
-- Comments and docs say what the code does today. `README.md`, `AGENTS.md`, the design-system README and `docs/how-it-works.svg` against reality: drift is a finding.
+- Comments and docs say what the code does today. `README.md`, `AGENTS.md`, `.claude/rules/`, the design-system README and `docs/how-it-works.svg` against reality: drift is a finding.
 - Dependencies: current, needed, no known holes.
 - The repo itself: nothing large or secret in it or in its history, CI checks what it should.
 
@@ -241,7 +241,7 @@ Earlier choices that may no longer serve the site, in code, design, content or p
 - The branch and deploy rules hold and still make sense. CI catches what it is trusted to catch.
 - What is set up outside the repo and what is only assumed: environment variables, the webhook, analytics, the domain.
 - The launch list: what stands between `dev` and a real, indexed site.
-- Instructions that contradict each other or the repo, in `AGENTS.md`, the README, the project's settings or memory.
+- Instructions that contradict each other or the repo, in `AGENTS.md`, `.claude/rules/`, the README, the project's settings or memory.
 - The Mac: old worktrees, builds and servers left behind, disk space.
 
 ## Decisions
