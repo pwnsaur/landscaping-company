@@ -1,7 +1,7 @@
 # brasika site
 
 Living technical documentation for the Brasika web app.  
-Last updated: 2026-12-26  
+Last updated: 2026-12-27  
 Status: not launched yet. The live address is hidden from search engines until what is under [Before launch](#before-launch) is done.
 
 ## How it works

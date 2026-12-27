@@ -27,7 +27,7 @@ On the owner's word, in the review thread; a second look when a development thre
 
 **The basics** run in every kind but the second look, because they are cheap and tell at once when something broke: `npm run check`, a production build, `npm run weigh`, `npm audit --omit=dev`, `npm run translations`, and a walk through every kind of page on a phone width with the console open.
 
-**A second look** is short, because a finished change is waiting for it. Read the whole difference, build the branch and the `dev` it starts from, and try what changed the way a visitor meets it:
+**A second look** is short, because a finished change is waiting for it. Read the pull request's text and its difference, name the few ways it could go wrong that its own checks don't cover, and try those on one build, the way a visitor meets them. Build the `dev` it starts from only when a number needs something to compare with. Pull requests that wait at the same time are joined on `dev` and tried in one build; say how a conflict was joined. What to try:
 
 - drawings: `drawings.mjs` between the two builds. A change that should not show differs in 0 pixels; one that should is looked at from its first moment to its last, on a phone width too
 - gestures and Back: `flows.mjs`, then by hand what a script doesn't do: slowly, fast, turned round halfway, let go in the middle, twice in a row. On the owner's iPhone when it is there, because Safari is where these went wrong
@@ -306,6 +306,18 @@ Three places, from short to long:
 | `disputed` | A development thread thinks the finding is wrong |
 | `declined` | The owner chose to leave it |
 | `held back` | Details are in the review thread only, until the fix is live |
+
+## What a review may cost
+
+A review that empties the owner's usage limit is a finding against the review. The first three reviews and most of the slop audit cost about 79 million tokens (26 December 2026). Three quarters of the review thread's own share went into reading its grown context again with every step, and each of the audit's readers cost half a million, because every one opened file after file.
+
+1. **The context is the cost.** Every step reads all of it again. A script writes what it found to a file and prints one line per thing, about thirty at most. Read a difference, not the files. A picture only when the picture is the evidence.
+2. **Few, larger steps.** One script that tries everything beats ten looks. Use the repo's scripts before writing a new one.
+3. **Try what is new.** What a pull request's text has already measured is not measured again, unless it is the thing in doubt.
+4. **A script gathers, an agent judges.** When the owner asks for agents, each gets one file to read that a script has packed: the lines in question, numbered, with every other place that mentions their names. Never the whole tree to wander in. A smaller model may nominate; judging stays with the review's model. One reader per batch, fewer than ten agents at a time, and the report says where a smaller model read.
+5. **Measure it.** The session's transcript holds the usage of every step. The reply that ends a review says what it cost.
+6. **Often no agent is needed.** The last step of the slop audit (27 December 2026) was done by one fresh session: it read the five packs a script had made, judged all 223 places and the 19 possible bugs itself, and searched the commit only where a pack left a doubt. About 0.8 million tokens, counted the same way as the 79 million above.
+7. **Start fresh.** A long session carries its past into every step. Before a full review, ask the owner for a new session; `docs/review-log.md` and the project's memory hold what the last one knew.
 
 ## Tools
 
