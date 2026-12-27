@@ -144,7 +144,7 @@ Two weights: `regular` for what is read, `semibold` for what can be pressed and 
 
 **Green leads somewhere, dark is for reading.** A title that is a link (or stands in a linked card) gets `tone='link'`, the `onward` handle and the `titleLine` (mixins). Every other title keeps its default colour. Small labels over a list are `eyebrow` with `tone='subtle'`.
 
-`tone` sets colour (`primary`, `strong`, `muted`, `subtle`, `accent`, `link`, `inherit`); each variant has a sensible default, and themes re-point them. `as` overrides the element; `align` and `measure` are optional.
+`tone` sets colour (`primary`, `strong`, `muted`, `subtle`, `accent`, `link`); each variant has a sensible default, and themes re-point them. `as` overrides the element; `align` and `measure` are optional.
 
 ```tsx
 <Stack gap='next'>
