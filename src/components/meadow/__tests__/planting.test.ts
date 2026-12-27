@@ -1,7 +1,7 @@
 import { setUpScreen } from '@/drawing/__mocks__/paper';
 
 import { growMeadow } from '../engine';
-import { drawPlants } from '../plants';
+import { drawPlants, reachOf } from '../plants';
 
 jest.mock('../plants', () => ({ ...jest.requireActual('../plants'), drawPlants: jest.fn() }));
 
@@ -17,9 +17,9 @@ const point = (type: string, x: number, y: number) => {
 // Always the same flower: by chance it can be so short that the pointer passes above its stem.
 beforeEach(() => jest.spyOn(Math, 'random').mockReturnValue(0.5));
 
-const start = () => {
-  const { canvas, sizeTo } = screen.createCanvas(SIZE);
-  canvas.getBoundingClientRect = () => new DOMRect(0, 0, SIZE.width, SIZE.height);
+const start = (size = SIZE) => {
+  const { canvas, sizeTo } = screen.createCanvas(size);
+  canvas.getBoundingClientRect = () => new DOMRect(0, 0, size.width, size.height);
   const close = growMeadow(canvas, 'hero');
   screen.setVisible(true);
   return { sizeTo, close };
@@ -61,6 +61,47 @@ describe('a flower the visitor planted', () => {
     screen.goOn(100, 50);
     expect(newest().plant.push).toBeGreaterThan(0);
     close();
+  });
+});
+
+describe.each([
+  ['a phone', { width: 390, height: 844 }],
+  ['a phone held sideways', { width: 844, height: 390 }],
+  ['a tablet', { width: 820, height: 1180 }],
+  ['a laptop', { width: 1280, height: 800 }],
+  ['a large screen', { width: 1920, height: 1080 }],
+])('how tall a planted flower gets on %s', (_, size) => {
+  /** Many flowers, side by side in the low part of the meadow, each with its own chance. */
+  const plantRow = (pressedAt: number) =>
+    Array.from({ length: 12 }, (_, index) => {
+      jest.mocked(Math.random).mockReturnValue((index + 0.5) / 12);
+      press(size.width * (0.2 + index * 0.02), size.height * (1 - pressedAt));
+      screen.goOn(100, 50);
+      const [, , { scale }] = jest.mocked(drawPlants).mock.lastCall!;
+      return reachOf(newest().plant, scale) / size.height;
+    });
+  const average = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
+
+  test('a press high up gives a taller one, but never one that towers over the meadow', () => {
+    const { close } = start(size);
+    screen.goOn(5000, 100);
+    const low = plantRow(0.04);
+    const high = plantRow(0.95);
+    close();
+
+    expect(average(high)).toBeGreaterThan(average(low) * 1.15);
+    // The meadow is about a fifth of the canvas high there.
+    expect(Math.max(...high)).toBeLessThan(0.32);
+    expect(Math.min(...low)).toBeGreaterThan(0.08);
+  });
+
+  test('presses in the sky do not end in a row', () => {
+    const { close } = start(size);
+    screen.goOn(5000, 100);
+    const heights = plantRow(0.95);
+    close();
+
+    expect(Math.max(...heights) - Math.min(...heights)).toBeGreaterThan(0.02);
   });
 });
 

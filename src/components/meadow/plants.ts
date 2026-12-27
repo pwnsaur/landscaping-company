@@ -136,12 +136,35 @@ export const createPlant = ({ kind, x, base, height, random, sprites, tones, sta
 export const reachOf = ({ height, size, sprite }: Plant, scale: number) =>
   height + (sprite ? (size * scale * sprite.rise) / sprite.width : 0);
 
-/** Lowers a plant that would pass `limit`; not to one height, or several of them would stand in a row. */
-export const keepBelow = (plant: Plant, limit: number, scale: number, random: Random) => {
-  const reach = reachOf(plant, scale);
-  if (reach <= limit) return;
-  const head = reach - plant.height;
-  plant.height = Math.max(0, limit * between(random, 0.86, 1) - head);
+/** The shortest and the tallest a visitor's flower gets, as shares of the meadow around it. */
+const LOWEST = 0.6;
+const HIGHEST = 1.35;
+/** How much of its height is chance; the rest is where it was pressed. */
+const CHANCE = 0.5;
+/** Px of stem under even the lowest flower head. */
+const SHORTEST_STEM = 26;
+
+type Place = {
+  /** How high the finger was, how high the meadow stands there, and its tallest flower. Px above the foot. */
+  pressed: number;
+  around: number;
+  tallest: number;
+  scale: number;
+  random: Random;
+};
+
+/**
+ * Gives a visitor's flower its height, flower head included: a little below its neighbours to a little
+ * above them, never above the tallest of the meadow. A press higher up gives a taller flower, chance
+ * does the rest, so many presses in the sky don't end in a row.
+ */
+export const settleHeight = (plant: Plant, { pressed, around, tallest, scale, random }: Place) => {
+  const highest = Math.min(around * HIGHEST, tallest);
+  const lowest = Math.min(around * LOWEST, highest);
+  const aim = clamp((pressed - lowest) / (highest - lowest || 1));
+  const share = aim * (1 - CHANCE) + random() * CHANCE;
+  const head = reachOf(plant, scale) - plant.height;
+  plant.height = Math.max(SHORTEST_STEM, lowest + (highest - lowest) * share - head);
 };
 
 /** How far the plant has grown, 0 to 1. */
