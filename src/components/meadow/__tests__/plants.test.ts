@@ -1,6 +1,6 @@
 import { createRandom } from '@/drawing/random';
 
-import { createPlant, growthAt, keepBelow, reachOf } from '../plants';
+import { createPlant, growthAt, reachOf, settleHeight } from '../plants';
 import { SCENES } from '../scenes';
 import type { Sprites } from '../sprites';
 
@@ -35,22 +35,35 @@ describe('meadow plants', () => {
     expect(growthAt(plant, 1_000_000)).toBe(1);
   });
 
-  test('a plant that would pass the limit ends at or just below it, head included', () => {
-    const reaches = Array.from({ length: 50 }, (_, seed) => {
-      const plant = grow(seed);
-      keepBelow(plant, 150, 1.1, createRandom(seed));
-      return reachOf(plant, 1.1);
-    });
+  const settled = (seed: number, place: { pressed: number; around: number; tallest: number }) => {
+    const plant = grow(seed);
+    settleHeight(plant, { ...place, scale: 1.1, random: createRandom(seed) });
+    return { reach: reachOf(plant, 1.1), stem: plant.height };
+  };
+  const seeds = Array.from({ length: 50 }, (_, seed) => seed);
 
-    expect(Math.max(...reaches)).toBeLessThanOrEqual(150);
-    expect(Math.min(...reaches)).toBeGreaterThanOrEqual(150 * 0.86);
+  test('a planted flower stays near its neighbours, however high the press', () => {
+    const reaches = seeds.map((seed) => settled(seed, { pressed: 900, around: 200, tallest: 500 }).reach);
+
+    expect(Math.max(...reaches)).toBeLessThanOrEqual(200 * 1.35);
+    expect(Math.min(...reaches)).toBeGreaterThan(180);
     expect(new Set(reaches.map(Math.round)).size).toBeGreaterThan(10);
   });
 
-  test('a plant below the limit keeps its height', () => {
-    const plant = grow(7);
-    keepBelow(plant, 400, 1.1, createRandom(7));
-    expect(plant.height).toBe(200);
+  test('the same flower is taller for a press higher up', () => {
+    const [low, middle, high] = [80, 200, 300].map(
+      (pressed) => settled(7, { pressed, around: 200, tallest: 500 }).reach
+    );
+    expect(low).toBeLessThan(middle!);
+    expect(middle).toBeLessThan(high!);
+  });
+
+  test('a planted flower never passes the tallest of the meadow and always has a stem', () => {
+    const tall = seeds.map((seed) => settled(seed, { pressed: 900, around: 200, tallest: 210 }).reach);
+    expect(Math.max(...tall)).toBeLessThanOrEqual(210);
+
+    const small = seeds.map((seed) => settled(seed, { pressed: 0, around: 40, tallest: 80 }).stem);
+    expect(Math.min(...small)).toBeGreaterThanOrEqual(26);
   });
 });
 

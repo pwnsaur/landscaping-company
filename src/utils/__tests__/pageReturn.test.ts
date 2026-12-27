@@ -1,4 +1,4 @@
-import { isRestoringPage, isReturningVisit, keepPage, notePage } from '../pageReturn';
+import { isKeptPage, isRestoringPage, isReturningVisit, keepPage, notePage, onNewVisit } from '../pageReturn';
 import { scrollPageTo as scrollTo } from '../test-utils';
 
 const goBackTo = (path: string, state: unknown = null) => {
@@ -293,6 +293,44 @@ describe('pageReturn', () => {
     keepPage();
     expect(isReturningVisit()).toBe(true);
     expect(isRestoringPage()).toBe(false);
+  });
+
+  describe('what a visitor made of a page', () => {
+    const start = jest.fn();
+    let end: () => void;
+    beforeEach(() => {
+      start.mockClear();
+      end = onNewVisit(start);
+    });
+    afterEach(() => end());
+
+    test('begins anew on every page, also with the Back button', () => {
+      window.history.pushState(null, '', '/about');
+      notePage();
+      expect(start).toHaveBeenCalledTimes(1);
+
+      goBackTo('/projects/a');
+      notePage();
+      expect(start).toHaveBeenCalledTimes(2);
+    });
+
+    test('begins anew on a page the browser had kept', () => {
+      window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }));
+      expect(start).toHaveBeenCalledTimes(1);
+    });
+
+    test('stays in another language, until the next page', () => {
+      keepPage();
+      expect(isKeptPage()).toBe(true);
+      window.history.pushState(null, '', '/en/projects/a');
+      notePage();
+      expect(start).not.toHaveBeenCalled();
+
+      goBackTo('/projects');
+      expect(isKeptPage()).toBe(false);
+      notePage();
+      expect(start).toHaveBeenCalledTimes(1);
+    });
   });
 
   test('a step back on the same page (closing the photo viewer) is not a return', () => {

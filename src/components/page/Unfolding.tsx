@@ -4,7 +4,7 @@ import { type ComponentPropsWithoutRef, useEffect, useRef, useState } from 'reac
 import styled from 'styled-components';
 
 import { media } from '@/design-system';
-import { isReturningVisit } from '@/utils/pageReturn';
+import { isKeptPage, isRestoringPage, onNewVisit } from '@/utils/pageReturn';
 
 /** How far up the screen a point of a list has come when its leaf unfolds: above the thumb, below the middle. */
 const LINE = 0.18;
@@ -23,12 +23,23 @@ type UnfoldingProps = ComponentPropsWithoutRef<'div'> & {
  * page (`titleLine`, on phones). Each unfolds once, when its point has come up the screen, and stays
  * open until the page is left, also on the way back up.
  * It answers the visitor: on a page that has just opened nothing unfolds before they scroll, however
- * high on the screen the list is. On a page put back by the Back button, with reduced motion and
- * without scripts all leaves are simply there.
+ * high on the screen the list is. Every visit begins with closed leaves, also one by the Back button.
+ * On the same page in another language, with reduced motion and without scripts all are simply there.
  */
 const Unfolding = ({ points = 'li', ...props }: UnfoldingProps) => {
-  const [isOpen] = useState(isReturningVisit);
+  const [isOpen, setIsOpen] = useState(isKeptPage);
+  const [visit, setVisit] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
+
+  // Only a page out of the browser's cache is still here when its next visit begins.
+  useEffect(
+    () =>
+      onNewVisit(() => {
+        setIsOpen(false);
+        setVisit((current) => current + 1);
+      }),
+    []
+  );
 
   useEffect(() => {
     if (isOpen || !ref.current) return;
@@ -53,7 +64,10 @@ const Unfolding = ({ points = 'li', ...props }: UnfoldingProps) => {
     };
 
     const onScroll = () => {
-      if (openedAt !== undefined && Math.abs(window.scrollY - openedAt) >= window.innerHeight * WAKE) wake();
+      if (openedAt === undefined) return;
+      // Put back in its place: that isn't the visitor either.
+      if (isRestoringPage()) openedAt = window.scrollY;
+      else if (Math.abs(window.scrollY - openedAt) >= window.innerHeight * WAKE) wake();
     };
 
     /** A page loaded anew is first put back in its place by the browser: that isn't the visitor. */
@@ -74,7 +88,10 @@ const Unfolding = ({ points = 'li', ...props }: UnfoldingProps) => {
       // Without an upper limit: whatever a jump down the page leaves behind has been reached too.
       { rootMargin: `1000000px 0px -${LINE * 100}% 0px` }
     );
-    for (const point of ref.current.querySelectorAll(points)) observer.observe(point);
+    for (const point of ref.current.querySelectorAll<HTMLElement>(points)) {
+      delete point.dataset.unfolded;
+      observer.observe(point);
+    }
 
     window.addEventListener('scroll', onScroll, { passive: true });
     if (document.readyState === 'complete') settle();
@@ -85,7 +102,7 @@ const Unfolding = ({ points = 'li', ...props }: UnfoldingProps) => {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('load', settle);
     };
-  }, [isOpen, points]);
+  }, [isOpen, points, visit]);
 
   return <Lists {...props} ref={ref} $points={points} $isOpen={isOpen} />;
 };

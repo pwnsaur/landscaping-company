@@ -2,9 +2,10 @@ import { wantsStill } from '@/design-system';
 import { breezeAt } from '@/drawing/breeze';
 import { between, createRandom, type Random } from '@/drawing/random';
 import { openStage } from '@/drawing/stage';
+import { onNewVisit } from '@/utils/pageReturn';
 
 import { type Planted, plantedIn, rememberPlanted } from './planted';
-import { createPlant, drawPlants, growthAt, keepBelow, type Plant, type PlantKind, type Pose, reachOf } from './plants';
+import { createPlant, drawPlants, growthAt, type Plant, type PlantKind, type Pose, reachOf, settleHeight } from './plants';
 import { SCENES, type LayerSpec, type SceneName, type SceneSpec } from './scenes';
 import { createSprites, dropSprites, type Sprites } from './sprites';
 
@@ -34,6 +35,8 @@ const heightAt = (profile: SceneSpec['wide'], position: number) => {
   return from + (to - from) * (0.5 - Math.cos(share * Math.PI) / 2);
 };
 
+const profileOf = (scene: SceneSpec, width: number) => (width < NARROW_BELOW ? scene.narrow : scene.wide);
+
 const pickKind = (random: Random, mix: LayerSpec['mix']): PlantKind => {
   const entries = Object.entries(mix) as [PlantKind, number][];
   let roll = random() * entries.reduce((sum, [, odds]) => sum + odds, 0);
@@ -49,7 +52,7 @@ const spritesFor = ({ colors }: Pick<LayerSpec, 'colors'>) => createSprites({ ..
 type Ground = { scene: SceneSpec; width: number; height: number; random: Random };
 
 const plantLayer = (spec: LayerSpec, sprites: Sprites, { scene, width, height, random }: Ground): Layer => {
-  const profile = width < NARROW_BELOW ? scene.narrow : scene.wide;
+  const profile = profileOf(scene, width);
   const base = height * (1 - spec.rise) + 4;
   const plants: Plant[] = [];
 
@@ -94,8 +97,8 @@ const windAt = (x: number, phase: number, seconds: number) => {
 
 /**
  * Grows a meadow on the canvas and keeps it moving in the wind while it is on screen; the visitor's
- * scrolling adds gusts (`drawing/breeze`). Press it and a flower grows up to that point, but never
- * above the tallest flower that was there before.
+ * scrolling adds gusts (`drawing/breeze`). Press it and a flower grows there, taller for a press higher
+ * up, but never far above its neighbours (`settleHeight`).
  * `isGrown` skips the growing. With reduced motion it draws the grown meadow once. Returns a cleanup function.
  */
 export const growMeadow = (
@@ -143,20 +146,29 @@ export const growMeadow = (
     const { scale } = scene.planted!;
     plantedAt.set(flower, start);
     const random = createRandom(seed);
+    const base = height + 4;
+    const below = base - height;
+    const around = heightAt(profileOf(scene, width), x) * height + below;
     const plant = createPlant({
       kind,
       x: x * width,
-      base: height + 4,
-      height: tall * height,
+      base,
+      height: around,
       random,
       sprites: (plantedSprites ??= spritesFor(scene.planted!)),
       tones: 1,
       start,
     });
-    // Upright enough to end at the finger.
+    // Upright enough to flower above the place that was pressed.
     plant.lean *= 0.5;
     plant.curl = -plant.lean;
-    keepBelow(plant, tallest + plant.base - height, scale * sizeOfHeads(), random);
+    settleHeight(plant, {
+      pressed: tall * height + below,
+      around,
+      tallest: tallest + below,
+      scale: scale * sizeOfHeads(),
+      random,
+    });
     return plant;
   };
 
@@ -240,13 +252,13 @@ export const growMeadow = (
     }
   };
 
-  /** Plants a flower that grows up to the point that was pressed. */
+  /** Plants a flower where the meadow was pressed. */
   const plantAt = (x: number, y: number) => {
     if (!scene.planted) return;
     const flower: Planted = {
       kind: pickKind(Math.random, scene.planted.mix),
       x: x / width,
-      height: Math.max(1 - y / height, 0.22),
+      height: 1 - y / height,
       seed: Math.floor(Math.random() * 1e9),
     };
     rememberPlanted(sceneName, flower);
@@ -328,7 +340,16 @@ export const growMeadow = (
     window.addEventListener('pointerup', pressEnd, { passive: true });
   }
 
+  // The meadow above the footer stays from page to page, what was planted in it doesn't.
+  const endVisits = onNewVisit(() => {
+    if (!planted.length) return;
+    planted = [];
+    plantedAt.clear();
+    stage.redraw();
+  });
+
   return () => {
+    endVisits();
     stage.close();
     layerSprites.forEach(dropSprites);
     if (plantedSprites) dropSprites(plantedSprites);
