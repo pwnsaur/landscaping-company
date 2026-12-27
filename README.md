@@ -189,8 +189,8 @@ Until then, DeepL covers the gap if `DEEPL_API_KEY` is set (API Free: 500,000 ch
 Client:
 
 - `src/components/contacts/ContactsContent.tsx` (rendered on the server; only the form is a client component)
-- `src/components/contactForm/*`
-- a half-written message is kept in memory (`useContactForm.ts`) while the visitor looks at other pages or changes the language; a reload forgets it, nothing is stored
+- `src/components/contactForm/*` is how the form looks and what it says; `src/utils/hooks/useContactForm.ts` is what it does: the fields, their errors, the topic and sending
+- a half-written message is kept in memory while the visitor looks at other pages or changes the language; a reload forgets it, nothing is stored
 - "Get in touch" on a project or service page leads to `/contacts?par=<slug>` (`src/lib/contactTopic.ts`): the form says what the message is about, the visitor can take it off, and the email gets a "Par: …" line
 - all four fields are required (the owner's decision) and say so with an asterisk. Their names stand inside them and move under the line once something is written: no labels above, no examples. A phone number from any country passes, with 7 to 15 digits
 - an empty required field is an error only when the form is sent, not when the visitor passes through it
