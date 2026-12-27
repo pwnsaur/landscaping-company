@@ -6,7 +6,7 @@ import { openStage } from '@/drawing/stage';
 import { type Planted, plantedIn, rememberPlanted } from './planted';
 import { createPlant, drawPlants, growthAt, keepBelow, type Plant, type PlantKind, type Pose, reachOf } from './plants';
 import { SCENES, type LayerSpec, type SceneName, type SceneSpec } from './scenes';
-import { createSprites, type Sprites } from './sprites';
+import { createSprites, dropSprites, type Sprites } from './sprites';
 
 type Layer = { spec: LayerSpec; plants: Plant[] };
 
@@ -44,9 +44,12 @@ const pickKind = (random: Random, mix: LayerSpec['mix']): PlantKind => {
   return entries[0]![0];
 };
 
-const plantLayer = (spec: LayerSpec, scene: SceneSpec, width: number, height: number, random: Random): Layer => {
+const spritesFor = ({ colors }: Pick<LayerSpec, 'colors'>) => createSprites({ ...colors, stem: colors.stems[0]! });
+
+type Ground = { scene: SceneSpec; width: number; height: number; random: Random };
+
+const plantLayer = (spec: LayerSpec, sprites: Sprites, { scene, width, height, random }: Ground): Layer => {
   const profile = width < NARROW_BELOW ? scene.narrow : scene.wide;
-  const sprites = createSprites({ ...spec.colors, stem: spec.colors.stems[0]! });
   const base = height * (1 - spec.rise) + 4;
   const plants: Plant[] = [];
 
@@ -110,6 +113,9 @@ export const growMeadow = (
   let height = 0;
   let layers: Layer[] = [];
   let planted: Plant[] = [];
+  /** When each of the visitor's flowers began to grow here: a new size must not start them again or finish them. */
+  const plantedAt = new Map<Planted, number>();
+  const layerSprites = scene.layers.map(spritesFor);
   let plantedSprites: Sprites | undefined;
   /** How far up the canvas the tallest flower of the meadow itself reaches. */
   let tallest = 0;
@@ -132,8 +138,10 @@ export const growMeadow = (
   };
 
   /** One of the visitor's own flowers, at its place on this canvas. */
-  const growPlanted = ({ kind, x, height: tall, seed }: Planted, start: number) => {
-    const { colors, scale } = scene.planted!;
+  const growPlanted = (flower: Planted, start: number) => {
+    const { kind, x, height: tall, seed } = flower;
+    const { scale } = scene.planted!;
+    plantedAt.set(flower, start);
     const random = createRandom(seed);
     const plant = createPlant({
       kind,
@@ -141,7 +149,7 @@ export const growMeadow = (
       base: height + 4,
       height: tall * height,
       random,
-      sprites: (plantedSprites ??= createSprites({ ...colors, stem: colors.stems[0]! })),
+      sprites: (plantedSprites ??= spritesFor(scene.planted!)),
       tones: 1,
       start,
     });
@@ -154,10 +162,10 @@ export const growMeadow = (
 
   const plantAll = () => {
     const random = createRandom(scene.seed);
-    layers = scene.layers.map((spec) => plantLayer(spec, scene, width, height, random));
+    layers = scene.layers.map((spec, index) => plantLayer(spec, layerSprites[index]!, { scene, width, height, random }));
     tallest = findTallest();
     planted = plantedIn(sceneName).map((flower) =>
-      growPlanted(flower, elapsed ? -FULLY_GROWN_MS : 400 + flower.x * 900)
+      growPlanted(flower, plantedAt.get(flower) ?? 400 + flower.x * 900)
     );
     seeds = Array.from({ length: scene.seeds }, () => ({
       x: random() * width,
@@ -288,11 +296,13 @@ export const growMeadow = (
     pointerX = x;
     if (!speed) return;
 
-    for (const { spec, plants } of layers) {
+    const all = layers.map(({ spec, plants }) => ({ scale: spec.scale, plants }));
+    if (scene.planted) all.push({ scale: scene.planted.scale, plants: planted });
+    for (const { scale, plants } of all) {
       for (const plant of plants) {
         const distance = Math.abs(plant.x - x);
         if (distance < 110 && y > plant.base - plant.height * 1.1) {
-          plant.pushSpeed += speed * 0.0045 * (1 - distance / 110) ** 2 * plant.flex * spec.scale;
+          plant.pushSpeed += speed * 0.0045 * (1 - distance / 110) ** 2 * plant.flex * scale;
           plant.pushSpeed = Math.max(-0.9, Math.min(0.9, plant.pushSpeed));
         }
       }
@@ -320,6 +330,8 @@ export const growMeadow = (
 
   return () => {
     stage.close();
+    layerSprites.forEach(dropSprites);
+    if (plantedSprites) dropSprites(plantedSprites);
     window.removeEventListener('pointermove', brush);
     window.removeEventListener('pointerdown', pressStart);
     window.removeEventListener('pointerup', pressEnd);

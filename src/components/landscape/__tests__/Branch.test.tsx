@@ -20,6 +20,20 @@ describe('Branch', () => {
     const { container } = render(<Branch season='summer' />);
     expect(Boolean(container.querySelector('svg'))).toBe(isShown);
   });
+
+  test('a new page lets something fall, but not while the branch still unfolds', () => {
+    mockPath = '/';
+    const { container, rerender } = render(<Branch season='summer' />);
+    const goTo = (path: string) => {
+      mockPath = path;
+      rerender(<Branch season='summer' />);
+      return container.querySelector('[aria-hidden]')?.childElementCount;
+    };
+    expect(goTo('/projects')).toBe(1);
+    expect(goTo('/about')).toBe(2);
+    goTo('/');
+    expect(goTo('/projects')).toBe(1);
+  });
 });
 
 describe('letGo', () => {

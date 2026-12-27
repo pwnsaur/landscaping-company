@@ -15,6 +15,7 @@ const Gallery = () => {
 
   const spans = mosaicSpans(photos.length);
   const preset = (index: number) => {
+    if (photos.length === 1) return 'galleryOnly';
     // With an odd number of photos the first one fills the row on smaller screens.
     if (index === 0 && photos.length % 2 === 1) return 'galleryFirst';
     return spans[index] === 4 ? 'galleryTile' : 'galleryTileLarge';

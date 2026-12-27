@@ -58,6 +58,7 @@ describe('language rules', () => {
     ['/old/index.php', undefined, '/lv/nowhere'],
     ['/kontakti.html', 'ru', '/ru/nowhere'],
     ['/en/contacts.html', 'ru', '/en/nowhere'],
+    ['/lv/kontakti.html', 'en', '/lv/nowhere'],
     ['/_next/static/a.js', undefined, undefined],
     ['/api/a.json', undefined, undefined],
   ])('no file %s (chosen: %s) shows the 404 of a language', async (path, chosen, page) => {

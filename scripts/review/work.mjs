@@ -323,7 +323,7 @@ const hottest = async (profile, top = 22) => {
   for (const [key, entry] of [...functions].sort((a, b) => b[1].micros - a[1].micros).slice(0, top)) {
     let near = '';
     if (entry.url.startsWith('http')) {
-      if (!sources.has(entry.url)) sources.set(entry.url, await (await fetch(entry.url)).text().catch(() => ''));
+      if (!sources.has(entry.url)) sources.set(entry.url, await fetch(entry.url).then((answer) => answer.text()).catch(() => ''));
       const line = sources.get(entry.url).split('\n')[entry.lineNumber] ?? '';
       near = line.slice(Math.max(0, entry.columnNumber - 30), entry.columnNumber + 170).replace(/\s+/g, ' ');
     }
@@ -333,14 +333,15 @@ const hottest = async (profile, top = 22) => {
 };
 
 const profile = async (browser, pages) => {
-  const path = (kind) => pages.find((page) => page.kind === kind).path;
+  const path = (kind) => pages.find((page) => page.kind === kind)?.path;
   const runs = [
     ['home, opened and scrolled to its end', 'desktop', '/', 'scroll'],
     ['home on a phone, opened and scrolled to its end', 'phone', '/', 'scroll'],
     ['about, opened and scrolled to its end', 'desktop', path('about'), 'scroll'],
     ['projects, a project opened and left alone for 11 s', 'desktop', path('projects'), 'open'],
     ['a service page, opened and scrolled to its end', 'desktop', path('service'), 'scroll'],
-  ];
+    // A site without such a page has nothing to watch there.
+  ].filter(([, , address]) => address);
   results.profile = [];
   for (const [name, device, address, what] of runs) {
     const { context, page } = await open(browser, device, { counted: false });

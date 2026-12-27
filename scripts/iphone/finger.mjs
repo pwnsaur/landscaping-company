@@ -82,16 +82,22 @@ const testRun = () => {
 const newestSource = () =>
   Math.max(...readdirSync(APP, { recursive: true }).map((file) => statSync(path.join(APP, file)).mtimeMs));
 
+/** Xcode at work. It must not go on without this script: nobody could end it. */
+let xcode;
+process.on('exit', () => xcode?.kill());
+
 export const buildFinger = async (phone) => {
   const built = testRun();
   if (built && statSync(built).mtimeMs > newestSource()) return;
   rmSync(PRODUCTS, { recursive: true, force: true });
   const args = ['build-for-testing', '-project', path.join(APP, 'Hand.xcodeproj'), '-scheme', 'Hand'];
   const signing = ['-allowProvisioningUpdates', `DEVELOPMENT_TEAM=${await signingTeam()}`];
-  await run('xcodebuild', [...args, '-destination', `id=${phone}`, '-derivedDataPath', BUILD, ...signing], {
+  const building = run('xcodebuild', [...args, '-destination', `id=${phone}`, '-derivedDataPath', BUILD, ...signing], {
     env: XCODE,
     maxBuffer: 64 * 1024 * 1024,
-  }).catch(({ stdout = '', stderr = '' }) => {
+  });
+  xcode = building.child;
+  await building.catch(({ stdout = '', stderr = '' }) => {
     throw explain(stdout + stderr);
   });
   // Xcode asks for a kind of installation that only Apple's own phones allow.
@@ -99,10 +105,6 @@ export const buildFinger = async (phone) => {
     () => {} // it wasn't there
   );
 };
-
-/** Xcode at work. It must not go on without this script: nobody could end it. */
-let xcode;
-process.on('exit', () => xcode?.kill());
 
 export const startFinger = async (phone) => {
   const jobFile = path.join(OUT, 'job.json');
@@ -169,7 +171,7 @@ export const startFinger = async (phone) => {
     /** Ends the app and takes it off the phone, unless it is to `keep`. */
     stop: async ({ keep }) => {
       stopped = true;
-      if (xcode.exitCode === null) {
+      if (xcode.exitCode === null && xcode.signalCode === null) {
         xcode.kill();
         await Promise.race([once(xcode, 'exit'), new Promise((resolve) => setTimeout(resolve, 5000))]);
       }

@@ -25,11 +25,13 @@ const visit = async ({ device, settings, kind, path, locale }) => {
   const kindsOf = new Map();
   // Vercel's own scripts (`/_vercel/…`) only exist on Vercel: here they are a 404 that means nothing.
   const isOnlyOnVercel = (text) => /_vercel\//.test(text);
-  let missingOnVercel = 0;
+  /** The page that is there to be missing. */
+  const isMeant = (url) => kind === 'missing' && url === BASE + localized(locale, path);
   page.on('console', (message) => {
     if (!['error', 'warning'].includes(message.type()) || isOnlyOnVercel(message.text())) return;
-    // Chrome reports each of those two 404s once more without naming the file.
-    if (/status of 404/.test(message.text()) && missingOnVercel < 2) return void (missingOnVercel += 1);
+    // Chrome reports those 404s once more, and names the file only as the place of the message.
+    const { url } = message.location();
+    if (/status of 404/.test(message.text()) && (isOnlyOnVercel(url) || isMeant(url))) return;
     said.push(`${message.type()}: ${message.text().slice(0, 200)}`);
   });
   page.on('pageerror', (error) => said.push(`uncaught: ${error.message.slice(0, 200)}`));
@@ -37,7 +39,7 @@ const visit = async ({ device, settings, kind, path, locale }) => {
   page.on('response', (response) => {
     const url = new URL(response.url());
     if (url.origin !== BASE) others.add(url.host);
-    if (response.status() >= 400 && !isOnlyOnVercel(response.url()) && !(kind === 'missing' && response.url() === BASE + localized(locale, path))) failed.push(`${response.status()} ${response.url().slice(0, 120)}`);
+    if (response.status() >= 400 && !isOnlyOnVercel(response.url()) && !isMeant(response.url())) failed.push(`${response.status()} ${response.url().slice(0, 120)}`);
   });
   client.on('Network.responseReceived', ({ requestId, type }) => kindsOf.set(requestId, type));
   client.on('Network.loadingFinished', ({ requestId, encodedDataLength }) => sizes.set(requestId, encodedDataLength));
