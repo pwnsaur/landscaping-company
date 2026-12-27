@@ -1,10 +1,11 @@
 import { createRobin } from '@/components/planting/robin';
 
 describe('createRobin', () => {
-  it('comes after a while and stays', () => {
+  it('comes before a visitor scrolls on, and stays', () => {
     const robin = createRobin();
     expect(robin.at(0).near).toBe(0);
-    expect(robin.at(4000).isFlying).toBe(true);
+    expect(robin.at(1000).isFlying).toBe(true);
+    expect(robin.at(2000)).toMatchObject({ near: 1, isFlying: false });
     expect(robin.at(60_000)).toMatchObject({ near: 1, isFlying: false });
   });
 
