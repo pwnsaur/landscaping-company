@@ -61,7 +61,6 @@ const Vine = () => {
           width={drawing.width}
           height={drawing.height}
           style={{ '--unfolding': `${(UNFOLDING / drawing.length) * 100}%` } as CSSProperties}
-          focusable='false'
         >
           <Line d={drawing.path} pathLength={1} />
           {drawing.stops.map(({ x, leaf }, index) => (

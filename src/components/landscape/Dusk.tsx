@@ -68,9 +68,6 @@ const blend = (from: string, to: string, share: number) =>
  * The evening behind `Horizon`. It moves on with the visitor (`utils/evening`): the sun is lower on
  * every new page, then it has set, and lights come on in the houses that stood there all along. The
  * sky stays light enough for the dark words in it.
- *
- * A client component also because the hills are long paths: a server component's output is sent
- * twice (as HTML and as data).
  */
 const Dusk = () => {
   const path = usePathname();
@@ -95,7 +92,6 @@ const Dusk = () => {
       <Hills
         viewBox={`0 0 ${LANDSCAPE_WIDTH} ${LANDSCAPE_HEIGHT}`}
         preserveAspectRatio='xMidYMax slice'
-        focusable='false'
       >
         <defs>
           {HILLS.map((hill, index) => {

@@ -386,15 +386,6 @@ export const fitWords = (role: TextRole, room: string) => css`
   overflow-wrap: anywhere;
 `;
 
-/** Truncates text to the given number of lines with an ellipsis. */
-export const lineClamp = (lines: number) => css`
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: ${lines};
-  line-clamp: ${lines};
-`;
-
 const unfold = keyframes`
   from { scale: 0; }
 `;

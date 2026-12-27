@@ -24,6 +24,8 @@ import { breakpoints } from '../src/design-system/tokens.ts';
 import { widestWord } from '../src/lib/wordWidth.ts';
 
 import { findProblems } from './layout/checks.mjs';
+import { inTurns } from './review/browser.mjs';
+import { LOCALES, localeOf } from './review/pages.mjs';
 
 const { values: options } = parseArgs({
   options: {
@@ -37,7 +39,6 @@ const { values: options } = parseArgs({
 });
 
 const OUT = `.layout/${options.long ? 'long' : 'today'}${options.looks ? '-looks' : ''}${options.lang ? `-${options.lang}` : ''}`;
-const LOCALES = ['lv', 'en', 'ru'];
 const EDGES = Object.values(breakpoints).map((size) => parseInt(size));
 
 const WIDTHS = [
@@ -124,13 +125,10 @@ const lengthen = (page, locale) => {
   );
 };
 
-const localeOf = (path) => LOCALES.find((locale) => path === `/${locale}` || path.startsWith(`/${locale}/`)) ?? 'lv';
-
 /** Runs the jobs in a few tabs at a time. */
-const inTabs = async (browser, jobs) => {
-  const queue = [...jobs];
-  const tab = async () => {
-    for (let job = queue.shift(); job; job = queue.shift()) {
+const inTabs = (browser, jobs) =>
+  inTurns(
+    jobs.map((job) => async () => {
       const context = await browser.newContext({ reducedMotion: 'reduce', ...job.context });
       try {
         await job.run(await context.newPage());
@@ -139,10 +137,9 @@ const inTabs = async (browser, jobs) => {
         process.exitCode = 1;
       }
       await context.close();
-    }
-  };
-  await Promise.all(Array.from({ length: +options.tabs }, tab));
-};
+    }),
+    +options.tabs
+  );
 
 const everyWidth = (path) => ({
   name: path,

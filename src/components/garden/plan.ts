@@ -72,7 +72,6 @@ export const createPlan = ({ ctx, camera, pencil }: Sketch, { trees, flowers }: 
     ctx.lineCap = 'round';
     pencil(walk, walked, 0.95 * fade, 2);
     ctx.setLineDash([]);
-    ctx.fillStyle = garden.measure;
     ctx.globalAlpha = fade;
     drawWalker(walked, 0, garden.measure);
     drawWalker(walked, 0.045, garden.leafPale);

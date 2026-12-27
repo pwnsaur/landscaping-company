@@ -16,15 +16,7 @@ type InputProps = {
   label: string;
   value: string;
   autoComplete?: string;
-  inputMode?:
-    | 'none'
-    | 'text'
-    | 'tel'
-    | 'url'
-    | 'email'
-    | 'numeric'
-    | 'decimal'
-    | 'search';
+  inputMode?: React.HTMLAttributes<HTMLInputElement>['inputMode'];
   maxLength?: number;
   required?: boolean;
   error?: string;

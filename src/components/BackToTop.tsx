@@ -74,7 +74,7 @@ const BackToTop = () => {
         aria-label={t('backToTop')}
         onClick={goToTop}
       >
-        <Ring viewBox='0 0 48 48' aria-hidden='true' focusable='false'>
+        <Ring viewBox='0 0 48 48' aria-hidden='true'>
           <circle cx='24' cy='24' r='23' pathLength='1' />
         </Ring>
         <Icon name='arrowUp' />

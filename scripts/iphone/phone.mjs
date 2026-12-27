@@ -173,6 +173,6 @@ export const film = (name, seconds) => {
   const args = ['devicectl', 'device', 'capture', 'screenrecording', '--device', cable(), '--destination', file];
   const camera = spawn('xcrun', [...args, '--duration', String(seconds), '--quiet'], { env: XCODE });
   return new Promise((resolve, reject) =>
-    camera.on('exit', (code) => (code ? reject(new Error('The film failed')) : resolve(file)))
+    camera.on('exit', (code) => (code === 0 ? resolve(file) : reject(new Error('The film failed'))))
   );
 };

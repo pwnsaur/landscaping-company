@@ -92,7 +92,7 @@ const Drawer = ({ isOpen, movement, currentPath, onClose }: DrawerProps) => {
         <Pages>
           <NavItems currentPath={currentPath} isMobile arrives={slidesIn} onItemClick={onClose} />
         </Pages>
-        <Hills viewBox='0 0 400 120' preserveAspectRatio='none' aria-hidden='true' focusable='false'>
+        <Hills viewBox='0 0 400 120' preserveAspectRatio='none' aria-hidden='true'>
           <path className='far' d='M0 46C70 18 130 22 200 42S330 66 400 34V120H0Z' />
           <path className='near' d='M0 84C60 92 120 62 200 66S340 98 400 74V120H0Z' />
         </Hills>

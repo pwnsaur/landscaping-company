@@ -18,10 +18,6 @@ const warmed = new Set<string>();
 
 /** False on data-saver or slow connections, where background downloads would hurt. */
 export const canWarmImages = (): boolean => {
-  if (typeof navigator === 'undefined') {
-    return false;
-  }
-
   const connection = (navigator as Navigator & { connection?: NetworkInformation })
     .connection;
 

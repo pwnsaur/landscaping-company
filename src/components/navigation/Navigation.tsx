@@ -35,8 +35,7 @@ const Navigation = () => {
   const trackRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
-  const pathname = usePathname();
-  const currentPath = pathname || '/';
+  const currentPath = usePathname();
 
   useBodyScrollLock(isOpen);
 
@@ -62,14 +61,14 @@ const Navigation = () => {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- it is still open in the first frame of the next page, and slides away from there
     closeMenu();
-  }, [pathname]);
+  }, [currentPath]);
 
   useLayoutEffect(() => barMovement.attach(trackRef.current!, barRef.current!), [barMovement]);
 
   useLayoutEffect(() => {
     barMovement.arrive();
     notePage();
-  }, [barMovement, pathname]);
+  }, [barMovement, currentPath]);
 
   useEffect(() => {
     if (!isMobile && isOpen) {

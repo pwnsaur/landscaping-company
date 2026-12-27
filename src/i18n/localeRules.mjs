@@ -58,7 +58,7 @@ const FILE = '((?!api/|_next/|_vercel/).*\\..*)';
  * @type {import('next/dist/lib/load-custom-routes').Rewrite[]}
  */
 export const missingFileRewrites = [
-  { source: `/:locale(en|ru)/:path${FILE}`, destination: '/:locale/nowhere' },
+  { source: `/:locale(lv|en|ru)/:path${FILE}`, destination: '/:locale/nowhere' },
   ...['en', 'ru'].map((locale) => ({
     source: `/:path${FILE}`,
     has: [chosen(locale)],

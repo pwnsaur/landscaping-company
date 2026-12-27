@@ -183,7 +183,7 @@ const draw = ({ ctx, done }: Frame) => {
   const was = 1 - grow(done, 0.26, 0.3);
   haze(ctx, 0.1, GROUND + 0.02, 0.85, 0.07, colors.stone, 0.4 * was);
   house(ctx, -0.55, GROUND, 0.5);
-  groundLine(ctx, GROUND, 1);
+  groundLine(ctx, GROUND);
   if (was) {
     const random = createRandom(8);
     for (const x of [-0.17, 0.2, 0.33, 0.52, 0.72]) dryTuft(ctx, random, x, GROUND, 0.055, was, 5);

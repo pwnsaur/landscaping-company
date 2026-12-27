@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import styled from 'styled-components';
 
 import Horizon from '@/components/landscape/Horizon';
@@ -7,27 +8,30 @@ type ClosingCtaProps = {
   title: string;
   text: string;
   href: string;
-  label: string;
 };
 
 /** The single call to action that closes a page, set in the evening sky. Last child of `Page`. */
-const ClosingCta = ({ title, text, href, label }: ClosingCtaProps) => (
-  <Horizon>
-    <Container size='content'>
-      <Reveal>
-        <Stack align='center' gap='next'>
-          <Headline variant='headline' as='h2' align='center'>
-            {title}
-          </Headline>
-          <Text variant='lead' tone='primary' align='center' measure>
-            {text}
-          </Text>
-          <ButtonLink href={href}>{label}</ButtonLink>
-        </Stack>
-      </Reveal>
-    </Container>
-  </Horizon>
-);
+const ClosingCta = ({ title, text, href }: ClosingCtaProps) => {
+  const t = useTranslations('common');
+
+  return (
+    <Horizon>
+      <Container size='content'>
+        <Reveal>
+          <Stack align='center' gap='next'>
+            <Headline variant='headline' as='h2' align='center'>
+              {title}
+            </Headline>
+            <Text variant='lead' tone='primary' align='center' measure>
+              {text}
+            </Text>
+            <ButtonLink href={href}>{t('contactUs')}</ButtonLink>
+          </Stack>
+        </Reveal>
+      </Container>
+    </Horizon>
+  );
+};
 
 export default ClosingCta;
 

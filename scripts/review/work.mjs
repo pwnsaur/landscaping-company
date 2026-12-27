@@ -87,6 +87,9 @@ const counters = () => {
   };
 };
 
+/** Four bytes for every pixel, whether or not anything is painted there. */
+const megabytes = (list) => +(list.reduce((sum, { width, height }) => sum + width * height * 4, 0) / 2 ** 20).toFixed(1);
+
 const open = async (browser, device, { counted = true } = {}) => {
   const context = await browser.newContext(SCREENS[device]);
   if (counted) await context.addInitScript(counters);
@@ -160,8 +163,6 @@ const canvases = async (browser, pages) => {
       const found = await page.evaluate(() =>
         window.__work.alive().map((canvas) => ({ width: canvas.width, height: canvas.height, onPage: canvas.isConnected }))
       );
-      // Four bytes for every pixel, whether or not anything is painted there.
-      const megabytes = (list) => +(list.reduce((sum, { width, height }) => sum + width * height * 4, 0) / 2 ** 20).toFixed(1);
       const onPage = found.filter((canvas) => canvas.onPage);
       const kept = found.filter((canvas) => !canvas.onPage);
       rows.push({
@@ -258,13 +259,12 @@ const leaks = async (browser) => {
     const { usedSize } = await session.send('Runtime.getHeapUsage');
     const { nodes, jsEventListeners } = await session.send('Memory.getDOMCounters');
     const listeners = await page.evaluate(() => Object.fromEntries(Object.entries(window.__work.listeners).map(([name, set]) => [name, set.size]).filter(([, size]) => size)));
-    const canvases = await page.evaluate(() => {
+    const { left, ...canvases } = await page.evaluate(() => {
       const alive = window.__work.alive();
-      const megabytes = (list) => +(list.reduce((sum, { width, height }) => sum + width * height * 4, 0) / 2 ** 20).toFixed(1);
-      const left = alive.filter((canvas) => !canvas.isConnected);
-      return { made: window.__work.canvases.length, alive: alive.length, 'not on the page': left.length, 'MB not on the page': megabytes(left) };
+      const left = alive.filter((canvas) => !canvas.isConnected).map(({ width, height }) => ({ width, height }));
+      return { made: window.__work.canvases.length, alive: alive.length, left };
     });
-    return { heap: +(usedSize / 2 ** 20).toFixed(2), nodes, jsEventListeners, ...canvases, listeners };
+    return { heap: +(usedSize / 2 ** 20).toFixed(2), nodes, jsEventListeners, ...canvases, 'not on the page': left.length, 'MB not on the page': megabytes(left), listeners };
   };
   const go = async (selector) => {
     await page.locator(selector).first().click();
@@ -323,7 +323,7 @@ const hottest = async (profile, top = 22) => {
   for (const [key, entry] of [...functions].sort((a, b) => b[1].micros - a[1].micros).slice(0, top)) {
     let near = '';
     if (entry.url.startsWith('http')) {
-      if (!sources.has(entry.url)) sources.set(entry.url, await (await fetch(entry.url)).text().catch(() => ''));
+      if (!sources.has(entry.url)) sources.set(entry.url, await fetch(entry.url).then((answer) => answer.text()).catch(() => ''));
       const line = sources.get(entry.url).split('\n')[entry.lineNumber] ?? '';
       near = line.slice(Math.max(0, entry.columnNumber - 30), entry.columnNumber + 170).replace(/\s+/g, ' ');
     }
@@ -333,14 +333,15 @@ const hottest = async (profile, top = 22) => {
 };
 
 const profile = async (browser, pages) => {
-  const path = (kind) => pages.find((page) => page.kind === kind).path;
+  const path = (kind) => pages.find((page) => page.kind === kind)?.path;
   const runs = [
     ['home, opened and scrolled to its end', 'desktop', '/', 'scroll'],
     ['home on a phone, opened and scrolled to its end', 'phone', '/', 'scroll'],
     ['about, opened and scrolled to its end', 'desktop', path('about'), 'scroll'],
     ['projects, a project opened and left alone for 11 s', 'desktop', path('projects'), 'open'],
     ['a service page, opened and scrolled to its end', 'desktop', path('service'), 'scroll'],
-  ];
+    // A site without such a page has nothing to watch there.
+  ].filter(([, , address]) => address);
   results.profile = [];
   for (const [name, device, address, what] of runs) {
     const { context, page } = await open(browser, device, { counted: false });

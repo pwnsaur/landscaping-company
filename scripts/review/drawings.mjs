@@ -18,7 +18,7 @@ import { parseArgs } from 'node:util';
 
 import sharp from 'sharp';
 
-import { inTurns, launch } from './browser.mjs';
+import { inTurns, launch, walkDown } from './browser.mjs';
 import { localeOf, out } from './pages.mjs';
 
 const { values: options, positionals: SITES } = parseArgs({
@@ -221,13 +221,8 @@ const photographPage = async (browser, site, path, screen) => {
   await page.addInitScript(realFrames);
   await page.goto(site + path, { waitUntil: 'load' });
   // Everything that loads or is drawn on the way down has to be there.
-  const height = await page.evaluate(() => document.documentElement.scrollHeight);
-  for (let top = 0; top < height; top += 700) {
-    await page.evaluate((y) => window.scrollTo(0, y), top);
-    await sleep(60);
-  }
+  await walkDown(page, 60, sleep);
   await page.evaluate(async () => {
-    window.scrollTo(0, 0);
     // Not for ever: a photo that is not shown at this width may never be decoded.
     const enough = new Promise((resolve) => { setTimeout(resolve, 3000); });
     await Promise.race([enough, Promise.all([...document.images].map((image) => image.decode().catch(() => undefined)))]);
@@ -242,7 +237,9 @@ const photographPage = async (browser, site, path, screen) => {
 const PATIENCE_MS = 45_000;
 const patiently = async (work) => {
   for (let left = 2; ; left -= 1) {
-    const isDone = await Promise.race([work().then((result) => ({ result })), sleep(PATIENCE_MS)]);
+    let timer;
+    const enough = new Promise((resolve) => { timer = setTimeout(resolve, PATIENCE_MS); });
+    const isDone = await Promise.race([work().then((result) => ({ result })), enough]).finally(() => clearTimeout(timer));
     if (isDone) return isDone.result;
     if (left === 0) throw new Error('Chrome does not answer.');
   }

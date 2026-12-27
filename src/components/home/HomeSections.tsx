@@ -47,7 +47,7 @@ const HomeSections = ({ services = [], featuredProjects }: HomeSectionsProps) =>
             <Stack gap='apart'>
               <Reveal>
                 <Stack gap='close'>
-                  <Text variant='eyebrow'>{t('projectsEyebrow')}</Text>
+                  <Text variant='eyebrow'>{nav('projects')}</Text>
                   <Text variant='title'>{t('projectsTitle')}</Text>
                 </Stack>
               </Reveal>
@@ -69,7 +69,6 @@ const HomeSections = ({ services = [], featuredProjects }: HomeSectionsProps) =>
           title={t('ctaTitle')}
           text={t('ctaText')}
           href='/contacts'
-          label={common('contactUs')}
         />
       </Sections>
     </>

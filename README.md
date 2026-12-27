@@ -1,7 +1,7 @@
 # brasika site
 
 Living technical documentation for the Brasika web app.  
-Last updated: 2026-12-26  
+Last updated: 2026-12-27  
 Status: not launched yet. The live address is hidden from search engines until what is under [Before launch](#before-launch) is done.
 
 ## How it works
@@ -35,7 +35,7 @@ It stays understated and elegant. Something belongs if it is what a garden would
 - Contentful delivery API
 - next-intl 4 (Latvian, English, Russian); CMS content translations stored in the repo, DeepL API for anything not stored yet
 - Nodemailer 10 + reCAPTCHA v3 for contact form delivery
-- Jest + Testing Library + jest-styled-components
+- Jest + Testing Library
 
 ## Runtime and toolchain
 
@@ -352,7 +352,7 @@ A standing review thread looks over the whole site from time to time: code, bugs
 Framework:
 
 - Jest with `next/jest`
-- Testing Library + `jest-styled-components`
+- Testing Library
 
 Setup:
 

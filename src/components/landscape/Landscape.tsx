@@ -37,7 +37,6 @@ const Landscape = ({ isSettled = false }: LandscapeProps) => (
     <Hills
       viewBox={`0 0 ${LANDSCAPE_WIDTH} ${LANDSCAPE_HEIGHT}`}
       preserveAspectRatio='xMidYMax slice'
-      focusable='false'
     >
       <defs>
         {HILLS.map(({ fill }, index) => (

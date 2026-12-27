@@ -24,15 +24,13 @@ import {
 import { Link } from '@/i18n/navigation';
 import { warmImage } from '@/utils/imageWarmup';
 
-export type CardSize = 'md' | 'lg' | 'xl';
-
 const PRESETS = {
   md: 'card',
   lg: 'cardLarge',
   xl: 'panorama',
 } as const;
 
-type CollectionCardProps = {
+export type CollectionCardProps = {
   href: string;
   /** Has no text of its own: the title in the same link names it, and would be read twice. */
   imageSrc?: string;
@@ -52,7 +50,7 @@ type CollectionCardProps = {
   /** Also in view when the page opens. */
   eager?: boolean;
   /** `md` a third of the page wide, `lg` about half, `xl` the full width with a panoramic photo. */
-  size?: CardSize;
+  size?: keyof typeof PRESETS;
   meta: string;
   title: string;
 };
@@ -68,10 +66,10 @@ const CollectionCard = ({
   href,
   imageSrc,
   morphName,
-  isListing = false,
-  isClear = false,
-  priority = false,
-  eager = false,
+  isListing,
+  isClear,
+  priority,
+  eager,
   size = 'md',
   meta,
   title,
@@ -82,7 +80,10 @@ const CollectionCard = ({
     <Card>
       <StyledLink
         href={href}
-        onClick={() => setIsPressed(true)}
+        onClick={({ metaKey, ctrlKey, shiftKey, altKey }) => {
+          // In a tab of its own: this page stays, and a photo that is ready to go would leave with the next press.
+          if (!metaKey && !ctrlKey && !shiftKey && !altKey) setIsPressed(true);
+        }}
         onPointerEnter={() => warmCover(imageSrc)}
         onFocus={() => warmCover(imageSrc)}
         onTouchStart={() => warmCover(imageSrc)}
@@ -103,18 +104,16 @@ const CollectionCard = ({
         ) : (
           <MediaPlaceholder aria-hidden='true' />
         )}
-        <Description>
-          <TitleRow>
-            <Stack gap='same'>
-              <Title variant='subheading' as={isListing ? 'h2' : 'h3'} tone='link'>
-                <Label>{title}</Label>
-              </Title>
-              <Text variant='small' tone='subtle'>
-                {meta}
-              </Text>
-            </Stack>
-          </TitleRow>
-        </Description>
+        <TitleRow>
+          <Stack gap='same'>
+            <Title variant='subheading' as={isListing ? 'h2' : 'h3'} tone='link'>
+              <Label>{title}</Label>
+            </Title>
+            <Text variant='small' tone='subtle'>
+              {meta}
+            </Text>
+          </Stack>
+        </TitleRow>
       </StyledLink>
     </Card>
   );
@@ -164,20 +163,13 @@ const StyledImage = styled(Photo)`
   `}
 `;
 
-const Description = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding-top: ${distance.close};
-`;
-
 /** The title and the card's handle. */
 const TitleRow = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: ${space[4]};
-  width: 100%;
+  padding-top: ${distance.close};
 
   &::after {
     ${onward}

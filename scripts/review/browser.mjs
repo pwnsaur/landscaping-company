@@ -54,3 +54,8 @@ export const walkDown = async (page, ms = 120, pause = (time) => page.waitForTim
   await page.evaluate(() => window.scrollTo(0, 0));
   await pause(ms);
 };
+
+export const fillForm = async (page) => {
+  const values = { name: 'Review', email: 'review@example.com', phone: '+371 20000000', message: 'A message that is never sent anywhere.' };
+  for (const [id, value] of Object.entries(values)) await page.locator(`#${id}`).fill(value);
+};

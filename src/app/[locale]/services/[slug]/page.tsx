@@ -67,7 +67,6 @@ export const generateMetadata = async ({ params }: Props): Promise<Metadata> => 
 export const revalidate = 900;
 
 const PROJECT_COUNT = 2;
-export const dynamicParams = true;
 
 export const generateStaticParams = async () => {
   const services = await getServices();
@@ -189,7 +188,6 @@ const ServicePage = async ({ params }: Props) => {
           title={t('ctaTitle')}
           text={t('ctaText')}
           href={contactsAbout(slug)}
-          label={common('contactUs')}
         />
       </Page>
     </>

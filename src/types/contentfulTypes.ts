@@ -71,7 +71,6 @@ export interface TypeSiteSettingsFields {
   /** Not shown: the company has no social media (December 2026). */
   facebook?: EntryFieldTypes.Symbol;
   instagram?: EntryFieldTypes.Symbol;
-  /** Photo on the About page. */
   /** Still in Contentful, no longer shown: the About page has a drawn scene. */
   aboutImage?: EntryFieldTypes.AssetLink;
 }

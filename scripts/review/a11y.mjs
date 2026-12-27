@@ -10,7 +10,7 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
-import { DESKTOP, inTurns, launch, PHONE, standInForMail, walkDown } from './browser.mjs';
+import { DESKTOP, fillForm, inTurns, launch, PHONE, standInForMail, walkDown } from './browser.mjs';
 import { openHurried } from './hurry.mjs';
 import { kinds, LOCALES, localized, save } from './pages.mjs';
 
@@ -46,10 +46,7 @@ const states = [
   } },
   { name: 'form sent', path: '/contacts', prepare: async (page, pause) => {
     await standInForMail(page);
-    await page.locator('#name').fill('Review');
-    await page.locator('#email').fill('review@example.com');
-    await page.locator('#phone').fill('+371 20000000');
-    await page.locator('#message').fill('A message that is never sent anywhere.');
+    await fillForm(page);
     await pause(1300);
     await page.locator('form button[type=submit]').click();
     await pause(1500);

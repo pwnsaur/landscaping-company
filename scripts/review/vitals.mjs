@@ -86,7 +86,8 @@ for (const [device, settings, slow] of [['phone', PHONE, true], ['desktop', DESK
       CLS: +pick('cls').toFixed(3),
       'blocked ms': Math.round(pick('blocked')),
       'longest task ms': Math.round(pick('longest')),
-      'largest thing': runs[0].lcpWhat,
+      // Of the run whose time stands beside it.
+      'largest thing': runs.find(({ lcp }) => lcp === pick('lcp')).lcpWhat,
     });
   }
 }

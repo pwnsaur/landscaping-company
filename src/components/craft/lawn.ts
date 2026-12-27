@@ -150,7 +150,7 @@ const draw = ({ ctx, done: all, after, wind }: Frame) => {
   const done = clamp((all - 0.14) / 0.86);
   haze(ctx, 0.36, -0.18, 0.62, 0.5, colors.gold, 0.18 * grow(done, 0.2, 0.6));
   haze(ctx, 0, GROUND, 0.95, 0.17, colors.grassFar, 0.6 * grow(done, 0, 0.5));
-  groundLine(ctx, GROUND, 1, 0.45);
+  groundLine(ctx, GROUND, 0.45);
   drawBefore(ctx, all);
 
   // The drop on its way: it gathers, runs along the blade, hangs and falls. Then the blade is lighter.

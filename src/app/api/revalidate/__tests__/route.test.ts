@@ -65,6 +65,14 @@ test('marks the whole site as old without dropping a page, or drops one path', a
   expect(revalidatePath).toHaveBeenCalledWith('/lv/projects');
 });
 
+test('a call without anything useful in it marks the whole site', async () => {
+  for (const body of [null, 'projects', { path: 7 }]) {
+    jest.clearAllMocks();
+    expect((await post('right', body)).status).toBe(200);
+    expect(revalidateTag).toHaveBeenCalledWith('content', 'max');
+  }
+});
+
 test('makes the main pages again in every language before anyone asks for them', async () => {
   const opened = jest.spyOn(global, 'fetch').mockImplementation(async () => new Response(''));
   await post('right');

@@ -42,6 +42,11 @@ export const IMAGE_PRESETS = {
     sizes: `${sharpPhone(104)}(max-width: 1023px) 104vw, (max-width: 1280px) 64vw, 51.5rem`,
     quality: 70,
   },
+  // A photo on its own always has the whole row.
+  galleryOnly: {
+    sizes: `${sharpPhone(104)}(max-width: 1023px) 104vw, (max-width: 1280px) 96vw, 75rem`,
+    quality: 70,
+  },
   galleryTileLarge: {
     sizes: `${sharpPhone(104)}(max-width: 639px) 104vw, (max-width: 1023px) 54vw, (max-width: 1280px) 64vw, 51.5rem`,
     quality: 70,

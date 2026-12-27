@@ -6,9 +6,7 @@
 import { openSheet, tokens } from '@/design-system';
 
 import { isInView, placeOf, px, ratioOf, wayBetween } from './photoPlace';
-import { ABOVE_PAGE, clearsOnce, layer, layPhoto, PICTURE, type Start } from './photoSheet';
-
-const TRAVEL_MS = parseFloat(tokens.motion.duration.portal);
+import { ABOVE_PAGE, clearsOnce, layer, layPhoto, PICTURE, type Start, TRAVEL_MS } from './photoSheet';
 
 /** The mist over a photo, and how thick it was. */
 type Veil = { element: HTMLElement; opacity: number };

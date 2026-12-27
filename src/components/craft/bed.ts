@@ -212,7 +212,7 @@ const draw = ({ ctx, done: all, wind }: Frame) => {
   haze(ctx, 0, GROUND + 0.03, 0.85, 0.075, colors.stone, 0.75 * was);
   haze(ctx, 0, GROUND + 0.03, 0.85, 0.085, colors.soil, 0.55 * ready);
   haze(ctx, 0, GROUND + 0.02, 0.72, 0.1, colors.grass, 0.3 * grow(done, 0.2, 0.5));
-  groundLine(ctx, GROUND, 1);
+  groundLine(ctx, GROUND);
   for (const { x, y, size } of CLODS) {
     ctx.globalAlpha = 0.4 * clamp((0.85 - Math.abs(x)) * 3);
     ctx.fillStyle = ready > 0.5 ? colors.soil : colors.stoneShade;

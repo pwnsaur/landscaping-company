@@ -10,11 +10,8 @@ export const typeset = (text: string) =>
     .replace(/ [—–-] /g, `${NBSP}- `)
     .replace(/(?<=^|[\s(«„])([вкосуиая]) (?=\S)/gi, `$1${NBSP}`);
 
-/** Text stays text; one with placeholders is compiled to nested arrays during the build. */
-type Message = unknown;
-
-/** The same for a whole message catalogue. */
-export const typesetMessages = <T extends Message>(messages: T): T => {
+/** The same for a whole message catalogue. One with placeholders is compiled to nested arrays during the build. */
+export const typesetMessages = <T>(messages: T): T => {
   if (typeof messages === 'string') return typeset(messages) as T;
   if (Array.isArray(messages)) return messages.map(typesetMessages) as T;
   if (!messages || typeof messages !== 'object') return messages;

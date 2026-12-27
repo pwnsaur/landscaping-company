@@ -206,7 +206,7 @@ const draw = ({ ctx, done, wind }: Frame) => {
   haze(ctx, -0.02, HORIZON - 0.03, 0.42, 0.2, colors.gold, 0.2 * grow(done, 0.7, 0.3));
 
   house(ctx, 0.02, HORIZON + 0.006, 0.25, home);
-  groundLine(ctx, HORIZON, 1, 0.4);
+  groundLine(ctx, HORIZON, 0.4);
   drawMud(ctx, done);
 
   for (let index = STONES.length - 1; index >= 0; index -= 1) drawStone(ctx, STONES[index]!, step(done, startOf(index), 0.2));

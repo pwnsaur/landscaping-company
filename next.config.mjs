@@ -38,7 +38,6 @@ const nextConfig = {
     fallback: nowhereRewrites,
   }),
   env: {
-    GOOGLE_RECAPTCHA_SITE_KEY: process.env.GOOGLE_RECAPTCHA_SITE_KEY,
     // Written into the server's code, so that every build has a content store of its own (contentfulData.ts).
     BUILD_STARTED: new Date().toISOString(),
   },
@@ -51,7 +50,6 @@ const nextConfig = {
     // A new git worktree begins with what another one has already compiled. Does nothing anywhere else.
     turbopackSeedCacheFromWorktree: true,
   },
-  reactStrictMode: true,
   images: {
     formats: ['image/avif', 'image/webp'],
     qualities: [50, 55, 60, 65, 70, 75, 85],

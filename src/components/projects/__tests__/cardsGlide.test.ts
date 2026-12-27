@@ -1,19 +1,9 @@
+import { setUpAnimations } from '@/utils/__mocks__/animations';
+
 import { glideCards } from '../cardsGlide';
 
-type Moves = { frames: Keyframe[]; land: () => void; cancel: jest.Mock };
-let moves: Map<Element, Moves>;
-
-beforeEach(() => {
-  moves = new Map();
-  Element.prototype.animate = function (this: Element, frames) {
-    let land = () => {};
-    const finished = new Promise<void>((resolve) => (land = resolve));
-    const cancel = jest.fn();
-    moves.set(this, { frames: frames as Keyframe[], land, cancel });
-    return { finished, cancel } as unknown as Animation;
-  };
-});
-afterEach(() => Reflect.deleteProperty(Element.prototype, 'animate'));
+const running = setUpAnimations();
+const movesOf = (element?: Element) => running.findLast((move) => move.element === element);
 
 /** The filter hides cards with a rule, and one that dissolves is shown in spite of it. */
 const isAway = ({ hidden, style }: HTMLElement) => hidden && style.display !== 'block';
@@ -41,28 +31,19 @@ const setUp = () => {
   return { cards, end, show };
 };
 
-// jsdom has no DOMRect.
-beforeAll(() => {
-  globalThis.DOMRect ??= class {
-    constructor(public left = 0, public top = 0, public width = 0, public height = 0) {}
-    get right() { return this.left + this.width; }
-    get bottom() { return this.top + this.height; }
-  } as unknown as typeof DOMRect;
-});
-
 test('cards that stay glide to their new place, and the others dissolve where they stood', async () => {
   const { cards: [first, second, third], end, show } = setUp();
   show('terrace');
 
-  expect(moves.get(second!)!.frames).toEqual([{ translate: '0px 400px', scale: 1, opacity: 1, offset: 0 }]);
-  expect(moves.get(first!)!.frames.at(-1)).toEqual({ opacity: 0 });
+  expect(movesOf(second)!.frames).toEqual([{ translate: '0px 400px', scale: 1, opacity: 1, offset: 0 }]);
+  expect(movesOf(first)!.frames.at(-1)).toEqual({ opacity: 0 });
   expect(first).toHaveStyle({ display: 'block', position: 'absolute' });
   // Below the screen nobody sees it go.
-  expect(moves.has(third!)).toBe(false);
+  expect(movesOf(third)).toBeUndefined();
   // The end of the page comes into view with them.
-  expect(moves.get(end)!.frames).toEqual([{ opacity: 0, offset: 0 }]);
+  expect(movesOf(end)!.frames).toEqual([{ opacity: 0, offset: 0 }]);
 
-  moves.forEach(({ land }) => land());
+  running.forEach(({ land }) => land());
   await new Promise((resolve) => setTimeout(resolve));
   expect(isAway(first!)).toBe(true);
   expect(first!.style.position).toBe('');
@@ -71,7 +52,7 @@ test('cards that stay glide to their new place, and the others dissolve where th
 test('chosen again on the way, nothing of the first choice is left behind', () => {
   const { cards, show } = setUp();
   show('terrace');
-  const under = [...moves.values()];
+  const under = [...running];
   show();
 
   under.forEach(({ cancel }) => expect(cancel).toHaveBeenCalled());

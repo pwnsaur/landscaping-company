@@ -4,9 +4,6 @@ import { ICON_STROKE, iconPaths, type IconName } from '../icons';
 
 type IconProps = {
   name: IconName;
-  /** Accessible name. Leave out when the icon is decorative or its button has an `aria-label`. */
-  label?: string;
-  className?: string;
 };
 
 /**
@@ -15,19 +12,15 @@ type IconProps = {
  *
  *   <IconButton aria-label='Aizvērt'><Icon name='close' /></IconButton>
  */
-export const Icon = ({ name, label, className }: IconProps) => (
+export const Icon = ({ name }: IconProps) => (
   <Svg
-    className={className}
     viewBox='0 0 24 24'
     fill='none'
     stroke='currentColor'
     strokeWidth={ICON_STROKE}
     strokeLinecap='round'
     strokeLinejoin='round'
-    role={label ? 'img' : undefined}
-    aria-label={label}
-    aria-hidden={label ? undefined : true}
-    focusable='false'
+    aria-hidden
   >
     <path d={iconPaths[name]} />
   </Svg>

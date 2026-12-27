@@ -94,8 +94,6 @@ export const translateTexts = async (
   texts: string[],
   locale: TranslatedLocale
 ): Promise<string[]> => {
-  if (texts.length === 0) return [];
-
   const stored = texts.map((text) => {
     const translation = STORED_TRANSLATIONS[unitKey(text)]?.[locale];
     return translation ? unitXml(translation) : undefined;

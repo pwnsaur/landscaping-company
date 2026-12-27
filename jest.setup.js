@@ -1,5 +1,4 @@
 import '@testing-library/jest-dom';
-import 'jest-styled-components';
 import 'intersection-observer';
 
 import { createElement } from 'react';

@@ -29,6 +29,11 @@ describe('The photos of a project', () => {
     expect(button('Atvērt attēlu 3 no 3: Bruģēts celiņš')).toBeInTheDocument();
   });
 
+  test('a photo on its own has the whole row on a desktop, and asks for a file that wide', () => {
+    setup([photo('1')]);
+    expect(screen.getByAltText('Dārzs Ādažos, foto 2 no 2')).toHaveAttribute('sizes', expect.stringMatching(/96vw, 75rem$/));
+  });
+
   test('a photo opens the viewer where it is and locks page scrolling', () => {
     setup();
     fireEvent.click(button('Atvērt attēlu 3 no 3'));

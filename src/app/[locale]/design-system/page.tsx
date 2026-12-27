@@ -29,7 +29,6 @@ import {
   MediaFrame,
   Page,
   radius,
-  Rule,
   shadow,
   space,
   Split,
@@ -366,9 +365,8 @@ const DesignSystemPage = () => {
               <Stack gap='close'>
                 <MediaFrame ratio='4 / 3' />
                 <Stack gap='close'>
-                  <Rule />
-                  <Text variant='subheading'>Rule + subheading</Text>
-                  <Text tone='muted'>MediaFrame (above) frames images and shows a tone while they load.</Text>
+                  <Text variant='subheading'>MediaFrame</Text>
+                  <Text tone='muted'>Frames images and shows a tone while they load.</Text>
                 </Stack>
               </Stack>
             </Split>

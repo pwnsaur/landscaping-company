@@ -4,6 +4,9 @@ import type {
   ContactFormFields,
 } from '@/types/contactForm';
 
+/** In the order they stand in the form. */
+export const CONTACT_FORM_FIELDS: ContactFormFieldName[] = ['name', 'email', 'phone', 'message'];
+
 export const CONTACT_FORM_LIMITS = {
   nameMin: 2,
   nameMax: 80,
@@ -126,7 +129,7 @@ export const getContactFieldError = (
 };
 
 export const isContactFormFieldName = (value: string): value is ContactFormFieldName => {
-  return ['name', 'email', 'phone', 'message'].includes(value);
+  return (CONTACT_FORM_FIELDS as string[]).includes(value);
 };
 
 export const escapeHtml = (value: string) => {

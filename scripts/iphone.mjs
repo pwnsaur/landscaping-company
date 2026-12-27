@@ -68,10 +68,11 @@ const address = `http://${addresses[0]}:${SITE_PORT}`;
 let phone;
 let finger;
 let ending;
+let isReady = false;
 
 const end = ({ keep = false } = {}) =>
   (ending ??= (async () => {
-    if (!finger) return 'Ended.';
+    if (!finger) return phone ? 'Ended before it was ready. If the app "Hand" is on the phone already, delete it there.' : 'Ended.';
     try {
       await finger.stop({ keep });
       return keep ? 'Ended. The app is still on the phone.' : 'Ended, and the app is off the phone.';
@@ -84,7 +85,7 @@ const answers = {
   '/js': ({ js, wait }) => proxy.ask(js, wait),
   '/finger': ({ wait, ...job }) => finger?.do(job, wait) ?? { error: 'Started with --page: there is no finger.' },
   '/net': (change) => Object.assign(proxy.net, { delay: 0, down: false, match: '' }, change),
-  '/state': () => ({ phone, address, pageSeenAgo: proxy.seenAgo() }),
+  '/state': () => ({ phone, address }),
   '/stop': async ({ keep }) => ({ said: await end({ keep }) }),
 };
 
@@ -93,6 +94,10 @@ const control = http.createServer(async (request, response) => {
   const answer = request.headers.origin ? undefined : answers[request.url];
   if (!answer) {
     sendJson(response, { error: 'Unknown' }, 404);
+    return;
+  }
+  if (!isReady && request.url !== '/stop') {
+    sendJson(response, { error: 'Still setting up. Wait until it says "Ready".' }, 503);
     return;
   }
   try {
@@ -126,6 +131,9 @@ const startPatiently = async () => {
   }
 };
 
+// From now on, so that --stop works while the phone is being set up, which can take minutes.
+control.listen(CONTROL_PORT, '127.0.0.1');
+
 if (!options.page) {
   try {
     phone = await findPhone();
@@ -138,5 +146,5 @@ if (!options.page) {
     fail(error.message);
   }
 }
-control.listen(CONTROL_PORT, '127.0.0.1');
+isReady = true;
 console.log(options.page ? `Open ${address} on the phone.` : `Ready: ${options.site} is open on the phone as ${address}`);

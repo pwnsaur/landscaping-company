@@ -1,11 +1,6 @@
 import BackToTop from '@/components/BackToTop';
 import { holdStill } from '@/utils/pageReturn';
-import { fireEvent, render, screen } from '@/utils/test-utils';
-
-const scrollTo = (y: number) => {
-  Object.defineProperty(window, 'scrollY', { value: y, configurable: true });
-  fireEvent.scroll(window);
-};
+import { fireEvent, render, screen, scrollPageTo as scrollTo } from '@/utils/test-utils';
 
 const setPageHeight = (height: number) =>
   Object.defineProperty(document.documentElement, 'scrollHeight', { value: height, configurable: true });

@@ -1,6 +1,4 @@
-import styled from 'styled-components';
-
-import { distance, Text, TextLink } from '@/design-system';
+import { Stack, Text, TextLink } from '@/design-system';
 
 type AlsoLinksProps = {
   label: string;
@@ -10,7 +8,7 @@ type AlsoLinksProps = {
 /** Related pages: a small label with the links under it, one per line, as on the services page. */
 const AlsoLinks = ({ label, links }: AlsoLinksProps) =>
   links.length > 0 && (
-    <Nav aria-label={label}>
+    <Stack as='nav' gap='same' align='start' aria-label={label}>
       <Text variant='eyebrow' tone='subtle'>
         {label}
       </Text>
@@ -19,13 +17,7 @@ const AlsoLinks = ({ label, links }: AlsoLinksProps) =>
           {name}
         </TextLink>
       ))}
-    </Nav>
+    </Stack>
   );
 
 export default AlsoLinks;
-
-const Nav = styled.nav`
-  display: grid;
-  justify-items: start;
-  gap: ${distance.same};
-`;
