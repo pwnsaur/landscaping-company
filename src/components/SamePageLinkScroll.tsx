@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 
+import { isOrdinaryPress, staysInTab } from '@/utils/linkPress';
 import { scrollToTop } from '@/utils/scrollToTop';
 
 /**
@@ -15,26 +16,11 @@ import { scrollToTop } from '@/utils/scrollToTop';
 const SamePageLinkScroll = () => {
   useEffect(() => {
     const handleClick = (event: MouseEvent) => {
-      if (
-        event.defaultPrevented ||
-        event.button !== 0 ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.shiftKey ||
-        event.altKey
-      ) {
-        return;
-      }
+      if (event.defaultPrevented || !isOrdinaryPress(event)) return;
 
       const anchor = event.target instanceof Element ? event.target.closest('a[href]') : null;
 
-      if (
-        !(anchor instanceof HTMLAnchorElement) ||
-        (anchor.target && anchor.target !== '_self') ||
-        anchor.hasAttribute('download')
-      ) {
-        return;
-      }
+      if (!(anchor instanceof HTMLAnchorElement) || !staysInTab(anchor)) return;
 
       const url = new URL(anchor.href);
       const { origin, pathname, search } = window.location;

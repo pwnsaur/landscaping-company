@@ -15,6 +15,7 @@ import { wantsStill } from '@/design-system';
 
 import { iosPart } from '../iosPart';
 import { isIos } from '../isIos';
+import { isOrdinaryPress, staysInTab } from '../linkPress';
 
 import { isReturningVisit } from './pageReturn';
 import { isInView, placeOf, px, ratioOf, wayBetween, wholePhoto } from './photoPlace';
@@ -47,10 +48,9 @@ const linkOf = (target: EventTarget | null) =>
   target instanceof Element ? target.closest<HTMLAnchorElement>('a[href]') : null;
 
 /** A press on this link opens another page of this site, in this tab. */
-const opensPage = (link: HTMLAnchorElement | null, { button, metaKey, ctrlKey, shiftKey, altKey }: MouseEvent) => {
-  if (!link || button !== 0 || metaKey || ctrlKey || shiftKey || altKey) return false;
-  const isHere = link.origin === window.location.origin && (!link.target || link.target === '_self');
-  return isHere && !link.hasAttribute('download') && link.pathname !== window.location.pathname;
+const opensPage = (link: HTMLAnchorElement | null, press: MouseEvent) => {
+  if (!link || !isOrdinaryPress(press) || !staysInTab(link)) return false;
+  return link.origin === window.location.origin && link.pathname !== window.location.pathname;
 };
 
 /** Not every browser says which transition is running. */

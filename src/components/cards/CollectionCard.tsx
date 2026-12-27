@@ -23,6 +23,7 @@ import {
 } from '@/design-system';
 import { Link } from '@/i18n/navigation';
 import { warmImage } from '@/utils/imageWarmup';
+import { isOrdinaryPress } from '@/utils/linkPress';
 
 const PRESETS = {
   md: 'card',
@@ -80,9 +81,9 @@ const CollectionCard = ({
     <Card>
       <StyledLink
         href={href}
-        onClick={({ metaKey, ctrlKey, shiftKey, altKey }) => {
+        onClick={(press) => {
           // In a tab of its own: this page stays, and a photo that is ready to go would leave with the next press.
-          if (!metaKey && !ctrlKey && !shiftKey && !altKey) setIsPressed(true);
+          if (isOrdinaryPress(press)) setIsPressed(true);
         }}
         onPointerEnter={() => warmCover(imageSrc)}
         onFocus={() => warmCover(imageSrc)}
