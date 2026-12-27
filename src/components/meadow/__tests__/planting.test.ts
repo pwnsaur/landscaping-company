@@ -1,4 +1,5 @@
 import { setUpScreen } from '@/drawing/__mocks__/paper';
+import { notePage } from '@/utils/pageReturn';
 
 import { growMeadow } from '../engine';
 import { drawPlants, reachOf } from '../plants';
@@ -15,7 +16,10 @@ const point = (type: string, x: number, y: number) => {
 };
 
 // Always the same flower: by chance it can be so short that the pointer passes above its stem.
-beforeEach(() => jest.spyOn(Math, 'random').mockReturnValue(0.5));
+beforeEach(() => {
+  jest.spyOn(Math, 'random').mockReturnValue(0.5);
+  notePage();
+});
 
 const start = (size = SIZE) => {
   const { canvas, sizeTo } = screen.createCanvas(size);
@@ -47,6 +51,21 @@ describe('a flower the visitor planted', () => {
     expect(newest().growth).toBeCloseTo(growth);
     screen.goOn(4000, 100);
     expect(newest().growth).toBe(1);
+    close();
+  });
+
+  test('is gone from a meadow that stays when the page changes', () => {
+    const { close } = start();
+    screen.goOn(5000, 100);
+    /** What is drawn last: the visitor's flowers, or the front of the meadow when there are none. */
+    const last = () => jest.mocked(drawPlants).mock.lastCall![1];
+    const front = last().length;
+    press(200, 150);
+    screen.goOn(100, 50);
+    expect(last()).toHaveLength(1);
+
+    notePage();
+    expect(last()).toHaveLength(front);
     close();
   });
 

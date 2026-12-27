@@ -1,3 +1,5 @@
+import { onNewVisit } from '@/utils/pageReturn';
+
 import type { PlantKind } from './plants';
 import type { SceneName } from './scenes';
 
@@ -8,8 +10,9 @@ export type Planted = { kind: PlantKind; x: number; height: number; seed: number
 const MAX_PLANTED = 40;
 
 const gardens = new Map<SceneName, Planted[]>();
+onNewVisit(() => gardens.clear());
 
-/** What the visitor planted in this scene: still there when they come back to it, until they leave the site. */
+/** What the visitor planted in this scene on this page: also there in another language, gone once they leave the page. */
 export const plantedIn = (scene: SceneName): readonly Planted[] => gardens.get(scene) ?? [];
 
 export const rememberPlanted = (scene: SceneName, flower: Planted) => {
